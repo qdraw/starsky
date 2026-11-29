@@ -103,6 +103,23 @@ public class ProcessTaskQueueTest
 
 	[TestMethod]
 	[Timeout(10000, CooperativeCancellation = true)]
+	public async Task ProcessBatchedLoopAsyncTest_NothingIn_IntervalZero_DoesNotBusyLoop()
+	{
+		using var source = new CancellationTokenSource();
+		var fakeService = new FakeDiskWatcherUpdateBackgroundTaskQueue();
+		var appSettings = new AppSettings { UseDiskWatcherIntervalInMilliseconds = 0 };
+
+		source.CancelAfter(TimeSpan.FromSeconds(1));
+
+		await ProcessTaskQueue.ProcessBatchedLoopAsync(fakeService, new FakeIWebLogger(),
+			appSettings, source.Token);
+
+		// A busy loop would poll millions of times; polling every 100ms is about 10
+		Assert.IsLessThan(50, fakeService.CountCalledCounter);
+	}
+
+	[TestMethod]
+	[Timeout(10000, CooperativeCancellation = true)]
 	public async Task ProcessBatchedLoopAsyncTest_NothingIn_CanceledDuringWait()
 	{
 		using var source = new CancellationTokenSource();

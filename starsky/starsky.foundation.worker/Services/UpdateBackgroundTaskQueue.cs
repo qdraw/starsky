@@ -25,8 +25,9 @@ public sealed class UpdateBackgroundTaskQueue : IUpdateBackgroundTaskQueue
 	{
 		_backend = queueBackendFactory?.Create(QueueName) ?? new InMemoryQueueBackend();
 
-		_metrics = scopeFactory.CreateScope().ServiceProvider
-			.GetRequiredService<UpdateBackgroundQueuedMetrics>();
+		// the metrics are singletons, so the scope can be disposed after resolving
+		using var scope = scopeFactory.CreateScope();
+		_metrics = scope.ServiceProvider.GetRequiredService<UpdateBackgroundQueuedMetrics>();
 	}
 
 	public int Count()

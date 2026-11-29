@@ -39,8 +39,9 @@ public sealed class ThumbnailBackgroundTaskQueue : IThumbnailQueuedHostedService
 		_logger = logger;
 		_appSettings = appSettings;
 		_backend = queueBackendFactory?.Create(QueueName) ?? new InMemoryQueueBackend();
-		_metrics = scopeFactory.CreateScope().ServiceProvider
-			.GetRequiredService<ThumbnailBackgroundQueuedMetrics>();
+		// the metrics are singletons, so the scope can be disposed after resolving
+		using var scope = scopeFactory.CreateScope();
+		_metrics = scope.ServiceProvider.GetRequiredService<ThumbnailBackgroundQueuedMetrics>();
 	}
 
 	public int Count()

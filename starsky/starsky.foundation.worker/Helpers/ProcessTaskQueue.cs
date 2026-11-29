@@ -19,6 +19,12 @@ public static class ProcessTaskQueue
 	public const int PriorityLaneDiskWatcher = 2;
 	public const int PriorityLaneThumbnail = 3;
 
+	/// <summary>
+	///     Poll delay used when the queue is empty and no interval wait took place,
+	///     otherwise the loop would spin without ever yielding the thread
+	/// </summary>
+	internal static readonly TimeSpan EmptyQueuePollInterval = TimeSpan.FromMilliseconds(100);
+
 	public static readonly BoundedChannelOptions DefaultBoundedChannelOptions =
 		new(int.MaxValue) { FullMode = BoundedChannelFullMode.Wait };
 
@@ -46,7 +52,8 @@ public static class ProcessTaskQueue
 			try
 			{
 				var (secondsToWait, _) = RoundUp(appSettings);
-				if ( secondsToWait.TotalMilliseconds > 10 )
+				var hasWaited = secondsToWait.TotalMilliseconds > 10;
+				if ( hasWaited )
 				{
 					await Task.Delay(secondsToWait, cancellationToken);
 				}
@@ -54,6 +61,11 @@ public static class ProcessTaskQueue
 				var taskQueueCount = taskQueue.Count();
 				if ( taskQueueCount <= 0 )
 				{
+					if ( !hasWaited )
+					{
+						await Task.Delay(EmptyQueuePollInterval, cancellationToken);
+					}
+
 					continue;
 				}
 
