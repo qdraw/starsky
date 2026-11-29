@@ -25,7 +25,8 @@ namespace starsky.foundation.geo.ReverseGeoCode;
 public class ReverseGeoCodeService : IReverseGeoCodeService
 {
 	private readonly AppSettings _appSettings;
-	private readonly IGeoFileDownload _geoFileDownload;
+	private readonly IGeoFileDownload? _geoFileDownload;
+	private readonly IServiceScopeFactory? _serviceScopeFactory;
 	private readonly IWebLogger _logger;
 	private IEnumerable<Admin1Code>? _admin1CodesAscii;
 	private ReverseGeoCode<ExtendedGeoName>? _reverseGeoCode;
@@ -40,8 +41,10 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		IServiceScopeFactory serviceScopeFactory, IWebLogger logger)
 	{
 		_appSettings = appSettings;
-		_geoFileDownload = serviceScopeFactory.CreateScope().ServiceProvider
-			.GetRequiredService<IGeoFileDownload>();
+		// IGeoFileDownload is scoped and this service is a singleton. Resolving it once here
+		// would keep a never-disposed scope alive and hold a scoped service for the whole
+		// app lifetime. Keep only the factory and create a scope per download (see SetupAsync).
+		_serviceScopeFactory = serviceScopeFactory;
 		_logger = logger;
 	}
 
@@ -159,7 +162,16 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 
 	internal async Task<(IEnumerable<Admin1Code>, ReverseGeoCode<ExtendedGeoName>)> SetupAsync()
 	{
-		await _geoFileDownload.DownloadAsync();
+		if ( _geoFileDownload != null )
+		{
+			await _geoFileDownload.DownloadAsync();
+		}
+		else
+		{
+			// per-use scope, disposed after the download
+			using var scope = _serviceScopeFactory!.CreateScope();
+			await scope.ServiceProvider.GetRequiredService<IGeoFileDownload>().DownloadAsync();
+		}
 
 		_admin1CodesAscii = GeoFileReader.ReadAdmin1Codes(
 			Path.Combine(_appSettings.DependenciesFolder, "admin1CodesASCII.txt"));

@@ -39,7 +39,11 @@ public sealed class ThumbnailBackgroundTaskQueue : IThumbnailQueuedHostedService
 		_logger = logger;
 		_appSettings = appSettings;
 		_backend = queueBackendFactory?.Create(QueueName) ?? new InMemoryQueueBackend();
-		// the metrics are singletons, so the scope can be disposed after resolving
+		// Resolve the metrics through a short-lived scope and dispose it right away.
+		// Creating a scope without disposing it keeps it (and everything it created)
+		// alive as long as this singleton. That is safe here because ThumbnailBackgroundQueuedMetrics is a
+		// singleton owned by the root container, so it outlives the scope.
+		// Do not resolve scoped services this way: they would be disposed with the scope.
 		using var scope = scopeFactory.CreateScope();
 		_metrics = scope.ServiceProvider.GetRequiredService<ThumbnailBackgroundQueuedMetrics>();
 	}

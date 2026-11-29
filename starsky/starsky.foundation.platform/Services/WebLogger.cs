@@ -25,11 +25,16 @@ public sealed class WebLogger : IWebLogger
 		IServiceScopeFactory? scopeFactory = null)
 	{
 		_logger = loggerFactory?.CreateLogger("app");
-		var scopeProvider = scopeFactory?.CreateScope().ServiceProvider;
-		if ( scopeProvider != null )
+		if ( scopeFactory == null )
 		{
-			_console = scopeProvider.GetService<IConsole>();
+			return;
 		}
+
+		// IConsole is registered as scoped, but ConsoleWrapper is stateless and not
+		// IDisposable, so disposing the scope does not affect the instance we keep.
+		// The scope is still disposed so it is not leaked for the lifetime of this singleton.
+		using var scope = scopeFactory.CreateScope();
+		_console = scope.ServiceProvider.GetService<IConsole>();
 	}
 
 	public void LogDebug(string? message, params object[] args)
