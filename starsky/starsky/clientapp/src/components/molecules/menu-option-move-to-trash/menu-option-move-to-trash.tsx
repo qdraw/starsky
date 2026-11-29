@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React from "react";
 import { ArchiveAction } from "../../../contexts/archive-context";
 import useHotKeys from "../../../hooks/use-keyboard/use-hotkeys";
 import useLocation from "../../../hooks/use-location/use-location";
@@ -23,71 +23,75 @@ interface IMenuOptionMoveToTrashProps {
 /**
  * Used from Archive and Search
  */
-const MenuOptionMoveToTrash: React.FunctionComponent<IMenuOptionMoveToTrashProps> = memo(
-  ({ state, dispatch, select, setSelect, isReadOnly }) => {
-    const undoSelection = () => new Select(select, setSelect, state, history).undoSelection();
+const MenuOptionMoveToTrash: React.FunctionComponent<IMenuOptionMoveToTrashProps> = ({
+  state,
+  dispatch,
+  select,
+  setSelect,
+  isReadOnly
+}) => {
+  const undoSelection = () => new Select(select, setSelect, state, history).undoSelection();
 
-    const history = useLocation();
+  const history = useLocation();
 
-    async function moveToTrashSelection() {
-      if (!select || isReadOnly) return;
+  async function moveToTrashSelection() {
+    if (!select || isReadOnly) return;
 
-      const toUndoTrashList = new URLPath().MergeSelectFileIndexItem(select, state.fileIndexItems);
+    const toUndoTrashList = new URLPath().MergeSelectFileIndexItem(select, state.fileIndexItems);
 
-      if (!toUndoTrashList) return;
-      const selectParams = new URLPath().ArrayToCommaSeparatedStringOneParent(toUndoTrashList, "");
-      if (selectParams.length === 0) return;
+    if (!toUndoTrashList) return;
+    const selectParams = new URLPath().ArrayToCommaSeparatedStringOneParent(toUndoTrashList, "");
+    if (selectParams.length === 0) return;
 
-      const bodyParams = new URLSearchParams();
-      // noinspection PointlessBooleanExpressionJS
-      const collections = new URLPath().StringToIUrl(history.location.search).collections !== false;
+    const bodyParams = new URLSearchParams();
+    // noinspection PointlessBooleanExpressionJS
+    const collections = new URLPath().StringToIUrl(history.location.search).collections !== false;
 
-      bodyParams.append("f", selectParams);
-      bodyParams.set("Tags", "!delete!");
-      bodyParams.set("append", "true");
-      bodyParams.set("Colorclass", "8");
-      bodyParams.set("collections", collections.toString());
+    bodyParams.append("f", selectParams);
+    bodyParams.set("Tags", "!delete!");
+    bodyParams.set("append", "true");
+    bodyParams.set("Colorclass", "8");
+    bodyParams.set("collections", collections.toString());
 
-      const resultDo = await FetchPost(new UrlQuery().UrlMoveToTrashApi(), bodyParams.toString());
+    const resultDo = await FetchPost(new UrlQuery().UrlMoveToTrashApi(), bodyParams.toString());
 
-      if (
-        resultDo.statusCode === 404 ||
-        resultDo.statusCode === 400 ||
-        resultDo.statusCode === 500 ||
-        resultDo.statusCode === 502
-      ) {
-        return;
-      }
-
-      undoSelection();
-      dispatch({ type: "remove", toRemoveFileList: toUndoTrashList });
-      ClearSearchCache(history.location.search);
-      // Client side Caching: the order of files in a normal folder has changed
-      new FileListCache().CacheCleanEverything();
+    if (
+      resultDo.statusCode === 404 ||
+      resultDo.statusCode === 400 ||
+      resultDo.statusCode === 500 ||
+      resultDo.statusCode === 502
+    ) {
+      return;
     }
 
-    /**
-     * When pressing delete its moved to the trash
-     */
-    useHotKeys({ key: "Delete" }, () => {
-      void moveToTrashSelection().then(() => {
-        // do nothing
-      });
-    });
-
-    return (
-      <>
-        {select.length >= 1 ? (
-          <MenuOption
-            isReadOnly={isReadOnly}
-            testName={"trash"}
-            onClickKeydown={moveToTrashSelection}
-            localization={localization.MessageMoveToTrash}
-          />
-        ) : null}
-      </>
-    );
+    undoSelection();
+    dispatch({ type: "remove", toRemoveFileList: toUndoTrashList });
+    ClearSearchCache(history.location.search);
+    // Client side Caching: the order of files in a normal folder has changed
+    new FileListCache().CacheCleanEverything();
   }
-);
+
+  /**
+   * When pressing delete its moved to the trash
+   */
+  useHotKeys({ key: "Delete" }, () => {
+    void moveToTrashSelection().then(() => {
+      // do nothing
+    });
+  });
+
+  return (
+    <>
+      {select.length >= 1 ? (
+        <MenuOption
+          isReadOnly={isReadOnly}
+          testName={"trash"}
+          onClickKeydown={moveToTrashSelection}
+          localization={localization.MessageMoveToTrash}
+        />
+      ) : null}
+    </>
+  );
+};
 
 export default MenuOptionMoveToTrash;
