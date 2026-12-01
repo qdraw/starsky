@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using starsky.Tests.Helpers;
 using Starsky.Desktop.Composition;
 using Starsky.Desktop.Models;
@@ -81,5 +82,36 @@ public class CompositionRootTests
         // A menu command reaching the browser attached to the window proves they share one session.
         await viewModel.Menu.Edit.EditActionCommand.ExecuteAsync("copy");
         Assert.AreEqual("document.execCommand('copy')", browser.Scripts.Single());
+    }
+
+    [TestMethod]
+    public void AddStarskyLogging_RegistersTheDailyFileProvider()
+    {
+        using var provider = new ServiceCollection()
+            .AddStarskyLogging()
+            .BuildServiceProvider();
+
+        var providers = provider.GetServices<ILoggerProvider>().Select(p => p.GetType()).ToArray();
+
+        Assert.Contains(typeof(DailyFileLoggerProvider), providers);
+        Assert.IsNotNull(provider.GetRequiredService<ILogger<CompositionRootTests>>());
+    }
+
+    [TestMethod]
+    public void DefaultSettingsRegistration_LoadsSettingsServiceOnFirstUse()
+    {
+        // Deliberately without the temp-file override of TestServiceProvider: this exercises the
+        // production factory. Load() only reads the settings file (defaults when it is absent).
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddStarskyDesktop();
+        using var provider = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+
+        var settings = provider.GetRequiredService<ISettingsService>();
+
+        Assert.IsInstanceOfType<SettingsService>(settings);
+        Assert.IsNotNull(settings.Current);
+        Assert.AreSame(settings, provider.GetRequiredService<ISettingsService>());
     }
 }
