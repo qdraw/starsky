@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         });
 
         // Services (singletons: they hold process-wide state)
+        services.AddSingleton<ILanguageService, LanguageService>();
         services.AddSingleton<IRoutePersistenceService, RoutePersistenceService>();
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<IWebViewEnvironmentService, WebViewEnvironmentService>();

@@ -24,6 +24,9 @@ public partial class App : Application
             .AddStarskyDesktop()
             .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
 
+        // Before any window or message is created, so all of them use the chosen language.
+        _services.GetRequiredService<ILanguageService>().ApplyFromSettings();
+
         _services.GetRequiredService<ILogger<App>>().LogInformation("Starsky Desktop starting");
 
         var splash = _services.GetRequiredService<ISplashService>();

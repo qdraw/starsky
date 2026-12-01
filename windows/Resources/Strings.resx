@@ -92,6 +92,9 @@ Ensure the starskymountwatchercli.exe binary is present and that you approved th
   <data name="Settings.SaveUrl" xml:space="preserve"><value>Save URL</value></data>
   <data name="Settings.UpdateOnStartup" xml:space="preserve"><value>Check for updates on startup</value></data>
   <data name="Settings.PreRelease" xml:space="preserve"><value>Include pre-release builds</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings.LanguageSystem" xml:space="preserve"><value>System default</value></data>
+  <data name="Settings.LanguageRestart" xml:space="preserve"><value>Restart Starsky to apply the new language everywhere.</value></data>
   <data name="Settings.CheckNow" xml:space="preserve"><value>Check now</value></data>
   <data name="Settings.Checking" xml:space="preserve"><value>Checking…</value></data>
   <data name="Settings.Validating" xml:space="preserve"><value>Validating…</value></data>

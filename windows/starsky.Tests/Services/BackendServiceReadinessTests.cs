@@ -84,9 +84,9 @@ public sealed class BackendServiceReadinessTests
         await new BackendService(NullLogger<BackendService>.Instance).WaitUntilReadyAsync(server.Port, progress);
 
         Assert.AreSequenceEqual(
-            new[] { "GET /api/health", "POST /api/health/version" },
+            ["GET /api/health", "POST /api/health/version"],
             server.Requests.ToArray());
-        Assert.AreSequenceEqual(new[] { "Waiting for backend…", "Checking version…" }, progress.Messages.ToArray());
+        Assert.AreSequenceEqual(["Waiting for backend…", "Checking version…"], progress.Messages.ToArray());
     }
 
     [TestMethod]
@@ -107,6 +107,6 @@ public sealed class BackendServiceReadinessTests
         var exception = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
             new BackendService(NullLogger<BackendService>.Instance).WaitUntilReadyAsync(server.Port));
 
-        StringAssert.Contains(exception.Message, "incompatible");
+        Assert.Contains("incompatible", exception.Message);
     }
 }

@@ -11,6 +11,8 @@ namespace starsky.Tests.Services;
 [OSCondition(OperatingSystems.Windows)]
 public class ApplicationLifecycleTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
     /// <summary>Reports synchronously; <see cref="Progress{T}"/> would post to the thread pool in tests.</summary>
     private sealed class SyncProgress : IProgress<string>
     {
@@ -52,7 +54,7 @@ public class ApplicationLifecycleTests
         Assert.AreEqual(1, sut.Watcher.StartCount);
         Assert.AreEqual(1, sut.Mount.StartupCount);
         Assert.AreEqual(1, sut.Windows.RestoreCount);
-        Assert.AreSequenceEqual(new[] { "Starting backend…", "Opening Starsky…" }, progress.Messages);
+        Assert.AreSequenceEqual(["Starting backend…", "Opening Starsky…"], progress.Messages);
     }
 
     [TestMethod]
@@ -78,7 +80,7 @@ public class ApplicationLifecycleTests
         var result = await sut.Lifecycle.StartAsync(new SyncProgress());
 
         Assert.IsFalse(result.Success);
-        StringAssert.Contains(result.Error, "not ready");
+        Assert.Contains("not ready", result.Error!);
         Assert.AreEqual(0, sut.Windows.RestoreCount);
     }
 
@@ -96,7 +98,7 @@ public class ApplicationLifecycleTests
         var result = await sut.Lifecycle.StartAsync(new SyncProgress());
 
         Assert.IsFalse(result.Success);
-        StringAssert.Contains(result.Error, "No remote server URL configured.");
+        Assert.Contains("No remote server URL configured.", result.Error!);
         Assert.IsNull(sut.Backend.StartedPort);
         Assert.AreEqual(0, sut.Watcher.StartCount);
         Assert.AreEqual(0, sut.Windows.RestoreCount);
@@ -150,7 +152,7 @@ public class ApplicationLifecycleTests
         {
             var task = sut.Lifecycle.StopAsync();
 
-            Assert.IsTrue(task.Wait(TimeSpan.FromSeconds(5)), "StopAsync must not depend on the calling context");
+            Assert.IsTrue(task.Wait(TimeSpan.FromSeconds(5), TestContext.CancellationToken), "StopAsync must not depend on the calling context");
         }
         finally
         {

@@ -9,4 +9,7 @@ public class DesktopSettings
     public DateTime? LastUpdateWarningShown { get; set; }
     public List<SavedWindowState> Windows { get; set; } = [];
     public bool MountWatcherEnabled { get; set; } = false;
+
+    /// <summary>UI language code ("en", "nl"); empty follows the Windows display language.</summary>
+    public string Language { get; set; } = string.Empty;
 }

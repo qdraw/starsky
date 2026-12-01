@@ -4,6 +4,8 @@ using Starsky.Desktop.ViewModels;
 namespace starsky.Tests.ViewModels;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class EditAndSettingsMenuViewModelTests
 {
     private static (BrowserSession Session, FakeBrowserSurface Browser) CreateSession()
@@ -63,9 +65,9 @@ public class EditAndSettingsMenuViewModelTests
         await vm.AppSettingsCommand.ExecuteAsync();
 
         var script = browser.Scripts.Single();
-        StringAssert.Contains(script, "key: 'k'");
-        StringAssert.Contains(script, "ctrlKey: true");
-        StringAssert.Contains(script, "shiftKey: true");
+        Assert.Contains("key: 'k'", script);
+        Assert.Contains("ctrlKey: true", script);
+        Assert.Contains("shiftKey: true", script);
     }
 
     [TestMethod]

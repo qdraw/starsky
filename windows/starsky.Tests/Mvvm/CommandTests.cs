@@ -3,6 +3,8 @@ using Starsky.Desktop.Mvvm;
 namespace starsky.Tests.Mvvm;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class CommandTests
 {
     private sealed class Sample : ObservableObject
@@ -158,7 +160,7 @@ public class CommandTests
         sample.Value = 5;
         sample.Value = 5;
 
-        Assert.AreSequenceEqual(new[] { nameof(Sample.Value) }, names);
+        Assert.AreSequenceEqual([nameof(Sample.Value)], names);
         Assert.AreEqual(5, sample.Value);
     }
 }

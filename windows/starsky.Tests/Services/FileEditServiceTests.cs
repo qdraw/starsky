@@ -6,6 +6,8 @@ using Starsky.Desktop.Services;
 namespace starsky.Tests.Services;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class FileEditServiceTests
 {
     private const string BaseUrl = "https://photos.example.com";

@@ -5,6 +5,8 @@ using Starsky.Desktop.ViewModels;
 namespace starsky.Tests.ViewModels;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class UpdateViewModelTests
 {
     private sealed record Sut(
@@ -35,7 +37,7 @@ public class UpdateViewModelTests
         var sut = Create();
 
         Assert.AreEqual("Update Now", sut.ViewModel.ActionButtonText);
-        StringAssert.Contains(sut.ViewModel.Description, "Update Now");
+        Assert.Contains("Update Now", sut.ViewModel.Description);
     }
 
     [TestMethod]
@@ -44,7 +46,7 @@ public class UpdateViewModelTests
         var sut = Create(githubFallback: true);
 
         Assert.AreEqual("Go to Release", sut.ViewModel.ActionButtonText);
-        StringAssert.Contains(sut.ViewModel.Description, "Go to Release");
+        Assert.Contains("Go to Release", sut.ViewModel.Description);
     }
 
     [TestMethod]
@@ -54,7 +56,7 @@ public class UpdateViewModelTests
 
         await sut.ViewModel.ActionCommand.ExecuteAsync();
 
-        Assert.AreSequenceEqual(new[] { "https://example.test/releases/1.0" }, sut.Launcher.Opened);
+        Assert.AreSequenceEqual(["https://example.test/releases/1.0"], sut.Launcher.Opened);
         Assert.AreEqual(1, sut.Updates.WarningShownCount);
         Assert.HasCount(1, sut.CloseRequests);
         Assert.AreEqual(0, sut.Updates.ApplyCount);

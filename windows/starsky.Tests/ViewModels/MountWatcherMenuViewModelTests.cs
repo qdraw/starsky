@@ -5,6 +5,8 @@ using Starsky.Desktop.ViewModels;
 namespace starsky.Tests.ViewModels;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class MountWatcherMenuViewModelTests
 {
     private static (MountWatcherMenuViewModel Vm, FakeMountWatcherLifecycle Lifecycle, FakeDialogService Dialogs)
@@ -57,7 +59,7 @@ public class MountWatcherMenuViewModelTests
 
         await vm.ToggleCommand.ExecuteAsync();
 
-        Assert.AreSequenceEqual(new[] { false }, lifecycle.SetEnabledCalls);
+        Assert.AreSequenceEqual([false], lifecycle.SetEnabledCalls);
         Assert.IsEmpty(dialogs.Messages);
     }
 
@@ -68,7 +70,7 @@ public class MountWatcherMenuViewModelTests
 
         await vm.ToggleCommand.ExecuteAsync();
 
-        Assert.AreSequenceEqual(new[] { true }, lifecycle.SetEnabledCalls);
+        Assert.AreSequenceEqual([true], lifecycle.SetEnabledCalls);
     }
 
     [TestMethod]
@@ -92,7 +94,7 @@ public class MountWatcherMenuViewModelTests
 
         await vm.ToggleCommand.ExecuteAsync();
 
-        StringAssert.Contains(dialogs.Messages.Single().Message, "starskymountwatchercli.exe");
+        Assert.Contains("starskymountwatchercli.exe", dialogs.Messages.Single().Message);
         Assert.AreEqual(MessageKind.Warning, dialogs.Messages.Single().Kind);
     }
 }

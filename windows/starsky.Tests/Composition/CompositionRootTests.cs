@@ -27,6 +27,7 @@ public class CompositionRootTests
 
     [TestMethod]
     [DataRow(typeof(IWindowManager))]
+    [DataRow(typeof(ILanguageService))]
     [DataRow(typeof(IApplicationLifecycle))]
     [DataRow(typeof(IDialogService))]
     [DataRow(typeof(ISplashService))]

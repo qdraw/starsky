@@ -32,10 +32,14 @@ public class WindowManagerTests
     }
 
     [TestMethod]
-    public void SetLocalPort_DoesNotThrow()
+    public void SetLocalPort_IsUsedForTheNextWindow()
     {
         var sut = CreateManager();
+
         sut.Manager.SetLocalPort(9999);
+        sut.Manager.OpenMainWindow(null, null);
+
+        Assert.AreEqual("http://localhost:9999", sut.Factory.Created.Single().Init.BaseUrl);
     }
 
     [TestMethod]
@@ -45,9 +49,15 @@ public class WindowManagerTests
     }
 
     [TestMethod]
-    public void CloseAll_WithNoWindows_DoesNotThrow()
+    public void CloseAll_WithNoWindows_KeepsSavedStateAndDoesNotShutDown()
     {
-        CreateManager().Manager.CloseAll();
+        var sut = CreateManager(s => s.Windows.Add(new SavedWindowState { Route = "?f=/kept" }));
+
+        sut.Manager.CloseAll();
+
+        // The last window already saved its state on closing; an empty snapshot must not replace it.
+        Assert.AreEqual("?f=/kept", sut.Settings.Current.Windows.Single().Route);
+        Assert.AreEqual(0, sut.App.ShutdownCount);
     }
 
     [TestMethod]
@@ -72,9 +82,13 @@ public class WindowManagerTests
     }
 
     [TestMethod]
-    public void ReloadAll_WithNoWindows_DoesNotThrow()
+    public void ReloadAll_WithNoWindows_OpensNothing()
     {
-        CreateManager().Manager.ReloadAll();
+        var sut = CreateManager();
+
+        sut.Manager.ReloadAll();
+
+        Assert.IsEmpty(sut.Factory.Created);
     }
 
     [TestMethod]
@@ -157,7 +171,7 @@ public class WindowManagerTests
         sut.Manager.RestoreWindows();
 
         Assert.AreSequenceEqual(
-            new[] { "?f=/one", "?f=/two" },
+            ["?f=/one", "?f=/two"],
             sut.Factory.Created.Select(w => w.Init.InitialRoute).ToArray());
     }
 

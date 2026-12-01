@@ -41,7 +41,7 @@ public sealed class MountWatcherMenuViewModel : ObservableObject
 
     public AsyncRelayCommand ToggleCommand { get; }
 
-    private bool IsInstalled(MountWatcherStatus status) =>
+    private static bool IsInstalled(MountWatcherStatus status) =>
         status is MountWatcherStatus.Running or MountWatcherStatus.Stopped;
 
     /// <summary>Re-reads the service state; call when the submenu opens.</summary>

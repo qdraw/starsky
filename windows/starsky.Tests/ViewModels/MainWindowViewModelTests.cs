@@ -6,6 +6,8 @@ using Starsky.Desktop.ViewModels;
 namespace starsky.Tests.ViewModels;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class MainWindowViewModelTests
 {
     private const string BaseUrl = "http://localhost:5000";
@@ -59,7 +61,7 @@ public class MainWindowViewModelTests
 
         sut.ViewModel.OnBrowserReady();
 
-        Assert.AreSequenceEqual(new[] { "http://localhost:5000?f=/photos" }, sut.Browser.Navigated);
+        Assert.AreSequenceEqual(["http://localhost:5000?f=/photos"], sut.Browser.Navigated);
     }
 
     [TestMethod]
@@ -89,7 +91,7 @@ public class MainWindowViewModelTests
         var allowed = sut.ViewModel.OnNavigationStarting("https://example.com/page");
 
         Assert.IsFalse(allowed);
-        Assert.AreSequenceEqual(new[] { "https://example.com/page" }, sut.Launcher.Opened);
+        Assert.AreSequenceEqual(["https://example.com/page"], sut.Launcher.Opened);
     }
 
     [TestMethod]
@@ -151,7 +153,7 @@ public class MainWindowViewModelTests
         sut.ViewModel.OnNewWindowRequested("https://example.com/");
 
         Assert.IsEmpty(sut.Windows.Opened);
-        Assert.AreSequenceEqual(new[] { "https://example.com/" }, sut.Launcher.Opened);
+        Assert.AreSequenceEqual(["https://example.com/"], sut.Launcher.Opened);
     }
 
     [TestMethod]

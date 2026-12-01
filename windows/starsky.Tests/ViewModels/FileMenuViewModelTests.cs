@@ -8,6 +8,8 @@ using Starsky.Desktop.ViewModels;
 namespace starsky.Tests.ViewModels;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class FileMenuViewModelTests
 {
     private sealed record Sut(
@@ -58,8 +60,8 @@ public class FileMenuViewModelTests
         await sut.ViewModel.EditFileCommand.ExecuteAsync();
 
         var script = sut.Browser.Scripts.Single();
-        StringAssert.Contains(script, "key: 'e'");
-        StringAssert.Contains(script, "ctrlKey: true");
+        Assert.Contains("key: 'e'", script);
+        Assert.Contains("ctrlKey: true", script);
         Assert.IsNull(sut.FileEdit.LastCall);
     }
 

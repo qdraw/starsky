@@ -4,7 +4,7 @@
         xmlns:res="clr-namespace:Starsky.Desktop.Resources"
         xmlns:vm="clr-namespace:Starsky.Desktop.ViewModels"
         Title="{res:Loc Settings.WindowTitle}"
-        Width="380" Height="510"
+        Width="380" Height="590"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         WindowStyle="SingleBorderWindow">
@@ -26,6 +26,10 @@
             <RowDefinition Height="8"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="8"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="20"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="6"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -93,5 +97,14 @@
                   Content="{res:Loc Settings.PreRelease}"
                   Margin="16,0,0,0"
                   IsChecked="{Binding UpdatePreRelease}"/>
+
+        <!-- Language -->
+        <TextBlock Grid.Row="18" x:Name="LanguageLabel" Text="{res:Loc Settings.Language}" FontWeight="SemiBold" FontSize="13"/>
+
+        <ComboBox Grid.Row="20"
+                  ItemsSource="{Binding LanguageOptions}"
+                  SelectedItem="{Binding SelectedLanguage}"
+                  DisplayMemberPath="DisplayName"
+                  AutomationProperties.LabeledBy="{Binding ElementName=LanguageLabel}"/>
     </Grid>
 </Window>

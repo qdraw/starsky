@@ -7,6 +7,8 @@ using Starsky.Desktop.Resources;
 namespace starsky.Tests.Resources;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class LocalizationTests
 {
     private static readonly CultureInfo Dutch = new("nl");

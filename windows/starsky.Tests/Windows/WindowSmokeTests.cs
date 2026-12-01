@@ -146,7 +146,7 @@ public class WindowSmokeTests
             return seen.ToArray();
         });
 
-        Assert.AreSequenceEqual(new[] { "closing", "closed" }, events);
+        Assert.AreSequenceEqual(["closing", "closed"], events);
     }
 
     [TestMethod]
@@ -213,5 +213,27 @@ public class WindowSmokeTests
         Assert.AreEqual("Starsky web content", browserName);
         Assert.IsTrue(urlLabelled, "Server URL box must be labelled for screen readers");
         Assert.AreEqual(System.Windows.Automation.AutomationLiveSetting.Polite, feedbackLive);
+    }
+
+    [TestMethod]
+    public void SettingsWindow_ShowsLanguagePicker_WithSavedLanguageSelected()
+    {
+        using var provider = TestServiceProvider.Build();
+        provider.GetRequiredService<ISettingsService>().Current.Language = "nl";
+
+        var (items, selected, labelled) = WpfTestHost.Run(() =>
+        {
+            var window = provider.GetRequiredService<SettingsWindow>();
+            WpfTestHost.PumpPending();
+            var combo = WpfTestHost.Descendants<ComboBox>(window).Single();
+            return (combo.Items.Cast<LanguageOption>().Select(o => o.DisplayName).ToArray(),
+                (combo.SelectedItem as LanguageOption)?.Code,
+                System.Windows.Automation.AutomationProperties.GetLabeledBy(combo) != null);
+        });
+
+        Assert.AreSequenceEqual(["System default", "English", "Nederlands"], items);
+        Assert.AreEqual("nl", selected);
+        Assert.IsTrue(labelled);
+        Assert.IsEmpty(WpfTestHost.TakeBindingErrors());
     }
 }

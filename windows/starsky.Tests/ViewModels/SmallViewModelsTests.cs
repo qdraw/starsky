@@ -3,6 +3,8 @@ using Starsky.Desktop.ViewModels;
 namespace starsky.Tests.ViewModels;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class SmallViewModelsTests
 {
     [TestMethod]
@@ -42,7 +44,7 @@ public class SmallViewModelsTests
         vm.StatusText = "Waiting for backend…";
 
         Assert.AreEqual("Waiting for backend…", vm.StatusText);
-        Assert.AreSequenceEqual(new[] { nameof(SplashViewModel.StatusText) }, names);
+        Assert.AreSequenceEqual([nameof(SplashViewModel.StatusText)], names);
     }
 
     [TestMethod]

@@ -5,6 +5,8 @@ using Starsky.Desktop.ViewModels;
 namespace starsky.Tests.ViewModels;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public class ViewAndHelpMenuViewModelTests
 {
     private static (ViewMenuViewModel Vm, FakeBrowserSurface Browser, FakeExternalLauncher Launcher) CreateView()
@@ -115,7 +117,7 @@ public class ViewAndHelpMenuViewModelTests
 
         vm.OpenInBrowserCommand.Execute(null);
 
-        Assert.AreSequenceEqual(new[] { "http://localhost:5000/?f=/a" }, launcher.Opened);
+        Assert.AreSequenceEqual(["http://localhost:5000/?f=/a"], launcher.Opened);
     }
 
     [TestMethod]
@@ -138,7 +140,7 @@ public class ViewAndHelpMenuViewModelTests
         vm.DocumentationCommand.Execute(null);
         vm.ReleaseOverviewCommand.Execute(null);
 
-        Assert.AreSequenceEqual(new[] { HelpMenuViewModel.DocsUrl, HelpMenuViewModel.ReleasesUrl }, launcher.Opened);
+        Assert.AreSequenceEqual([HelpMenuViewModel.DocsUrl, HelpMenuViewModel.ReleasesUrl], launcher.Opened);
     }
 
     [TestMethod]

@@ -20,22 +20,32 @@ public sealed class SettingsViewModel : ViewModelBase
     private string _feedbackMessage = string.Empty;
     private FeedbackKind _feedbackKind;
     private bool _isCheckingForUpdates;
+    private readonly ILanguageService _languages;
+    private LanguageOption _selectedLanguage;
 
     public SettingsViewModel(
         ISettingsService settings,
         IRemoteUrlValidator validator,
         IWindowManager windowManager,
         IUpdateService updateService,
-        IDialogService dialogs)
+        IDialogService dialogs,
+        ILanguageService languages)
     {
         _settings = settings;
         _validator = validator;
         _windowManager = windowManager;
         _updateService = updateService;
         _dialogs = dialogs;
+        _languages = languages;
 
         _mode = settings.Current.Mode;
         _remoteUrl = settings.Current.RemoteBaseUrl;
+
+        // An empty code means "follow Windows"; the supported languages come from the service.
+        LanguageOptions = [new LanguageOption(string.Empty, Strings.Get("Settings.LanguageSystem")), .. languages.Supported];
+        _selectedLanguage = LanguageOptions.FirstOrDefault(o =>
+                                string.Equals(o.Code, settings.Current.Language, StringComparison.OrdinalIgnoreCase))
+                            ?? LanguageOptions[0];
 
         SaveUrlCommand = new AsyncRelayCommand(SaveUrlAsync, () => IsRemoteMode);
         CheckNowCommand = new AsyncRelayCommand(CheckNowAsync);
@@ -117,7 +127,30 @@ public sealed class SettingsViewModel : ViewModelBase
         }
     }
 
-    public bool CanCheckForUpdates => _updateService.IsVelopackAvailable;
+    public IReadOnlyList<LanguageOption> LanguageOptions { get; }
+
+    public LanguageOption SelectedLanguage
+    {
+        get => _selectedLanguage;
+        set
+        {
+            if (value == null || value == _selectedLanguage)
+            {
+                return;
+            }
+
+            _selectedLanguage = value;
+            _settings.Current.Language = value.Code;
+            _settings.Save();
+            _languages.Apply(value.Code);
+            OnPropertyChanged();
+
+            // Windows already on screen keep the language they were built with.
+            _dialogs.ShowMessage(Strings.Get("Settings.UpToDateTitle"), Strings.Get("Settings.LanguageRestart"));
+        }
+    }
+
+    public bool CanCheckForUpdates =>_updateService.IsVelopackAvailable;
 
     public string CheckNowText => _isCheckingForUpdates ? Strings.Get("Settings.Checking") : Strings.Get("Settings.CheckNow");
 

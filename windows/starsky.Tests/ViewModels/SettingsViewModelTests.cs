@@ -17,7 +17,8 @@ public class SettingsViewModelTests
         FakeRemoteUrlValidator Validator,
         FakeWindowManager Windows,
         FakeUpdateService Updates,
-        FakeDialogService Dialogs);
+        FakeDialogService Dialogs,
+        FakeLanguageService Languages);
 
     private static Sut Create(Action<DesktopSettings>? configure = null)
     {
@@ -26,8 +27,9 @@ public class SettingsViewModelTests
         var windows = new FakeWindowManager();
         var updates = new FakeUpdateService();
         var dialogs = new FakeDialogService();
-        var vm = new SettingsViewModel(settings, validator, windows, updates, dialogs);
-        return new Sut(vm, settings, validator, windows, updates, dialogs);
+        var languages = new FakeLanguageService();
+        var vm = new SettingsViewModel(settings, validator, windows, updates, dialogs, languages);
+        return new Sut(vm, settings, validator, windows, updates, dialogs, languages);
     }
 
     [TestMethod]
@@ -127,7 +129,7 @@ public class SettingsViewModelTests
 
         await sut.ViewModel.SaveUrlCommand.ExecuteAsync();
 
-        Assert.AreSequenceEqual(new[] { "https://photos.example.com/" }, sut.Validator.Validated);
+        Assert.AreSequenceEqual(["https://photos.example.com/"], sut.Validator.Validated);
         Assert.AreEqual("https://photos.example.com", sut.Settings.Current.RemoteBaseUrl);
         Assert.AreEqual(FeedbackKind.Success, sut.ViewModel.FeedbackKind);
         Assert.AreEqual("Setting is saved", sut.ViewModel.FeedbackMessage);
@@ -145,7 +147,7 @@ public class SettingsViewModelTests
 
         Assert.AreEqual(string.Empty, sut.Settings.Current.RemoteBaseUrl);
         Assert.AreEqual(FeedbackKind.Error, sut.ViewModel.FeedbackKind);
-        StringAssert.Contains(sut.ViewModel.FeedbackMessage, "Invalid URL format");
+        Assert.Contains("Invalid URL format", sut.ViewModel.FeedbackMessage);
         Assert.AreEqual(0, sut.Windows.ReopenAllCount);
     }
 
@@ -240,5 +242,93 @@ public class SettingsViewModelTests
             () => sut.ViewModel.CheckNowCommand.ExecuteAsync());
 
         Assert.AreEqual("Check now", sut.ViewModel.CheckNowText);
+    }
+
+    // ── Language ──────────────────────────────────────────────────────────────
+
+    [TestMethod]
+    public void LanguageOptions_StartWithSystemDefaultThenSupportedLanguages()
+    {
+        var sut = Create();
+
+        Assert.AreSequenceEqual(["", "en", "nl"], sut.ViewModel.LanguageOptions.Select(o => o.Code).ToArray());
+        Assert.AreEqual("System default", sut.ViewModel.LanguageOptions[0].DisplayName);
+    }
+
+    [TestMethod]
+    public void SelectedLanguage_DefaultsToSystem_WhenNothingSaved()
+    {
+        Assert.AreEqual(string.Empty, Create().ViewModel.SelectedLanguage.Code);
+    }
+
+    [TestMethod]
+    public void SelectedLanguage_ReflectsSavedLanguage()
+    {
+        Assert.AreEqual("nl", Create(s => s.Language = "nl").ViewModel.SelectedLanguage.Code);
+    }
+
+    [TestMethod]
+    public void SelectedLanguage_UnknownSavedCode_FallsBackToSystem()
+    {
+        Assert.AreEqual(string.Empty, Create(s => s.Language = "xx").ViewModel.SelectedLanguage.Code);
+    }
+
+    [TestMethod]
+    public void SelectingLanguage_SavesAppliesAndTellsUserToRestart()
+    {
+        var sut = Create();
+        var dutch = sut.ViewModel.LanguageOptions.Single(o => o.Code == "nl");
+
+        sut.ViewModel.SelectedLanguage = dutch;
+
+        Assert.AreEqual("nl", sut.Settings.Current.Language);
+        Assert.AreSequenceEqual(["nl"], sut.Languages.Applied);
+        Assert.AreSame(dutch, sut.ViewModel.SelectedLanguage);
+        Assert.AreEqual("Restart Starsky to apply the new language everywhere.", sut.Dialogs.Messages.Single().Message);
+    }
+
+    [TestMethod]
+    public void SelectingSystemDefault_ClearsSavedLanguage()
+    {
+        var sut = Create(s => s.Language = "nl");
+
+        sut.ViewModel.SelectedLanguage = sut.ViewModel.LanguageOptions[0];
+
+        Assert.AreEqual(string.Empty, sut.Settings.Current.Language);
+        Assert.AreSequenceEqual([""], sut.Languages.Applied);
+    }
+
+    [TestMethod]
+    public void SelectingSameLanguage_DoesNothing()
+    {
+        var sut = Create(s => s.Language = "nl");
+
+        sut.ViewModel.SelectedLanguage = sut.ViewModel.SelectedLanguage;
+
+        Assert.IsEmpty(sut.Languages.Applied);
+        Assert.IsEmpty(sut.Dialogs.Messages);
+    }
+
+    [TestMethod]
+    public void SelectingNothing_IsIgnored()
+    {
+        // WPF writes null while the item list is being replaced.
+        var sut = Create();
+
+        sut.ViewModel.SelectedLanguage = null!;
+
+        Assert.IsEmpty(sut.Languages.Applied);
+    }
+
+    [TestMethod]
+    public void LanguageChange_Notifies()
+    {
+        var sut = Create();
+        var names = new List<string?>();
+        sut.ViewModel.PropertyChanged += (_, e) => names.Add(e.PropertyName);
+
+        sut.ViewModel.SelectedLanguage = sut.ViewModel.LanguageOptions[1];
+
+        Assert.Contains(nameof(SettingsViewModel.SelectedLanguage), names);
     }
 }

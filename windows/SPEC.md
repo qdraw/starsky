@@ -43,15 +43,25 @@ The app follows **MVVM with constructor-based dependency injection**. There is n
 | `Services/` | Business logic behind interfaces (`ISettingsService`, `IWindowManager`, `IUpdateService`, …) |
 | `Presentation/` | WPF-specific implementations of service interfaces: `DialogService`, `SplashService`, `MainWindowFactory`, `WpfApplicationController` |
 | `Composition/` | `AddStarskyDesktop()` / `AddStarskyLogging()` — the composition root; the only place that maps interface → implementation |
+| `Resources/` | `Strings.resx` (English) and `Strings.nl.resx` (Dutch), the `Strings` accessor and the `{res:Loc Key}` XAML markup extension. Edit `build-strings.js`, then run it, to change texts |
 
 Rules that keep the layers apart:
 
 - Views bind to commands and properties; they contain no business logic and never read `SettingsService`.
 - View models and services never open a window or message box directly. They call `IDialogService`, and open URLs through `IExternalLauncher`.
 - A view model drives the browser through `IBrowserSurface` (implemented by the view over WebView2), so it can be unit-tested with a fake.
-- `WindowManager` creates windows through `IMainWindowFactory` and sees them as `IMainWindow`; `MainWindowFactory` builds the view model with `ActivatorUtilities` from the container plus a per-window `MainWindowInit`.
+- `WindowManager` creates windows through `IMainWindowFactory` and sees them as `IMainWindow`. It passes itself to `Create(init, this)`, which avoids a construction cycle without any class taking `IServiceProvider`. `MainWindowViewModelFactory` composes a window's view models from explicitly injected services.
+- Nothing outside `Composition/` resolves services from the container: `DialogService` receives `Func<SettingsWindow>` / `Func<UpdateWindow>` factories.
 - Services are singletons; view models and windows are transient.
 - Startup and shutdown ordering lives in `ApplicationLifecycle`, not in `App`.
+- `App.OnExit` blocks until `StopAsync` finishes, because the process ends when `OnExit` returns. `StopAsync` runs the backend stop on the thread pool so it cannot deadlock on the blocked UI thread.
+
+### 2.2 Localization and accessibility
+
+- All user-visible text comes from `Strings.resx`; the OS display language selects English or Dutch (other languages fall back to English). `LocalizationTests` fail when a key is missing in either language, when placeholders differ, when code or XAML uses an unknown key, or when a key is unused.
+- The language can be chosen in **Settings → Connection Settings… → Language** (System default, English, Nederlands). It is saved as `Language` in `settings.json` (empty = follow Windows), applied at startup by `LanguageService.ApplyFromSettings()`, and applied immediately for new windows and messages; windows already open keep their language, so the app tells the user to restart.
+- Tests pin the UI culture to `en-US` (`AssemblyInit`).
+- Controls without visible text carry `AutomationProperties` (the browser has a name, the server URL box is labelled by its caption, status and error text are live regions). `WindowSmokeTests` check this.
 
 ---
 
@@ -215,6 +225,7 @@ Fixed 380×480, not resizable, centered on owner. Contains:
 | **Server URL** text box | Editable only in Remote mode |
 | **Save URL** button | Calls `RemoteUrlValidator.ValidateAsync(url)` → if valid, saves URL and calls `ReopenAll()`; shows green "Setting is saved" or red error message |
 | **Check for updates** checkbox | Toggles `UpdateCheckEnabled` in settings; saved immediately |
+| **Language** drop-down | System default / English / Nederlands; saved immediately as `Language`, shows a restart notice |
 
 MountWatcher enable/disable is accessed from **Settings → Mount Watcher** in the main menu bar (not from SettingsWindow).
 
@@ -512,7 +523,7 @@ dotnet publish windows/Starsky.Desktop.csproj -c Release -r win-x64 --self-conta
 
 **Project:** `windows/starsky.Tests/starsky.Tests.csproj`  
 **Framework:** MSTest 4.4.0, `net10.0-windows`, `UseWPF=true`  
-**Total:** 336 test cases (`[DataRow]` rows counted individually), all passing
+**Total:** 368 test cases (`[DataRow]` rows counted individually), all passing
 
 ### Test Infrastructure
 
@@ -541,14 +552,17 @@ dotnet publish windows/Starsky.Desktop.csproj -c Release -r win-x64 --self-conta
 | `UpdateServiceTests` | 4 | `UpdateCheckEnabled = false`; recent warning suppresses; `RecordWarningShown` persists timestamp; `ApplyUpdateAsync` throws without pending update |
 | `MountWatcherServiceTests` | 33 | `DesktopSettings.MountWatcherEnabled` default and JSON round-trip; `MountWatcherService` enable/disable/status/stop branches via `FakeProcessRunner`; `MountWatcherLifecycle` startup (skip, call, keep, clear, persist) and shutdown; `UpdateService.ApplyUpdateAsync` calls `StopSync` before applying |
 | `WindowManagerTests` | 31 | Window open/restore/close via `FakeMainWindowFactory`; persist-on-closing rule (last window kept, others excluded); shutdown when last window closes; `IsOnScreen` / `ResolveGeometry` |
-| `ApplicationLifecycleTests` | 6 | Local and remote startup ordering; failure results; shutdown order |
+| `ApplicationLifecycleTests` | 7 | Local and remote startup ordering; failure results; shutdown order |
 | `FileEditServiceTests` / `UpdateCheckSchedulerTests` / `MountWatcherLifecyclePreferenceTests` | 12 | Remote edit flow; startup update check; remembering the Mount Watcher choice |
 | `CommandTests` | 11 | `RelayCommand`, `AsyncRelayCommand` (re-entrancy, state reset), `ObservableObject` |
 | `MainWindowViewModelTests` | 13 | Browser events: navigation rules, route tracking, new-window requests, close |
 | `FileMenuViewModelTests` / `EditAndSettingsMenuViewModelTests` / `ViewAndHelpMenuViewModelTests` | 28 | Per-menu commands: edit-file flow, edit actions, settings, zoom, full screen, help |
 | `SettingsViewModelTests` / `UpdateViewModelTests` / `MountWatcherMenuViewModelTests` / `SmallViewModelsTests` | 35 | Mode switching, URL validation, update flow, mount watcher toggle, small dialogs |
+| `LanguageServiceTests` | 8 | Supported languages; applying Dutch/English; empty, unsupported and mixed-case codes; applying the saved language |
+| `LocalizationTests` | 7 | Same keys and placeholders in English and Dutch; every key used exists and is used; language selection and fallback |
+| `BackendServiceReadinessTests` | 3 | `WaitUntilReadyAsync` against a loopback listener: health, version check, progress, incompatible version |
 | `CompositionRootTests` | 5 (12 data rows) | Container validates on build; every registration resolves; lifetimes |
-| `WindowSmokeTests` | 8 | Real windows build through the container; no binding errors; every menu item has a command |
+| `WindowSmokeTests` | 10 | Real windows build through the container; no binding errors; every menu item has a command; Dutch UI; accessible names |
 
 ### Running Tests
 
