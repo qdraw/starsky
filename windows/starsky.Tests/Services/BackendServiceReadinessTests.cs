@@ -28,7 +28,7 @@ public sealed class BackendServiceReadinessTests
         public int Port { get; } = FreePort();
         public List<string> Requests { get; } = [];
 
-        public FakeBackendServer(HttpStatusCode versionStatus)
+        public FakeBackendServer(HttpStatusCode versionStatus, int unhealthyResponses = 0)
         {
             _listener.Prefixes.Add($"http://localhost:{Port}/");
             _listener.Start();
@@ -53,7 +53,7 @@ public sealed class BackendServiceReadinessTests
 
                     context.Response.StatusCode = context.Request.Url!.AbsolutePath.EndsWith("/version")
                         ? (int)versionStatus
-                        : (int)HttpStatusCode.OK;
+                        : unhealthyResponses-- > 0 ? (int)HttpStatusCode.ServiceUnavailable : (int)HttpStatusCode.OK;
                     context.Response.Close();
                 }
             });
@@ -87,6 +87,30 @@ public sealed class BackendServiceReadinessTests
             ["GET /api/health", "POST /api/health/version"],
             server.Requests.ToArray());
         Assert.AreSequenceEqual(["Waiting for backend…", "Checking version…"], progress.Messages.ToArray());
+    }
+
+    [TestMethod]
+    public async Task WaitUntilReady_BackendStartsSlowly_ReportsWaitingWhilePolling()
+    {
+        using var server = new FakeBackendServer(HttpStatusCode.OK, unhealthyResponses: 1);
+        var progress = new SyncProgress();
+
+        await new BackendService(NullLogger<BackendService>.Instance).WaitUntilReadyAsync(server.Port, progress);
+
+        // initial message, one retry message after the 503, then the version check
+        Assert.AreSequenceEqual(
+            ["Waiting for backend…", "Waiting for backend…", "Checking version…"],
+            progress.Messages.ToArray());
+    }
+
+    [TestMethod]
+    public async Task WaitUntilReady_BackendStartsSlowly_WithoutProgressSink_StillWaits()
+    {
+        using var server = new FakeBackendServer(HttpStatusCode.OK, unhealthyResponses: 1);
+
+        await new BackendService(NullLogger<BackendService>.Instance).WaitUntilReadyAsync(server.Port);
+
+        Assert.HasCount(3, server.Requests);
     }
 
     [TestMethod]

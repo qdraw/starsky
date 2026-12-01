@@ -233,6 +233,32 @@ public class SettingsViewModelTests
     }
 
     [TestMethod]
+    public async Task CheckNow_WhileChecking_ShowsCheckingText()
+    {
+        var sut = Create();
+        sut.Updates.CheckGate = new TaskCompletionSource<bool>();
+
+        var running = sut.ViewModel.CheckNowCommand.ExecuteAsync();
+
+        Assert.AreEqual("Checking…", sut.ViewModel.CheckNowText);
+
+        sut.Updates.CheckGate.SetResult(false);
+        await running;
+        Assert.AreEqual("Check now", sut.ViewModel.CheckNowText);
+    }
+
+    [TestMethod]
+    public async Task SaveUrl_ValidationFailsWithoutMessage_StillShowsError()
+    {
+        var sut = Create(s => s.Mode = RuntimeMode.Remote);
+        sut.Validator.Result = new UrlValidationResult(false, null);
+
+        await sut.ViewModel.SaveUrlCommand.ExecuteAsync();
+
+        Assert.AreEqual(FeedbackKind.Error, sut.ViewModel.FeedbackKind);
+    }
+
+    [TestMethod]
     public async Task CheckNow_WhenCheckFails_RestoresButtonText()
     {
         var sut = Create();

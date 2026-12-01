@@ -146,6 +146,28 @@ public class MainWindowViewModelTests
     }
 
     [TestMethod]
+    public void OnBrowserReady_WithoutSurface_DoesNothing()
+    {
+        var sut = Create();
+        sut.Session.Surface = null;
+
+        sut.ViewModel.OnBrowserReady();
+
+        Assert.IsEmpty(sut.Browser.Navigated);
+    }
+
+    [TestMethod]
+    public void OnNewWindowRequested_NotAnAbsoluteUri_OpensSystemLauncher()
+    {
+        var sut = Create();
+
+        sut.ViewModel.OnNewWindowRequested("not a uri");
+
+        Assert.IsEmpty(sut.Windows.Opened);
+        Assert.AreSequenceEqual(["not a uri"], sut.Launcher.Opened);
+    }
+
+    [TestMethod]
     public void OnNewWindowRequested_External_OpensSystemBrowser()
     {
         var sut = Create();

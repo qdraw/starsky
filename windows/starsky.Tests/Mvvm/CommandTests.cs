@@ -190,6 +190,22 @@ public class CommandTests
     }
 
     [TestMethod]
+    public async Task AsyncRelayCommand_Execute_Succeeds_RunsDelegateWithoutReportingError()
+    {
+        var ran = new TaskCompletionSource();
+        var command = new AsyncRelayCommand(() =>
+        {
+            ran.SetResult();
+            return Task.CompletedTask;
+        });
+
+        command.Execute(null);
+
+        await ran.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken);
+        Assert.IsTrue(command.CanExecute(null));
+    }
+
+    [TestMethod]
     public void ObservableObject_SetProperty_RaisesOnlyOnChange()
     {
         var sample = new Sample();

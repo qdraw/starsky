@@ -325,6 +325,27 @@ public class WindowManagerTests
     }
 
     [TestMethod]
+    public void ResolveGeometry_OffScreenGeometry_FallsBackToDefaultWithoutLogger()
+    {
+        var offScreen = new SavedWindowState { Left = -50000, Top = -50000, Route = "?f=/x" };
+
+        var result = WindowManager.ResolveGeometry(offScreen, 0);
+
+        Assert.AreEqual(100, result.Left);
+        Assert.AreEqual("?f=/x", result.Route, "the route survives, only the position resets");
+    }
+
+    [TestMethod]
+    public void ResolveGeometry_OffScreenGeometry_WithLogger_FallsBackToDefault()
+    {
+        var offScreen = new SavedWindowState { Left = -50000, Top = -50000 };
+
+        var result = WindowManager.ResolveGeometry(offScreen, 0, NullLogger.Instance);
+
+        Assert.AreEqual(100, result.Left);
+    }
+
+    [TestMethod]
     public void ResolveGeometry_NullGeometry_WithOffset_AppliesOffset()
     {
         var result = WindowManager.ResolveGeometry(null, 48);
