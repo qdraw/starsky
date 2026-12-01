@@ -54,7 +54,9 @@ final class SettingsWindowControllerTests: XCTestCase {
     }
 
     func testSelectingLanguageSavesItAndReopensWindows() throws {
-        let popUp = try languagePopUp(in: makeController())
+        // NSControl.target is weak, so the controller must stay alive for the action to fire.
+        let controller = makeController()
+        let popUp = try languagePopUp(in: controller)
         popUp.selectItem(at: 2)
         XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(popUp.action), to: popUp.target, from: popUp))
 
