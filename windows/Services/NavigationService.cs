@@ -1,6 +1,6 @@
 namespace Starsky.Desktop.Services;
 
-public class NavigationService(SettingsService settings)
+public class NavigationService(ISettingsService settings) : INavigationService
 {
 	public static bool IsAllowedOrigin(Uri uri, string baseUrl)
     {

@@ -1,16 +1,16 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
+using Starsky.Desktop.ViewModels;
 
 namespace Starsky.Desktop.Windows;
 
 [ExcludeFromCodeCoverage]
 public partial class ErrorWindow : Window
 {
-    public ErrorWindow(string message)
+    public ErrorWindow(ErrorViewModel viewModel)
     {
         InitializeComponent();
-        ErrorText.Text = message;
+        DataContext = viewModel;
+        viewModel.CloseRequested += (_, _) => Close();
     }
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 }

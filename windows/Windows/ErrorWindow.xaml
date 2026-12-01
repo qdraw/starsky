@@ -12,8 +12,8 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="ErrorText"
-                   Grid.Row="0"
+        <TextBlock Grid.Row="0"
+                   Text="{Binding Message}"
                    TextWrapping="Wrap"
                    FontSize="13"
                    VerticalAlignment="Top"/>
@@ -22,6 +22,6 @@
                 Content="Close"
                 Width="80"
                 HorizontalAlignment="Right"
-                Click="CloseButton_Click"/>
+                Command="{Binding CloseCommand}"/>
     </Grid>
 </Window>

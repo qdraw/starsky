@@ -1,24 +1,16 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
-using System.Windows.Input;
+using Starsky.Desktop.ViewModels;
 
 namespace Starsky.Desktop.Windows;
 
 [ExcludeFromCodeCoverage]
 public partial class SplashWindow : Window
 {
-    public SplashWindow()
+    public SplashWindow(SplashViewModel viewModel)
     {
         InitializeComponent();
-    }
-
-    public void UpdateStatus(string message)
-    {
-        Dispatcher.Invoke(() => StatusText.Text = message);
-    }
-
-    private void OnClick(object sender, MouseButtonEventArgs e)
-    {
-        Hide();
+        DataContext = viewModel;
+        viewModel.DismissRequested += (_, _) => Hide();
     }
 }

@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using starsky.Tests.FakeCreateAn;
+using starsky.Tests.Helpers;
 using Starsky.Desktop.Models;
 using Starsky.Desktop.Services;
 
@@ -9,110 +11,229 @@ namespace starsky.Tests.Services;
 [OSCondition(OperatingSystems.Windows)]
 public class WindowManagerTests
 {
-    private static WindowManager CreateManager()
+    private sealed record Sut(
+        WindowManager Manager,
+        SettingsService Settings,
+        FakeMainWindowFactory Factory,
+        FakeApplicationController App);
+
+    private static Sut CreateManager(Action<DesktopSettings>? configure = null)
     {
-        var settings = new SettingsService(NullLogger<SettingsService>.Instance);
-        var routes = new RoutePersistenceService(settings);
-        var navigation = new NavigationService(settings);
-        var webViewEnv = new WebViewEnvironmentService();
-        var fileDownload = new FileDownloadService(NullLogger<FileDownloadService>.Instance);
-        var watcher = new FileWatcherService(NullLogger<FileWatcherService>.Instance);
-        var updateService = new UpdateService(settings, NullLogger<UpdateService>.Instance);
-        return new WindowManager(settings, routes, navigation, webViewEnv, fileDownload, watcher,
-            updateService, NullLogger<WindowManager>.Instance);
+        var settings = TestSettings.Create(configure);
+        var factory = new FakeMainWindowFactory();
+        var app = new FakeApplicationController();
+        var manager = new WindowManager(
+            new RoutePersistenceService(settings),
+            new NavigationService(settings),
+            factory,
+            app,
+            NullLogger<WindowManager>.Instance);
+        return new Sut(manager, settings, factory, app);
     }
 
     [TestMethod]
     public void SetLocalPort_DoesNotThrow()
     {
-        var wm = CreateManager();
-        Exception? ex = null;
-        try { wm.SetLocalPort(9999); } catch (Exception e) { ex = e; }
-        Assert.IsNull(ex);
+        var sut = CreateManager();
+        sut.Manager.SetLocalPort(9999);
     }
 
     [TestMethod]
     public void IsTerminating_DefaultValue_IsFalse()
     {
-        var wm = CreateManager();
-        Assert.IsFalse(wm.IsTerminating);
+        Assert.IsFalse(CreateManager().Manager.IsTerminating);
     }
 
     [TestMethod]
     public void CloseAll_WithNoWindows_DoesNotThrow()
     {
-        var wm = CreateManager();
-        Exception? ex = null;
-        try { wm.CloseAll(); } catch (Exception e) { ex = e; }
-        Assert.IsNull(ex);
+        CreateManager().Manager.CloseAll();
     }
 
     [TestMethod]
     public void CloseAll_SetsIsTerminating()
     {
-        var wm = CreateManager();
-        wm.CloseAll();
-        Assert.IsTrue(wm.IsTerminating);
+        var sut = CreateManager();
+        sut.Manager.CloseAll();
+        Assert.IsTrue(sut.Manager.IsTerminating);
     }
 
     [TestMethod]
-    public void ReopenAll_ResetsIsTerminating()
+    public void ReopenAll_ResetsIsTerminating_AndOpensOneFreshWindow()
     {
-        var wm = CreateManager();
-        wm.CloseAll();
-        Assert.IsTrue(wm.IsTerminating);
-        // ReopenAll calls CloseAll internally; flag must be cleared so the
-        // reopened window can eventually shut down the app normally.
-        // OpenMainWindow requires an STA thread (WPF), so swallow the resulting
-        // InvalidOperationException — IsTerminating is reset before that call.
-        try { wm.ReopenAll(); } catch (InvalidOperationException) { }
-        Assert.IsFalse(wm.IsTerminating);
+        var sut = CreateManager();
+        sut.Manager.CloseAll();
+
+        sut.Manager.ReopenAll();
+
+        Assert.IsFalse(sut.Manager.IsTerminating);
+        Assert.HasCount(1, sut.Factory.Created);
+        Assert.IsTrue(sut.Factory.Created[0].IsShown);
     }
 
     [TestMethod]
     public void ReloadAll_WithNoWindows_DoesNotThrow()
     {
-        var wm = CreateManager();
-        Exception? ex = null;
-        try { wm.ReloadAll(); } catch (Exception e) { ex = e; }
-        Assert.IsNull(ex);
+        CreateManager().Manager.ReloadAll();
     }
 
     [TestMethod]
-    public void MainWindowOptions_Properties_AreAccessible()
+    public void ReloadAll_ReloadsEveryWindow()
     {
-        var settings = new SettingsService(NullLogger<SettingsService>.Instance);
-        var routes = new RoutePersistenceService(settings);
-        var nav = new NavigationService(settings);
-        var webViewEnv = new WebViewEnvironmentService();
-        var fileDownload = new FileDownloadService(NullLogger<FileDownloadService>.Instance);
-        var watcher = new FileWatcherService(NullLogger<FileWatcherService>.Instance);
-        var updateService = new UpdateService(settings, NullLogger<UpdateService>.Instance);
-        var wm = new WindowManager(settings, routes, nav, webViewEnv, fileDownload, watcher,
-            updateService, NullLogger<WindowManager>.Instance);
-        var geometry = new SavedWindowState { Left = 10, Top = 20, Width = 800, Height = 600 };
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow(null, null);
+        sut.Manager.OpenMainWindow(null, null);
 
-        var opts = new MainWindowOptions
+        sut.Manager.ReloadAll();
+
+        Assert.IsTrue(sut.Factory.Created.All(w => w.ReloadCount == 1));
+    }
+
+    // ── OpenMainWindow ────────────────────────────────────────────────────────
+
+    [TestMethod]
+    public void OpenMainWindow_LocalMode_UsesLocalPortAsBaseUrl()
+    {
+        var sut = CreateManager();
+        sut.Manager.SetLocalPort(5123);
+
+        sut.Manager.OpenMainWindow("?f=/a", null);
+
+        var window = sut.Factory.Created.Single();
+        Assert.AreEqual("http://localhost:5123", window.Init.BaseUrl);
+        Assert.AreEqual("?f=/a", window.Init.InitialRoute);
+        Assert.IsTrue(window.IsShown);
+    }
+
+    [TestMethod]
+    public void OpenMainWindow_RemoteMode_UsesRemoteUrl()
+    {
+        var sut = CreateManager(s =>
         {
-            Settings = settings,
-            WebViewEnv = webViewEnv,
-            FileDownload = fileDownload,
-            Watcher = watcher,
-            WindowManager = wm,
-            UpdateService = updateService,
-            Logger = NullLogger.Instance,
-            BaseUrl = "http://localhost:5000",
-            InitialRoute = "?f=/photos",
-            Geometry = geometry,
-        };
+            s.Mode = RuntimeMode.Remote;
+            s.RemoteBaseUrl = "https://photos.example.com/";
+        });
 
-        Assert.AreSame(settings, opts.Settings);
-        Assert.AreSame(webViewEnv, opts.WebViewEnv);
-        Assert.AreSame(fileDownload, opts.FileDownload);
-        Assert.AreSame(wm, opts.WindowManager);
-        Assert.AreEqual("http://localhost:5000", opts.BaseUrl);
-        Assert.AreEqual("?f=/photos", opts.InitialRoute);
-        Assert.AreSame(geometry, opts.Geometry);
+        sut.Manager.OpenMainWindow(null, null);
+
+        Assert.AreEqual("https://photos.example.com", sut.Factory.Created.Single().Init.BaseUrl);
+        Assert.AreEqual("?f=/", sut.Factory.Created.Single().Init.InitialRoute);
+    }
+
+    [TestMethod]
+    public void OpenMainWindow_SecondWindow_IsOffsetFromFirst()
+    {
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow(null, null);
+        sut.Manager.OpenMainWindow(null, null);
+
+        Assert.AreEqual(100, sut.Factory.Created[0].Init.Geometry.Left);
+        Assert.AreEqual(124, sut.Factory.Created[1].Init.Geometry.Left);
+    }
+
+    // ── RestoreWindows ────────────────────────────────────────────────────────
+
+    [TestMethod]
+    public void RestoreWindows_NothingSaved_OpensDefaultWindow()
+    {
+        var sut = CreateManager();
+
+        sut.Manager.RestoreWindows();
+
+        Assert.AreEqual("?f=/", sut.Factory.Created.Single().Init.InitialRoute);
+    }
+
+    [TestMethod]
+    public void RestoreWindows_OpensOneWindowPerSavedState()
+    {
+        var sut = CreateManager(s =>
+        {
+            s.Windows.Add(OnScreen());
+            s.Windows[0].Route = "?f=/one";
+            s.Windows.Add(OnScreen(left: 300));
+            s.Windows[1].Route = "?f=/two";
+        });
+
+        sut.Manager.RestoreWindows();
+
+        Assert.AreSequenceEqual(
+            new[] { "?f=/one", "?f=/two" },
+            sut.Factory.Created.Select(w => w.Init.InitialRoute).ToArray());
+    }
+
+    // ── Closing / Closed ──────────────────────────────────────────────────────
+
+    [TestMethod]
+    public void Closing_LastWindow_KeepsItsStateForNextLaunch()
+    {
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow("?f=/only", null);
+
+        sut.Factory.Created[0].Close();
+
+        Assert.AreEqual("?f=/only", sut.Settings.Current.Windows.Single().Route);
+    }
+
+    [TestMethod]
+    public void Closing_NotLastWindow_ExcludesClosedWindowFromRestore()
+    {
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow("?f=/first", null);
+        sut.Manager.OpenMainWindow("?f=/second", null);
+
+        sut.Factory.Created[0].Close();
+
+        Assert.AreEqual("?f=/second", sut.Settings.Current.Windows.Single().Route);
+        Assert.AreEqual(0, sut.App.ShutdownCount);
+    }
+
+    [TestMethod]
+    public void Closed_LastWindow_ShutsDownApplication()
+    {
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow(null, null);
+
+        sut.Factory.Created[0].Close();
+
+        Assert.AreEqual(1, sut.App.ShutdownCount);
+    }
+
+    [TestMethod]
+    public void CloseAll_SavesAllWindowStates_AndDoesNotShutDownApplication()
+    {
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow("?f=/one", null);
+        sut.Manager.OpenMainWindow("?f=/two", null);
+
+        sut.Manager.CloseAll();
+
+        Assert.HasCount(2, sut.Settings.Current.Windows);
+        Assert.AreEqual(0, sut.App.ShutdownCount);
+    }
+
+    [TestMethod]
+    public void CloseAll_WindowThatFailsToClose_DoesNotStopOthers()
+    {
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow(null, null);
+        sut.Manager.OpenMainWindow(null, null);
+        sut.Factory.Created[0].CloseThrows = true;
+
+        sut.Manager.CloseAll();
+
+        Assert.IsTrue(sut.Manager.IsTerminating);
+    }
+
+    [TestMethod]
+    public void PersistCurrentState_SavesAllOpenWindows()
+    {
+        var sut = CreateManager();
+        sut.Manager.OpenMainWindow("?f=/one", null);
+        sut.Manager.OpenMainWindow("?f=/two", null);
+
+        sut.Manager.PersistCurrentState();
+
+        Assert.HasCount(2, sut.Settings.Current.Windows);
     }
 
     private static SavedWindowState OnScreen(double left = 200, double top = 200,

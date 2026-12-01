@@ -6,7 +6,7 @@ using Velopack.Sources;
 
 namespace Starsky.Desktop.Services;
 
-public class UpdateService
+public class UpdateService : IUpdateService
 {
     private const int SuppressMinutes = 5760; // 4 days
     [SuppressMessage("Style", "S1075:URIs should not be hardcoded", Justification = "used")]
@@ -14,14 +14,14 @@ public class UpdateService
     [SuppressMessage("Style", "S1075:URIs should not be hardcoded", Justification = "used")]
     private const string AppcastBaseUrl = "https://qdraw.nl/special/starsky/appcast-macos/";
 
-    private readonly SettingsService _settings;
+    private readonly ISettingsService _settings;
     private readonly ILogger<UpdateService> _logger;
     private readonly Func<string, Task<string>> _httpGet;
     private readonly IMountWatcherService? _mountWatcherService;
     private UpdateManager? _updateManager;
     private UpdateInfo? _pendingUpdate;
 
-    public UpdateService(SettingsService settings, ILogger<UpdateService> logger,
+    public UpdateService(ISettingsService settings, ILogger<UpdateService> logger,
         Func<string, Task<string>>? httpGet = null,
         IMountWatcherService? mountWatcherService = null)
     {

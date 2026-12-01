@@ -1,0 +1,164 @@
+using Starsky.Desktop.Mvvm;
+
+namespace starsky.Tests.Mvvm;
+
+[TestClass]
+public class CommandTests
+{
+    private sealed class Sample : ObservableObject
+    {
+        private int _value;
+
+        public int Value
+        {
+            get => _value;
+            set => SetProperty(ref _value, value);
+        }
+    }
+
+    [TestMethod]
+    public void RelayCommand_Execute_InvokesDelegate()
+    {
+        var calls = 0;
+        var command = new RelayCommand(() => calls++);
+
+        command.Execute(null);
+
+        Assert.AreEqual(1, calls);
+    }
+
+    [TestMethod]
+    public void RelayCommand_PassesParameter()
+    {
+        object? received = null;
+        var command = new RelayCommand(p => received = p);
+
+        command.Execute("undo");
+
+        Assert.AreEqual("undo", received);
+    }
+
+    [TestMethod]
+    public void RelayCommand_CanExecute_FollowsPredicate()
+    {
+        var allowed = false;
+        var command = new RelayCommand(() => { }, () => allowed);
+
+        Assert.IsFalse(command.CanExecute(null));
+        allowed = true;
+        Assert.IsTrue(command.CanExecute(null));
+    }
+
+    [TestMethod]
+    public void RelayCommand_WithoutPredicate_CanAlwaysExecute()
+    {
+        Assert.IsTrue(new RelayCommand(() => { }).CanExecute(null));
+    }
+
+    [TestMethod]
+    public void RelayCommand_RaiseCanExecuteChanged_NotifiesListeners()
+    {
+        var command = new RelayCommand(() => { });
+        var raised = 0;
+        command.CanExecuteChanged += (_, _) => raised++;
+
+        command.RaiseCanExecuteChanged();
+
+        Assert.AreEqual(1, raised);
+    }
+
+    [TestMethod]
+    public async Task AsyncRelayCommand_ExecuteAsync_RunsDelegate()
+    {
+        var calls = 0;
+        var command = new AsyncRelayCommand(() =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        });
+
+        await command.ExecuteAsync();
+
+        Assert.AreEqual(1, calls);
+    }
+
+    [TestMethod]
+    public async Task AsyncRelayCommand_WhileRunning_CannotExecute_AndNotifies()
+    {
+        var gate = new TaskCompletionSource();
+        var command = new AsyncRelayCommand(() => gate.Task);
+        var raised = 0;
+        command.CanExecuteChanged += (_, _) => raised++;
+
+        var running = command.ExecuteAsync();
+
+        Assert.IsTrue(command.IsRunning);
+        Assert.IsFalse(command.CanExecute(null));
+
+        gate.SetResult();
+        await running;
+
+        Assert.IsFalse(command.IsRunning);
+        Assert.IsTrue(command.CanExecute(null));
+        Assert.AreEqual(2, raised);
+    }
+
+    [TestMethod]
+    public async Task AsyncRelayCommand_WhileRunning_IgnoresSecondExecute()
+    {
+        var gate = new TaskCompletionSource();
+        var calls = 0;
+        var command = new AsyncRelayCommand(() =>
+        {
+            calls++;
+            return gate.Task;
+        });
+
+        var first = command.ExecuteAsync();
+        await command.ExecuteAsync();
+        gate.SetResult();
+        await first;
+
+        Assert.AreEqual(1, calls);
+    }
+
+    [TestMethod]
+    public async Task AsyncRelayCommand_WhenDelegateThrows_ResetsRunningState()
+    {
+        var command = new AsyncRelayCommand(() => throw new InvalidOperationException("boom"));
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => command.ExecuteAsync());
+
+        Assert.IsFalse(command.IsRunning);
+        Assert.IsTrue(command.CanExecute(null));
+    }
+
+    [TestMethod]
+    public async Task AsyncRelayCommand_CanExecutePredicate_BlocksExecution()
+    {
+        var calls = 0;
+        var command = new AsyncRelayCommand(() =>
+        {
+            calls++;
+            return Task.CompletedTask;
+        }, () => false);
+
+        await command.ExecuteAsync();
+
+        Assert.AreEqual(0, calls);
+    }
+
+    [TestMethod]
+    public void ObservableObject_SetProperty_RaisesOnlyOnChange()
+    {
+        var sample = new Sample();
+        var names = new List<string?>();
+        sample.PropertyChanged += (_, e) => names.Add(e.PropertyName);
+
+        sample.Value = 5;
+        sample.Value = 5;
+
+        Assert.AreSequenceEqual(new[] { nameof(Sample.Value) }, names);
+        Assert.AreEqual(5, sample.Value);
+    }
+}

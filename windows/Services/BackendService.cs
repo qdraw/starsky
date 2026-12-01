@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Starsky.Desktop.Services;
 
-public class BackendService(ILogger<BackendService> logger) : IDisposable
+public class BackendService(ILogger<BackendService> logger) : IBackendService, IDisposable
 {
 	private Process? _process;
     private int _port;
@@ -158,6 +158,21 @@ public class BackendService(ILogger<BackendService> logger) : IDisposable
         try { _process?.Kill(); } catch { /* best-effort */ }
         try { _process?.WaitForExit(5000); } catch { /* best-effort */ }
         _process?.Dispose();
+    }
+
+    public async Task WaitUntilReadyAsync(int port, IProgress<string>? progress = null)
+    {
+        var baseUrl = $"http://localhost:{port}";
+
+        progress?.Report("Waiting for backend…");
+        using (var healthHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(3) })
+        {
+            await WaitForHealthAsync(healthHttp, baseUrl, msg => progress?.Report(msg));
+        }
+
+        progress?.Report("Checking version…");
+        using var versionHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        await CheckVersionCompatibilityAsync(versionHttp, baseUrl, ApplicationInfo.Version);
     }
 
     internal static async Task<bool> WaitForHealthAsync(

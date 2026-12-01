@@ -5,7 +5,8 @@
         Width="440" Height="200"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
-        WindowStyle="SingleBorderWindow">
+        WindowStyle="SingleBorderWindow"
+        IsEnabled="{Binding IsIdle}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -18,22 +19,20 @@
                        FontWeight="SemiBold"
                        Margin="0,0,0,8"
                        TextWrapping="Wrap"/>
-            <TextBlock x:Name="DescriptionText"
-                       Text="Click 'Update Now' to download and install the latest version. The app will restart automatically."
+            <TextBlock Text="{Binding Description}"
                        FontSize="12"
                        TextWrapping="Wrap"
                        Foreground="#555"/>
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="UpdateButton"
-                    Content="Update Now"
+            <Button Content="{Binding ActionButtonText}"
                     Width="110"
                     Margin="0,0,8,0"
-                    Click="UpdateButton_Click"/>
+                    Command="{Binding ActionCommand}"/>
             <Button Content="Close"
                     Width="80"
-                    Click="CloseButton_Click"/>
+                    Command="{Binding CloseCommand}"/>
         </StackPanel>
     </Grid>
 </Window>

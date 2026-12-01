@@ -25,8 +25,8 @@
                    Foreground="#e0e0e0"
                    HorizontalAlignment="Center"/>
 
-        <TextBlock x:Name="VersionText"
-                   Grid.Row="2"
+        <TextBlock Grid.Row="2"
+                   Text="{Binding VersionText}"
                    FontSize="12"
                    Foreground="#aaa"
                    HorizontalAlignment="Center"/>
@@ -41,7 +41,7 @@
                 Content="OK"
                 Width="80"
                 HorizontalAlignment="Center"
-                Click="OK_Click"
+                Command="{Binding CloseCommand}"
                 Background="#2a2a4e"
                 Foreground="#e0e0e0"
                 BorderBrush="#444"

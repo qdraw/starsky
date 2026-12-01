@@ -9,8 +9,10 @@
         Topmost="True"
         Background="#1a1a2e"
         AllowsTransparency="False"
-        Cursor="Hand"
-        MouseLeftButtonDown="OnClick">
+        Cursor="Hand">
+    <Window.InputBindings>
+        <MouseBinding Gesture="LeftClick" Command="{Binding DismissCommand}"/>
+    </Window.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -26,9 +28,8 @@
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"/>
 
-        <TextBlock x:Name="StatusText"
-                   Grid.Row="1"
-                   Text="Starting…"
+        <TextBlock Grid.Row="1"
+                   Text="{Binding StatusText}"
                    FontSize="12"
                    Foreground="#888"
                    HorizontalAlignment="Center"/>

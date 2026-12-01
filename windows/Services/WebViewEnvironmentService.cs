@@ -4,7 +4,7 @@ using Microsoft.Web.WebView2.Core;
 namespace Starsky.Desktop.Services;
 
 [ExcludeFromCodeCoverage]
-public class WebViewEnvironmentService
+public class WebViewEnvironmentService : IWebViewEnvironmentService
 {
     private CoreWebView2Environment? _environment;
     private readonly SemaphoreSlim _lock = new(1, 1);
