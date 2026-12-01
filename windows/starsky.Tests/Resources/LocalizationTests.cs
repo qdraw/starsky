@@ -9,7 +9,7 @@ namespace starsky.Tests.Resources;
 [TestClass]
 [SupportedOSPlatform("windows")]
 [OSCondition(OperatingSystems.Windows)]
-public class LocalizationTests
+public partial class LocalizationTests
 {
     private static readonly CultureInfo Dutch = new("nl");
 
@@ -48,8 +48,8 @@ public class LocalizationTests
 
         foreach (var (key, value) in english)
         {
-            var expected = Regex.Matches(value, @"\{\d+\}").Select(m => m.Value).Order().ToArray();
-            var actual = Regex.Matches(dutch[key], @"\{\d+\}").Select(m => m.Value).Order().ToArray();
+            var expected = Placeholder().Matches(value).Select(m => m.Value).Order().ToArray();
+            var actual = Placeholder().Matches(dutch[key]).Select(m => m.Value).Order().ToArray();
             Assert.AreSequenceEqual(expected, actual, $"Placeholders differ for {key}");
         }
     }
@@ -67,8 +67,8 @@ public class LocalizationTests
                                  && !f.Contains("starsky.Tests")))
         {
             var text = File.ReadAllText(file);
-            used.AddRange(Regex.Matches(text, @"\{res:Loc ([A-Za-z0-9.]+)\}").Select(m => (file, m.Groups[1].Value)));
-            used.AddRange(Regex.Matches(text, @"Strings\.(?:Get|Format)\(""([A-Za-z0-9.]+)""")
+            used.AddRange(LocReference().Matches(text).Select(m => (file, m.Groups[1].Value)));
+            used.AddRange(StringsCall().Matches(text)
                 .Select(m => (file, m.Groups[1].Value)));
         }
 
@@ -134,4 +134,13 @@ public class LocalizationTests
     {
         Assert.AreEqual("No.Such.Key", Strings.Get("No.Such.Key"));
     }
+
+    [GeneratedRegex(@"\{\d+\}")]
+    private static partial Regex Placeholder();
+
+    [GeneratedRegex(@"\{res:Loc ([A-Za-z0-9.]+)\}")]
+    private static partial Regex LocReference();
+
+    [GeneratedRegex(@"Strings\.(?:Get|Format)\(""([A-Za-z0-9.]+)""")]
+    private static partial Regex StringsCall();
 }

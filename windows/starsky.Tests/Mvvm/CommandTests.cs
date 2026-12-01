@@ -79,7 +79,11 @@ public class CommandTests
     [TestMethod]
     public void RelayCommand_RaiseCanExecuteChanged_WithoutSubscribers_DoesNotThrow()
     {
-        new RelayCommand(() => { }).RaiseCanExecuteChanged();
+        var command = new RelayCommand(() => { });
+
+        command.RaiseCanExecuteChanged();
+
+        Assert.IsTrue(command.CanExecute(null));
     }
 
     [TestMethod]
@@ -214,6 +218,12 @@ public class CommandTests
     [TestMethod]
     public void ViewModelBase_RequestClose_WithoutSubscribers_DoesNotThrow()
     {
-        new Window().Close();
+        var window = new Window();
+        window.Close();
+
+        var raised = 0;
+        window.CloseRequested += (_, _) => raised++;
+
+        Assert.AreEqual(0, raised, "a close before anyone subscribed must not be replayed");
     }
 }

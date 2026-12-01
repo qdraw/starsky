@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Microsoft.Web.WebView2.Core;
 
 namespace Starsky.Desktop.Services;
@@ -21,7 +22,13 @@ public class WebViewEnvironmentService : IWebViewEnvironmentService
         {
             _environment ??= await CoreWebView2Environment.CreateAsync(
                 browserExecutableFolder: null,
-                userDataFolder: ApplicationPaths.WebView2UserData);
+                userDataFolder: ApplicationPaths.WebView2UserData,
+                options: new CoreWebView2EnvironmentOptions
+                {
+                    // Page language (Accept-Language, navigator.language) and browser UI follow the app.
+                    // WebView2 fixes this per process, so a changed language applies after a restart.
+                    Language = CultureInfo.CurrentUICulture.Name
+                });
         }
         finally
         {

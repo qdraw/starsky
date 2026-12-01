@@ -1,7 +1,7 @@
 // Generates Strings.resx (English) and Strings.nl.resx (Dutch) from one table, so both always
 // have the same keys. Edit the table, then: node Resources/build-strings.js
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const S = {
   "Menu.File.Title": ["_File", "_Bestand"],
@@ -102,7 +102,7 @@ const S = {
   "Startup.Failed": ["Startup failed:\n{0}", "Opstarten mislukt:\n{0}"]
 };
 
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const header = `<?xml version="1.0" encoding="utf-8"?>
 <root>
   <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">

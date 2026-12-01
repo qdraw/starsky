@@ -3,6 +3,8 @@ using System.Globalization;
 namespace starsky.Tests;
 
 [TestClass]
+[SupportedOSPlatform("windows")]
+[OSCondition(OperatingSystems.Windows)]
 public static class AssemblyInit
 {
     /// <summary>

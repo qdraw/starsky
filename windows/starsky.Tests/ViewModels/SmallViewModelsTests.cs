@@ -65,6 +65,10 @@ public class SmallViewModelsTests
     [TestMethod]
     public void SplashViewModel_Dismiss_WithoutSubscribers_DoesNotThrow()
     {
-        new SplashViewModel().DismissCommand.Execute(null);
+        var vm = new SplashViewModel();
+
+        vm.DismissCommand.Execute(null);
+
+        Assert.IsTrue(vm.DismissCommand.CanExecute(null));
     }
 }

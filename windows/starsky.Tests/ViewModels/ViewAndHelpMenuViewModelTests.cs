@@ -77,11 +77,14 @@ public class ViewAndHelpMenuViewModelTests
     [TestMethod]
     public void Zoom_BeforeBrowserIsReady_DoesNothing()
     {
-        var vm = new ViewMenuViewModel(new BrowserSession("http://localhost:5000"), new FakeExternalLauncher());
+        var launcher = new FakeExternalLauncher();
+        var vm = new ViewMenuViewModel(new BrowserSession("http://localhost:5000"), launcher);
 
         vm.ZoomInCommand.Execute(null);
         vm.DevToolsCommand.Execute(null);
         vm.OpenInBrowserCommand.Execute(null);
+
+        Assert.IsEmpty(launcher.Opened);
     }
 
     [TestMethod]

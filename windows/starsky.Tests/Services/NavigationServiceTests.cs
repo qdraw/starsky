@@ -30,6 +30,23 @@ public class NavigationServiceTests
     }
 
     [TestMethod]
+    [DataRow("http://example.com/account/login", "https://example.com")]
+    [DataRow("https://example.com/account/login", "http://example.com")]
+    public void IsAllowedOrigin_SchemeChangeOnDefaultPorts_ReturnsTrue(string url, string baseUrl)
+    {
+        Assert.IsTrue(NavigationService.IsAllowedOrigin(new Uri(url), baseUrl));
+    }
+
+    [TestMethod]
+    [DataRow("http://example.com:8080/", "https://example.com")]
+    [DataRow("http://example.com/", "https://example.com:8443")]
+    [DataRow("ftp://example.com/", "https://example.com")]
+    public void IsAllowedOrigin_SchemeChangeWithCustomPortOrOtherScheme_ReturnsFalse(string url, string baseUrl)
+    {
+        Assert.IsFalse(NavigationService.IsAllowedOrigin(new Uri(url), baseUrl));
+    }
+
+    [TestMethod]
     public void BuildStartUrl_WithRoute_AppendsRoute()
     {
         var url = NavigationService.BuildStartUrl("http://localhost:4000", "?f=/photos");

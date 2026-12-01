@@ -39,6 +39,9 @@ public class EditAndSettingsMenuViewModelTests
         var vm = new EditMenuViewModel(new BrowserSession("http://localhost:5000"));
 
         await vm.EditActionCommand.ExecuteAsync("undo");
+
+        Assert.IsFalse(vm.EditActionCommand.IsRunning);
+        Assert.IsTrue(vm.EditActionCommand.CanExecute("undo"));
     }
 
     [TestMethod]
@@ -85,7 +88,11 @@ public class EditAndSettingsMenuViewModelTests
     [TestMethod]
     public async Task BrowserSession_DispatchKey_WithoutSurface_DoesNothing()
     {
-        await new BrowserSession("http://localhost:5000").DispatchKeyAsync("e", ctrl: true);
+        var session = new BrowserSession("http://localhost:5000");
+
+        await session.DispatchKeyAsync("e", ctrl: true);
+
+        Assert.IsNull(session.Surface);
     }
 
     [TestMethod]
@@ -96,8 +103,8 @@ public class EditAndSettingsMenuViewModelTests
         await session.DispatchKeyAsync("k", ctrl: true, shift: true);
 
         var script = browser.Scripts.Single();
-        StringAssert.Contains(script, "key: 'k'");
-        StringAssert.Contains(script, "ctrlKey: true");
-        StringAssert.Contains(script, "shiftKey: true");
+        Assert.Contains("key: 'k'", script);
+        Assert.Contains("ctrlKey: true", script);
+        Assert.Contains("shiftKey: true", script);
     }
 }
