@@ -77,7 +77,7 @@ public static class ProcessTaskQueue
 					toDoItems.Add(queueJob);
 				}
 
-				var afterDistinct = toDoItems.DistinctBy(p => p.MetaData).ToList();
+				var afterDistinct = DistinctJobs(toDoItems);
 
 				foreach ( var queueJob in afterDistinct )
 				{
@@ -90,11 +90,31 @@ public static class ProcessTaskQueue
 				logger.LogInformation(
 					$"[{taskQueue.GetType().ToString().Split(".").LastOrDefault()}] next done & wait ");
 			}
-			catch ( TaskCanceledException )
+			catch ( OperationCanceledException )
 			{
-				// do nothing
+				// Also catches TaskCanceledException (a subclass). Channel.ReadAsync throws a
+				// plain OperationCanceledException when the token is already canceled, which
+				// would otherwise fault the hosted service during shutdown.
+				// The loop condition ends the loop when cancellation was requested.
 			}
 		}
+	}
+
+	/// <summary>
+	///     Remove duplicate jobs that were queued in the same batch, the first one is kept.
+	///     Jobs are duplicates when they have the same JobType and the same non-empty MetaData
+	///     (e.g. the disk watcher raises multiple events for one path, and the sync reads the
+	///     current state of the disk when the job runs).
+	///     Jobs without MetaData are never merged: they have nothing to compare on, and
+	///     grouping them on null would silently drop unrelated jobs
+	/// </summary>
+	/// <param name="jobs">jobs in the order they were queued</param>
+	/// <returns>jobs without duplicates, in the original order</returns>
+	internal static List<BackgroundTaskQueueJob> DistinctJobs(IEnumerable<BackgroundTaskQueueJob> jobs)
+	{
+		return jobs.DistinctBy(job => string.IsNullOrEmpty(job.MetaData)
+			? job.JobId.ToString()
+			: $"{job.JobType}|{job.MetaData}").ToList();
 	}
 
 	private static async Task ExecuteTask(
@@ -104,6 +124,7 @@ public static class ProcessTaskQueue
 		IServiceScopeFactory? scopeFactory = null)
 	{
 		var activity = CreateActivity(queueJob?.TraceParentId, queueJob?.MetaData);
+		var activityStarted = false;
 
 		try
 		{
@@ -119,6 +140,7 @@ public static class ProcessTaskQueue
 			}
 
 			activity.Start();
+			activityStarted = true;
 			var executed = await TryExecuteViaRegisteredHandlersAsync(scopeFactory, queueJob,
 				cancellationToken);
 
@@ -127,8 +149,6 @@ public static class ProcessTaskQueue
 				throw new InvalidOperationException(
 					$"No handler mapping for job type: {queueJob.JobType}");
 			}
-
-			StopActivity(activity);
 		}
 		catch ( OperationCanceledException )
 		{
@@ -137,6 +157,15 @@ public static class ProcessTaskQueue
 		catch ( Exception ex )
 		{
 			logger.LogError(ex, $"Error occurred executing task work item. {ex.Message}");
+		}
+		finally
+		{
+			// Also stop on failure or cancellation, otherwise the activity of a failed job
+			// never gets an end time. Only stop what was started (not when dequeue failed).
+			if ( activityStarted )
+			{
+				StopActivity(activity);
+			}
 		}
 	}
 
