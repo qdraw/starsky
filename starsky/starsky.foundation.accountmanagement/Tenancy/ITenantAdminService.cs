@@ -23,7 +23,8 @@ public enum TenantAdminResult
 	InvalidFolders,
 
 	/// <summary>
-	///     The folders could not be created; the tenant stays in Provisioning
+	///     The folders could not be created, or the creator could not become administrator;
+	///     the tenant is not created
 	/// </summary>
 	ProvisioningFailed,
 	InvalidState

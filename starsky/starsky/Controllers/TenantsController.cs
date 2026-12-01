@@ -43,10 +43,9 @@ public sealed class TenantsController(
 	/// </summary>
 	/// <response code="200">saved</response>
 	/// <response code="404">not a member of that tenant</response>
-	// No antiforgery token: the page that reports its tenant is still the one of before the login
-	// (its token was made for an anonymous user), and the only thing a forged call can do is
-	// change the landing tenant between tenants the user is a member of anyway
+	// The login issues a new antiforgery token, so the page can send it like any other write
 	[HttpPost("/api/tenants/last-used")]
+	[ValidateAntiForgeryToken]
 	public async Task<IActionResult> LastUsed([FromBody] SetLastTenantRequest request)
 	{
 		var userId = userManager.GetCurrentUserId(HttpContext);

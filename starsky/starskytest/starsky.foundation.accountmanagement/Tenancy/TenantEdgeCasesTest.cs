@@ -202,7 +202,7 @@ public sealed class TenantEdgeCasesTest
 	}
 
 	[TestMethod]
-	public async Task Create_CreatorDoesNotExist_TenantIsActiveWithoutAdministrator()
+	public async Task Create_CreatorDoesNotExist_NoTenantWithoutAdministrator()
 	{
 		await using var setup = await TenancyTestSetup.Create();
 		await Seed(setup);
@@ -210,8 +210,8 @@ public sealed class TenantEdgeCasesTest
 
 		var result = await AdminService(setup, context).CreateAsync("acme", "x", MissingId);
 
-		Assert.AreEqual(TenantAdminResult.Ok, result);
-		Assert.IsFalse(await context.UserRoles.AnyAsync(p => p.TenantId == "acme",
+		Assert.AreEqual(TenantAdminResult.ProvisioningFailed, result);
+		Assert.IsFalse(await context.Tenants.AnyAsync(t => t.Id == "acme",
 			TestContext.CancellationToken));
 	}
 

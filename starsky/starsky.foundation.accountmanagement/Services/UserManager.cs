@@ -539,7 +539,8 @@ public sealed class UserManager : IUserManager
 		var userRoles = await _dbContext.UserRoles
 			.Where(p => p.UserId == credential.UserId).ToListAsync();
 
-		if ( userRoles.Count == 0 || user == null )
+		// a user without membership (registered on a tenant url, or removed everywhere) is removable
+		if ( user == null )
 		{
 			return new ValidateResult
 			{

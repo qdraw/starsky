@@ -23,6 +23,7 @@ public sealed class DatabaseTenantRegistry(
 	IWebLogger? logger = null) : ITenantRegistry
 {
 	internal static readonly TimeSpan MaxAge = TimeSpan.FromSeconds(30);
+	internal static readonly TimeSpan RetryAfterFailure = TimeSpan.FromSeconds(5);
 
 	private readonly Lock _lock = new();
 	private Snapshot _snapshot = Snapshot.Empty;
@@ -86,7 +87,8 @@ public sealed class DatabaseTenantRegistry(
 			// the table does not exist yet (before the migration) or the database is down:
 			// keep what we know, only the default tenant when we know nothing, and retry later
 			logger?.LogError(exception, "[DatabaseTenantRegistry] load failed");
-			return previous with { LoadedAtUtc = DateTime.UtcNow };
+			// retry soon (not after the full MaxAge), but not on every request
+			return previous with { LoadedAtUtc = DateTime.UtcNow - ( MaxAge - RetryAfterFailure ) };
 		}
 	}
 

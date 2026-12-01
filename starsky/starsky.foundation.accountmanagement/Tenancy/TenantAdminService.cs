@@ -77,11 +77,22 @@ public sealed class TenantAdminService(
 		{
 			// not Active: nobody can use a tenant without folders
 			logger.LogError(exception, $"[TenantAdmin] provisioning failed for {tenantId}");
+			// no row left behind: otherwise the id is taken and the folders block other tenants
+			dbContext.Tenants.Remove(tenant);
+			await dbContext.SaveChangesAsync();
+			return TenantAdminResult.ProvisioningFailed;
+		}
+
+		// a tenant without administrator can not be managed by anyone: not Active
+		if ( !await GiveAdministratorRole(tenantId, creatorUserId) )
+		{
+			logger.LogError($"[TenantAdmin] no administrator role or creator for {tenantId}");
+			dbContext.Tenants.Remove(tenant);
+			await dbContext.SaveChangesAsync();
 			return TenantAdminResult.ProvisioningFailed;
 		}
 
 		tenant.State = TenantState.Active;
-		await GiveAdministratorRole(tenantId, creatorUserId);
 		await dbContext.SaveChangesAsync();
 		registry.Invalidate();
 		return TenantAdminResult.Ok;
@@ -263,18 +274,19 @@ public sealed class TenantAdminService(
 		}
 	}
 
-	private async Task GiveAdministratorRole(string tenantId, int userId)
+	private async Task<bool> GiveAdministratorRole(string tenantId, int userId)
 	{
 		var administrator = AccountRoles.AppAccountRoles.Administrator.ToString();
 		var role = await dbContext.Roles.FirstOrDefaultAsync(r => r.Code == administrator);
 		if ( role == null || !await dbContext.Users.AnyAsync(u => u.Id == userId) )
 		{
-			return;
+			return false;
 		}
 
 		dbContext.UserRoles.Add(new UserRole
 		{
 			UserId = userId, RoleId = role.Id, TenantId = tenantId
 		});
+		return true;
 	}
 }

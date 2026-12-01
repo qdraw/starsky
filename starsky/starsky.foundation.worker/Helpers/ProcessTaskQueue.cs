@@ -229,6 +229,10 @@ public static class ProcessTaskQueue
 		var registry = scope.ServiceProvider.GetService<ITenantRegistry>();
 		if ( registry != null && !registry.IsActive(queueJob.TenantId) )
 		{
+			// the durable item is already removed on dequeue: say so, a silent drop looks like a bug
+			scope.ServiceProvider.GetService<IWebLogger>()?.LogInformation(
+				$"[ProcessTaskQueue] skipped {queueJob.JobType} job: tenant " +
+				$"'{queueJob.TenantId}' is not active");
 			return true;
 		}
 
