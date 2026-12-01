@@ -26,9 +26,42 @@ The app does **not** reimplement any photo-management logic; all business logic 
 | Shell | WPF, `net10.0-windows`, `win-x64` |
 | Embedded browser | `Microsoft.Web.WebView2` 1.0.4129.50 |
 | Auto-updates | `Velopack` 0.0.988 |
-| Logging | `Microsoft.Extensions.Logging` 10.0.0 |
+| Logging | `Microsoft.Extensions.Logging` 10.0.15 |
+| Dependency injection | `Microsoft.Extensions.DependencyInjection` 10.0.15 |
 | Build system | .NET SDK (`Microsoft.NET.Sdk`), MSBuild |
-| Test framework | xUnit 2.9.2, `net10.0-windows` |
+| Test framework | MSTest, `net10.0-windows` |
+
+### 2.1 Architecture
+
+The app follows **MVVM with constructor-based dependency injection**. There is no MVVM library; the few primitives live in `Mvvm/`.
+
+| Folder | Role |
+|---|---|
+| `Mvvm/` | `ObservableObject`, `RelayCommand`, `AsyncRelayCommand` (disables itself while running), `ViewModelBase` (`CloseRequested`) |
+| `ViewModels/` | One view model per window (`SettingsViewModel`, `UpdateViewModel`, `SplashViewModel`, `ErrorViewModel`, `AboutViewModel`). The main window is split: `MainWindowViewModel` handles browser events and route tracking, and `MainMenuViewModel` groups one view model per menu (`FileMenuViewModel`, `EditMenuViewModel`, `SettingsMenuViewModel` with `MountWatcherMenuViewModel`, `ViewMenuViewModel`, `HelpMenuViewModel`). They share a per-window `BrowserSession`, and `MainWindowViewModelFactory` builds the set. No reference to WPF windows or WebView2 |
+| `Windows/` | XAML views. Code-behind only wires `DataContext`, forwards WebView2 events to the view model and applies window chrome (geometry, full screen) |
+| `Services/` | Business logic behind interfaces (`ISettingsService`, `IWindowManager`, `IUpdateService`, …) |
+| `Presentation/` | WPF-specific implementations of service interfaces: `DialogService`, `SplashService`, `MainWindowFactory`, `WpfApplicationController` |
+| `Composition/` | `AddStarskyDesktop()` / `AddStarskyLogging()` — the composition root; the only place that maps interface → implementation |
+| `Resources/` | `Strings.resx` (English) and `Strings.nl.resx` (Dutch), the `Strings` accessor and the `{res:Loc Key}` XAML markup extension. Edit `build-strings.js`, then run it, to change texts |
+
+Rules that keep the layers apart:
+
+- Views bind to commands and properties; they contain no business logic and never read `SettingsService`.
+- View models and services never open a window or message box directly. They call `IDialogService`, and open URLs through `IExternalLauncher`.
+- A view model drives the browser through `IBrowserSurface` (implemented by the view over WebView2), so it can be unit-tested with a fake.
+- `WindowManager` creates windows through `IMainWindowFactory` and sees them as `IMainWindow`. It passes itself to `Create(init, this)`, which avoids a construction cycle without any class taking `IServiceProvider`. `MainWindowViewModelFactory` composes a window's view models from explicitly injected services.
+- Nothing outside `Composition/` resolves services from the container: `DialogService` receives `Func<SettingsWindow>` / `Func<UpdateWindow>` factories.
+- Services are singletons; view models and windows are transient.
+- Startup and shutdown ordering lives in `ApplicationLifecycle`, not in `App`.
+- `App.OnExit` blocks until `StopAsync` finishes, because the process ends when `OnExit` returns. `StopAsync` runs the backend stop on the thread pool so it cannot deadlock on the blocked UI thread.
+
+### 2.2 Localization and accessibility
+
+- All user-visible text comes from `Strings.resx`; the OS display language selects English or Dutch (other languages fall back to English). `LocalizationTests` fail when a key is missing in either language, when placeholders differ, when code or XAML uses an unknown key, or when a key is unused.
+- The language can be chosen in **Settings → Connection Settings… → Language** (System default, English, Nederlands). It is saved as `Language` in `settings.json` (empty = follow Windows), applied at startup by `LanguageService.ApplyFromSettings()`, and applied immediately for new windows and messages; windows already open keep their language, so the app tells the user to restart.
+- Tests pin the UI culture to `en-US` (`AssemblyInit`).
+- Controls without visible text carry `AutomationProperties` (the browser has a name, the server URL box is labelled by its caption, status and error text are live regions). `WindowSmokeTests` check this.
 
 ---
 
@@ -80,27 +113,29 @@ Program.Main()
   └─ App.OnStartup()
        │
        ├─ 1. EnsureDirectories()   ← create AppData folders
-       ├─ 2. Init logging          ← console + daily file
-       ├─ 3. Load settings         ← %AppData%\starsky\settings.json
-       ├─ 4. Construct services
-       ├─ 5. Show SplashWindow
+       ├─ 2. Build the container   ← AddStarskyLogging() + AddStarskyDesktop(), validated on build
+       │                             (settings are loaded from %AppData%\starsky\settings.json on first use)
+       ├─ 3. ISplashService.Show() ← progress text flows back through an IProgress<string>
        │
-       ├─ 6. [Local]  FindFreePort → StartAsync(port) → WaitForHealthAsync (60 s)
-       │               → CheckVersionAsync
-       │    [Remote]  Validate RemoteBaseUrl is set (else ErrorWindow + Shutdown)
+       ├─ 4. IApplicationLifecycle.StartAsync(progress)
+       │     │
+       │     ├─ [Local]  FindFreePort → BackendService.StartAsync(port)
+       │     │            → WaitUntilReadyAsync (health, 60 s; then version check)
+       │     │  [Remote]  Validate RemoteBaseUrl is set, else fail
+       │     ├─ FileWatcherService.Start()
+       │     ├─ MountWatcherLifecycle.OnStartupAsync()
+       │     │    → if MountWatcherEnabled: starskymountwatchercli.exe --install (elevated)
+       │     │    → on failure: clear MountWatcherEnabled + save settings
+       │     └─ WindowManager.RestoreWindows()
        │
-       ├─ 7. FileWatcherService.Start()
-       ├─ 7a. MountWatcherLifecycle.OnStartupAsync()
-       │       → if MountWatcherEnabled: starskymountwatchercli.exe --install (elevated)
-       │       → on failure: clear MountWatcherEnabled + save settings
-       ├─ 8. WindowManager.RestoreWindows()
-       ├─ 9. SplashWindow.Close()
+       ├─ 5. ISplashService.Close()
+       │     → on failure: IDialogService.ShowError(result.Error) + Shutdown
        │
-       └─ 10. (after 5 s) UpdateService.CheckAsync()
-              → if update available: show UpdateWindow
+       └─ 6. (after 5 s) UpdateCheckScheduler → UpdateService.CheckAsync()
+              → if update available: IDialogService.ShowUpdate()
 ```
 
-### Shutdown Sequence (`App.OnExit`)
+### Shutdown Sequence (`App.OnExit` → `IApplicationLifecycle.StopAsync`)
 
 1. `MountWatcherLifecycle.OnShutdown()` — if `MountWatcherEnabled`: runs `starskymountwatchercli.exe --uninstall` synchronously (elevated) so the binary is not locked when Velopack replaces files
 2. `FileWatcherService.Stop()`
@@ -145,28 +180,28 @@ Default size: **1200×800**. Position: saved and restored per window index.
 | Settings → Mount Watcher | Enable / Disable Mount Watcher | — | Toggle MountWatcher Windows Service (UAC elevation required); shows current status when submenu is open |
 | View | Developer Tools | F12 | Open WebView2 DevTools window |
 | View | Open in Browser | — | Open current URL in default system browser |
-| Help | Documentation | — | Open `https://qdraw.nl/special/starsky/docs/` in system browser |
+| Help | Documentation | — | Open `https://docs.qdraw.nl/` in system browser |
 | Help | Release Overview | — | Open `https://github.com/qdraw/starsky/releases` in system browser |
 
 #### Navigation Rules
 
-Navigation events in the WebView2 are intercepted by `CoreWebView2_NavigationStarting`:
+The view forwards WebView2 navigation events to `MainWindowViewModel`. `OnNavigationStarting` decides:
 
 - **Allowed:** `localhost` (any port), or the configured remote server origin (host + scheme + port must match)
 - **Blocked + opened in system browser:** any other origin
 
-`target="_blank"` link clicks are handled by `CoreWebView2_NewWindowRequested`:
+`target="_blank"` link clicks are handled by `OnNewWindowRequested`:
 
 - Allowed origin → open a new `MainWindow` at that route
 - External origin → open in system browser
 
 #### Route Persistence
 
-Every source change in the WebView2 triggers `CoreWebView2_SourceChanged`, which:
+Every source change in the WebView2 triggers `MainWindowViewModel.OnSourceChanged`, which:
 1. Extracts `path + query + fragment` from the current URL
-2. Saves it along with the current window geometry (position, size, maximized state) to `SettingsService` via `RoutePersistenceService`
+2. Asks `IWindowManager.PersistCurrentState()` to save every open window's route and geometry (position, size, maximized state) via `RoutePersistenceService`
 
-On close, the window's route entry is removed from the saved list.
+When a window closes while others remain open, `WindowManager` leaves it out of the saved list; the last window keeps its state so it is restored on next launch.
 
 #### User Agent
 
@@ -190,6 +225,7 @@ Fixed 380×480, not resizable, centered on owner. Contains:
 | **Server URL** text box | Editable only in Remote mode |
 | **Save URL** button | Calls `RemoteUrlValidator.ValidateAsync(url)` → if valid, saves URL and calls `ReopenAll()`; shows green "Setting is saved" or red error message |
 | **Check for updates** checkbox | Toggles `UpdateCheckEnabled` in settings; saved immediately |
+| **Language** drop-down | System default / English / Nederlands; saved immediately as `Language`, shows a restart notice |
 
 MountWatcher enable/disable is accessed from **Settings → Mount Watcher** in the main menu bar (not from SettingsWindow).
 
@@ -331,18 +367,18 @@ Thread-safe singleton that creates the `CoreWebView2Environment` exactly once.
 
 ### 6.11 WindowManager
 
-Manages the collection of open `MainWindow` instances.
+Manages the collection of open main windows through `IMainWindow`; windows are created by `IMainWindowFactory`. It also decides, on each window's `Closing`, whether to persist state.
 
 | Method | Behaviour |
 |---|---|
 | `SetLocalPort(port)` | Stores the port for use in `GetEffectiveBaseUrl` |
-| `OpenMainWindow(route, geometry?)` | Creates and shows a new `MainWindow`; cascades position by `count × 24 px`; default size 1200×800 at (100,100) |
+| `OpenMainWindow(route, geometry?)` | Creates (via the factory) and shows a new main window; cascades position by `count × 24 px`; default size 1200×800 at (100,100) |
 | `RestoreWindows()` | Opens one window per saved `SavedWindowState`; opens one default window if nothing saved |
 | `CloseAll()` | Closes all tracked windows (best-effort) |
 | `ReopenAll()` | Clears all saved routes → closes all windows → opens one default window at `?f=/` |
-| `ReloadAll()` | Calls `MainWindow.Reload()` on each open window (dispatched to UI thread) |
+| `ReloadAll()` | Calls `Reload()` on each open window (the view dispatches to the UI thread) |
 
-When the last window closes, `Application.Current.Shutdown()` is called.
+When the last window closes, `IApplicationController.Shutdown()` is called.
 
 ### 6.13 MountWatcherService
 
@@ -487,11 +523,17 @@ dotnet publish windows/Starsky.Desktop.csproj -c Release -r win-x64 --self-conta
 
 **Project:** `windows/starsky.Tests/starsky.Tests.csproj`  
 **Framework:** MSTest 4.4.0, `net10.0-windows`, `UseWPF=true`  
-**Total:** 179 tests, all passing
+**Total:** 368 test cases (`[DataRow]` rows counted individually), all passing
 
 ### Test Infrastructure
 
 **`Helpers/FakeHttpMessageHandler`** — queue-based `HttpMessageHandler`. Accepts one or more `HttpResponseMessage` objects at construction; dequeues one per `SendAsync` call. Used to test HTTP-dependent services without network access.
+
+**`FakeCreateAn/Fake*`** — hand-written fakes for every service interface (`FakeDialogService`, `FakeWindowManager`, `FakeUpdateService`, `FakeBrowserSurface`, `FakeMainWindowFactory`, …). The project does not use mocking libraries.
+
+**`Helpers/TestSettings`** — a real `SettingsService` backed by a unique temp file, so tests never touch the user's settings.
+
+**`Helpers/WpfTestHost`** — a long-lived STA thread with a dispatcher, used by `WindowSmokeTests` to build real windows (never shown) and collect WPF binding errors.
 
 ### Test Classes
 
@@ -509,6 +551,18 @@ dotnet publish windows/Starsky.Desktop.csproj -c Release -r win-x64 --self-conta
 | `SettingsServiceTests` | 4 | Missing file (defaults); valid JSON; corrupt JSON (defaults); save-then-load round-trip |
 | `UpdateServiceTests` | 4 | `UpdateCheckEnabled = false`; recent warning suppresses; `RecordWarningShown` persists timestamp; `ApplyUpdateAsync` throws without pending update |
 | `MountWatcherServiceTests` | 33 | `DesktopSettings.MountWatcherEnabled` default and JSON round-trip; `MountWatcherService` enable/disable/status/stop branches via `FakeProcessRunner`; `MountWatcherLifecycle` startup (skip, call, keep, clear, persist) and shutdown; `UpdateService.ApplyUpdateAsync` calls `StopSync` before applying |
+| `WindowManagerTests` | 31 | Window open/restore/close via `FakeMainWindowFactory`; persist-on-closing rule (last window kept, others excluded); shutdown when last window closes; `IsOnScreen` / `ResolveGeometry` |
+| `ApplicationLifecycleTests` | 7 | Local and remote startup ordering; failure results; shutdown order |
+| `FileEditServiceTests` / `UpdateCheckSchedulerTests` / `MountWatcherLifecyclePreferenceTests` | 12 | Remote edit flow; startup update check; remembering the Mount Watcher choice |
+| `CommandTests` | 11 | `RelayCommand`, `AsyncRelayCommand` (re-entrancy, state reset), `ObservableObject` |
+| `MainWindowViewModelTests` | 13 | Browser events: navigation rules, route tracking, new-window requests, close |
+| `FileMenuViewModelTests` / `EditAndSettingsMenuViewModelTests` / `ViewAndHelpMenuViewModelTests` | 28 | Per-menu commands: edit-file flow, edit actions, settings, zoom, full screen, help |
+| `SettingsViewModelTests` / `UpdateViewModelTests` / `MountWatcherMenuViewModelTests` / `SmallViewModelsTests` | 35 | Mode switching, URL validation, update flow, mount watcher toggle, small dialogs |
+| `LanguageServiceTests` | 8 | Supported languages; applying Dutch/English; empty, unsupported and mixed-case codes; applying the saved language |
+| `LocalizationTests` | 7 | Same keys and placeholders in English and Dutch; every key used exists and is used; language selection and fallback |
+| `BackendServiceReadinessTests` | 3 | `WaitUntilReadyAsync` against a loopback listener: health, version check, progress, incompatible version |
+| `CompositionRootTests` | 5 (12 data rows) | Container validates on build; every registration resolves; lifetimes |
+| `WindowSmokeTests` | 10 | Real windows build through the container; no binding errors; every menu item has a command; Dutch UI; accessible names |
 
 ### Running Tests
 

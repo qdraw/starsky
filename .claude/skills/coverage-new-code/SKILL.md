@@ -30,12 +30,24 @@ Other flags: `--base=<ref>` to diff against another branch.
 
 ## Before trusting the numbers
 
-The tool reads `starsky/starskytest/coverage-merge-sonarqube.xml`, a merged .NET + clientapp
-report that only a full build regenerates:
+Each file is measured against the report of the project it belongs to, and the tool prints
+when that report was generated (stderr). Two reports exist:
+
+| Files | Report | Regenerate |
+|---|---|---|
+| `windows/**` (WPF desktop app) | `windows/TestResults/coverage.cobertura.xml` | see below |
+| everything else (.NET backend, clientapp) | `starsky/starskytest/coverage-merge-sonarqube.xml`, a merged .NET + clientapp report that only a full build regenerates | `cd starsky && ./build.sh --target CoverageReport` |
+
+Windows client (the report is git-ignored; takes about 10 seconds):
 
 ```bash
-cd starsky && ./build.sh --target CoverageReport
+cd windows && dotnet run --project starsky.Tests/starsky.Tests.csproj -- --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml --results-directory TestResults
 ```
+
+If a needed report is missing the tool says so and prints the command; files that need the
+other report are still measured. Windows files marked `<-- not in coverage report` are usually
+interfaces, records and `[ExcludeFromCodeCoverage]` UI classes (windows, `DialogService`,
+`MainWindowFactory`, …), which have no measured code — not necessarily untested.
 
 Check the report's mtime against the code you are measuring. A stale report makes lines you
 added afterwards simply absent, and files you added afterwards show up as

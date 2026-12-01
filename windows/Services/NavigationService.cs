@@ -1,6 +1,6 @@
 namespace Starsky.Desktop.Services;
 
-public class NavigationService(SettingsService settings)
+public class NavigationService(ISettingsService settings) : INavigationService
 {
 	public static bool IsAllowedOrigin(Uri uri, string baseUrl)
     {
@@ -11,9 +11,23 @@ public class NavigationService(SettingsService settings)
 
         return !string.IsNullOrEmpty(baseUrl) && Uri.TryCreate(baseUrl, UriKind.Absolute, out var baseUri)
                                               && uri.Host.Equals(baseUri.Host, StringComparison.OrdinalIgnoreCase)
-                                              && uri.Scheme.Equals(baseUri.Scheme, StringComparison.OrdinalIgnoreCase)
-                                              && uri.Port == baseUri.Port;
+                                              && IsSameSite(uri, baseUri);
     }
+
+    // A server behind a proxy often redirects https://host to http://host/account/login. That is
+    // still the same site, so a scheme change on default ports must stay in the window.
+    private static bool IsSameSite(Uri uri, Uri baseUri)
+    {
+        if (uri.Scheme.Equals(baseUri.Scheme, StringComparison.OrdinalIgnoreCase))
+        {
+            return uri.Port == baseUri.Port;
+        }
+
+        return uri.IsDefaultPort && baseUri.IsDefaultPort
+               && IsWebScheme(uri) && IsWebScheme(baseUri);
+    }
+
+    private static bool IsWebScheme(Uri uri) => uri.Scheme is "http" or "https";
 
     public static string BuildStartUrl(string baseUrl, string? route)
     {

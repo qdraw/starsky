@@ -2,7 +2,7 @@ using Starsky.Desktop.Models;
 
 namespace Starsky.Desktop.Services;
 
-public class RoutePersistenceService(SettingsService settings)
+public class RoutePersistenceService(ISettingsService settings) : IRoutePersistenceService
 {
 	public List<SavedWindowState> GetRoutes() => settings.Current.Windows;
 

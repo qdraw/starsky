@@ -1,9 +1,10 @@
+using Starsky.Desktop.Resources;
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace Starsky.Desktop.Services;
 
-public class BackendService(ILogger<BackendService> logger) : IDisposable
+public class BackendService(ILogger<BackendService> logger) : IBackendService, IDisposable
 {
 	private Process? _process;
     private int _port;
@@ -160,6 +161,21 @@ public class BackendService(ILogger<BackendService> logger) : IDisposable
         _process?.Dispose();
     }
 
+    public async Task WaitUntilReadyAsync(int port, IProgress<string>? progress = null)
+    {
+        var baseUrl = $"http://localhost:{port}";
+
+        progress?.Report(Strings.Get("Splash.WaitingForBackend"));
+        using (var healthHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(3) })
+        {
+            await WaitForHealthAsync(healthHttp, baseUrl, msg => progress?.Report(msg));
+        }
+
+        progress?.Report(Strings.Get("Splash.CheckingVersion"));
+        using var versionHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        await CheckVersionCompatibilityAsync(versionHttp, baseUrl, ApplicationInfo.Version);
+    }
+
     internal static async Task<bool> WaitForHealthAsync(
         HttpClient http, string baseUrl,
         Action<string>? onWaiting = null,
@@ -178,7 +194,7 @@ public class BackendService(ILogger<BackendService> logger) : IDisposable
             }
             catch { /* not yet ready */ }
 
-            onWaiting?.Invoke("Waiting for backend…");
+            onWaiting?.Invoke(Strings.Get("Splash.WaitingForBackend"));
             await Task.Delay(1000);
         }
 

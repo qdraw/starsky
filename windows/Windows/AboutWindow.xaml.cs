@@ -1,16 +1,16 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
+using Starsky.Desktop.ViewModels;
 
 namespace Starsky.Desktop.Windows;
 
 [ExcludeFromCodeCoverage]
 public partial class AboutWindow : Window
 {
-    public AboutWindow()
+    public AboutWindow(AboutViewModel viewModel)
     {
         InitializeComponent();
-        VersionText.Text = $"Version {ApplicationInfo.Version}";
+        DataContext = viewModel;
+        viewModel.CloseRequested += (_, _) => Close();
     }
-
-    private void OK_Click(object sender, RoutedEventArgs e) => Close();
 }

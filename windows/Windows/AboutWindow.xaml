@@ -1,7 +1,8 @@
 <Window x:Class="Starsky.Desktop.Windows.AboutWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="About Starsky"
+        xmlns:res="clr-namespace:Starsky.Desktop.Resources"
+        Title="{res:Loc About.WindowTitle}"
         Width="320" Height="200"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
@@ -25,8 +26,8 @@
                    Foreground="#e0e0e0"
                    HorizontalAlignment="Center"/>
 
-        <TextBlock x:Name="VersionText"
-                   Grid.Row="2"
+        <TextBlock Grid.Row="2"
+                   Text="{Binding VersionText}"
                    FontSize="12"
                    Foreground="#aaa"
                    HorizontalAlignment="Center"/>
@@ -38,10 +39,10 @@
                    HorizontalAlignment="Center"/>
 
         <Button Grid.Row="6"
-                Content="OK"
+                Content="{res:Loc Common.Ok}"
                 Width="80"
                 HorizontalAlignment="Center"
-                Click="OK_Click"
+                Command="{Binding CloseCommand}"
                 Background="#2a2a4e"
                 Foreground="#e0e0e0"
                 BorderBrush="#444"

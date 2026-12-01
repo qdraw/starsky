@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Starsky.Desktop.Services;
 
-public class FileWatcherService(ILogger<FileWatcherService> logger, HttpClient? http = null) : IDisposable
+public class FileWatcherService(ILogger<FileWatcherService> logger, HttpClient? http = null) : IFileWatcherService, IDisposable
 {
     private readonly HttpClient _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
     private FileSystemWatcher? _watcher;

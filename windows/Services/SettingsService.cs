@@ -4,7 +4,7 @@ using Starsky.Desktop.Models;
 
 namespace Starsky.Desktop.Services;
 
-public class SettingsService(ILogger<SettingsService> logger, string? settingsFile = null)
+public class SettingsService(ILogger<SettingsService> logger, string? settingsFile = null) : ISettingsService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private readonly string _settingsFile = settingsFile ?? ApplicationPaths.SettingsFile;
