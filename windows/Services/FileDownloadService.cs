@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Starsky.Desktop.Services;
 
-public class FileDownloadService(ILogger<FileDownloadService> logger, HttpClient? http = null)
+public class FileDownloadService(ILogger<FileDownloadService> logger, HttpClient? http = null) : IFileDownloadService
 {
     private readonly HttpClient _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
 

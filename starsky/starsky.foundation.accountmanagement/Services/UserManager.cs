@@ -564,7 +564,7 @@ public sealed class UserManager : IUserManager
 		return new ValidateResult { Success = true };
 	}
 
-	public async void SignOut(HttpContext httpContext)
+	public async Task SignOut(HttpContext httpContext)
 	{
 		await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 	}

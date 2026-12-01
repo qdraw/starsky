@@ -71,4 +71,14 @@ class SettingsPresenter {
         settings.preReleaseEnabled = enabled
         settingsService.save(settings)
     }
+
+    @MainActor
+    func languageChanged(to code: String) {
+        guard code != settingsService.current.language else { return }
+        var settings = settingsService.current
+        settings.language = code
+        settingsService.save(settings)
+        // The language is injected per webview, so windows must be recreated to pick it up.
+        windowManager.reopenAll()
+    }
 }

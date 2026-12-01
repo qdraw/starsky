@@ -8,7 +8,8 @@ struct DesktopSettings: Codable {
     var lastUpdateWarningShown: Date? = nil
     var windows: [SavedWindowState] = []
     var mountWatcherEnabled: Bool = false
-
+    /// UI language code ("en", "nl"); empty follows macOS.
+    var language: String = ""
 
     init() {
         // Explicit no-arg init is required because defining init(from:) suppresses Swift's synthesized memberwise init. (comment need to be inside the init() function)
@@ -23,5 +24,6 @@ struct DesktopSettings: Codable {
         lastUpdateWarningShown = try c.decodeIfPresent(Date.self, forKey: .lastUpdateWarningShown)
         windows = try c.decode([SavedWindowState].self, forKey: .windows)
         mountWatcherEnabled = try c.decodeIfPresent(Bool.self, forKey: .mountWatcherEnabled) ?? false
+        language = try c.decodeIfPresent(String.self, forKey: .language) ?? ""
     }
 }

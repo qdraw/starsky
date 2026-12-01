@@ -36,8 +36,11 @@ public sealed class DiskWatcher : IDiskWatcher, IDisposable
 		IServiceScopeFactory scopeFactory)
 	{
 		_fileSystemWatcherWrapper = fileSystemWatcherWrapper;
-		var serviceProvider = scopeFactory.CreateScope().ServiceProvider;
-		_webLogger = serviceProvider.GetRequiredService<IWebLogger>();
+		// Short-lived scope, disposed right away, so it is not kept alive by this singleton.
+		// Safe because IWebLogger is a singleton owned by the root container;
+		// a scoped service resolved here would be disposed with the scope.
+		using var scope = scopeFactory.CreateScope();
+		_webLogger = scope.ServiceProvider.GetRequiredService<IWebLogger>();
 		_queueProcessor = new QueueProcessor(scopeFactory);
 	}
 

@@ -136,6 +136,12 @@ class MainWindowController: NSWindowController, NSWindowDelegate, WKNavigationDe
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: false)
         config.userContentController.addUserScript(middleClickScript)
 
+        // Applied per window configuration, so a language change reopens the windows.
+        if let script = LanguageService.webViewScript(for: options.language) {
+            config.userContentController.addUserScript(
+                WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        }
+
         let suppressBeepScript = WKUserScript(
             source: SilentWebView.suppressKeysSource,
             injectionTime: .atDocumentStart,
@@ -164,7 +170,11 @@ class MainWindowController: NSWindowController, NSWindowDelegate, WKNavigationDe
         }
 
         if let url = URL(string: options.startUrl) {
-            webView.load(URLRequest(url: url))
+            var request = URLRequest(url: url)
+            if let language = LanguageService.acceptLanguageHeader(for: options.language) {
+                request.setValue(language, forHTTPHeaderField: "Accept-Language")
+            }
+            webView.load(request)
         }
     }
 

@@ -39,14 +39,22 @@ internal sealed class FakeProcessRunner : IProcessRunner
     public ProcessResult Run(string fileName, string args)
     {
         RunCalls.Add((fileName, args));
-        if (_throwOnRun) throw new InvalidOperationException("fake run failure");
+        if (_throwOnRun)
+        {
+	        throw new InvalidOperationException("fake run failure");
+        }
+
         return _results.TryDequeue(out var r) ? r : new ProcessResult(0, string.Empty);
     }
 
     public ProcessResult RunElevated(string fileName, string args)
     {
         RunElevatedCalls.Add((fileName, args));
-        if (_throwOnElevated) throw new InvalidOperationException("fake elevated failure");
+        if (_throwOnElevated)
+        {
+	        throw new InvalidOperationException("fake elevated failure");
+        }
+
         return _elevatedResults.TryDequeue(out var r) ? r : new ProcessResult(0, string.Empty);
     }
 }

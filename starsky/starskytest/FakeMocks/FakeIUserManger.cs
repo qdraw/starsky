@@ -112,7 +112,7 @@ public class FakeIUserManger : IUserManager
 		return Task.FromResult(!string.IsNullOrEmpty(user?.Credentials?.FirstOrDefault()?.Extra));
 	}
 
-	public void SignOut(HttpContext httpContext)
+	public Task SignOut(HttpContext httpContext)
 	{
 		throw new NotImplementedException();
 	}

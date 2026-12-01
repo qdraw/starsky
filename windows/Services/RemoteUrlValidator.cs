@@ -3,7 +3,7 @@ using Starsky.Desktop.Models;
 
 namespace Starsky.Desktop.Services;
 
-public class RemoteUrlValidator(ILogger<RemoteUrlValidator> logger, HttpClient? http = null)
+public class RemoteUrlValidator(ILogger<RemoteUrlValidator> logger, HttpClient? http = null) : IRemoteUrlValidator
 {
     private readonly HttpClient _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
 

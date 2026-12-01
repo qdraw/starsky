@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu.File.Title" xml:space="preserve"><value>_Bestand</value></data>
+  <data name="Menu.File.NewWindow" xml:space="preserve"><value>_Nieuw venster</value></data>
+  <data name="Menu.File.ReloadAll" xml:space="preserve"><value>_Alles herladen</value></data>
+  <data name="Menu.File.EditFile" xml:space="preserve"><value>Bestand _bewerken in editor</value></data>
+  <data name="Menu.Edit.Title" xml:space="preserve"><value>Be_werken</value></data>
+  <data name="Menu.Edit.Undo" xml:space="preserve"><value>_Ongedaan maken</value></data>
+  <data name="Menu.Edit.Redo" xml:space="preserve"><value>Opnie_uw</value></data>
+  <data name="Menu.Edit.Cut" xml:space="preserve"><value>_Knippen</value></data>
+  <data name="Menu.Edit.Copy" xml:space="preserve"><value>Kopië_ren</value></data>
+  <data name="Menu.Edit.Paste" xml:space="preserve"><value>_Plakken</value></data>
+  <data name="Menu.Edit.SelectAll" xml:space="preserve"><value>Alles _selecteren</value></data>
+  <data name="Menu.Settings.Title" xml:space="preserve"><value>_Instellingen</value></data>
+  <data name="Menu.Settings.Connection" xml:space="preserve"><value>_Verbindingsinstellingen…</value></data>
+  <data name="Menu.Settings.Application" xml:space="preserve"><value>_Toepassingsinstellingen</value></data>
+  <data name="Menu.Settings.MountWatcher" xml:space="preserve"><value>_MountWatcher</value></data>
+  <data name="Menu.View.Title" xml:space="preserve"><value>_Weergave</value></data>
+  <data name="Menu.View.ActualSize" xml:space="preserve"><value>_Werkelijke grootte</value></data>
+  <data name="Menu.View.ZoomIn" xml:space="preserve"><value>_Inzoomen</value></data>
+  <data name="Menu.View.ZoomOut" xml:space="preserve"><value>_Uitzoomen</value></data>
+  <data name="Menu.View.DevTools" xml:space="preserve"><value>_Ontwikkelaarshulpmiddelen</value></data>
+  <data name="Menu.View.OpenInBrowser" xml:space="preserve"><value>Openen in _browser</value></data>
+  <data name="Menu.View.FullScreen" xml:space="preserve"><value>_Schermvullende weergave</value></data>
+  <data name="Menu.Help.Title" xml:space="preserve"><value>_Help</value></data>
+  <data name="Menu.Help.CheckUpdates" xml:space="preserve"><value>_Controleer op updates…</value></data>
+  <data name="Menu.Help.Documentation" xml:space="preserve"><value>_Documentatie</value></data>
+  <data name="Menu.Help.Releases" xml:space="preserve"><value>_Versieoverzicht</value></data>
+  <data name="Menu.Help.About" xml:space="preserve"><value>_Over Starsky…</value></data>
+  <data name="Accessibility.WebView" xml:space="preserve"><value>Starsky-webinhoud</value></data>
+  <data name="MountWatcher.Title" xml:space="preserve"><value>MountWatcher</value></data>
+  <data name="MountWatcher.Status" xml:space="preserve"><value>Status: {0}</value></data>
+  <data name="MountWatcher.Status.Running" xml:space="preserve"><value>Actief</value></data>
+  <data name="MountWatcher.Status.Stopped" xml:space="preserve"><value>Niet actief</value></data>
+  <data name="MountWatcher.Status.NotInstalled" xml:space="preserve"><value>Niet geïnstalleerd</value></data>
+  <data name="MountWatcher.Status.Unknown" xml:space="preserve"><value>Onbekend</value></data>
+  <data name="MountWatcher.Disable" xml:space="preserve"><value>MountWatcher _uitschakelen</value></data>
+  <data name="MountWatcher.Enable" xml:space="preserve"><value>MountWatcher _inschakelen (beheerder vereist)</value></data>
+  <data name="MountWatcher.DisableFailed" xml:space="preserve"><value>MountWatcher kon niet worden uitgeschakeld.</value></data>
+  <data name="MountWatcher.EnableFailed" xml:space="preserve"><value>MountWatcher kon niet worden ingeschakeld.
+
+Controleer of starskymountwatchercli.exe aanwezig is en of je het beheerdersverzoek hebt goedgekeurd.</value></data>
+  <data name="Error.WebViewInit" xml:space="preserve"><value>WebView2 kon niet worden gestart:
+{0}</value></data>
+  <data name="Error.OpenFile" xml:space="preserve"><value>Bestand openen mislukt:
+{0}</value></data>
+  <data name="Error.NoFile" xml:space="preserve"><value>Geen bestand geselecteerd.</value></data>
+  <data name="Error.NoFileParameter" xml:space="preserve"><value>Geen bestand geselecteerd (geen 'f'-parameter in de URL).</value></data>
+  <data name="Error.WindowTitle" xml:space="preserve"><value>Starsky — Fout</value></data>
+  <data name="Help.UpdateCheckTitle" xml:space="preserve"><value>Controleer op updates</value></data>
+  <data name="Help.UpToDate" xml:space="preserve"><value>Je gebruikt de nieuwste versie.</value></data>
+  <data name="Update.WindowTitle" xml:space="preserve"><value>Starsky — Update beschikbaar</value></data>
+  <data name="Update.Headline" xml:space="preserve"><value>Er is een nieuwe versie van Starsky beschikbaar.</value></data>
+  <data name="Update.ActionInstall" xml:space="preserve"><value>Nu bijwerken</value></data>
+  <data name="Update.ActionRelease" xml:space="preserve"><value>Naar de release</value></data>
+  <data name="Update.DescriptionInstall" xml:space="preserve"><value>Klik op 'Nu bijwerken' om de nieuwste versie te downloaden en te installeren. De app wordt automatisch herstart.</value></data>
+  <data name="Update.DescriptionRelease" xml:space="preserve"><value>Klik op 'Naar de release' om de GitHub-releasepagina te openen en het installatieprogramma handmatig te downloaden.</value></data>
+  <data name="Update.ErrorTitle" xml:space="preserve"><value>Updatefout</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>Bijwerken mislukt: {0}</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Sluiten</value></data>
+  <data name="Common.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Settings.WindowTitle" xml:space="preserve"><value>Starsky — Verbindingsinstellingen</value></data>
+  <data name="Settings.RuntimeMode" xml:space="preserve"><value>Werkmodus</value></data>
+  <data name="Settings.Local" xml:space="preserve"><value>Lokaal (meegeleverde backend)</value></data>
+  <data name="Settings.Remote" xml:space="preserve"><value>Extern (verbind met server)</value></data>
+  <data name="Settings.ServerUrl" xml:space="preserve"><value>Server-URL</value></data>
+  <data name="Settings.SaveUrl" xml:space="preserve"><value>URL opslaan</value></data>
+  <data name="Settings.UpdateOnStartup" xml:space="preserve"><value>Controleer bij het opstarten op updates</value></data>
+  <data name="Settings.PreRelease" xml:space="preserve"><value>Inclusief pre-releaseversies</value></data>
+  <data name="Settings.Language" xml:space="preserve"><value>Taal</value></data>
+  <data name="Settings.LanguageSystem" xml:space="preserve"><value>Systeemstandaard</value></data>
+  <data name="Settings.LanguageTitle" xml:space="preserve"><value>Taal</value></data>
+  <data name="Settings.LanguageRestart" xml:space="preserve"><value>Herstart Starsky om de nieuwe taal overal toe te passen.</value></data>
+  <data name="Settings.CheckNow" xml:space="preserve"><value>Nu controleren</value></data>
+  <data name="Settings.Checking" xml:space="preserve"><value>Controleren…</value></data>
+  <data name="Settings.Validating" xml:space="preserve"><value>Valideren…</value></data>
+  <data name="Settings.Saved" xml:space="preserve"><value>Instelling is opgeslagen</value></data>
+  <data name="Settings.ValidationFailed" xml:space="preserve"><value>MISLUKT: instelling is ongeldig en NIET opgeslagen — {0}</value></data>
+  <data name="Settings.UpToDateTitle" xml:space="preserve"><value>Starsky</value></data>
+  <data name="Settings.UpToDate" xml:space="preserve"><value>Je hebt de nieuwste versie.</value></data>
+  <data name="About.WindowTitle" xml:space="preserve"><value>Over Starsky</value></data>
+  <data name="About.Version" xml:space="preserve"><value>Versie {0}</value></data>
+  <data name="Splash.Starting" xml:space="preserve"><value>Opstarten…</value></data>
+  <data name="Splash.StartingBackend" xml:space="preserve"><value>Backend starten…</value></data>
+  <data name="Splash.WaitingForBackend" xml:space="preserve"><value>Wachten op backend…</value></data>
+  <data name="Splash.CheckingVersion" xml:space="preserve"><value>Versie controleren…</value></data>
+  <data name="Splash.OpeningWindows" xml:space="preserve"><value>Starsky openen…</value></data>
+  <data name="Splash.ClickToDismiss" xml:space="preserve"><value>Klik om te sluiten</value></data>
+  <data name="Startup.NoRemoteUrl" xml:space="preserve"><value>Er is geen externe server-URL ingesteld.
+Open Instellingen → Verbindingsinstellingen om er een in te stellen.</value></data>
+  <data name="Startup.Failed" xml:space="preserve"><value>Opstarten mislukt:
+{0}</value></data>
+</root>

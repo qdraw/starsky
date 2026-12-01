@@ -191,9 +191,9 @@ public sealed class AccountController(
 	[HttpPost("/api/account/logout")]
 	[ProducesResponseType(200)]
 	[AllowAnonymous]
-	public IActionResult LogoutJson()
+	public async Task<IActionResult> LogoutJson()
 	{
-		userManager.SignOut(HttpContext);
+		await userManager.SignOut(HttpContext);
 		return Json("your logged out");
 	}
 
@@ -206,14 +206,14 @@ public sealed class AccountController(
 	[HttpGet("/account/logout")]
 	[ProducesResponseType(200)]
 	[AllowAnonymous]
-	public IActionResult Logout(string? returnUrl = null)
+	public async Task<IActionResult> Logout(string? returnUrl = null)
 	{
 		if ( !ModelState.IsValid )
 		{
 			return BadRequest(ModelError);
 		}
 
-		userManager.SignOut(HttpContext);
+		await userManager.SignOut(HttpContext);
 		// fromLogout is used in middleware
 		return RedirectToAction(nameof(LoginGet),
 			new { ReturnUrl = returnUrl, fromLogout = true });

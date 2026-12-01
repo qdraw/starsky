@@ -8,15 +8,15 @@ namespace Starsky.Desktop.Services;
 /// </summary>
 internal class MountWatcherLifecycle(
     IMountWatcherService mountWatcherService,
-    SettingsService settingsService,
-    ILogger<MountWatcherLifecycle> logger)
+    ISettingsService settingsService,
+    ILogger<MountWatcherLifecycle> logger) : IMountWatcherLifecycle
 {
     /// <summary>
     /// Called during app startup. Enables the service when the preference is set,
     /// and clears the preference when enable fails so the app does not retry on
     /// every start with a broken binary.
     /// </summary>
-    internal async Task OnStartupAsync()
+    public async Task OnStartupAsync()
     {
         if (!settingsService.Current.MountWatcherEnabled)
         {
@@ -44,11 +44,28 @@ internal class MountWatcherLifecycle(
         settingsService.Save();
     }
 
+    public MountWatcherStatus GetStatus() => mountWatcherService.GetStatus();
+
+    public async Task<bool> SetEnabledAsync(bool enabled)
+    {
+        var ok = enabled
+            ? await mountWatcherService.EnableAsync()
+            : await mountWatcherService.DisableAsync();
+
+        if (ok)
+        {
+            settingsService.Current.MountWatcherEnabled = enabled;
+            settingsService.Save();
+        }
+
+        return ok;
+    }
+
     /// <summary>
     /// Called during app shutdown (or before a Velopack update restarts the app).
     /// Stops the service synchronously so the binary is not locked when files are replaced.
     /// </summary>
-    internal void OnShutdown()
+    public void OnShutdown()
     {
         if (!settingsService.Current.MountWatcherEnabled)
         {

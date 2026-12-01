@@ -39,7 +39,11 @@ describe("Download files (70)", () => {
       headers: { "Content-Type": "text/plain" },
     }).then((response) => {
       expect(response.status).to.eq(200);
-      if (response.body.fileIndexItems.length >= 3) return;
+      const items: Array<{ filePath: string }> = response.body.fileIndexItems ?? [];
+      // check the specific files, other suites may leave files behind
+      if ([filePath1, filePath2, filePath3].every((fp) => items.some((i) => i.filePath === fp))) {
+        return;
+      }
       cy.wait(1500);
       index++;
       if (index < max) waitUntilUploaded(index, max);
@@ -118,15 +122,57 @@ describe("Download files (70)", () => {
     });
   }
 
+  function visitUntilListed(index: number, max: number = 8) {
+    cy.visit(config.url);
+    // `cy.get("body")` resolves before the list is fetched and rendered, so poll the DOM
+    // (without failing) to give the page time before deciding the files are missing
+    cy.document().then((doc) =>
+      new Cypress.Promise<boolean>((resolve) => {
+        const started = Date.now();
+        const check = () => {
+          // before the select-mode toggle there are no buttons, so look at the item containers
+          const listed = [filePath1, filePath2].every(
+            (fp) => doc.querySelector(`[data-filepath="${fp}"]`) !== null
+          );
+          if (listed || Date.now() - started > 10000) return resolve(listed);
+          setTimeout(check, 250);
+        };
+        check();
+      })
+    ).then((listed) => {
+      if (listed) return;
+      // fail here with a clear message instead of a vague missing-button error later on
+      expect(index + 1, `files listed after ${index + 1} visits`).to.be.lessThan(max);
+      cy.wait(2000);
+      cy.request({ method: "POST", url: config.searchClearCache, failOnStatusCode: false });
+      cy.then(() => {
+        sessionStorage.clear();
+      });
+      visitUntilListed(index + 1, max);
+    });
+  }
+
   it("Export modal opens from archive view with multiple files selected (70)", () => {
     if (!config.isEnabled) return;
 
-    cy.visit(config.url);
-    cy.wait(500);
+    // the archive list can be served from a stale cache (uploaded after the first listing),
+    // so drop the cache and reload until the uploaded files are rendered
+    cy.request({ method: "POST", url: config.searchClearCache, failOnStatusCode: false });
+    visitUntilListed(0);
 
-    cy.get(".item.item--select").click();
-    cy.get(`[data-filepath="${filePath1}"] button`, { timeout: 15000 }).should("be.visible").click({ force: true });
-    cy.get(`[data-filepath="${filePath2}"] button`, { timeout: 15000 }).should("be.visible").click({ force: true });
+    cy.get(".item.item--select", { timeout: 20000 }).click();
+    cy.get('[data-test="selected-0"]', { timeout: 20000 }).should("exist");
+
+    // the button can be covered by the thumbnail, so only require existence (same as test 60)
+    cy.get(`[data-filepath="${filePath1}"] button`, { timeout: 20000 })
+      .should("exist")
+      .click({ force: true });
+    cy.get('[data-test="selected-1"]', { timeout: 20000 }).should("exist");
+
+    cy.get(`[data-filepath="${filePath2}"] button`, { timeout: 20000 })
+      .should("exist")
+      .click({ force: true });
+    cy.get('[data-test="selected-2"]', { timeout: 20000 }).should("exist");
 
     cy.get(".item.item--more").click();
     cy.get("[data-test=export]").click();
