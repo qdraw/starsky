@@ -9,6 +9,8 @@ namespace starsky.Tests.Services;
 [OSCondition(OperatingSystems.Windows)]
 public class UpdateCheckSchedulerTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
     private static (UpdateCheckScheduler Scheduler, FakeUpdateService Updates, FakeDialogService Dialogs) Create()
     {
         var updates = new FakeUpdateService();
@@ -49,5 +51,22 @@ public class UpdateCheckSchedulerTests
         await scheduler.RunAsync(TimeSpan.Zero);
 
         Assert.AreEqual(0, dialogs.UpdateCount);
+    }
+
+    [TestMethod]
+    public async Task ScheduleStartupCheck_RunsInBackground()
+    {
+        var (scheduler, updates, dialogs) = Create();
+        updates.CheckResult = true;
+
+        scheduler.ScheduleStartupCheck(TimeSpan.Zero);
+
+        var deadline = DateTime.UtcNow.AddSeconds(5);
+        while (dialogs.UpdateCount == 0 && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(10, TestContext.CancellationToken);
+        }
+
+        Assert.AreEqual(1, dialogs.UpdateCount);
     }
 }

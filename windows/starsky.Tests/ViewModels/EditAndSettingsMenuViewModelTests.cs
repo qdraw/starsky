@@ -81,4 +81,23 @@ public class EditAndSettingsMenuViewModelTests
 
         Assert.AreSame(mountWatcher, vm.MountWatcher);
     }
+
+    [TestMethod]
+    public async Task BrowserSession_DispatchKey_WithoutSurface_DoesNothing()
+    {
+        await new BrowserSession("http://localhost:5000").DispatchKeyAsync("e", ctrl: true);
+    }
+
+    [TestMethod]
+    public async Task BrowserSession_DispatchKey_SendsKeydownWithModifiers()
+    {
+        var (session, browser) = CreateSession();
+
+        await session.DispatchKeyAsync("k", ctrl: true, shift: true);
+
+        var script = browser.Scripts.Single();
+        StringAssert.Contains(script, "key: 'k'");
+        StringAssert.Contains(script, "ctrlKey: true");
+        StringAssert.Contains(script, "shiftKey: true");
+    }
 }

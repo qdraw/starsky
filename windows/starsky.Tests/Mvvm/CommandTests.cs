@@ -7,6 +7,8 @@ namespace starsky.Tests.Mvvm;
 [OSCondition(OperatingSystems.Windows)]
 public class CommandTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
     private sealed class Sample : ObservableObject
     {
         private int _value;
@@ -16,6 +18,11 @@ public class CommandTests
             get => _value;
             set => SetProperty(ref _value, value);
         }
+    }
+
+    private sealed class Window : ViewModelBase
+    {
+        public void Close() => RequestClose();
     }
 
     [TestMethod]
@@ -67,6 +74,12 @@ public class CommandTests
         command.RaiseCanExecuteChanged();
 
         Assert.AreEqual(1, raised);
+    }
+
+    [TestMethod]
+    public void RelayCommand_RaiseCanExecuteChanged_WithoutSubscribers_DoesNotThrow()
+    {
+        new RelayCommand(() => { }).RaiseCanExecuteChanged();
     }
 
     [TestMethod]
@@ -151,6 +164,28 @@ public class CommandTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // AsyncRelayCommand.UnhandledError is static
+    public async Task AsyncRelayCommand_Execute_DelegateThrows_ReportedToUnhandledError()
+    {
+        var reported = new TaskCompletionSource<Exception>();
+        AsyncRelayCommand.UnhandledError = ex => reported.TrySetResult(ex);
+        try
+        {
+            var failure = new InvalidOperationException("offline");
+            var command = new AsyncRelayCommand(() => throw failure);
+
+            command.Execute(null);
+
+            Assert.AreSame(failure, await reported.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken));
+            Assert.IsTrue(command.CanExecute(null), "command must be usable again after a failure");
+        }
+        finally
+        {
+            AsyncRelayCommand.UnhandledError = null;
+        }
+    }
+
+    [TestMethod]
     public void ObservableObject_SetProperty_RaisesOnlyOnChange()
     {
         var sample = new Sample();
@@ -162,5 +197,23 @@ public class CommandTests
 
         Assert.AreSequenceEqual([nameof(Sample.Value)], names);
         Assert.AreEqual(5, sample.Value);
+    }
+
+    [TestMethod]
+    public void ViewModelBase_RequestClose_RaisesCloseRequested()
+    {
+        var window = new Window();
+        var raised = 0;
+        window.CloseRequested += (_, _) => raised++;
+
+        window.Close();
+
+        Assert.AreEqual(1, raised);
+    }
+
+    [TestMethod]
+    public void ViewModelBase_RequestClose_WithoutSubscribers_DoesNotThrow()
+    {
+        new Window().Close();
     }
 }

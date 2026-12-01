@@ -61,4 +61,10 @@ public class SmallViewModelsTests
         Assert.AreEqual(1, dismissed);
         Assert.AreEqual(0, closed);
     }
+
+    [TestMethod]
+    public void SplashViewModel_Dismiss_WithoutSubscribers_DoesNotThrow()
+    {
+        new SplashViewModel().DismissCommand.Execute(null);
+    }
 }
