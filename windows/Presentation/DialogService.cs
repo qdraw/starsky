@@ -34,11 +34,18 @@ public class DialogService(Func<SettingsWindow> createSettingsWindow, Func<Updat
         window.Show();
     });
 
+    private UpdateWindow? _updateWindow;
+
     public void ShowUpdate() => OnUiThread(() =>
     {
-        var window = createUpdateWindow();
-        window.Show();
-        window.Activate();
+        if (_updateWindow == null)
+        {
+            _updateWindow = createUpdateWindow();
+            _updateWindow.Closed += (_, _) => _updateWindow = null;
+            _updateWindow.Show();
+        }
+
+        _updateWindow.Activate();
     });
 
     private static Window? ActiveWindow() =>

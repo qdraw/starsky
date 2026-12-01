@@ -146,7 +146,17 @@ public sealed class SettingsViewModel : ViewModelBase
             OnPropertyChanged();
 
             // Windows already on screen keep the language they were built with.
-            _dialogs.ShowMessage(Strings.Get("Settings.UpToDateTitle"), Strings.Get("Settings.LanguageRestart"));
+            // Deferred so the modal box does not run inside the ComboBox's binding update.
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            void Notify() => _dialogs.ShowMessage(Strings.Get("Settings.LanguageTitle"), Strings.Get("Settings.LanguageRestart"));
+            if (dispatcher != null)
+            {
+                dispatcher.BeginInvoke(Notify);
+            }
+            else
+            {
+                Notify();
+            }
         }
     }
 

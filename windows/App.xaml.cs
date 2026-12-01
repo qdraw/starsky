@@ -3,6 +3,7 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Starsky.Desktop.Composition;
+using Starsky.Desktop.Mvvm;
 using Starsky.Desktop.Services;
 
 namespace Starsky.Desktop;
@@ -27,7 +28,14 @@ public partial class App : Application
         // Before any window or message is created, so all of them use the chosen language.
         _services.GetRequiredService<ILanguageService>().ApplyFromSettings();
 
-        _services.GetRequiredService<ILogger<App>>().LogInformation("Starsky Desktop starting");
+        var logger = _services.GetRequiredService<ILogger<App>>();
+        logger.LogInformation("Starsky Desktop starting");
+
+        AsyncRelayCommand.UnhandledError = ex =>
+        {
+            logger.LogError(ex, "Command failed");
+            _services.GetRequiredService<IDialogService>().ShowError(ex.Message);
+        };
 
         var splash = _services.GetRequiredService<ISplashService>();
         var progress = splash.Show();

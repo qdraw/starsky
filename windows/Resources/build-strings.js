@@ -78,6 +78,7 @@ const S = {
   "Settings.PreRelease": ["Include pre-release builds", "Inclusief pre-releaseversies"],
   "Settings.Language": ["Language", "Taal"],
   "Settings.LanguageSystem": ["System default", "Systeemstandaard"],
+  "Settings.LanguageTitle": ["Language", "Taal"],
   "Settings.LanguageRestart": ["Restart Starsky to apply the new language everywhere.", "Herstart Starsky om de nieuwe taal overal toe te passen."],
   "Settings.CheckNow": ["Check now", "Nu controleren"],
   "Settings.Checking": ["Checking…", "Controleren…"],

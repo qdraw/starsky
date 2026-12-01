@@ -4,6 +4,12 @@ namespace Starsky.Desktop.Services;
 
 public class LanguageService(ISettingsService settings) : ILanguageService
 {
+    // Captured before Apply overrides the culture: the user's Windows display language.
+    // InstalledUICulture is the language Windows was installed with, which can differ.
+    private static readonly CultureInfo SystemUiCulture = CultureInfo.CurrentUICulture;
+
+    internal static string SystemUiCultureName => SystemUiCulture.Name;
+
     public static readonly IReadOnlyList<LanguageOption> SupportedLanguages =
     [
         new("en", "English"),
@@ -27,5 +33,5 @@ public class LanguageService(ISettingsService settings) : ILanguageService
     internal static CultureInfo Resolve(string? code) =>
         SupportedLanguages.Any(l => string.Equals(l.Code, code, StringComparison.OrdinalIgnoreCase))
             ? new CultureInfo(code!)
-            : CultureInfo.InstalledUICulture;
+            : SystemUiCulture;
 }

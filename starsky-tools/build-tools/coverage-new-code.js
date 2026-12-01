@@ -165,7 +165,8 @@ function coberturaCoverage(xml, relativePath) {
 		}
 		matchedFiles.add(filePath);
 
-		const afterMethods = cls[2].slice(cls[2].lastIndexOf("</methods>") + "</methods>".length);
+		const methodsEnd = cls[2].lastIndexOf("</methods>");
+		const afterMethods = methodsEnd < 0 ? cls[2] : cls[2].slice(methodsEnd + "</methods>".length);
 		for (const line of afterMethods.matchAll(/<line\b([^>]*?)\/?>/g)) {
 			const number = Number(attribute(line[1], "number"));
 			const condition = (attribute(line[1], "condition-coverage") ?? "").match(/\((\d+)\/(\d+)\)/);

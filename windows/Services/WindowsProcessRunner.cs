@@ -15,7 +15,11 @@ internal sealed class WindowsProcessRunner : IProcessRunner
             CreateNoWindow = true
         };
         using var process = Process.Start(psi);
-        if (process == null) return new ProcessResult(-1, string.Empty);
+        if (process == null)
+        {
+	        return new ProcessResult(-1, string.Empty);
+        }
+
         var output = process.StandardOutput.ReadToEnd();
         process.WaitForExit();
         return new ProcessResult(process.ExitCode, output);
@@ -30,7 +34,11 @@ internal sealed class WindowsProcessRunner : IProcessRunner
             CreateNoWindow = true
         };
         using var process = Process.Start(psi);
-        if (process == null) return new ProcessResult(-1, string.Empty);
+        if (process == null)
+        {
+	        return new ProcessResult(-1, string.Empty);
+        }
+
         process.WaitForExit();
         return new ProcessResult(process.ExitCode, string.Empty);
     }

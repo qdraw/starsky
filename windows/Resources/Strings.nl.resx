@@ -94,6 +94,7 @@ Controleer of starskymountwatchercli.exe aanwezig is en of je het beheerdersverz
   <data name="Settings.PreRelease" xml:space="preserve"><value>Inclusief pre-releaseversies</value></data>
   <data name="Settings.Language" xml:space="preserve"><value>Taal</value></data>
   <data name="Settings.LanguageSystem" xml:space="preserve"><value>Systeemstandaard</value></data>
+  <data name="Settings.LanguageTitle" xml:space="preserve"><value>Taal</value></data>
   <data name="Settings.LanguageRestart" xml:space="preserve"><value>Herstart Starsky om de nieuwe taal overal toe te passen.</value></data>
   <data name="Settings.CheckNow" xml:space="preserve"><value>Nu controleren</value></data>
   <data name="Settings.Checking" xml:space="preserve"><value>Controleren…</value></data>

@@ -72,7 +72,7 @@ public class LanguageServiceTests
         {
             new LanguageService(TestSettings.Create()).Apply(code);
 
-            Assert.AreEqual(CultureInfo.InstalledUICulture.Name, CultureInfo.CurrentUICulture.Name);
+            Assert.AreEqual(LanguageService.SystemUiCultureName, CultureInfo.CurrentUICulture.Name);
         });
     }
 
