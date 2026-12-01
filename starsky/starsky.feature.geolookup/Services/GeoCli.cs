@@ -101,8 +101,10 @@ public sealed class GeoCli
 		if ( _storage.IsFolderOrFile(folderSubPath) ==
 		     FolderOrFileModel.FolderOrFileTypeList.Deleted )
 		{
+			// a subPath alone does not say which library was searched
+			var searched = isTenant ? $"{TenantAmbient.Current}:{inputPath}" : inputPath;
 			_console.WriteLine("Folder location is not found \n" +
-			                   $"Please try the `-h` command to get help \nDid search for: {inputPath}");
+			                   $"Please try the `-h` command to get help \nDid search for: {searched}");
 			return;
 		}
 

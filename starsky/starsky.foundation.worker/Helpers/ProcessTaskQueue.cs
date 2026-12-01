@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.worker.Interfaces;
 using starsky.foundation.worker.Models;
 
@@ -102,7 +103,7 @@ public static class ProcessTaskQueue
 
 	/// <summary>
 	///     Remove duplicate jobs that were queued in the same batch, the first one is kept.
-	///     Jobs are duplicates when they have the same JobType and the same non-empty MetaData
+	///     Jobs are duplicates when they have the same tenant, JobType and the same non-empty MetaData
 	///     (e.g. the disk watcher raises multiple events for one path, and the sync reads the
 	///     current state of the disk when the job runs).
 	///     Jobs without MetaData are never merged: they have nothing to compare on, and
@@ -114,7 +115,7 @@ public static class ProcessTaskQueue
 	{
 		return jobs.DistinctBy(job => string.IsNullOrEmpty(job.MetaData)
 			? job.JobId.ToString()
-			: $"{job.JobType}|{job.MetaData}").ToList();
+			: $"{job.TenantId}|{job.JobType}|{job.MetaData}").ToList();
 	}
 
 	private static async Task ExecuteTask(
@@ -215,7 +216,8 @@ public static class ProcessTaskQueue
 			return false;
 		}
 
-		using var scope = scopeFactory.CreateScope();
+		// the job runs as the tenant that queued it (scoped services and the ambient tenant)
+		using var scope = scopeFactory.CreateTenantScope(queueJob.TenantId);
 		var handlers = scope.ServiceProvider.GetServices<IBackgroundJobHandler>();
 		var handler = handlers.FirstOrDefault(h => h.JobType == queueJob.JobType);
 		if ( handler == null )
@@ -223,7 +225,23 @@ public static class ProcessTaskQueue
 			return false;
 		}
 
-		await handler.ExecuteAsync(queueJob.PayloadJson, cancellationToken);
+		// a disabled or deleted tenant does no background work (jobs may still be queued)
+		var registry = scope.ServiceProvider.GetService<ITenantRegistry>();
+		if ( registry != null && !registry.IsActive(queueJob.TenantId) )
+		{
+			return true;
+		}
+
+		TenantAmbient.Set(queueJob.TenantId);
+		try
+		{
+			await handler.ExecuteAsync(queueJob.PayloadJson, cancellationToken);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
+
 		return true;
 	}
 }
