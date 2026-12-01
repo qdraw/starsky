@@ -74,4 +74,12 @@ final class DesktopSettingsTests: XCTestCase {
         let decoded = try decoder.decode(DesktopSettings.self, from: data)
         XCTAssertTrue(decoded.mountWatcherEnabled)
     }
+
+    func testDecodeWithoutLanguageKeyDefaultsToSystem() throws {
+        let json = """
+        {"mode":0,"remoteBaseUrl":"","updateCheckEnabled":true,"windows":[]}
+        """
+        let settings = try JSONDecoder().decode(DesktopSettings.self, from: Data(json.utf8))
+        XCTAssertEqual(settings.language, "")
+    }
 }
