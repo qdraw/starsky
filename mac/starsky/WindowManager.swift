@@ -44,7 +44,8 @@ class WindowManager {
             routePersistenceService: routePersistenceService,
             fileDownloadService: fileDownloadService,
             windowManager: self,
-            fileLogger: fileLogger
+            fileLogger: fileLogger,
+            language: settingsService.current.language
         )
         let controller = MainWindowController(options: options)
         windows.append(controller)

@@ -20,6 +20,7 @@ class SettingsWindowController: NSWindowController {
     private var checkNowButton: NSButton!
     private var preReleaseCheckBox: NSButton!
     private var statusLabel: NSTextField!
+    private var languagePopUp: NSPopUpButton!
 
     init(
         settingsService: SettingsService,
@@ -34,7 +35,7 @@ class SettingsWindowController: NSWindowController {
             windowManager: windowManager
         )
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 400),
+            contentRect: NSRect(x: 0, y: 0, width: 380, height: 450),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -98,7 +99,21 @@ class SettingsWindowController: NSWindowController {
         )
         preReleaseCheckBox.translatesAutoresizingMaskIntoConstraints = false
 
-        for view in [modeLabel, localRadio!, remoteRadio!, urlLabel, urlField!, saveUrlButton!,
+        let languageLabel = NSTextField(labelWithString: NSLocalizedString("settings.language.label", comment: ""))
+        languageLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        languagePopUp = NSPopUpButton(frame: .zero, pullsDown: false)
+        languagePopUp.addItem(withTitle: NSLocalizedString("settings.language.system", comment: ""))
+        languagePopUp.lastItem?.representedObject = ""
+        for option in LanguageService.supported {
+            languagePopUp.addItem(withTitle: option.displayName)
+            languagePopUp.lastItem?.representedObject = option.code
+        }
+        languagePopUp.target = self
+        languagePopUp.action = #selector(languageChanged)
+        languagePopUp.translatesAutoresizingMaskIntoConstraints = false
+
+        for view in [languageLabel, languagePopUp!, modeLabel, localRadio!, remoteRadio!, urlLabel, urlField!, saveUrlButton!,
                      statusLabel!, updateCheckBox!, checkNowButton!, preReleaseCheckBox!] as [NSView] {
             contentView.addSubview(view)
         }
@@ -127,6 +142,12 @@ class SettingsWindowController: NSWindowController {
             statusLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             statusLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
 
+            languageLabel.topAnchor.constraint(equalTo: statusLabel.bottomAnchor, constant: 16),
+            languageLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+
+            languagePopUp.centerYAnchor.constraint(equalTo: languageLabel.centerYAnchor),
+            languagePopUp.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+
             updateCheckBox.bottomAnchor.constraint(equalTo: preReleaseCheckBox.topAnchor, constant: -8),
             updateCheckBox.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
 
@@ -145,6 +166,8 @@ class SettingsWindowController: NSWindowController {
         urlField.stringValue = settings.remoteBaseUrl
         updateCheckBox.state = settings.updateCheckEnabled ? .on : .off
         preReleaseCheckBox.state = settings.preReleaseEnabled ? .on : .off
+        let index = languagePopUp.itemArray.firstIndex { ($0.representedObject as? String) == settings.language } ?? 0
+        languagePopUp.selectItem(at: index)
         let isRemote = settings.mode == .remote
         urlField.isEnabled = isRemote
         saveUrlButton.isEnabled = isRemote
@@ -169,6 +192,10 @@ class SettingsWindowController: NSWindowController {
 
     @objc private func checkNowTapped() {
         onCheckForUpdatesNow?()
+    }
+
+    @objc private func languageChanged() {
+        presenter.languageChanged(to: languagePopUp.selectedItem?.representedObject as? String ?? "")
     }
 
     @objc private func preReleaseChanged() {

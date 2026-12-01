@@ -56,6 +56,8 @@
 
 /* Settings window */
 "settings.updateCheck.preRelease" = "Include pre-release versions";
+"settings.language.label" = "Language";
+"settings.language.system" = "System default";
 "settings.updateCheck.checkNow" = "Check Now";
 
 /* Splash window */

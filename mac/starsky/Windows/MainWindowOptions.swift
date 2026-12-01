@@ -11,4 +11,5 @@ struct MainWindowOptions {
     let fileDownloadService: FileDownloadService
     let windowManager: WindowManager
     let fileLogger: DailyFileLogger
+    var language: String = ""
 }

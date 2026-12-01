@@ -44,6 +44,10 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.10 - _(Unreleased)_ - 2026-?-? {#0.9.10}
 
+- [x] (Added) _macOS app_ Language switcher in the connection settings (System default, English,
+  Nederlands). The choice is passed to the web view as its language and the windows reopen to apply
+  it
+
 - [x] (Fixed) _Back-end_ Background queue and sign out: the batched queue loop no longer spins the
   CPU when the interval is 0, jobs without `MetaData` are no longer dropped as duplicates, stopping
   the app no longer throws on cancel, failed jobs now stop their activity, queue and service scopes
