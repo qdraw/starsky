@@ -1,10 +1,11 @@
+using Starsky.Desktop.Resources;
 using Starsky.Desktop.Mvvm;
 
 namespace Starsky.Desktop.ViewModels;
 
 public sealed class SplashViewModel : ViewModelBase
 {
-    private string _statusText = "Starting…";
+    private string _statusText = Strings.Get("Splash.Starting");
 
     public SplashViewModel()
     {

@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using Starsky.Desktop.Mvvm;
 using Starsky.Desktop.Services;
 
@@ -49,14 +50,14 @@ public sealed class MountWatcherMenuViewModel : ObservableObject
         var status = _lifecycle.GetStatus();
         if (IsInstalled(status))
         {
-            StatusText = $"Status: {status}";
+            StatusText = Strings.Format("MountWatcher.Status", Strings.Get($"MountWatcher.Status.{status}"));
             IsStatusVisible = true;
-            ToggleHeader = "Disable _Mount Watcher";
+            ToggleHeader = Strings.Get("MountWatcher.Disable");
         }
         else
         {
             IsStatusVisible = false;
-            ToggleHeader = "Enable _Mount Watcher (requires admin)";
+            ToggleHeader = Strings.Get("MountWatcher.Enable");
         }
     }
 
@@ -67,9 +68,9 @@ public sealed class MountWatcherMenuViewModel : ObservableObject
         if (!ok)
         {
             var message = disabling
-                ? "Failed to disable Mount Watcher."
-                : "Failed to enable Mount Watcher.\n\nEnsure the starskymountwatchercli.exe binary is present and that you approved the administrator prompt.";
-            _dialogs.ShowMessage("Mount Watcher", message, MessageKind.Warning);
+                ? Strings.Get("MountWatcher.DisableFailed")
+                : Strings.Get("MountWatcher.EnableFailed");
+            _dialogs.ShowMessage(Strings.Get("MountWatcher.Title"), message, MessageKind.Warning);
         }
 
         Refresh();

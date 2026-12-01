@@ -42,12 +42,14 @@ public partial class App : Application
         _services.GetRequiredService<UpdateCheckScheduler>().ScheduleStartupCheck(TimeSpan.FromSeconds(5));
     }
 
-    protected override async void OnExit(ExitEventArgs e)
+    protected override void OnExit(ExitEventArgs e)
     {
         if (_services != null)
         {
-            await _services.GetRequiredService<IApplicationLifecycle>().StopAsync();
-            await _services.DisposeAsync();
+            // Block until the backend is stopped: the process ends when OnExit returns, and an
+            // unawaited stop would leave the backend running.
+            _services.GetRequiredService<IApplicationLifecycle>().StopAsync().GetAwaiter().GetResult();
+            _services.Dispose();
         }
 
         base.OnExit(e);

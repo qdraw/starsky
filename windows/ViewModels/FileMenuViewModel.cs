@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using Microsoft.Extensions.Logging;
 using Starsky.Desktop.Models;
 using Starsky.Desktop.Mvvm;
@@ -69,7 +70,7 @@ public sealed class FileMenuViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger.LogError(ex, "EditFile failed");
-            _dialogs.ShowError($"Failed to open file:\n{ex.Message}");
+            _dialogs.ShowError(Strings.Format("Error.OpenFile", ex.Message));
         }
     }
 }

@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using Starsky.Desktop.Mvvm;
 using Starsky.Desktop.Services;
 
@@ -5,12 +6,6 @@ namespace Starsky.Desktop.ViewModels;
 
 public sealed class UpdateViewModel : ViewModelBase
 {
-    private const string InstallDescription =
-        "Click 'Update Now' to download and install the latest version. The app will restart automatically.";
-
-    private const string FallbackDescription =
-        "Click 'Go to Release' to open the GitHub release page and download the installer manually.";
-
     private readonly IUpdateService _updateService;
     private readonly IExternalLauncher _launcher;
     private readonly IDialogService _dialogs;
@@ -26,9 +21,9 @@ public sealed class UpdateViewModel : ViewModelBase
         CloseCommand = new RelayCommand(Close);
     }
 
-    public string ActionButtonText => _updateService.IsGitHubFallbackUpdate ? "Go to Release" : "Update Now";
+    public string ActionButtonText => _updateService.IsGitHubFallbackUpdate ? Strings.Get("Update.ActionRelease") : Strings.Get("Update.ActionInstall");
 
-    public string Description => _updateService.IsGitHubFallbackUpdate ? FallbackDescription : InstallDescription;
+    public string Description => Strings.Get(_updateService.IsGitHubFallbackUpdate ? "Update.DescriptionRelease" : "Update.DescriptionInstall");
 
     public bool IsBusy
     {
@@ -65,7 +60,7 @@ public sealed class UpdateViewModel : ViewModelBase
         catch (Exception ex)
         {
             IsBusy = false;
-            _dialogs.ShowMessage("Update Error", $"Update failed: {ex.Message}", MessageKind.Error);
+            _dialogs.ShowMessage(Strings.Get("Update.ErrorTitle"), Strings.Format("Update.Failed", ex.Message), MessageKind.Error);
         }
     }
 

@@ -132,4 +132,31 @@ public class ApplicationLifecycleTests
         Assert.AreEqual(1, sut.Windows.CloseAllCount);
         Assert.AreEqual(1, sut.Backend.StopCount);
     }
+
+    /// <summary>A context that accepts work but never runs it, like a UI thread blocked in OnExit.</summary>
+    private sealed class BlockedContext : SynchronizationContext
+    {
+        public override void Post(SendOrPostCallback d, object? state) { }
+    }
+
+    [TestMethod]
+    public void Stop_CompletesEvenWhenCallerThreadIsBlocked()
+    {
+        var sut = Create();
+        sut.Backend.YieldOnStop = true;
+        var previous = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new BlockedContext());
+        try
+        {
+            var task = sut.Lifecycle.StopAsync();
+
+            Assert.IsTrue(task.Wait(TimeSpan.FromSeconds(5)), "StopAsync must not depend on the calling context");
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(previous);
+        }
+
+        Assert.AreEqual(1, sut.Backend.StopCount);
+    }
 }

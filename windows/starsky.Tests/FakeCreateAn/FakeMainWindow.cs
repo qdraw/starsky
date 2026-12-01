@@ -42,7 +42,7 @@ internal sealed class FakeMainWindowFactory : IMainWindowFactory
 {
     public List<FakeMainWindow> Created { get; } = [];
 
-    public IMainWindow Create(MainWindowInit init)
+    public IMainWindow Create(MainWindowInit init, IWindowManager windowManager)
     {
         var window = new FakeMainWindow(init);
         Created.Add(window);

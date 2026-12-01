@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using Microsoft.Extensions.Logging;
 using Starsky.Desktop.Models;
 using Starsky.Desktop.Mvvm;
@@ -63,7 +64,7 @@ public sealed class MainWindowViewModel : ViewModelBase
     public void OnBrowserInitializationFailed(Exception ex)
     {
         _logger.LogError(ex, "WebView2 initialization failed");
-        _dialogs.ShowError($"Failed to initialize WebView2:\n{ex.Message}");
+        _dialogs.ShowError(Strings.Format("Error.WebViewInit", ex.Message));
     }
 
     /// <returns>false when the navigation must be cancelled because it was handed to the system browser</returns>

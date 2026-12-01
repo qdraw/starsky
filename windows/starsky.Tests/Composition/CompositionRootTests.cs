@@ -70,7 +70,8 @@ public class CompositionRootTests
         using var provider = BuildProvider();
         var init = new MainWindowInit("http://localhost:5000", "?f=/x", new SavedWindowState());
 
-        var viewModel = provider.GetRequiredService<MainWindowViewModelFactory>().Create(init);
+        var viewModel = provider.GetRequiredService<MainWindowViewModelFactory>()
+            .Create(init, provider.GetRequiredService<IWindowManager>());
         var browser = new starsky.Tests.FakeCreateAn.FakeBrowserSurface();
         viewModel.AttachBrowser(browser);
 

@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
@@ -164,13 +165,13 @@ public class BackendService(ILogger<BackendService> logger) : IBackendService, I
     {
         var baseUrl = $"http://localhost:{port}";
 
-        progress?.Report("Waiting for backend…");
+        progress?.Report(Strings.Get("Splash.WaitingForBackend"));
         using (var healthHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(3) })
         {
             await WaitForHealthAsync(healthHttp, baseUrl, msg => progress?.Report(msg));
         }
 
-        progress?.Report("Checking version…");
+        progress?.Report(Strings.Get("Splash.CheckingVersion"));
         using var versionHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         await CheckVersionCompatibilityAsync(versionHttp, baseUrl, ApplicationInfo.Version);
     }
@@ -193,7 +194,7 @@ public class BackendService(ILogger<BackendService> logger) : IBackendService, I
             }
             catch { /* not yet ready */ }
 
-            onWaiting?.Invoke("Waiting for backend…");
+            onWaiting?.Invoke(Strings.Get("Splash.WaitingForBackend"));
             await Task.Delay(1000);
         }
 

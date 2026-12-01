@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
-using Microsoft.Extensions.DependencyInjection;
 using Starsky.Desktop.Services;
 using Starsky.Desktop.ViewModels;
 using Starsky.Desktop.Windows;
@@ -12,7 +11,7 @@ namespace Starsky.Desktop.Presentation;
 /// callers (for example the background update check) need not care which thread they run on.
 /// </summary>
 [ExcludeFromCodeCoverage]
-public class DialogService(IServiceProvider provider) : IDialogService
+public class DialogService(Func<SettingsWindow> createSettingsWindow, Func<UpdateWindow> createUpdateWindow) : IDialogService
 {
     public void ShowError(string message) => OnUiThread(() =>
         new ErrorWindow(new ErrorViewModel(message)).ShowDialog());
@@ -30,14 +29,14 @@ public class DialogService(IServiceProvider provider) : IDialogService
 
     public void ShowSettings() => OnUiThread(() =>
     {
-        var window = provider.GetRequiredService<SettingsWindow>();
+        var window = createSettingsWindow();
         window.Owner = ActiveWindow();
         window.Show();
     });
 
     public void ShowUpdate() => OnUiThread(() =>
     {
-        var window = provider.GetRequiredService<UpdateWindow>();
+        var window = createUpdateWindow();
         window.Show();
         window.Activate();
     });

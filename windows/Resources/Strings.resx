@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Menu.File.Title" xml:space="preserve"><value>_File</value></data>
+  <data name="Menu.File.NewWindow" xml:space="preserve"><value>_New Window</value></data>
+  <data name="Menu.File.ReloadAll" xml:space="preserve"><value>_Reload All</value></data>
+  <data name="Menu.File.EditFile" xml:space="preserve"><value>_Edit File in Editor</value></data>
+  <data name="Menu.Edit.Title" xml:space="preserve"><value>_Edit</value></data>
+  <data name="Menu.Edit.Undo" xml:space="preserve"><value>_Undo</value></data>
+  <data name="Menu.Edit.Redo" xml:space="preserve"><value>_Redo</value></data>
+  <data name="Menu.Edit.Cut" xml:space="preserve"><value>Cu_t</value></data>
+  <data name="Menu.Edit.Copy" xml:space="preserve"><value>_Copy</value></data>
+  <data name="Menu.Edit.Paste" xml:space="preserve"><value>_Paste</value></data>
+  <data name="Menu.Edit.SelectAll" xml:space="preserve"><value>Select _All</value></data>
+  <data name="Menu.Settings.Title" xml:space="preserve"><value>_Settings</value></data>
+  <data name="Menu.Settings.Connection" xml:space="preserve"><value>_Connection Settings…</value></data>
+  <data name="Menu.Settings.Application" xml:space="preserve"><value>_Application Settings</value></data>
+  <data name="Menu.Settings.MountWatcher" xml:space="preserve"><value>_Mount Watcher</value></data>
+  <data name="Menu.View.Title" xml:space="preserve"><value>_View</value></data>
+  <data name="Menu.View.ActualSize" xml:space="preserve"><value>Actual _Size</value></data>
+  <data name="Menu.View.ZoomIn" xml:space="preserve"><value>Zoom _In</value></data>
+  <data name="Menu.View.ZoomOut" xml:space="preserve"><value>Zoom _Out</value></data>
+  <data name="Menu.View.DevTools" xml:space="preserve"><value>_Developer Tools</value></data>
+  <data name="Menu.View.OpenInBrowser" xml:space="preserve"><value>_Open in Browser</value></data>
+  <data name="Menu.View.FullScreen" xml:space="preserve"><value>Toggle Full _Screen</value></data>
+  <data name="Menu.Help.Title" xml:space="preserve"><value>_Help</value></data>
+  <data name="Menu.Help.CheckUpdates" xml:space="preserve"><value>_Check for Updates…</value></data>
+  <data name="Menu.Help.Documentation" xml:space="preserve"><value>_Documentation</value></data>
+  <data name="Menu.Help.Releases" xml:space="preserve"><value>_Release Overview</value></data>
+  <data name="Menu.Help.About" xml:space="preserve"><value>_About Starsky…</value></data>
+  <data name="Accessibility.WebView" xml:space="preserve"><value>Starsky web content</value></data>
+  <data name="MountWatcher.Title" xml:space="preserve"><value>Mount Watcher</value></data>
+  <data name="MountWatcher.Status" xml:space="preserve"><value>Status: {0}</value></data>
+  <data name="MountWatcher.Status.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="MountWatcher.Status.Stopped" xml:space="preserve"><value>Stopped</value></data>
+  <data name="MountWatcher.Status.NotInstalled" xml:space="preserve"><value>Not installed</value></data>
+  <data name="MountWatcher.Status.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="MountWatcher.Disable" xml:space="preserve"><value>Disable _Mount Watcher</value></data>
+  <data name="MountWatcher.Enable" xml:space="preserve"><value>Enable _Mount Watcher (requires admin)</value></data>
+  <data name="MountWatcher.DisableFailed" xml:space="preserve"><value>Failed to disable Mount Watcher.</value></data>
+  <data name="MountWatcher.EnableFailed" xml:space="preserve"><value>Failed to enable Mount Watcher.
+
+Ensure the starskymountwatchercli.exe binary is present and that you approved the administrator prompt.</value></data>
+  <data name="Error.WebViewInit" xml:space="preserve"><value>Failed to initialize WebView2:
+{0}</value></data>
+  <data name="Error.OpenFile" xml:space="preserve"><value>Failed to open file:
+{0}</value></data>
+  <data name="Error.NoFile" xml:space="preserve"><value>No file selected.</value></data>
+  <data name="Error.NoFileParameter" xml:space="preserve"><value>No file selected (no 'f' parameter in URL).</value></data>
+  <data name="Error.WindowTitle" xml:space="preserve"><value>Starsky — Error</value></data>
+  <data name="Help.UpdateCheckTitle" xml:space="preserve"><value>Check for Updates</value></data>
+  <data name="Help.UpToDate" xml:space="preserve"><value>You are running the latest version.</value></data>
+  <data name="Update.WindowTitle" xml:space="preserve"><value>Starsky — Update Available</value></data>
+  <data name="Update.Headline" xml:space="preserve"><value>A newer version of Starsky is available.</value></data>
+  <data name="Update.ActionInstall" xml:space="preserve"><value>Update Now</value></data>
+  <data name="Update.ActionRelease" xml:space="preserve"><value>Go to Release</value></data>
+  <data name="Update.DescriptionInstall" xml:space="preserve"><value>Click 'Update Now' to download and install the latest version. The app will restart automatically.</value></data>
+  <data name="Update.DescriptionRelease" xml:space="preserve"><value>Click 'Go to Release' to open the GitHub release page and download the installer manually.</value></data>
+  <data name="Update.ErrorTitle" xml:space="preserve"><value>Update Error</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>Update failed: {0}</value></data>
+  <data name="Common.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Settings.WindowTitle" xml:space="preserve"><value>Starsky — Connection Settings</value></data>
+  <data name="Settings.RuntimeMode" xml:space="preserve"><value>Runtime Mode</value></data>
+  <data name="Settings.Local" xml:space="preserve"><value>Local (bundled backend)</value></data>
+  <data name="Settings.Remote" xml:space="preserve"><value>Remote (connect to server)</value></data>
+  <data name="Settings.ServerUrl" xml:space="preserve"><value>Server URL</value></data>
+  <data name="Settings.SaveUrl" xml:space="preserve"><value>Save URL</value></data>
+  <data name="Settings.UpdateOnStartup" xml:space="preserve"><value>Check for updates on startup</value></data>
+  <data name="Settings.PreRelease" xml:space="preserve"><value>Include pre-release builds</value></data>
+  <data name="Settings.CheckNow" xml:space="preserve"><value>Check now</value></data>
+  <data name="Settings.Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Settings.Validating" xml:space="preserve"><value>Validating…</value></data>
+  <data name="Settings.Saved" xml:space="preserve"><value>Setting is saved</value></data>
+  <data name="Settings.ValidationFailed" xml:space="preserve"><value>FAIL setting is not valid and NOT saved — {0}</value></data>
+  <data name="Settings.UpToDateTitle" xml:space="preserve"><value>Starsky</value></data>
+  <data name="Settings.UpToDate" xml:space="preserve"><value>You're up to date.</value></data>
+  <data name="About.WindowTitle" xml:space="preserve"><value>About Starsky</value></data>
+  <data name="About.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Splash.Starting" xml:space="preserve"><value>Starting…</value></data>
+  <data name="Splash.StartingBackend" xml:space="preserve"><value>Starting backend…</value></data>
+  <data name="Splash.WaitingForBackend" xml:space="preserve"><value>Waiting for backend…</value></data>
+  <data name="Splash.CheckingVersion" xml:space="preserve"><value>Checking version…</value></data>
+  <data name="Splash.OpeningWindows" xml:space="preserve"><value>Opening Starsky…</value></data>
+  <data name="Splash.ClickToDismiss" xml:space="preserve"><value>Click to dismiss</value></data>
+  <data name="Startup.NoRemoteUrl" xml:space="preserve"><value>No remote server URL configured.
+Open Settings → Connection Settings to set one.</value></data>
+  <data name="Startup.Failed" xml:space="preserve"><value>Startup failed:
+{0}</value></data>
+</root>

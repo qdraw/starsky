@@ -1,6 +1,7 @@
 <Window x:Class="Starsky.Desktop.Windows.SplashWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Starsky.Desktop.Resources"
         Title="Starsky"
         Width="320" Height="180"
         WindowStyle="None"
@@ -30,12 +31,13 @@
 
         <TextBlock Grid.Row="1"
                    Text="{Binding StatusText}"
+                   AutomationProperties.LiveSetting="Polite"
                    FontSize="12"
                    Foreground="#888"
                    HorizontalAlignment="Center"/>
 
         <TextBlock Grid.Row="2"
-                   Text="Click to dismiss"
+                   Text="{res:Loc Splash.ClickToDismiss}"
                    FontSize="10"
                    Foreground="#555"
                    HorizontalAlignment="Center"

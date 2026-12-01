@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using Microsoft.Extensions.Logging;
 using Starsky.Desktop.Models;
 
@@ -24,27 +25,26 @@ public class ApplicationLifecycle(
                 windowManager.SetLocalPort(port);
                 logger.LogInformation("Using port {Port}", port);
 
-                progress.Report("Starting backend…");
+                progress.Report(Strings.Get("Splash.StartingBackend"));
                 await backend.StartAsync(port);
                 await backend.WaitUntilReadyAsync(port, progress);
             }
             else if (string.IsNullOrWhiteSpace(settings.Current.RemoteBaseUrl))
             {
-                return StartupResult.Fail(
-                    "No remote server URL configured.\nOpen Settings → Connection Settings to set one.");
+                return StartupResult.Fail(Strings.Get("Startup.NoRemoteUrl"));
             }
 
             watcher.Start();
             await mountWatcher.OnStartupAsync();
 
-            progress.Report("Opening Starsky…");
+            progress.Report(Strings.Get("Splash.OpeningWindows"));
             windowManager.RestoreWindows();
             return StartupResult.Ok;
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Startup failed");
-            return StartupResult.Fail($"Startup failed:\n{ex.Message}");
+            return StartupResult.Fail(Strings.Format("Startup.Failed", ex.Message));
         }
     }
 
@@ -54,7 +54,11 @@ public class ApplicationLifecycle(
         mountWatcher.OnShutdown();
         watcher.Stop();
         windowManager.CloseAll();
-        await backend.StopAsync();
+
+        // App.OnExit blocks on this task because the process ends when OnExit returns. Run the
+        // backend stop on the thread pool: its continuations must not be posted back to the (blocked)
+        // UI thread, which would deadlock.
+        await Task.Run(backend.StopAsync).ConfigureAwait(false);
         logger.LogInformation("Shutdown complete");
     }
 }

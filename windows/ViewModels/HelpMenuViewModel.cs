@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using System.Diagnostics.CodeAnalysis;
 using Starsky.Desktop.Mvvm;
 using Starsky.Desktop.Services;
@@ -42,7 +43,7 @@ public sealed class HelpMenuViewModel : ObservableObject
         }
         else
         {
-            _dialogs.ShowMessage("Check for Updates", "You are running the latest version.");
+            _dialogs.ShowMessage(Strings.Get("Help.UpdateCheckTitle"), Strings.Get("Help.UpToDate"));
         }
     }
 }

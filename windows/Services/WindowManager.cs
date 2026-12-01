@@ -55,7 +55,7 @@ public class WindowManager(
 		var offset = _mainWindows.Count * 24;
 		var state = ResolveGeometry(geometry, offset, logger);
 
-		var window = windowFactory.Create(new MainWindowInit(baseUrl, route ?? "?f=/", state));
+		var window = windowFactory.Create(new MainWindowInit(baseUrl, route ?? "?f=/", state), this);
 
 		_mainWindows.Add(window);
 		window.Closing += (_, _) => OnWindowClosing(window);

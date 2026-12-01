@@ -1,8 +1,9 @@
 <Window x:Class="Starsky.Desktop.Windows.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Starsky.Desktop.Resources"
         xmlns:vm="clr-namespace:Starsky.Desktop.ViewModels"
-        Title="Starsky — Connection Settings"
+        Title="{res:Loc Settings.WindowTitle}"
         Width="380" Height="510"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
@@ -29,33 +30,35 @@
         </Grid.RowDefinitions>
 
         <!-- Mode -->
-        <TextBlock Grid.Row="0" Text="Runtime Mode" FontWeight="SemiBold" FontSize="13"/>
+        <TextBlock Grid.Row="0" Text="{res:Loc Settings.RuntimeMode}" FontWeight="SemiBold" FontSize="13"/>
 
         <RadioButton Grid.Row="2"
-                     Content="Local (bundled backend)"
+                     Content="{res:Loc Settings.Local}"
                      GroupName="Mode"
                      IsChecked="{Binding IsLocalMode, Mode=TwoWay}"/>
 
         <RadioButton Grid.Row="4"
-                     Content="Remote (connect to server)"
+                     Content="{res:Loc Settings.Remote}"
                      GroupName="Mode"
                      IsChecked="{Binding IsRemoteMode, Mode=TwoWay}"/>
 
         <!-- Remote URL -->
-        <TextBlock Grid.Row="6" Text="Server URL" FontWeight="SemiBold" FontSize="13"/>
+        <TextBlock Grid.Row="6" x:Name="ServerUrlLabel" Text="{res:Loc Settings.ServerUrl}" FontWeight="SemiBold" FontSize="13"/>
 
         <TextBox Grid.Row="8"
+                 AutomationProperties.LabeledBy="{Binding ElementName=ServerUrlLabel}"
                  Text="{Binding RemoteUrl, UpdateSourceTrigger=PropertyChanged}"
                  IsEnabled="{Binding IsRemoteMode}"
                  FontSize="12"/>
 
         <Button Grid.Row="10"
-                Content="Save URL"
+                Content="{res:Loc Settings.SaveUrl}"
                 HorizontalAlignment="Left"
                 Width="80"
                 Command="{Binding SaveUrlCommand}"/>
 
         <TextBlock Grid.Row="12"
+                   AutomationProperties.LiveSetting="Polite"
                    Text="{Binding FeedbackMessage}"
                    FontSize="11"
                    TextWrapping="Wrap">
@@ -76,7 +79,7 @@
 
         <!-- Update checks -->
         <StackPanel Grid.Row="14" Orientation="Horizontal">
-            <CheckBox Content="Check for updates on startup"
+            <CheckBox Content="{res:Loc Settings.UpdateOnStartup}"
                       VerticalAlignment="Center"
                       IsChecked="{Binding UpdateCheckEnabled}"/>
             <Button Content="{Binding CheckNowText}"
@@ -87,7 +90,7 @@
         </StackPanel>
 
         <CheckBox Grid.Row="16"
-                  Content="Include pre-release builds"
+                  Content="{res:Loc Settings.PreRelease}"
                   Margin="16,0,0,0"
                   IsChecked="{Binding UpdatePreRelease}"/>
     </Grid>

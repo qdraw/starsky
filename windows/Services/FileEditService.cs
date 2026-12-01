@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using Microsoft.Extensions.Logging;
 
 namespace Starsky.Desktop.Services;
@@ -11,13 +12,13 @@ public class FileEditService(
     {
         if (!Uri.TryCreate(currentUrl, UriKind.Absolute, out var uri))
         {
-            return FileEditResult.Fail("No file selected.");
+            return FileEditResult.Fail(Strings.Get("Error.NoFile"));
         }
 
         var filePath = System.Web.HttpUtility.ParseQueryString(uri.Query)["f"];
         if (string.IsNullOrEmpty(filePath))
         {
-            return FileEditResult.Fail("No file selected (no 'f' parameter in URL).");
+            return FileEditResult.Fail(Strings.Get("Error.NoFileParameter"));
         }
 
         try
@@ -29,7 +30,7 @@ public class FileEditService(
         catch (Exception ex)
         {
             logger.LogError(ex, "EditFile failed");
-            return FileEditResult.Fail($"Failed to open file:\n{ex.Message}");
+            return FileEditResult.Fail(Strings.Format("Error.OpenFile", ex.Message));
         }
     }
 }

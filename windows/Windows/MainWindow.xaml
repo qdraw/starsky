@@ -1,6 +1,7 @@
 <Window x:Class="Starsky.Desktop.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="clr-namespace:Starsky.Desktop.Resources"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         Title="Starsky"
         Width="1200" Height="800"
@@ -16,26 +17,26 @@
 
     <DockPanel>
         <Menu DockPanel.Dock="Top">
-            <MenuItem Header="_File">
-                <MenuItem Header="_New Window" InputGestureText="Ctrl+N" Command="{Binding Menu.File.NewWindowCommand}"/>
-                <MenuItem Header="_Reload All" InputGestureText="Ctrl+Shift+R" Command="{Binding Menu.File.ReloadAllCommand}"/>
-                <MenuItem Header="_Edit File in Editor" InputGestureText="Ctrl+E" Command="{Binding Menu.File.EditFileCommand}"/>
+            <MenuItem Header="{res:Loc Menu.File.Title}">
+                <MenuItem Header="{res:Loc Menu.File.NewWindow}" InputGestureText="Ctrl+N" Command="{Binding Menu.File.NewWindowCommand}"/>
+                <MenuItem Header="{res:Loc Menu.File.ReloadAll}" InputGestureText="Ctrl+Shift+R" Command="{Binding Menu.File.ReloadAllCommand}"/>
+                <MenuItem Header="{res:Loc Menu.File.EditFile}" InputGestureText="Ctrl+E" Command="{Binding Menu.File.EditFileCommand}"/>
             </MenuItem>
-            <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="undo"/>
-                <MenuItem Header="_Redo" InputGestureText="Ctrl+Shift+Z" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="redo"/>
+            <MenuItem Header="{res:Loc Menu.Edit.Title}">
+                <MenuItem Header="{res:Loc Menu.Edit.Undo}" InputGestureText="Ctrl+Z" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="undo"/>
+                <MenuItem Header="{res:Loc Menu.Edit.Redo}" InputGestureText="Ctrl+Shift+Z" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="redo"/>
                 <Separator/>
-                <MenuItem Header="Cu_t" InputGestureText="Ctrl+X" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="cut"/>
-                <MenuItem Header="_Copy" InputGestureText="Ctrl+C" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="copy"/>
-                <MenuItem Header="_Paste" InputGestureText="Ctrl+V" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="paste"/>
+                <MenuItem Header="{res:Loc Menu.Edit.Cut}" InputGestureText="Ctrl+X" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="cut"/>
+                <MenuItem Header="{res:Loc Menu.Edit.Copy}" InputGestureText="Ctrl+C" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="copy"/>
+                <MenuItem Header="{res:Loc Menu.Edit.Paste}" InputGestureText="Ctrl+V" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="paste"/>
                 <Separator/>
-                <MenuItem Header="Select _All" InputGestureText="Ctrl+A" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="selectAll"/>
+                <MenuItem Header="{res:Loc Menu.Edit.SelectAll}" InputGestureText="Ctrl+A" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="selectAll"/>
             </MenuItem>
-            <MenuItem Header="_Settings">
-                <MenuItem Header="_Connection Settings…" Command="{Binding Menu.Settings.ConnectionSettingsCommand}"/>
-                <MenuItem Header="_Application Settings" InputGestureText="Ctrl+Shift+K" Command="{Binding Menu.Settings.AppSettingsCommand}"/>
+            <MenuItem Header="{res:Loc Menu.Settings.Title}">
+                <MenuItem Header="{res:Loc Menu.Settings.Connection}" Command="{Binding Menu.Settings.ConnectionSettingsCommand}"/>
+                <MenuItem Header="{res:Loc Menu.Settings.Application}" InputGestureText="Ctrl+Shift+K" Command="{Binding Menu.Settings.AppSettingsCommand}"/>
                 <Separator/>
-                <MenuItem Header="_Mount Watcher" SubmenuOpened="MountWatcherMenu_SubmenuOpened">
+                <MenuItem Header="{res:Loc Menu.Settings.MountWatcher}" SubmenuOpened="MountWatcherMenu_SubmenuOpened">
                     <MenuItem Header="{Binding Menu.Settings.MountWatcher.StatusText}"
                               IsEnabled="False"
                               Visibility="{Binding Menu.Settings.MountWatcher.IsStatusVisible, Converter={StaticResource BoolToVisibility}}"/>
@@ -43,29 +44,30 @@
                               Command="{Binding Menu.Settings.MountWatcher.ToggleCommand}"/>
                 </MenuItem>
             </MenuItem>
-            <MenuItem Header="_View">
-                <MenuItem Header="Actual _Size" InputGestureText="Ctrl+0" Command="{Binding Menu.View.ActualSizeCommand}"/>
-                <MenuItem Header="Zoom _In" InputGestureText="Ctrl+=" Command="{Binding Menu.View.ZoomInCommand}"/>
-                <MenuItem Header="Zoom _Out" InputGestureText="Ctrl+-" Command="{Binding Menu.View.ZoomOutCommand}"/>
+            <MenuItem Header="{res:Loc Menu.View.Title}">
+                <MenuItem Header="{res:Loc Menu.View.ActualSize}" InputGestureText="Ctrl+0" Command="{Binding Menu.View.ActualSizeCommand}"/>
+                <MenuItem Header="{res:Loc Menu.View.ZoomIn}" InputGestureText="Ctrl+=" Command="{Binding Menu.View.ZoomInCommand}"/>
+                <MenuItem Header="{res:Loc Menu.View.ZoomOut}" InputGestureText="Ctrl+-" Command="{Binding Menu.View.ZoomOutCommand}"/>
                 <Separator/>
-                <MenuItem Header="_Developer Tools" InputGestureText="F12" Command="{Binding Menu.View.DevToolsCommand}"/>
-                <MenuItem Header="_Open in Browser" Command="{Binding Menu.View.OpenInBrowserCommand}"/>
+                <MenuItem Header="{res:Loc Menu.View.DevTools}" InputGestureText="F12" Command="{Binding Menu.View.DevToolsCommand}"/>
+                <MenuItem Header="{res:Loc Menu.View.OpenInBrowser}" Command="{Binding Menu.View.OpenInBrowserCommand}"/>
                 <Separator/>
-                <MenuItem Header="Toggle Full _Screen" InputGestureText="F11" Command="{Binding Menu.View.ToggleFullScreenCommand}"/>
+                <MenuItem Header="{res:Loc Menu.View.FullScreen}" InputGestureText="F11" Command="{Binding Menu.View.ToggleFullScreenCommand}"/>
             </MenuItem>
-            <MenuItem Header="_Help">
-                <MenuItem Header="_Check for Updates…"
+            <MenuItem Header="{res:Loc Menu.Help.Title}">
+                <MenuItem Header="{res:Loc Menu.Help.CheckUpdates}"
                           Command="{Binding Menu.Help.CheckForUpdatesCommand}"
                           Visibility="{Binding Menu.Help.IsUpdateMenuVisible, Converter={StaticResource BoolToVisibility}}"/>
                 <Separator Visibility="{Binding Menu.Help.IsUpdateMenuVisible, Converter={StaticResource BoolToVisibility}}"/>
-                <MenuItem Header="_Documentation" Command="{Binding Menu.Help.DocumentationCommand}"/>
-                <MenuItem Header="_Release Overview" Command="{Binding Menu.Help.ReleaseOverviewCommand}"/>
+                <MenuItem Header="{res:Loc Menu.Help.Documentation}" Command="{Binding Menu.Help.DocumentationCommand}"/>
+                <MenuItem Header="{res:Loc Menu.Help.Releases}" Command="{Binding Menu.Help.ReleaseOverviewCommand}"/>
                 <Separator/>
-                <MenuItem Header="_About Starsky…" Command="{Binding Menu.Help.AboutCommand}"/>
+                <MenuItem Header="{res:Loc Menu.Help.About}" Command="{Binding Menu.Help.AboutCommand}"/>
             </MenuItem>
         </Menu>
 
         <wv2:WebView2 x:Name="WebView"
+                      AutomationProperties.Name="{res:Loc Accessibility.WebView}"
                       DockPanel.Dock="Bottom"/>
     </DockPanel>
 </Window>

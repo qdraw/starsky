@@ -22,9 +22,14 @@ internal sealed class FakeBackendService : IBackendService
         return ReadyException != null ? Task.FromException(ReadyException) : Task.CompletedTask;
     }
 
-    public Task StopAsync()
+    public bool YieldOnStop;
+
+    public async Task StopAsync()
     {
         StopCount++;
-        return Task.CompletedTask;
+        if (YieldOnStop)
+        {
+            await Task.Yield();
+        }
     }
 }

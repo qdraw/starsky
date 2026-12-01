@@ -1,3 +1,4 @@
+using Starsky.Desktop.Resources;
 using Starsky.Desktop.Models;
 using Starsky.Desktop.Mvvm;
 using Starsky.Desktop.Services;
@@ -118,7 +119,7 @@ public sealed class SettingsViewModel : ViewModelBase
 
     public bool CanCheckForUpdates => _updateService.IsVelopackAvailable;
 
-    public string CheckNowText => _isCheckingForUpdates ? "Checking…" : "Check now";
+    public string CheckNowText => _isCheckingForUpdates ? Strings.Get("Settings.Checking") : Strings.Get("Settings.CheckNow");
 
     public AsyncRelayCommand SaveUrlCommand { get; }
     public AsyncRelayCommand CheckNowCommand { get; }
@@ -148,7 +149,7 @@ public sealed class SettingsViewModel : ViewModelBase
 
     private async Task SaveUrlAsync()
     {
-        SetFeedback(FeedbackKind.Info, "Validating…");
+        SetFeedback(FeedbackKind.Info, Strings.Get("Settings.Validating"));
 
         var url = RemoteUrl.Trim();
         var result = await _validator.ValidateAsync(url);
@@ -157,12 +158,12 @@ public sealed class SettingsViewModel : ViewModelBase
         {
             _settings.Current.RemoteBaseUrl = url.TrimEnd('/');
             _settings.Save();
-            SetFeedback(FeedbackKind.Success, "Setting is saved");
+            SetFeedback(FeedbackKind.Success, Strings.Get("Settings.Saved"));
             _windowManager.ReopenAll();
         }
         else
         {
-            SetFeedback(FeedbackKind.Error, $"FAIL setting is not valid and NOT saved — {result.Error}");
+            SetFeedback(FeedbackKind.Error, Strings.Format("Settings.ValidationFailed", result.Error ?? string.Empty));
         }
     }
 
@@ -188,7 +189,7 @@ public sealed class SettingsViewModel : ViewModelBase
         }
         else
         {
-            _dialogs.ShowMessage("Starsky", "You're up to date.");
+            _dialogs.ShowMessage(Strings.Get("Settings.UpToDateTitle"), Strings.Get("Settings.UpToDate"));
         }
     }
 

@@ -115,7 +115,7 @@ public class WindowSmokeTests
 
         var (unbound, geometry) = WpfTestHost.Run(() =>
         {
-            var window = (MainWindow)factory.Create(init);
+            var window = (MainWindow)factory.Create(init, provider.GetRequiredService<IWindowManager>());
             WpfTestHost.PumpPending();
             var withoutCommand = WpfTestHost.Descendants<MenuItem>(window)
                 .Where(m => m.Command == null && m.Items.Count == 0 && m.IsEnabled)
@@ -138,7 +138,7 @@ public class WindowSmokeTests
 
         var events = WpfTestHost.Run(() =>
         {
-            var window = factory.Create(init);
+            var window = factory.Create(init, provider.GetRequiredService<IWindowManager>());
             var seen = new List<string>();
             window.Closing += (_, _) => seen.Add("closing");
             window.Closed += (_, _) => seen.Add("closed");
@@ -156,8 +156,62 @@ public class WindowSmokeTests
         var factory = provider.GetRequiredService<IMainWindowFactory>();
         var init = new MainWindowInit("http://localhost:5000", "?f=/restored", new SavedWindowState());
 
-        var state = WpfTestHost.Run(() => factory.Create(init).GetCurrentState());
+        var state = WpfTestHost.Run(() => factory.Create(init, provider.GetRequiredService<IWindowManager>()).GetCurrentState());
 
         Assert.AreEqual("?f=/restored", state.Route);
+    }
+
+    [TestMethod]
+    public void AboutWindow_FollowsTheDutchUiLanguage()
+    {
+        var texts = WpfTestHost.Run(() =>
+        {
+            var previous = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("nl");
+            try
+            {
+                var window = new AboutWindow(new AboutViewModel("9.9.9"));
+                WpfTestHost.PumpPending();
+                return WpfTestHost.Descendants<TextBlock>(window).Select(t => t.Text)
+                    .Concat(WpfTestHost.Descendants<Button>(window).Select(b => b.Content?.ToString() ?? "")).Append(window.Title)
+                    .ToArray();
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = previous;
+            }
+        });
+
+        Assert.Contains("Versie 9.9.9", texts);
+        Assert.Contains("Over Starsky", texts);
+    }
+
+    [TestMethod]
+    public void MainWindow_BrowserAndSettingsControls_HaveAccessibleNames()
+    {
+        using var provider = TestServiceProvider.Build();
+        var factory = provider.GetRequiredService<IMainWindowFactory>();
+        var init = new MainWindowInit("http://localhost:5000", "?f=/x", new SavedWindowState());
+
+        var (browserName, urlLabelled, feedbackLive) = WpfTestHost.Run(() =>
+        {
+            var main = (MainWindow)factory.Create(init, provider.GetRequiredService<IWindowManager>());
+            var webView = WpfTestHost.Descendants<Microsoft.Web.WebView2.Wpf.WebView2>(main).Single();
+
+            var settings = provider.GetRequiredService<SettingsWindow>();
+            WpfTestHost.PumpPending();
+            var url = WpfTestHost.Descendants<TextBox>(settings).Single();
+            var feedback = WpfTestHost.Descendants<TextBlock>(settings)
+                .First(t => System.Windows.Automation.AutomationProperties.GetLiveSetting(t)
+                            != System.Windows.Automation.AutomationLiveSetting.Off);
+
+            return (System.Windows.Automation.AutomationProperties.GetName(webView),
+                System.Windows.Automation.AutomationProperties.GetLabeledBy(url) != null,
+                System.Windows.Automation.AutomationProperties.GetLiveSetting(feedback));
+        });
+
+        Assert.AreEqual("Starsky web content", browserName);
+        Assert.IsTrue(urlLabelled, "Server URL box must be labelled for screen readers");
+        Assert.AreEqual(System.Windows.Automation.AutomationLiveSetting.Polite, feedbackLive);
     }
 }
