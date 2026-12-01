@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React from "react";
 import useGlobalSettings from "../../../hooks/use-global-settings";
 import { ILanguageLocalization } from "../../../interfaces/ILanguageLocalization";
 import { Language } from "../../../shared/language";
@@ -11,34 +11,38 @@ interface IMenuOptionProps {
   children?: React.ReactNode;
 }
 
-const MenuOption: React.FunctionComponent<IMenuOptionProps> = memo(
-  ({ localization, onClickKeydown, testName, isReadOnly = true, children = undefined }) => {
-    const settings = useGlobalSettings();
-    const language = new Language(settings.language);
-    const message = localization ? language.key(localization) : "";
+const MenuOption: React.FunctionComponent<IMenuOptionProps> = ({
+  localization,
+  onClickKeydown,
+  testName,
+  isReadOnly = true,
+  children = undefined
+}) => {
+  const settings = useGlobalSettings();
+  const language = new Language(settings.language);
+  const message = localization ? language.key(localization) : "";
 
-    return (
-      <>
-        {
-          <li className={isReadOnly ? "menu-option disabled" : "menu-option"}>
-            <button
-              data-test={testName}
-              type="button"
-              onClick={onClickKeydown}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  onClickKeydown();
-                }
-              }}
-            >
-              {message}
-              {children}
-            </button>
-          </li>
-        }
-      </>
-    );
-  }
-);
+  return (
+    <>
+      {
+        <li className={isReadOnly ? "menu-option disabled" : "menu-option"}>
+          <button
+            data-test={testName}
+            type="button"
+            onClick={onClickKeydown}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                onClickKeydown();
+              }
+            }}
+          >
+            {message}
+            {children}
+          </button>
+        </li>
+      }
+    </>
+  );
+};
 
 export default MenuOption;

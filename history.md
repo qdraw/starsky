@@ -44,6 +44,12 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.10 - _(Unreleased)_ - 2026-?-? {#0.9.10}
 
+- [x] (Fixed) _Back-end_ Background queue and sign out: the batched queue loop no longer spins the
+  CPU when the interval is 0, jobs without `MetaData` are no longer dropped as duplicates, stopping
+  the app no longer throws on cancel, failed jobs now stop their activity, queue and service scopes
+  are disposed, and `SignOut` is awaited instead of `async void`
+- [x] (Fixed) _Front-end_ Closing or leaving the sidebar no longer scrolls the page to the top when it
+  was not open; removed `memo` where function props made it ineffective
 - [x] (Fixed) _Back-end_ Folder listing failed with a JSON error when the database already contained
   Infinity or NaN for latitude, longitude, altitude, focal length or aperture. EF Core fills the
   backing fields directly and skipped the setter check, so the values are now also made finite when

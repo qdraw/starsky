@@ -34,12 +34,10 @@ const ArchiveSidebar: React.FunctionComponent<IArchiveSidebarProps> = memo((arch
    * toggle when activate &sidebar=true
    */
   useEffect(() => {
-    if (isSidebar) {
-      document.body.classList.add("lock-screen");
-    } else {
-      document.body.classList.remove("lock-screen");
-      globalThis.scrollTo(0, Number.parseInt(document.body.style.top || "0") * -1);
-    }
+    // Only touch the scroll position when this effect locked the screen; otherwise
+    // mounting or navigating away with a closed sidebar would jump the page to the top.
+    if (!isSidebar) return;
+    document.body.classList.add("lock-screen");
     return () => {
       document.body.classList.remove("lock-screen");
       globalThis.scrollTo(0, Number.parseInt(document.body.style.top || "0") * -1);
@@ -49,17 +47,16 @@ const ArchiveSidebar: React.FunctionComponent<IArchiveSidebarProps> = memo((arch
   /**
    * to avoid changes in location when scrolling while the sidebar is open
    */
-  const listener = () => {
-    if (!globalThis.scrollY) return;
-    document.body.style.top = `-${globalThis.scrollY}px`;
-  };
-
   useLayoutEffect(() => {
+    const listener = () => {
+      if (!globalThis.scrollY) return;
+      document.body.style.top = `-${globalThis.scrollY}px`;
+    };
     globalThis.addEventListener("scroll", listener);
     return () => {
       globalThis.removeEventListener("scroll", listener);
     };
-  });
+  }, []);
 
   // /** to avoid wrong props passed */
   if (archive.pageType === PageType.Loading || !isSidebar) {

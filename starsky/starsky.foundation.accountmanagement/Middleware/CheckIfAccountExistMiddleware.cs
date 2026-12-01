@@ -43,7 +43,7 @@ public sealed class CheckIfAccountExistMiddleware(RequestDelegate next)
 			var result = await userManager.ExistAsync(id);
 			if ( result == null )
 			{
-				userManager.SignOut(context);
+				await userManager.SignOut(context);
 				context.Response.StatusCode = 401;
 				await context.Response.WriteAsync("User is deleted", context.RequestAborted);
 				return;

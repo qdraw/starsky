@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import React from "react";
 import useGlobalSettings from "../../../hooks/use-global-settings";
 import { ILanguageLocalization } from "../../../interfaces/ILanguageLocalization";
 import { Language } from "../../../shared/language";
@@ -13,54 +13,52 @@ interface IMenuOptionModalProps {
   children?: React.ReactNode;
 }
 
-const MenuOptionModal: React.FunctionComponent<IMenuOptionModalProps> = memo(
-  ({
-    localization,
-    isSet,
-    set,
-    testName,
-    isReadOnly = true,
-    setEnableMoreMenu = undefined,
-    children = undefined
-  }) => {
-    const settings = useGlobalSettings();
-    const language = new Language(settings.language);
+const MenuOptionModal: React.FunctionComponent<IMenuOptionModalProps> = ({
+  localization,
+  isSet,
+  set,
+  testName,
+  isReadOnly = true,
+  setEnableMoreMenu = undefined,
+  children = undefined
+}) => {
+  const settings = useGlobalSettings();
+  const language = new Language(settings.language);
 
-    const message = localization ? language.key(localization) : "";
+  const message = localization ? language.key(localization) : "";
 
-    function onClickHandler() {
-      if (isReadOnly) {
-        return;
-      }
-      // close menu
-      if (setEnableMoreMenu) {
-        setEnableMoreMenu(false);
-      }
-      set(!isSet);
+  function onClickHandler() {
+    if (isReadOnly) {
+      return;
     }
-
-    return (
-      <>
-        {
-          <li className={isReadOnly ? "menu-option disabled" : "menu-option"}>
-            <button
-              data-test={testName}
-              type="button"
-              onClick={onClickHandler}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  onClickHandler();
-                }
-              }}
-            >
-              {message}
-              {children}
-            </button>
-          </li>
-        }
-      </>
-    );
+    // close menu
+    if (setEnableMoreMenu) {
+      setEnableMoreMenu(false);
+    }
+    set(!isSet);
   }
-);
+
+  return (
+    <>
+      {
+        <li className={isReadOnly ? "menu-option disabled" : "menu-option"}>
+          <button
+            data-test={testName}
+            type="button"
+            onClick={onClickHandler}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                onClickHandler();
+              }
+            }}
+          >
+            {message}
+            {children}
+          </button>
+        </li>
+      }
+    </>
+  );
+};
 
 export default MenuOptionModal;

@@ -122,15 +122,29 @@ describe("Download files (70)", () => {
     });
   }
 
-  function visitUntilListed(index: number, max: number = 4) {
+  function visitUntilListed(index: number, max: number = 8) {
     cy.visit(config.url);
-    cy.get("body", { timeout: 20000 }).then(($body) => {
-      // before the select-mode toggle there are no buttons, so look at the item containers
-      const listed = [filePath1, filePath2].every(
-        (fp) => $body.find(`[data-filepath="${fp}"]`).length > 0
-      );
-      if (listed || index + 1 >= max) return;
-      cy.wait(1500);
+    // `cy.get("body")` resolves before the list is fetched and rendered, so poll the DOM
+    // (without failing) to give the page time before deciding the files are missing
+    cy.document().then((doc) =>
+      new Cypress.Promise<boolean>((resolve) => {
+        const started = Date.now();
+        const check = () => {
+          // before the select-mode toggle there are no buttons, so look at the item containers
+          const listed = [filePath1, filePath2].every(
+            (fp) => doc.querySelector(`[data-filepath="${fp}"]`) !== null
+          );
+          if (listed || Date.now() - started > 10000) return resolve(listed);
+          setTimeout(check, 250);
+        };
+        check();
+      })
+    ).then((listed) => {
+      if (listed) return;
+      // fail here with a clear message instead of a vague missing-button error later on
+      expect(index + 1, `files listed after ${index + 1} visits`).to.be.lessThan(max);
+      cy.wait(2000);
+      cy.request({ method: "POST", url: config.searchClearCache, failOnStatusCode: false });
       cy.then(() => {
         sessionStorage.clear();
       });

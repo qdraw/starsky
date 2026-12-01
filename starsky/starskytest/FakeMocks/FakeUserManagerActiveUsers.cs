@@ -110,7 +110,7 @@ public class FakeUserManagerActiveUsers : IUserManager
 		return Task.FromResult(true);
 	}
 
-	public void SignOut(HttpContext httpContext)
+	public Task SignOut(HttpContext httpContext)
 	{
 		throw new NotImplementedException();
 	}

@@ -25,8 +25,13 @@ public sealed class UpdateBackgroundTaskQueue : IUpdateBackgroundTaskQueue
 	{
 		_backend = queueBackendFactory?.Create(QueueName) ?? new InMemoryQueueBackend();
 
-		_metrics = scopeFactory.CreateScope().ServiceProvider
-			.GetRequiredService<UpdateBackgroundQueuedMetrics>();
+		// Resolve the metrics through a short-lived scope and dispose it right away.
+		// Creating a scope without disposing it keeps it (and everything it created)
+		// alive as long as this singleton. That is safe here because UpdateBackgroundQueuedMetrics is a
+		// singleton owned by the root container, so it outlives the scope.
+		// Do not resolve scoped services this way: they would be disposed with the scope.
+		using var scope = scopeFactory.CreateScope();
+		_metrics = scope.ServiceProvider.GetRequiredService<UpdateBackgroundQueuedMetrics>();
 	}
 
 	public int Count()
