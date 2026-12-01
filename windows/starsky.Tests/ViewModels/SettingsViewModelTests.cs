@@ -280,7 +280,6 @@ public class SettingsViewModelTests
         var dutch = sut.ViewModel.LanguageOptions.Single(o => o.Code == "nl");
 
         sut.ViewModel.SelectedLanguage = dutch;
-        WpfTestHost.Run(() => { }); // the notice is posted to the UI dispatcher
 
         Assert.AreEqual("nl", sut.Settings.Current.Language);
         Assert.AreSequenceEqual(["nl"], sut.Languages.Applied);
