@@ -51,6 +51,7 @@
 		5845EDD5C35C5DF0D1A61E6D /* RuntimeModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9851583918F3426A017184E8 /* RuntimeModeTests.swift */; };
 		58614F9E6FF5CBE72C369BB0 /* DailyFileLoggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 537CF0BCF79013734BC9F797 /* DailyFileLoggerTests.swift */; };
 		5A54A8C8CEA8383DCE53A6D6 /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A194174E0CB13CE48986CA /* UpdateService.swift */; };
+		5C0E474D09F7F708E7A195D5 /* MainWindowControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CED89F26C83A53D954F75D9 /* MainWindowControllerTests.swift */; };
 		5CB28BD0D50D8B42F023D06B /* DownloadCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F91076EC3DD3B82B20ACD5 /* DownloadCoordinator.swift */; };
 		5DCE49D698294FDA7B32A43E /* FileWatcherServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E6AD1C4B8C9A7666462936 /* FileWatcherServiceTests.swift */; };
 		5F616BF15011310370B1E407 /* RemoteUrlValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C73CD361EFF2B86D1744D0D3 /* RemoteUrlValidator.swift */; };
@@ -135,6 +136,7 @@
 		263A83BFB1208A11BA2AD28D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2A22DEFC09B141C8176E7DB2 /* LanguageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageService.swift; sourceTree = "<group>"; };
 		2AFEE83DC68F1FD52C83DA8C /* DesktopSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopSettings.swift; sourceTree = "<group>"; };
+		2CED89F26C83A53D954F75D9 /* MainWindowControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowControllerTests.swift; sourceTree = "<group>"; };
 		3241E30A98E45F4148C41D75 /* starsky.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = starsky.entitlements; sourceTree = "<group>"; };
 		32EF46D239525D609F48272D /* RoutePersistenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePersistenceService.swift; sourceTree = "<group>"; };
 		3578CC83C650F985724744B7 /* SettingsServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsServiceTests.swift; sourceTree = "<group>"; };
@@ -278,6 +280,7 @@
 		3FF16225403A5BDB4E25E59A /* Windows */ = {
 			isa = PBXGroup;
 			children = (
+				2CED89F26C83A53D954F75D9 /* MainWindowControllerTests.swift */,
 				8D187B02FA2E226371E42AAF /* SettingsWindowControllerTests.swift */,
 				9F51DA46919A291FBFD8783F /* SilentWebViewTests.swift */,
 				D3D18032332E144D202CCAB7 /* UpdateWindowControllerTests.swift */,
@@ -650,6 +653,7 @@
 				CDD3072AAC01D8BA6BDF83DE /* LanguageService.swift in Sources */,
 				C62A47D5E065E4C718BE7956 /* LanguageServiceTests.swift in Sources */,
 				02B9F7B0C8AEDF6F5B29908D /* MainWindowController.swift in Sources */,
+				5C0E474D09F7F708E7A195D5 /* MainWindowControllerTests.swift in Sources */,
 				BFBFB40FD03988FBE83B078B /* MainWindowOptions.swift in Sources */,
 				38912B9055CCF6842160B4E4 /* MainWindowPresenter.swift in Sources */,
 				2579EFBFBE4BAF388FB134E1 /* MainWindowPresenterTests.swift in Sources */,

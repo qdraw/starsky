@@ -47,6 +47,21 @@ final class SettingsPresenterTests: XCTestCase {
         XCTAssertFalse(mockWindowManager.reopenAllCalled)
     }
 
+    func testLanguageChangedBackToSystemSavesEmptyCode() {
+        let presenter = makePresenter()
+        presenter.languageChanged(to: "nl")
+        presenter.languageChanged(to: "")
+        XCTAssertEqual(settingsService.current.language, "")
+    }
+
+    func testLanguageChangedToSameNonEmptyValueDoesNotReopenAgain() {
+        let presenter = makePresenter()
+        presenter.languageChanged(to: "nl")
+        mockWindowManager.reopenAllCalled = false
+        presenter.languageChanged(to: "nl")
+        XCTAssertFalse(mockWindowManager.reopenAllCalled)
+    }
+
     // MARK: - modeChanged
 
     func testModeChangedToRemoteSavesSettings() {

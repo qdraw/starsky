@@ -22,4 +22,19 @@ final class LanguageServiceTests: XCTestCase {
         XCTAssertNil(LanguageService.webViewScript(for: ""))
         XCTAssertNil(LanguageService.acceptLanguageHeader(for: ""))
     }
+
+    func testAcceptLanguageHeaderUsesResolvedCode() {
+        XCTAssertEqual(LanguageService.acceptLanguageHeader(for: "NL"), "nl")
+        XCTAssertEqual(LanguageService.acceptLanguageHeader(for: "en"), "en")
+        XCTAssertNil(LanguageService.acceptLanguageHeader(for: "fr"))
+    }
+
+    func testWebViewScriptIsNilForUnsupportedLanguage() {
+        XCTAssertNil(LanguageService.webViewScript(for: "fr"))
+    }
+
+    func testSupportedLanguagesAreNamedInThemselves() {
+        XCTAssertEqual(LanguageService.supported.map(\.code), ["en", "nl"])
+        XCTAssertEqual(LanguageService.supported.last?.displayName, "Nederlands")
+    }
 }

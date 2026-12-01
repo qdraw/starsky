@@ -63,6 +63,86 @@ final class SettingsWindowControllerTests: XCTestCase {
         XCTAssertEqual(settingsService.current.language, "nl")
         XCTAssertTrue(windowManager.reopenAllCalled)
     }
+
+    // MARK: - Other controls
+
+    private func control<T: NSView>(_ type: T.Type, in controller: SettingsWindowController, where match: (T) -> Bool = { _ in true }) throws -> T {
+        try XCTUnwrap(controller.window?.contentView?.subviews.compactMap { $0 as? T }.first(where: match))
+    }
+
+    private func click(_ button: NSButton) {
+        XCTAssertTrue(NSApp.sendAction(button.action!, to: button.target, from: button))
+    }
+
+    func testSelectingRemoteModeSavesItAndFiresCallback() throws {
+        let controller = makeController()
+        var switched = false
+        controller.onSwitchToRemote = { switched = true }
+        let remote = try control(NSButton.self, in: controller) { $0.tag == 1 && $0.action != nil }
+        click(remote)
+
+        XCTAssertEqual(settingsService.current.mode, .remote)
+        XCTAssertTrue(switched)
+        XCTAssertEqual(remote.state, .on)
+    }
+
+    func testSelectingLocalModeFiresCallbackWhenWasRemote() throws {
+        var settings = settingsService.current
+        settings.mode = .remote
+        settingsService.save(settings)
+        let controller = makeController()
+        var switched = false
+        controller.onSwitchToLocal = { switched = true }
+        click(try control(NSButton.self, in: controller) { $0.tag == 0 && $0.action != nil })
+
+        XCTAssertEqual(settingsService.current.mode, .local)
+        XCTAssertTrue(switched)
+    }
+
+    func testCheckboxesPersistSettings() throws {
+        let controller = makeController()
+        let updateBox = try control(NSButton.self, in: controller) { $0.title == "Check for updates on startup" }
+        let preReleaseBox = try control(NSButton.self, in: controller) {
+            $0.title == NSLocalizedString("settings.updateCheck.preRelease", comment: "")
+        }
+
+        updateBox.state = .off
+        click(updateBox)
+        XCTAssertFalse(settingsService.current.updateCheckEnabled)
+
+        preReleaseBox.state = .on
+        click(preReleaseBox)
+        XCTAssertTrue(settingsService.current.preReleaseEnabled)
+    }
+
+    func testCheckNowButtonInvokesCallback() throws {
+        let controller = makeController()
+        var invoked = false
+        controller.onCheckForUpdatesNow = { invoked = true }
+        click(try control(NSButton.self, in: controller) {
+            $0.title == NSLocalizedString("settings.updateCheck.checkNow", comment: "")
+        })
+        XCTAssertTrue(invoked)
+    }
+
+    func testViewCallbacksUpdateStatusAndEnabledState() throws {
+        let controller = makeController()
+        let status = try control(NSTextField.self, in: controller) { !$0.isEditable && $0.stringValue.isEmpty }
+
+        controller.setValidating()
+        XCTAssertEqual(status.stringValue, "Validating…")
+
+        controller.setResult(success: false, message: "Nope")
+        XCTAssertEqual(status.stringValue, "Nope")
+        XCTAssertEqual(status.textColor, .systemRed)
+
+        controller.setResult(success: true, message: "Saved")
+        XCTAssertEqual(status.textColor, .systemGreen)
+
+        controller.setUrlFieldEnabled(true)
+        controller.setSaveEnabled(true)
+        XCTAssertTrue(try control(NSTextField.self, in: controller) { $0.placeholderString != nil }.isEnabled)
+    }
 }
 
 @MainActor
