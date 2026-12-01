@@ -26,6 +26,7 @@
 		29CCE389704C9AE90F98FEF2 /* ApplicationInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25FA3618E9A48E3FF0C00198 /* ApplicationInfo.swift */; };
 		2E20FAE3BA0AAEA1837CA059 /* RemoteUrlValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C73CD361EFF2B86D1744D0D3 /* RemoteUrlValidator.swift */; };
 		2FC395EA4C690C78BA039218 /* BackendServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B825F5B3A9E99B050667CE /* BackendServiceProtocol.swift */; };
+		3599B12D1CA7163BADFDDC8B /* LanguageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A22DEFC09B141C8176E7DB2 /* LanguageService.swift */; };
 		3735D4F79BBB39132389EA5E /* UpdateService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9A194174E0CB13CE48986CA /* UpdateService.swift */; };
 		37AF811A78B7548DFFAD8B35 /* RuntimeMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8415DA0473D238EB0F6108E2 /* RuntimeMode.swift */; };
 		37E4BB3666814B17F5055311 /* FileWatcherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25EEB3D3F4A7BDBEED593F95 /* FileWatcherService.swift */; };
@@ -87,9 +88,11 @@
 		BFBFB40FD03988FBE83B078B /* MainWindowOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DD5D1A07ED134B0EFAF8FC /* MainWindowOptions.swift */; };
 		C2E9E314DDA263E53F6916B9 /* FakeStarskyBin.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE0772661C728F9918A8A0E /* FakeStarskyBin.swift */; };
 		C5488518F01646AB2D55FA35 /* SilentWebViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F51DA46919A291FBFD8783F /* SilentWebViewTests.swift */; };
+		C62A47D5E065E4C718BE7956 /* LanguageServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F186E42EF56C4C57127AA0 /* LanguageServiceTests.swift */; };
 		CB8DF2DE1B545794DA93F7BF /* PortFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF10CDC7C7FA47BA0423D288 /* PortFinder.swift */; };
 		CBEF11ACD5AB1701C013AB54 /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A29613611956A9065F7D03E /* MainWindowController.swift */; };
 		CD33C23C28C1A210E724C207 /* BackendService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2CA83403E3576F4DDF6AA3F /* BackendService.swift */; };
+		CDD3072AAC01D8BA6BDF83DE /* LanguageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A22DEFC09B141C8176E7DB2 /* LanguageService.swift */; };
 		CDF22E9A7ECBF9DA8A17EDDB /* MountWatcherServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39543A07F37AC605718750B6 /* MountWatcherServiceProtocol.swift */; };
 		CF37359A250F73EA3E478D84 /* AppCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C712CCE4152F2ADDFC4C1A /* AppCoreTests.swift */; };
 		D2DC9D761B2B3C68FB4385CF /* SplashWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEFD12F33E4CFB89DD6DA383 /* SplashWindowController.swift */; };
@@ -129,6 +132,7 @@
 		25EEB3D3F4A7BDBEED593F95 /* FileWatcherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileWatcherService.swift; sourceTree = "<group>"; };
 		25FA3618E9A48E3FF0C00198 /* ApplicationInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplicationInfo.swift; sourceTree = "<group>"; };
 		263A83BFB1208A11BA2AD28D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2A22DEFC09B141C8176E7DB2 /* LanguageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageService.swift; sourceTree = "<group>"; };
 		2AFEE83DC68F1FD52C83DA8C /* DesktopSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopSettings.swift; sourceTree = "<group>"; };
 		3241E30A98E45F4148C41D75 /* starsky.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = starsky.entitlements; sourceTree = "<group>"; };
 		32EF46D239525D609F48272D /* RoutePersistenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePersistenceService.swift; sourceTree = "<group>"; };
@@ -159,6 +163,7 @@
 		9248F5FF3749CE13D7710CC5 /* BackendServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendServiceTests.swift; sourceTree = "<group>"; };
 		97B29EC047ED7E17B1E0563A /* starsky.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = starsky.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9851583918F3426A017184E8 /* RuntimeModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeModeTests.swift; sourceTree = "<group>"; };
+		98F186E42EF56C4C57127AA0 /* LanguageServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageServiceTests.swift; sourceTree = "<group>"; };
 		9F51DA46919A291FBFD8783F /* SilentWebViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SilentWebViewTests.swift; sourceTree = "<group>"; };
 		A1B288A8995FE028D4694CC1 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		A220D2CCADAAE29E222E32FA /* NavigationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationServiceTests.swift; sourceTree = "<group>"; };
@@ -216,6 +221,7 @@
 				0E7A1878FC47CE7962B9FC2D /* DownloadCoordinatorTests.swift */,
 				13F6B9B261337B367BAE7B88 /* FileDownloadServiceTests.swift */,
 				E1E6AD1C4B8C9A7666462936 /* FileWatcherServiceTests.swift */,
+				98F186E42EF56C4C57127AA0 /* LanguageServiceTests.swift */,
 				064147AE75ED8E46531D7841 /* MountWatcherServiceTests.swift */,
 				A220D2CCADAAE29E222E32FA /* NavigationServiceTests.swift */,
 				798CAE326CC1DB438FE8B71F /* PortFinderTests.swift */,
@@ -354,6 +360,7 @@
 				7DF89347F9391AD851030846 /* FileDownloadService.swift */,
 				25EEB3D3F4A7BDBEED593F95 /* FileWatcherService.swift */,
 				066BB49FDF5E95A8E40A5FA2 /* FileWatcherServiceProtocol.swift */,
+				2A22DEFC09B141C8176E7DB2 /* LanguageService.swift */,
 				66A2180370AB095422F0D794 /* MountWatcherService.swift */,
 				39543A07F37AC605718750B6 /* MountWatcherServiceProtocol.swift */,
 				B12047ED0B6586CEB41197A6 /* NavigationService.swift */,
@@ -582,6 +589,7 @@
 				41EE07440713B387EAA5FC16 /* FileDownloadService.swift in Sources */,
 				37E4BB3666814B17F5055311 /* FileWatcherService.swift in Sources */,
 				A798D1ED44E9DAD18AB723A0 /* FileWatcherServiceProtocol.swift in Sources */,
+				3599B12D1CA7163BADFDDC8B /* LanguageService.swift in Sources */,
 				CBEF11ACD5AB1701C013AB54 /* MainWindowController.swift in Sources */,
 				FC19385CA8235FA9E3091E55 /* MainWindowOptions.swift in Sources */,
 				0A7C4B9CE1136271C256FC7A /* MainWindowPresenter.swift in Sources */,
@@ -636,6 +644,8 @@
 				A234122D9762544F0D9EC952 /* FileWatcherService.swift in Sources */,
 				4BFC1A88C18A396A96E5D175 /* FileWatcherServiceProtocol.swift in Sources */,
 				5DCE49D698294FDA7B32A43E /* FileWatcherServiceTests.swift in Sources */,
+				CDD3072AAC01D8BA6BDF83DE /* LanguageService.swift in Sources */,
+				C62A47D5E065E4C718BE7956 /* LanguageServiceTests.swift in Sources */,
 				02B9F7B0C8AEDF6F5B29908D /* MainWindowController.swift in Sources */,
 				BFBFB40FD03988FBE83B078B /* MainWindowOptions.swift in Sources */,
 				38912B9055CCF6842160B4E4 /* MainWindowPresenter.swift in Sources */,

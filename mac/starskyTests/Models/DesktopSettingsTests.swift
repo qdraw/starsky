@@ -13,6 +13,7 @@ final class DesktopSettingsTests: XCTestCase {
         XCTAssertNil(settings.lastUpdateWarningShown)
         XCTAssertTrue(settings.windows.isEmpty)
         XCTAssertFalse(settings.mountWatcherEnabled)
+        XCTAssertEqual(settings.language, "")
     }
 
     func testJsonRoundTrip() throws {
