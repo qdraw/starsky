@@ -152,7 +152,7 @@ macOS menu bar is screen-level (set in `AppDelegate`).
 | Starsky | MountWatcher ▶ | — | Submenu (see below) |
 | View | Developer Tools | Cmd+Opt+I | Enable WKWebView inspector, open devtools |
 | View | Open in Browser | — | `NSWorkspace.shared.open(currentURL)` |
-| Help | Documentation | — | Open `https://qdraw.nl/special/starsky/docs/` |
+| Help | Documentation | — | Open `https://docs.qdraw.nl/` |
 | Help | Release Overview | — | Open `https://github.com/qdraw/starsky/releases` |
 
 #### MountWatcher Submenu

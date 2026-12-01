@@ -30,7 +30,7 @@ class AppCore {
     private(set) var localPort: Int = 0
     private(set) var updateWindowController: UpdateWindowController?
 
-    static let docsURL = URL(string: "https://qdraw.nl/special/starsky/docs/")!
+    static let docsURL = URL(string: "https://docs.qdraw.nl/")!
     static let releasesURL = URL(string: "https://github.com/qdraw/starsky/releases")!
 
     // NOSONAR S107

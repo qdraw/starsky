@@ -52,6 +52,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISplashService, SplashService>();
 
         // Windows and view models are created per use
+        services.AddSingleton<MainWindowViewModelFactory>();
         services.AddTransient<MountWatcherMenuViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<UpdateViewModel>();

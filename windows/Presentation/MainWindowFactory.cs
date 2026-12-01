@@ -13,11 +13,8 @@ namespace Starsky.Desktop.Presentation;
 /// the manager needs the factory, and the new view model needs the manager.
 /// </summary>
 [ExcludeFromCodeCoverage]
-public class MainWindowFactory(IServiceProvider provider) : IMainWindowFactory
+public class MainWindowFactory(IServiceProvider provider, MainWindowViewModelFactory viewModels) : IMainWindowFactory
 {
-    public IMainWindow Create(MainWindowInit init)
-    {
-        var viewModel = ActivatorUtilities.CreateInstance<MainWindowViewModel>(provider, init);
-        return ActivatorUtilities.CreateInstance<MainWindow>(provider, viewModel);
-    }
+    public IMainWindow Create(MainWindowInit init) =>
+        ActivatorUtilities.CreateInstance<MainWindow>(provider, viewModels.Create(init));
 }

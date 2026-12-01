@@ -6,62 +6,62 @@
         Width="1200" Height="800"
         WindowStartupLocation="Manual">
     <Window.InputBindings>
-        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewWindowCommand}"/>
-        <KeyBinding Key="R" Modifiers="Ctrl+Shift" Command="{Binding ReloadAllCommand}"/>
-        <KeyBinding Key="F5" Command="{Binding ReloadAllCommand}"/>
-        <KeyBinding Key="F12" Command="{Binding DevToolsCommand}"/>
-        <KeyBinding Key="F11" Command="{Binding ToggleFullScreenCommand}"/>
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding Menu.File.NewWindowCommand}"/>
+        <KeyBinding Key="R" Modifiers="Ctrl+Shift" Command="{Binding Menu.File.ReloadAllCommand}"/>
+        <KeyBinding Key="F5" Command="{Binding Menu.File.ReloadAllCommand}"/>
+        <KeyBinding Key="F12" Command="{Binding Menu.View.DevToolsCommand}"/>
+        <KeyBinding Key="F11" Command="{Binding Menu.View.ToggleFullScreenCommand}"/>
         <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding CloseWindowCommand}"/>
     </Window.InputBindings>
 
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
-                <MenuItem Header="_New Window" InputGestureText="Ctrl+N" Command="{Binding NewWindowCommand}"/>
-                <MenuItem Header="_Reload All" InputGestureText="Ctrl+Shift+R" Command="{Binding ReloadAllCommand}"/>
-                <MenuItem Header="_Edit File in Editor" InputGestureText="Ctrl+E" Command="{Binding EditFileCommand}"/>
+                <MenuItem Header="_New Window" InputGestureText="Ctrl+N" Command="{Binding Menu.File.NewWindowCommand}"/>
+                <MenuItem Header="_Reload All" InputGestureText="Ctrl+Shift+R" Command="{Binding Menu.File.ReloadAllCommand}"/>
+                <MenuItem Header="_Edit File in Editor" InputGestureText="Ctrl+E" Command="{Binding Menu.File.EditFileCommand}"/>
             </MenuItem>
             <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" Command="{Binding EditActionCommand}" CommandParameter="undo"/>
-                <MenuItem Header="_Redo" InputGestureText="Ctrl+Shift+Z" Command="{Binding EditActionCommand}" CommandParameter="redo"/>
+                <MenuItem Header="_Undo" InputGestureText="Ctrl+Z" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="undo"/>
+                <MenuItem Header="_Redo" InputGestureText="Ctrl+Shift+Z" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="redo"/>
                 <Separator/>
-                <MenuItem Header="Cu_t" InputGestureText="Ctrl+X" Command="{Binding EditActionCommand}" CommandParameter="cut"/>
-                <MenuItem Header="_Copy" InputGestureText="Ctrl+C" Command="{Binding EditActionCommand}" CommandParameter="copy"/>
-                <MenuItem Header="_Paste" InputGestureText="Ctrl+V" Command="{Binding EditActionCommand}" CommandParameter="paste"/>
+                <MenuItem Header="Cu_t" InputGestureText="Ctrl+X" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="cut"/>
+                <MenuItem Header="_Copy" InputGestureText="Ctrl+C" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="copy"/>
+                <MenuItem Header="_Paste" InputGestureText="Ctrl+V" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="paste"/>
                 <Separator/>
-                <MenuItem Header="Select _All" InputGestureText="Ctrl+A" Command="{Binding EditActionCommand}" CommandParameter="selectAll"/>
+                <MenuItem Header="Select _All" InputGestureText="Ctrl+A" Command="{Binding Menu.Edit.EditActionCommand}" CommandParameter="selectAll"/>
             </MenuItem>
             <MenuItem Header="_Settings">
-                <MenuItem Header="_Connection Settings…" Command="{Binding ConnectionSettingsCommand}"/>
-                <MenuItem Header="_Application Settings" InputGestureText="Ctrl+Shift+K" Command="{Binding AppSettingsCommand}"/>
+                <MenuItem Header="_Connection Settings…" Command="{Binding Menu.Settings.ConnectionSettingsCommand}"/>
+                <MenuItem Header="_Application Settings" InputGestureText="Ctrl+Shift+K" Command="{Binding Menu.Settings.AppSettingsCommand}"/>
                 <Separator/>
                 <MenuItem Header="_Mount Watcher" SubmenuOpened="MountWatcherMenu_SubmenuOpened">
-                    <MenuItem Header="{Binding MountWatcher.StatusText}"
+                    <MenuItem Header="{Binding Menu.Settings.MountWatcher.StatusText}"
                               IsEnabled="False"
-                              Visibility="{Binding MountWatcher.IsStatusVisible, Converter={StaticResource BoolToVisibility}}"/>
-                    <MenuItem Header="{Binding MountWatcher.ToggleHeader}"
-                              Command="{Binding MountWatcher.ToggleCommand}"/>
+                              Visibility="{Binding Menu.Settings.MountWatcher.IsStatusVisible, Converter={StaticResource BoolToVisibility}}"/>
+                    <MenuItem Header="{Binding Menu.Settings.MountWatcher.ToggleHeader}"
+                              Command="{Binding Menu.Settings.MountWatcher.ToggleCommand}"/>
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="_View">
-                <MenuItem Header="Actual _Size" InputGestureText="Ctrl+0" Command="{Binding ActualSizeCommand}"/>
-                <MenuItem Header="Zoom _In" InputGestureText="Ctrl+=" Command="{Binding ZoomInCommand}"/>
-                <MenuItem Header="Zoom _Out" InputGestureText="Ctrl+-" Command="{Binding ZoomOutCommand}"/>
+                <MenuItem Header="Actual _Size" InputGestureText="Ctrl+0" Command="{Binding Menu.View.ActualSizeCommand}"/>
+                <MenuItem Header="Zoom _In" InputGestureText="Ctrl+=" Command="{Binding Menu.View.ZoomInCommand}"/>
+                <MenuItem Header="Zoom _Out" InputGestureText="Ctrl+-" Command="{Binding Menu.View.ZoomOutCommand}"/>
                 <Separator/>
-                <MenuItem Header="_Developer Tools" InputGestureText="F12" Command="{Binding DevToolsCommand}"/>
-                <MenuItem Header="_Open in Browser" Command="{Binding OpenInBrowserCommand}"/>
+                <MenuItem Header="_Developer Tools" InputGestureText="F12" Command="{Binding Menu.View.DevToolsCommand}"/>
+                <MenuItem Header="_Open in Browser" Command="{Binding Menu.View.OpenInBrowserCommand}"/>
                 <Separator/>
-                <MenuItem Header="Toggle Full _Screen" InputGestureText="F11" Command="{Binding ToggleFullScreenCommand}"/>
+                <MenuItem Header="Toggle Full _Screen" InputGestureText="F11" Command="{Binding Menu.View.ToggleFullScreenCommand}"/>
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_Check for Updates…"
-                          Command="{Binding CheckForUpdatesCommand}"
-                          Visibility="{Binding IsUpdateMenuVisible, Converter={StaticResource BoolToVisibility}}"/>
-                <Separator Visibility="{Binding IsUpdateMenuVisible, Converter={StaticResource BoolToVisibility}}"/>
-                <MenuItem Header="_Documentation" Command="{Binding DocumentationCommand}"/>
-                <MenuItem Header="_Release Overview" Command="{Binding ReleaseOverviewCommand}"/>
+                          Command="{Binding Menu.Help.CheckForUpdatesCommand}"
+                          Visibility="{Binding Menu.Help.IsUpdateMenuVisible, Converter={StaticResource BoolToVisibility}}"/>
+                <Separator Visibility="{Binding Menu.Help.IsUpdateMenuVisible, Converter={StaticResource BoolToVisibility}}"/>
+                <MenuItem Header="_Documentation" Command="{Binding Menu.Help.DocumentationCommand}"/>
+                <MenuItem Header="_Release Overview" Command="{Binding Menu.Help.ReleaseOverviewCommand}"/>
                 <Separator/>
-                <MenuItem Header="_About Starsky…" Command="{Binding AboutCommand}"/>
+                <MenuItem Header="_About Starsky…" Command="{Binding Menu.Help.AboutCommand}"/>
             </MenuItem>
         </Menu>
 

@@ -45,7 +45,7 @@ public partial class MainWindow : IMainWindow
 
         viewModel.AttachBrowser(_browser);
         viewModel.CloseRequested += (_, _) => Close();
-        viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        viewModel.Menu.View.PropertyChanged += OnViewMenuPropertyChanged;
 
         Loaded += MainWindow_Loaded;
         Closing += (_, _) => _closingHandlers?.Invoke(this, EventArgs.Empty);
@@ -108,11 +108,11 @@ public partial class MainWindow : IMainWindow
         }
     }
 
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnViewMenuPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MainWindowViewModel.IsFullScreen))
+        if (e.PropertyName == nameof(ViewMenuViewModel.IsFullScreen))
         {
-            ApplyFullScreen(_viewModel.IsFullScreen);
+            ApplyFullScreen(_viewModel.Menu.View.IsFullScreen);
         }
     }
 
@@ -134,5 +134,5 @@ public partial class MainWindow : IMainWindow
 
     // SubmenuOpened has no command equivalent; refreshing here keeps the status current.
     private void MountWatcherMenu_SubmenuOpened(object sender, RoutedEventArgs e) =>
-        _viewModel.MountWatcher.Refresh();
+        _viewModel.Menu.Settings.MountWatcher.Refresh();
 }

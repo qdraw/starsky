@@ -16,16 +16,7 @@ namespace starsky.Tests.Composition;
 [OSCondition(OperatingSystems.Windows)]
 public class CompositionRootTests
 {
-    private static ServiceProvider BuildProvider()
-    {
-        var services = new ServiceCollection();
-        services.AddLogging();
-        services.AddStarskyDesktop();
-        // Never read or write the real user settings from a test.
-        services.AddSingleton<ISettingsService>(TestSettings.Create());
-        return services.BuildServiceProvider(
-            new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-    }
+    private static ServiceProvider BuildProvider() => TestServiceProvider.Build();
 
     [TestMethod]
     public void Container_BuildsWithValidation()
@@ -74,15 +65,19 @@ public class CompositionRootTests
     }
 
     [TestMethod]
-    public void MainWindowViewModel_IsBuiltFromContainerPlusPerWindowInit()
+    public async Task MainWindowViewModel_IsBuiltByFactory_WithMenusSharingTheBrowser()
     {
         using var provider = BuildProvider();
         var init = new MainWindowInit("http://localhost:5000", "?f=/x", new SavedWindowState());
 
-        // The same call MainWindowFactory makes.
-        var viewModel = ActivatorUtilities.CreateInstance<MainWindowViewModel>(provider, init);
+        var viewModel = provider.GetRequiredService<MainWindowViewModelFactory>().Create(init);
+        var browser = new starsky.Tests.FakeCreateAn.FakeBrowserSurface();
+        viewModel.AttachBrowser(browser);
 
         Assert.AreEqual("http://localhost:5000", viewModel.BaseUrl);
         Assert.AreEqual("?f=/x", viewModel.CurrentRoute);
+        // A menu command reaching the browser attached to the window proves they share one session.
+        await viewModel.Menu.Edit.EditActionCommand.ExecuteAsync("copy");
+        Assert.AreEqual("document.execCommand('copy')", browser.Scripts.Single());
     }
 }
