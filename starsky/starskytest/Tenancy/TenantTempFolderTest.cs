@@ -61,7 +61,7 @@ public sealed class TenantTempFolderTest
 			Path.Combine(_root, "s"), Path.Combine(_root, "t"), temp);
 
 		new RemoveTempAndParentStreamFolderHelper(new StorageHostFullPathFilesystem(
-			new FakeIWebLogger()), new AppSettings(), tenant).RemoveTempAndParentStreamFolder(other);
+			new FakeIWebLogger()), tenant).RemoveTempAndParentStreamFolder(other);
 
 		Assert.IsFalse(File.Exists(other));
 		Assert.IsTrue(Directory.Exists(temp), "the temp folder itself stays");
@@ -79,7 +79,7 @@ public sealed class TenantTempFolderTest
 			Path.Combine(_root, "s"), Path.Combine(_root, "t"), temp);
 
 		new RemoveTempAndParentStreamFolderHelper(new StorageHostFullPathFilesystem(
-			new FakeIWebLogger()), new AppSettings(), tenant).RemoveTempAndParentStreamFolder(file);
+			new FakeIWebLogger()), tenant).RemoveTempAndParentStreamFolder(file);
 
 		Assert.IsFalse(Directory.Exists(stream));
 		Assert.IsTrue(Directory.Exists(temp));

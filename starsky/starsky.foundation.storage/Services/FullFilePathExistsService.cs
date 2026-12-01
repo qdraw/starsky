@@ -2,7 +2,6 @@ using System.IO;
 using System.Threading.Tasks;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Helpers;
-using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Models;
@@ -13,14 +12,9 @@ namespace starsky.foundation.storage.Services;
 [Service(typeof(IFullFilePathExistsService), InjectionLifetime = InjectionLifetime.Scoped)]
 public class FullFilePathExistsService(
 	ISelectorStorage selectorStorage,
-	AppSettings appSettings,
 	ITenantSettings tenantSettings)
 	: IFullFilePathExistsService
 {
-	// the folders of the tenant of this request, not the (default) process wide ones
-	private readonly ITenantSettings _tenantSettings =
-		tenantSettings;
-
 	private readonly IStorage _hostStorage =
 		selectorStorage.Get(SelectorStorage.StorageServices.HostFilesystem);
 
@@ -38,9 +32,9 @@ public class FullFilePathExistsService(
 	public async Task<FullFilePathExistsResultModel> GetFullFilePath(string subPath,
 		string beforeFileHashWithoutExtension)
 	{
-		var fullFilePath = _tenantSettings.DatabasePathToFilePath(subPath);
+		var fullFilePath = tenantSettings.DatabasePathToFilePath(subPath);
 
-		if ( _hostStorage.ExistFile(_tenantSettings.DatabasePathToFilePath(subPath)) )
+		if ( _hostStorage.ExistFile(tenantSettings.DatabasePathToFilePath(subPath)) )
 		{
 			// Exists on host machine
 			return new FullFilePathExistsResultModel(
@@ -60,7 +54,7 @@ public class FullFilePathExistsService(
 		var tempFileHashWithExtension =
 			GetTempFileHashWithExtension(subPath, beforeFileHashWithoutExtension);
 		await _tempStorage.WriteStreamAsync(sourceStream, tempFileHashWithExtension);
-		fullFilePath = _tenantSettings.DatabasePathToTempFolderFilePath(tempFileHashWithExtension);
+		fullFilePath = tenantSettings.DatabasePathToTempFolderFilePath(tempFileHashWithExtension);
 
 		return new FullFilePathExistsResultModel(
 			true, fullFilePath, true, tempFileHashWithExtension);

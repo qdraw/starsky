@@ -13,12 +13,12 @@ using starsky.foundation.import.Models;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.thumbnailmeta.Interfaces;
 using starsky.foundation.worker.Interfaces;
 using starsky.foundation.writemeta.Interfaces;
-using starsky.foundation.platform.Tenancy;
 
 namespace starsky.foundation.import.Services;
 
@@ -83,7 +83,7 @@ public sealed class ImportBackgroundJobHandler(
 		foreach ( var toDelPath in tempImportPaths )
 		{
 			// the job runs as its tenant: the scoped settings are the ones of that tenant
-			new RemoveTempAndParentStreamFolderHelper(hostFileSystemStorage, appSettings,
+			new RemoveTempAndParentStreamFolderHelper(hostFileSystemStorage,
 					scope.ServiceProvider.GetRequiredService<ITenantSettings>())
 				.RemoveTempAndParentStreamFolder(toDelPath);
 		}

@@ -6,22 +6,17 @@ using starsky.feature.webhtmlpublish.Interfaces;
 using starsky.feature.webhtmlpublish.Models;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
-using starsky.foundation.platform.Models;
-using starsky.foundation.worker.Interfaces;
 using starsky.foundation.platform.Tenancy;
+using starsky.foundation.worker.Interfaces;
 
 namespace starsky.feature.webhtmlpublish.Services;
 
 [Service(typeof(IBackgroundJobHandler), InjectionLifetime = InjectionLifetime.Scoped)]
 public sealed class PublishCreateBackgroundJobHandler(
 	IWebHtmlPublishService publishService,
-	AppSettings appSettings,
 	IWebLogger logger,
 	ITenantSettings tenantSettings) : IBackgroundJobHandler
 {
-	private readonly ITenantSettings _tenantSettings =
-		tenantSettings;
-
 	public const string JobTypeValue = "Publish.Create.v1";
 	public string JobType { get; } = JobTypeValue;
 
@@ -37,7 +32,7 @@ public sealed class PublishCreateBackgroundJobHandler(
 
 		var renderCopyResult = await publishService.RenderCopy(payload.Info,
 			payload.PublishProfileName, payload.ItemName, payload.Location);
-		await publishService.GenerateZip(_tenantSettings.TempFolder, payload.ItemName,
+		await publishService.GenerateZip(tenantSettings.TempFolder, payload.ItemName,
 			renderCopyResult);
 		logger.LogInformation($"[/api/publish/create] done: {payload.ItemName} {DateTime.UtcNow}");
 	}

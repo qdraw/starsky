@@ -1,8 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
-using starsky.foundation.platform.Models;
-using starsky.foundation.storage.Interfaces;
 using starsky.foundation.platform.Tenancy;
+using starsky.foundation.storage.Interfaces;
 
 namespace starsky.foundation.import.Helpers;
 
@@ -15,10 +15,10 @@ public class RemoveTempAndParentStreamFolderHelper
 	///     the temp folder of the tenant: the staging folder of another tenant is not touched
 	/// </param>
 	public RemoveTempAndParentStreamFolderHelper(IStorage hostFileSystemStorage,
-		AppSettings appSettings, ITenantSettings tenantSettings)
+		ITenantSettings tenantSettings)
 	{
 		_hostFileSystemStorage = hostFileSystemStorage;
-		_tempFolder = (tenantSettings).TempFolder;
+		_tempFolder = tenantSettings.TempFolder;
 	}
 
 	/// <summary>
@@ -31,7 +31,7 @@ public class RemoveTempAndParentStreamFolderHelper
 		var folder = path.Replace('\\', '/').TrimEnd('/');
 		var tempRoot = root.Replace('\\', '/').TrimEnd('/');
 		return folder.Length > tempRoot.Length &&
-		       folder.StartsWith(tempRoot + '/', System.StringComparison.OrdinalIgnoreCase);
+		       folder.StartsWith(tempRoot + '/', StringComparison.OrdinalIgnoreCase);
 	}
 
 	public void RemoveTempAndParentStreamFolder(List<string> tempImportFullPaths)

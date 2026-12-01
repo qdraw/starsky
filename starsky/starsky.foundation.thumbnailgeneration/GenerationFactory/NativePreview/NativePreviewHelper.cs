@@ -1,17 +1,16 @@
-using System.Diagnostics.CodeAnalysis;
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 using starsky.foundation.native.PreviewImageNative.Interfaces;
 using starsky.foundation.platform.Interfaces;
-using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.readmeta.Interfaces;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Models;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.NativePreview.Models;
-using starsky.foundation.platform.Tenancy;
 
 namespace starsky.foundation.thumbnailgeneration.GenerationFactory.NativePreview;
 
@@ -21,16 +20,11 @@ public class NativePreviewHelper(
 	IPreviewImageNativeService previewService,
 	IStorage storage,
 	IStorage tempStorage,
-	AppSettings appSettings,
 	IFullFilePathExistsService existsService,
 	IReadMetaSubPathStorage readMeta,
 	IWebLogger logger,
 	ITenantSettings tenantSettings)
 {
-	// the preview is written to the temp folder of the tenant: it is read and deleted there
-	private readonly ITenantSettings _tenantSettings =
-		tenantSettings;
-
 	internal const string ErrorFileDoesNotExist = "File does not exist";
 	internal const string ErrorNativeServiceNotSupported = "Native service not supported";
 
@@ -59,7 +53,7 @@ public class NativePreviewHelper(
 			await existsService.GetFullFilePath(singleSubPath, fileHash);
 
 		var previewImageName = GetPreviewImageName(fileHash);
-		var outputFullPath = Path.Combine(_tenantSettings.TempFolder, previewImageName);
+		var outputFullPath = Path.Combine(tenantSettings.TempFolder, previewImageName);
 
 		var result = previewService.GeneratePreviewImage(fullFilePath,
 			outputFullPath, width, height);

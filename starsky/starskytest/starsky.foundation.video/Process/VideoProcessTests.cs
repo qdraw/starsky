@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Services;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.video.GetDependencies.Models;
@@ -12,7 +13,6 @@ using starsky.foundation.video.Process;
 using starsky.foundation.video.Process.Types;
 using starskytest.FakeCreateAn.CreateAnQuickTimeMp4;
 using starskytest.FakeMocks;
-using starsky.foundation.platform.Tenancy;
 
 namespace starskytest.starsky.foundation.video.Process;
 
@@ -37,7 +37,8 @@ public class VideoProcessTests
 
 		_videoProcess = new VideoProcess(selectorStorage, _ffMpegDownload,
 			thumbnailPost, logger,
-			new FullFilePathExistsService(selectorStorage, new AppSettings(), new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings())));
+			new FullFilePathExistsService(selectorStorage,
+				new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings())));
 	}
 
 	[TestCleanup]

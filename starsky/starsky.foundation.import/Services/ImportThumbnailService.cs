@@ -7,10 +7,10 @@ using starsky.foundation.import.Interfaces;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
-using starsky.foundation.platform.Tenancy;
 
 namespace starsky.foundation.import.Services;
 
@@ -32,7 +32,7 @@ public class ImportThumbnailService : IImportThumbnailService
 			selectorStorage.Get(SelectorStorage.StorageServices.HostFilesystem);
 		_thumbnailStorage = selectorStorage.Get(SelectorStorage.StorageServices.Thumbnail);
 		_removeTempAndParentStreamFolderHelper =
-			new RemoveTempAndParentStreamFolderHelper(_hostFileSystemStorage, _appSettings,
+			new RemoveTempAndParentStreamFolderHelper(_hostFileSystemStorage,
 				tenantSettings);
 	}
 

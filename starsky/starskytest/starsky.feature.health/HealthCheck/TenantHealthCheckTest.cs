@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -56,7 +55,8 @@ public sealed class TenantHealthCheckTest
 
 		await using var provider = services.BuildServiceProvider();
 		return await provider.GetRequiredService<HealthCheckService>()
-			.CheckHealthAsync(r => r.Name.StartsWith("Exist_"), TestContext.CancellationTokenSource.Token);
+			.CheckHealthAsync(r => r.Name.StartsWith("Exist_"),
+				TestContext.CancellationTokenSource.Token);
 	}
 
 	[TestMethod]
@@ -77,6 +77,6 @@ public sealed class TenantHealthCheckTest
 
 		Assert.AreEqual(HealthStatus.Unhealthy,
 			report.Entries["Exist_StorageFolder"].Status);
-		Assert.IsTrue(report.Entries.Keys.Contains("Exist_TempFolder"));
+		Assert.Contains("Exist_TempFolder", report.Entries.Keys);
 	}
 }

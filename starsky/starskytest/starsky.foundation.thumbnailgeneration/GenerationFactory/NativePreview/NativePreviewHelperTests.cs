@@ -4,12 +4,12 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.native.PreviewImageNative;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.NativePreview;
 using starskytest.FakeCreateAn;
 using starskytest.FakeMocks;
-using starsky.foundation.platform.Tenancy;
 
 namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory.NativePreview;
 
@@ -34,7 +34,8 @@ public class NativePreviewHelperTests
 		var readMeta = new FakeReadMetaSubPathStorage();
 		var logger = new FakeIWebLogger();
 		return new NativePreviewHelper(previewService, storage,
-			tempStorage, appSettings, existsService, readMeta, logger, new TenantSettings(TenantIdHelper.DefaultTenantId, appSettings));
+			tempStorage, existsService, readMeta, logger,
+			new TenantSettings(TenantIdHelper.DefaultTenantId, appSettings));
 	}
 
 	[TestMethod]

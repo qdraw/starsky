@@ -94,29 +94,6 @@ public sealed class TenantPathsTest
 			defaultSettings.FullPathStorageFolderToDatabaseStyle(fullPath));
 	}
 
-	private sealed class TestSelectorStorage(
-		AppSettings appSettings,
-		TenantSettingsProvider provider,
-		string tenantId) : ISelectorStorage
-	{
-		public IStorage Get(SelectorStorage.StorageServices storageServices)
-		{
-			var logger = new FakeIWebLogger();
-			var context = new TenantContext();
-			context.SetTenant(tenantId, false);
-			return storageServices switch
-			{
-				SelectorStorage.StorageServices.SubPath => new StorageSubPathFilesystem(
-					appSettings, logger, context, provider),
-				SelectorStorage.StorageServices.Temporary => new StorageTemporaryFilesystem(
-					appSettings, logger, context, provider),
-				SelectorStorage.StorageServices.Thumbnail => new StorageThumbnailFilesystem(
-					appSettings, logger, context, provider),
-				_ => new StorageHostFullPathFilesystem(logger)
-			};
-		}
-	}
-
 	[TestMethod]
 	public async Task FullFilePathExists_ForATenant_DoesNotFindTheFileOfTheDefaultTenant()
 	{
@@ -126,10 +103,10 @@ public sealed class TenantPathsTest
 		Directory.CreateDirectory(provider.GetSettings("acme").TempFolder);
 
 		var forDefault = new FullFilePathExistsService(
-			new TestSelectorStorage(appSettings, provider, "default"), appSettings,
+			new TestSelectorStorage(appSettings, provider, "default"),
 			provider.GetSettings("default"));
 		var forAcme = new FullFilePathExistsService(
-			new TestSelectorStorage(appSettings, provider, "acme"), appSettings,
+			new TestSelectorStorage(appSettings, provider, "acme"),
 			provider.GetSettings("acme"));
 
 		var defaultSame = await forDefault.GetFullFilePath("/same.jpg", "hash");
@@ -169,5 +146,28 @@ public sealed class TenantPathsTest
 				WatcherChangeTypes.Created));
 
 		Assert.AreEqual("/only-acme.jpg", sync.Inputs[0].Item1);
+	}
+
+	private sealed class TestSelectorStorage(
+		AppSettings appSettings,
+		TenantSettingsProvider provider,
+		string tenantId) : ISelectorStorage
+	{
+		public IStorage Get(SelectorStorage.StorageServices storageServices)
+		{
+			var logger = new FakeIWebLogger();
+			var context = new TenantContext();
+			context.SetTenant(tenantId, false);
+			return storageServices switch
+			{
+				SelectorStorage.StorageServices.SubPath => new StorageSubPathFilesystem(
+					appSettings, logger, context, provider),
+				SelectorStorage.StorageServices.Temporary => new StorageTemporaryFilesystem(
+					appSettings, logger, context, provider),
+				SelectorStorage.StorageServices.Thumbnail => new StorageThumbnailFilesystem(
+					appSettings, logger, context, provider),
+				_ => new StorageHostFullPathFilesystem(logger)
+			};
+		}
 	}
 }
