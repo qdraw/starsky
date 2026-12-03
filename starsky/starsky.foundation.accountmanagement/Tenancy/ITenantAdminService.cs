@@ -30,10 +30,12 @@ public enum TenantAdminResult
 	InvalidState
 }
 
-public sealed record TenantOverviewItem(
-	string TenantId,
-	string DisplayName,
-	TenantState State);
+public sealed class TenantOverviewItem
+{
+	public required string TenantId { get; init; }
+	public required string DisplayName { get; init; }
+	public required TenantState State { get; init; }
+}
 
 /// <summary>
 ///     Tenant lifecycle. The caller must be a platform administrator

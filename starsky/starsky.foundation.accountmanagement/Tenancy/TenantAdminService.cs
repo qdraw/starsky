@@ -28,7 +28,10 @@ public sealed class TenantAdminService(
 	public async Task<List<TenantOverviewItem>> ListAsync()
 	{
 		return ( await dbContext.Tenants.AsNoTracking().OrderBy(t => t.Id).ToListAsync() )
-			.Select(t => new TenantOverviewItem(t.Id, t.DisplayName, t.State)).ToList();
+			.Select(t => new TenantOverviewItem
+			{
+				TenantId = t.Id, DisplayName = t.DisplayName, State = t.State
+			}).ToList();
 	}
 
 	public async Task<TenantAdminResult> CreateAsync(string tenantId, string displayName,
