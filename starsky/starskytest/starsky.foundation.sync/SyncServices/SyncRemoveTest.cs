@@ -158,20 +158,20 @@ public sealed class SyncRemoveTest
 		var item = await query.GetObjectByFilePathAsync("/sidecar_test__1/test.dng");
 		Assert.IsNotNull(item);
 
-		Console.WriteLine(JsonSerializer.Serialize(item.SidecarExtensionsList));
+		Console.WriteLine(JsonSerializer.Serialize(item.GetSidecarExtensionsList()));
 
 		// add retry 
-		if (item.SidecarExtensionsList.Count >= 1)
+		if (item.GetSidecarExtensionsList().Count >= 1)
 		{
 			item = await query.GetObjectByFilePathAsync("/sidecar_test__1/test.dng");
 		}
 			
 		Assert.IsNotNull(item);
 			
-		Assert.IsEmpty(item.SidecarExtensionsList);
+		Assert.IsEmpty(item.GetSidecarExtensionsList());
 			
 		var item2 = await query.GetObjectByFilePathAsync("/sidecar_test__2/test.dng");
-		Assert.AreEqual(0, item2?.SidecarExtensionsList.Count);
+		Assert.AreEqual(0, item2?.GetSidecarExtensionsList().Count);
 	}
 		
 }

@@ -145,7 +145,7 @@ public sealed class SyncSingleFile
 
 		foreach ( var item in
 				 directoryWithFileIndexItems.Where(item =>
-					 !item.SidecarExtensionsList.Contains(sidecarExt)) )
+					 !item.GetSidecarExtensionsList().Contains(sidecarExt)) )
 		{
 			item.AddSidecarExtension(sidecarExt);
 			await _query.UpdateItemAsync(item);

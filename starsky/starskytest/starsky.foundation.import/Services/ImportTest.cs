@@ -799,9 +799,9 @@ public sealed class ImportTest
 			new ImportSettingsModel());
 
 		Assert.HasCount(1, result);
-		Assert.AreEqual(1, result[0].FileIndexItem?.SidecarExtensionsList.Count);
+		Assert.AreEqual(1, result[0].FileIndexItem?.GetSidecarExtensionsList().Count);
 
-		var sidecarExtList = result[0].FileIndexItem?.SidecarExtensionsList.ToList();
+		var sidecarExtList = result[0].FileIndexItem?.GetSidecarExtensionsList().ToList();
 		Assert.AreEqual("xmp", sidecarExtList?[0]);
 	}
 
