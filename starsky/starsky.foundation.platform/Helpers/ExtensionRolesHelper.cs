@@ -369,7 +369,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		}
 	}
 
-	public static List<string> ExtensionAudioSupportedList => [.. ExtensionM4A];
+	public static List<string> GetExtensionAudioSupportedList() => [.. ExtensionM4A];
 
 	/// <summary>
 	///     List of extension that are forced to use site car xmp files
@@ -524,7 +524,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 	public static bool IsExtensionAudioSupported(string? fileName)
 	{
-		return IsExtensionForce(fileName?.ToLowerInvariant(), ExtensionAudioSupportedList);
+		return IsExtensionForce(fileName?.ToLowerInvariant(), GetExtensionAudioSupportedList());
 	}
 
 	public static bool IsExtensionRawThumbnailSupported(string? filename)

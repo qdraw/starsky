@@ -259,7 +259,7 @@ public sealed class UploadControllerTest
 
 		var queryResult = _query.SingleItem(toPlaceSubPath);
 
-		var sidecarExtList = queryResult?.FileIndexItem?.SidecarExtensionsList.ToList();
+		var sidecarExtList = queryResult?.FileIndexItem?.GetSidecarExtensionsList().ToList();
 		Assert.AreEqual(1, sidecarExtList?.Count);
 		Assert.AreEqual("xmp", sidecarExtList?[0]);
 
@@ -464,7 +464,7 @@ public sealed class UploadControllerTest
 		await controller.UploadToFolderSidecarFile();
 
 		var queryResult = await _query.GetObjectByFilePathAsync(dngSubPath);
-		var sidecarExtList = queryResult?.SidecarExtensionsList.ToList();
+		var sidecarExtList = queryResult?.GetSidecarExtensionsList().ToList();
 		Assert.AreEqual(1, sidecarExtList?.Count);
 		Assert.AreEqual("xmp", sidecarExtList?[0]);
 	}

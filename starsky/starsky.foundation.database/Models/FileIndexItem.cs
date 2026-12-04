@@ -572,24 +572,20 @@ public sealed class FileIndexItem
 	public string? SidecarExtensions { get; set; } = "";
 
 	/// <summary>
-	///     List of Sidecar files
+	///     List of Sidecar files (a new copy on every call)
 	/// </summary>
-	[NotMapped]
-	public HashSet<string> SidecarExtensionsList
+	public HashSet<string> GetSidecarExtensionsList()
 	{
-		get
+		if ( string.IsNullOrWhiteSpace(SidecarExtensions) )
 		{
-			if ( string.IsNullOrWhiteSpace(SidecarExtensions) )
-			{
-				return new HashSet<string>();
-			}
-
-			return
-			[
-				..SidecarExtensions.Split('|')
-					.Where(p => !string.IsNullOrWhiteSpace(p))
-			];
+			return new HashSet<string>();
 		}
+
+		return
+		[
+			..SidecarExtensions.Split('|')
+				.Where(p => !string.IsNullOrWhiteSpace(p))
+		];
 	}
 
 	/// <summary>
@@ -1049,7 +1045,7 @@ public sealed class FileIndexItem
 	/// <param name="ext">ext without dot</param>
 	public void AddSidecarExtension(string ext)
 	{
-		var current = SidecarExtensionsList;
+		var current = GetSidecarExtensionsList();
 		current.Add(ext);
 		SidecarExtensions = string.Join("|", current);
 	}
@@ -1060,7 +1056,7 @@ public sealed class FileIndexItem
 	/// <param name="ext">ext without dot</param>
 	public void RemoveSidecarExtension(string ext)
 	{
-		var current = SidecarExtensionsList;
+		var current = GetSidecarExtensionsList();
 		current.Remove(ext);
 		SidecarExtensions = string.Join("|", current);
 	}

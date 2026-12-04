@@ -494,14 +494,14 @@ public sealed class FileIndexItemTest
 	public void SidecarExtensions_read()
 	{
 		var item = new FileIndexItem { SidecarExtensions = "xmp|test" };
-		Assert.AreEqual("xmp", item.SidecarExtensionsList.FirstOrDefault());
+		Assert.AreEqual("xmp", item.GetSidecarExtensionsList().FirstOrDefault());
 	}
 
 	[TestMethod]
 	public void SidecarExtensions_read_null()
 	{
 		var item = new FileIndexItem { SidecarExtensions = null };
-		Assert.IsEmpty(item.SidecarExtensionsList);
+		Assert.IsEmpty(item.GetSidecarExtensionsList());
 	}
 
 	[TestMethod]
@@ -510,9 +510,9 @@ public sealed class FileIndexItemTest
 		var item = new FileIndexItem { SidecarExtensions = "xmp" };
 		item.AddSidecarExtension("xmp");
 
-		Assert.AreEqual("xmp", item.SidecarExtensionsList.FirstOrDefault());
+		Assert.AreEqual("xmp", item.GetSidecarExtensionsList().FirstOrDefault());
 		// no duplicates please
-		Assert.HasCount(1, item.SidecarExtensionsList);
+		Assert.HasCount(1, item.GetSidecarExtensionsList());
 	}
 
 	[TestMethod]
@@ -521,7 +521,7 @@ public sealed class FileIndexItemTest
 		var item = new FileIndexItem { SidecarExtensions = "xmp" };
 		item.RemoveSidecarExtension("xmp");
 
-		Assert.IsEmpty(item.SidecarExtensionsList);
+		Assert.IsEmpty(item.GetSidecarExtensionsList());
 	}
 
 	[TestMethod]

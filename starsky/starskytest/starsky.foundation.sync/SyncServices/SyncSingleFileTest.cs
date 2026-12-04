@@ -647,8 +647,8 @@ public sealed class SyncSingleFileTest
 
 		Assert.AreEqual(ColorClassParser.Color.Extras, fileIndexItem?.ColorClass);
 
-		Assert.AreEqual(1, fileIndexItem?.SidecarExtensionsList.Count);
-		Assert.AreEqual("xmp", fileIndexItem?.SidecarExtensionsList.ToList()[0]);
+		Assert.AreEqual(1, fileIndexItem?.GetSidecarExtensionsList().Count);
+		Assert.AreEqual("xmp", fileIndexItem?.GetSidecarExtensionsList().ToList()[0]);
 
 		var fileIndexItem2 = fakeQuery.SingleItem(filePathXmp)?.FileIndexItem;
 		Assert.IsNotNull(fileIndexItem2);
@@ -697,8 +697,8 @@ public sealed class SyncSingleFileTest
 
 		Assert.AreEqual(ColorClassParser.Color.Extras, fileIndexItem?.ColorClass);
 
-		Assert.AreEqual(1, fileIndexItem?.SidecarExtensionsList.Count);
-		Assert.AreEqual("xmp", fileIndexItem?.SidecarExtensionsList.ToList()[0]);
+		Assert.AreEqual(1, fileIndexItem?.GetSidecarExtensionsList().Count);
+		Assert.AreEqual("xmp", fileIndexItem?.GetSidecarExtensionsList().ToList()[0]);
 
 		var fileIndexItem2 = fakeQuery.SingleItem(filePathXmp)?.FileIndexItem;
 		Assert.IsNotNull(fileIndexItem2);
@@ -845,8 +845,8 @@ public sealed class SyncSingleFileTest
 
 		var fileIndexItem = fakeQuery.SingleItem("/test.dng")?.FileIndexItem;
 
-		Assert.AreEqual(1, fileIndexItem?.SidecarExtensionsList.Count);
-		Assert.AreEqual("xmp", fileIndexItem?.SidecarExtensionsList.ToList()[0]);
+		Assert.AreEqual(1, fileIndexItem?.GetSidecarExtensionsList().Count);
+		Assert.AreEqual("xmp", fileIndexItem?.GetSidecarExtensionsList().ToList()[0]);
 	}
 
 	[TestMethod]
@@ -875,8 +875,8 @@ public sealed class SyncSingleFileTest
 
 		var fileIndexItem = fakeQuery.SingleItem("/test.jpg")?.FileIndexItem;
 
-		Assert.AreEqual(1, fileIndexItem?.SidecarExtensionsList.Count);
-		Assert.AreEqual("xmp", fileIndexItem?.SidecarExtensionsList.ToList()[0]);
+		Assert.AreEqual(1, fileIndexItem?.GetSidecarExtensionsList().Count);
+		Assert.AreEqual("xmp", fileIndexItem?.GetSidecarExtensionsList().ToList()[0]);
 	}
 
 	[TestMethod]
