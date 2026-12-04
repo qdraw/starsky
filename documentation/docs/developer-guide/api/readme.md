@@ -101,7 +101,6 @@ This document is auto generated
 | _The longitude value), LocationAltitude (Location altitude in meters. How how difference there is relative to WGS84                       _ |
 | _The image format as enum item), CollectionPaths (To show location of files with the same Filename without extension                      _ |
 | _The collection paths, relative to the database (subPath style)), SidecarExtensions (Database string to store sidecar                     _ |
-| _paths), Aperture (Gets or sets the aperture. (round to 5 decimals)                        _ |
 | _The iso speed.), Software (Edited with this program), MakeModel (Camera Make, Model and Lens (saved pipe separated                       _ |
 | _Camera brand and type (incl. lens)), Make (Get the Make (Camera Brand) of the _makeModel), Model (Get the Model                          _ |
 | _(Camera Model) of the _makeModel), LensModel (Get the Lens info (from MakeModel)), MakeCameraSerial (Get the Serial                      _ |
