@@ -13,6 +13,7 @@ using starsky.foundation.import.Models;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.thumbnailmeta.Interfaces;
@@ -81,7 +82,9 @@ public sealed class ImportBackgroundJobHandler(
 		// Remove source files
 		foreach ( var toDelPath in tempImportPaths )
 		{
-			new RemoveTempAndParentStreamFolderHelper(hostFileSystemStorage, appSettings)
+			// the job runs as its tenant: the scoped settings are the ones of that tenant
+			new RemoveTempAndParentStreamFolderHelper(hostFileSystemStorage,
+					scope.ServiceProvider.GetRequiredService<ITenantSettings>())
 				.RemoveTempAndParentStreamFolder(toDelPath);
 		}
 
