@@ -3357,17 +3357,6 @@
             }
           },
           {
-            "name": "SidecarExtensionsList",
-            "in": "query",
-            "description": "List of Sidecar files",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
             "name": "Aperture",
             "in": "query",
             "description": "Gets or sets the aperture. (round to 5 decimals)\nThe aperture.",
@@ -6178,14 +6167,6 @@
               "type": "string"
             },
             "description": "To show location of files with the same Filename without extension\nThe collection paths, relative to the database (subPath style)"
-          },
-          "sidecarExtensionsList": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "List of Sidecar files",
-            "nullable": true
           },
           "aperture": {
             "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
