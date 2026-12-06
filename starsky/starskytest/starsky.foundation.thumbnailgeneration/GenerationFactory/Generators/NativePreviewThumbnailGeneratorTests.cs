@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 using starskytest.FakeCreateAn;
@@ -34,10 +35,9 @@ public class NativePreviewThumbnailGeneratorTests
 			selectorStorage,
 			imageNativeService,
 			logger,
-			appSettings,
 			readMeta,
 			existsService
-		);
+			, new TenantSettings(TenantIdHelper.DefaultTenantId, appSettings));
 	}
 
 	[TestMethod]

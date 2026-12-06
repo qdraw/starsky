@@ -1,9 +1,10 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 using starsky.foundation.native.PreviewImageNative.Interfaces;
 using starsky.foundation.platform.Interfaces;
-using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.readmeta.Interfaces;
 using starsky.foundation.storage.Interfaces;
@@ -13,14 +14,16 @@ using starsky.foundation.thumbnailgeneration.GenerationFactory.NativePreview.Mod
 
 namespace starsky.foundation.thumbnailgeneration.GenerationFactory.NativePreview;
 
+[SuppressMessage("Usage",
+	"S107: Constructor has 8 parameters, which is greater than the 7 authorized")]
 public class NativePreviewHelper(
 	IPreviewImageNativeService previewService,
 	IStorage storage,
 	IStorage tempStorage,
-	AppSettings appSettings,
 	IFullFilePathExistsService existsService,
 	IReadMetaSubPathStorage readMeta,
-	IWebLogger logger)
+	IWebLogger logger,
+	ITenantSettings tenantSettings)
 {
 	internal const string ErrorFileDoesNotExist = "File does not exist";
 	internal const string ErrorNativeServiceNotSupported = "Native service not supported";
@@ -50,7 +53,7 @@ public class NativePreviewHelper(
 			await existsService.GetFullFilePath(singleSubPath, fileHash);
 
 		var previewImageName = GetPreviewImageName(fileHash);
-		var outputFullPath = Path.Combine(appSettings.TempFolder, previewImageName);
+		var outputFullPath = Path.Combine(tenantSettings.TempFolder, previewImageName);
 
 		var result = previewService.GeneratePreviewImage(fullFilePath,
 			outputFullPath, width, height);
