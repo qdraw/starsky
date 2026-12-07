@@ -126,7 +126,9 @@ describe("Download files (70)", () => {
     cy.visit(config.url);
     // `cy.get("body")` resolves before the list is fetched and rendered, so poll the DOM
     // (without failing) to give the page time before deciding the files are missing
-    cy.document().then((doc) =>
+    // the .then timeout must be longer than the poll window below, otherwise Cypress aborts
+    // the command (CypressError) before the poll can resolve and the retry loop never runs
+    cy.document().then({ timeout: 20000 }, (doc) =>
       new Cypress.Promise<boolean>((resolve) => {
         const started = Date.now();
         const check = () => {
