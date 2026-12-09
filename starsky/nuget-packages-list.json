@@ -30,7 +30,7 @@
   "Microsoft.Testing.Extensions.CodeCoverage 18.12.0",
   "Microsoft.Testing.Extensions.TrxReport 2.5.3",
   "Microting.EntityFrameworkCore.MySql 10.0.14",
-  "ModelContextProtocol.AspNetCore 2.4.0",
+  "ModelContextProtocol.AspNetCore 2.4.1",
   "MSTest.TestAdapter 4.5.3",
   "MSTest.TestFramework 4.5.3",
   "NGeoNames 1.5.1",
