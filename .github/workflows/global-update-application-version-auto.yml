@@ -29,7 +29,7 @@ jobs:
       run: npm run app-version-update
 
     - name: Commit changes
-      uses: EndBug/add-and-commit@2e8640b8161bd8a76539f99910712ac36a66f4ff
+      uses: EndBug/add-and-commit@0c604950739a3b94b7b947dea429625823b42a69
       with:
         author_name: Application Version Update Bot
         author_email: qdraw@users.noreply.github.com
