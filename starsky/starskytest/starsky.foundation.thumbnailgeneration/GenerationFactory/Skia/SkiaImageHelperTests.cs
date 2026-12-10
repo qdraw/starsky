@@ -143,6 +143,26 @@ public class SkiaImageHelperTests
 	}
 
 	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_ImageOverDefaultLimit_IsReduced()
+	{
+		// 6000 x 4300 = 25.8 MP, just above the default limit (no custom limit passed)
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(6000, 4300));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 1000);
+		Assert.AreEqual(1500, result.Width); // 1/4 size, 1/8 would be below 1000
+		Assert.AreEqual(1075, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_ImageUnderDefaultLimit_IsNotReduced()
+	{
+		// 6000 x 4000 = 24 MP, a normal photo
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(6000, 4000));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 1000);
+		Assert.AreEqual(6000, result.Width);
+		Assert.AreEqual(4000, result.Height);
+	}
+
+	[TestMethod]
 	public void DecodeAutoOrient_MinLongSide_NormalSizedImage_IsNotReduced()
 	{
 		// below the pixel limit the image is always decoded at full size
