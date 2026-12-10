@@ -417,4 +417,72 @@ public sealed class PngDownscalerTests
 		Assert.AreEqual(new SKColor(0, 0, 0), result.GetPixel(0, 0));
 		Assert.AreEqual(new SKColor(255, 255, 255), result.GetPixel(0, 1));
 	}
+
+	[TestMethod]
+	public void TryDecode_Palette8_AlphaTableShorterThanIndex_IsOpaque()
+	{
+		byte[] palette = [255, 0, 0, 0, 255, 0];
+		using var result = Decode(
+			CreatePng(2, 1, 8, 3, [0, 1], palette: palette, paletteAlpha: [10]), 1);
+		Assert.IsNotNull(result);
+		Assert.AreEqual(10, result.GetPixel(0, 0).Alpha);
+		Assert.AreEqual(255, result.GetPixel(1, 0).Alpha);
+	}
+
+	[TestMethod]
+	public void TryDecode_Gray16_UsesHighByte()
+	{
+		using var result = Decode(CreatePng(1, 1, 16, 0, [0x80, 0xFF]), 1);
+		Assert.IsNotNull(result);
+		Assert.AreEqual(new SKColor(0x80, 0x80, 0x80), result.GetPixel(0, 0));
+	}
+
+	[TestMethod]
+	public void IdatStream_UnsupportedMembers()
+	{
+		using var inner = new MemoryStream([1, 2, 3]);
+		using var stream = new PngDownscaler.IdatStream(inner, 3);
+
+		Assert.IsTrue(stream.CanRead);
+		Assert.IsFalse(stream.CanSeek);
+		Assert.IsFalse(stream.CanWrite);
+		stream.Flush();
+		Assert.Throws<NotSupportedException>(() => _ = stream.Length);
+		Assert.Throws<NotSupportedException>(() => _ = stream.Position);
+		Assert.Throws<NotSupportedException>(() => stream.Position = 1);
+		Assert.Throws<NotSupportedException>(() => stream.Seek(0, SeekOrigin.Begin));
+		Assert.Throws<NotSupportedException>(() => stream.SetLength(1));
+		Assert.Throws<NotSupportedException>(() => stream.Write([1], 0, 1));
+	}
+
+	[TestMethod]
+	public void IdatStream_NextChunkIsNotIdat_EndOfData()
+	{
+		var data = new MemoryStream();
+		data.Write([1, 2]);
+		WriteChunk(data, "IEND", []);
+		data.Position = 0;
+		using var stream = new PngDownscaler.IdatStream(data, 2);
+		var buffer = new byte[10];
+		Assert.AreEqual(2, stream.Read(buffer, 0, 10));
+		Assert.AreEqual(0, stream.Read(buffer, 0, 10));
+	}
+
+	[TestMethod]
+	[DataRow(16, 0)] // width
+	[DataRow(20, 0)] // height
+	public void TryDecode_ZeroWidthOrHeight_ReturnsNull(int offset, int value)
+	{
+		var png = CreatePng(1, 1, 8, 2, [1, 2, 3]);
+		png[offset + 3] = ( byte ) value;
+		Assert.IsNull(Decode(png, 1));
+	}
+
+	[TestMethod]
+	public void TryDecode_Palette16Bit_ReturnsNull()
+	{
+		var png = CreatePng(1, 1, 8, 3, [0], palette: [0, 0, 0]);
+		png[24] = 16;
+		Assert.IsNull(Decode(png, 1));
+	}
 }

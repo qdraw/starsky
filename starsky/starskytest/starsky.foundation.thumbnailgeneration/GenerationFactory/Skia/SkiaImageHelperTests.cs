@@ -219,6 +219,19 @@ public class SkiaImageHelperTests
 	}
 
 	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_Png_CodecCannotScale_UsesStreamingReader()
+	{
+		// limit 0: the codec reports no reduced size for PNG, the streaming reader is used
+		using var source = RedTopLeft(30, 20);
+		using var image = SKImage.FromBitmap(source);
+		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+		using var stream = new MemoryStream(data.ToArray());
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 10, 0);
+		Assert.AreEqual(10, result.Width);
+		Assert.AreEqual(7, result.Height);
+	}
+
+	[TestMethod]
 	public void DecodeAutoOrient_MinLongSide_LargerThanImage_FullSize()
 	{
 		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(40, 20));

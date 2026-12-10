@@ -112,12 +112,6 @@ public static class SkiaImageHelper
 		foreach ( var scale in new[] { 1f / 8, 1f / 4, 1f / 2 } )
 		{
 			var scaled = codec.GetScaledDimensions(scale);
-			if ( scaled.Width <= 0 || scaled.Height <= 0 ||
-				 scaled.Width > full.Width || scaled.Height > full.Height )
-			{
-				continue;
-			}
-
 			if ( Math.Max(scaled.Width, scaled.Height) >= minLongSide &&
 				 Math.Max(scaled.Width, scaled.Height) < fullLongSide )
 			{
