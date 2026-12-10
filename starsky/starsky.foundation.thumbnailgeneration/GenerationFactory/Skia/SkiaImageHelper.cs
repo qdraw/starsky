@@ -22,14 +22,23 @@ public static class SkiaImageHelper
 	/// <summary>
 	///     Decode and apply the EXIF orientation (AutoOrient)
 	/// </summary>
+	/// <param name="stream">image</param>
+	/// <param name="minLongSide">
+	///     when above 0 the codec may decode at a reduced size (e.g. JPEG 1/2, 1/4, 1/8),
+	///     as long as the longest side stays at least this many pixels. Prevents
+	///     "Unable to allocate pixels" on very large images (panoramas) when only a thumbnail is needed
+	/// </param>
 	/// <exception cref="InvalidDataException">when the stream is not a supported image</exception>
-	public static SKBitmap DecodeAutoOrient(Stream stream)
+	public static SKBitmap DecodeAutoOrient(Stream stream, int minLongSide = 0)
 	{
-		using var codec = CreateCodec(stream);
+		var source = EnsureSeekable(stream);
+		using var codec = CreateCodec(source);
 		var origin = codec.EncodedOrigin;
-		var info = new SKImageInfo(codec.Info.Width, codec.Info.Height,
-			SKImageInfo.PlatformColorType, SKAlphaType.Premul);
-		var bitmap = SKBitmap.Decode(codec, info) ??
+		var size = GetDecodeSize(codec, minLongSide);
+		var bitmap = TryDecodePngDownscaled(codec, size, minLongSide, source) ??
+					 SKBitmap.Decode(codec,
+						 new SKImageInfo(size.Width, size.Height,
+							 SKImageInfo.PlatformColorType, SKAlphaType.Premul)) ??
 					 throw new InvalidDataException(ImageCannotBeLoaded);
 		if ( origin == SKEncodedOrigin.TopLeft )
 		{
@@ -47,23 +56,87 @@ public static class SkiaImageHelper
 	/// </summary>
 	public static SKBitmap Decode(Stream stream)
 	{
-		using var codec = CreateCodec(stream);
+		using var codec = CreateCodec(EnsureSeekable(stream));
 		var info = new SKImageInfo(codec.Info.Width, codec.Info.Height,
 			SKImageInfo.PlatformColorType, SKAlphaType.Premul);
 		return SKBitmap.Decode(codec, info) ??
 			   throw new InvalidDataException(ImageCannotBeLoaded);
 	}
 
-	private static SKCodec CreateCodec(Stream stream)
+	/// <summary>
+	///     Above this amount of pixels (~100 MB as 32 bit bitmap) a full decode is avoided
+	///     when the caller only needs a smaller image
+	/// </summary>
+	internal const long MaxFullDecodePixels = 25_000_000;
+
+	/// <summary>
+	///     The Skia PNG codec cannot scale, subset or decode by scanline, so a huge PNG would always
+	///     be allocated at full size. Use a streaming decoder to a reduced size instead
+	/// </summary>
+	private static SKBitmap? TryDecodePngDownscaled(SKCodec codec, SKSizeI size, int minLongSide,
+		Stream source)
 	{
-		var source = stream;
-		if ( !stream.CanSeek )
+		if ( minLongSide <= 0 || codec.EncodedFormat != SKEncodedImageFormat.Png ||
+			 size.Width != codec.Info.Width || size.Height != codec.Info.Height ||
+			 ( long ) size.Width * size.Height <= MaxFullDecodePixels )
 		{
-			source = new MemoryStream();
-			stream.CopyTo(source);
-			source.Seek(0, SeekOrigin.Begin);
+			return null;
 		}
 
+		var factor = Math.Max(size.Width, size.Height) / minLongSide;
+		if ( factor < 2 )
+		{
+			return null;
+		}
+
+		source.Seek(0, SeekOrigin.Begin);
+		return PngDownscaler.TryDecode(source, factor);
+	}
+
+	private static SKSizeI GetDecodeSize(SKCodec codec, int minLongSide)
+	{
+		var full = new SKSizeI(codec.Info.Width, codec.Info.Height);
+		if ( minLongSide <= 0 )
+		{
+			return full;
+		}
+
+		var fullLongSide = Math.Max(full.Width, full.Height);
+		// try the smallest supported scale first, keep the first one that is still large enough
+		foreach ( var scale in new[] { 1f / 8, 1f / 4, 1f / 2 } )
+		{
+			var scaled = codec.GetScaledDimensions(scale);
+			if ( scaled.Width <= 0 || scaled.Height <= 0 ||
+				 scaled.Width > full.Width || scaled.Height > full.Height )
+			{
+				continue;
+			}
+
+			if ( Math.Max(scaled.Width, scaled.Height) >= minLongSide &&
+				 Math.Max(scaled.Width, scaled.Height) < fullLongSide )
+			{
+				return scaled;
+			}
+		}
+
+		return full;
+	}
+
+	private static Stream EnsureSeekable(Stream stream)
+	{
+		if ( stream.CanSeek )
+		{
+			return stream;
+		}
+
+		var copy = new MemoryStream();
+		stream.CopyTo(copy);
+		copy.Seek(0, SeekOrigin.Begin);
+		return copy;
+	}
+
+	private static SKCodec CreateCodec(Stream source)
+	{
 		// SKData copies the bytes, so the stream is not needed after this call
 		using var data = SKData.Create(source);
 		return SKCodec.Create(data) ?? throw new InvalidDataException(ImageCannotBeLoaded);
