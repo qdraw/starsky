@@ -127,7 +127,7 @@ public class SkiaImageHelperTests
 	public void DecodeAutoOrient_MinLongSide_DecodesReducedButNotBelowMinimum()
 	{
 		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(800, 400));
-		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200);
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200, 0);
 		Assert.AreEqual(200, result.Width);
 		Assert.AreEqual(100, result.Height);
 	}
@@ -164,7 +164,7 @@ public class SkiaImageHelperTests
 	{
 		using var stream =
 			new MemoryStream(CreateAnImageWithExifOrientation.Jpeg(800, 400, 6));
-		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200);
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200, 0);
 		Assert.AreEqual(100, result.Width);
 		Assert.AreEqual(200, result.Height);
 	}
@@ -206,6 +206,16 @@ public class SkiaImageHelperTests
 		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 4000);
 		Assert.AreEqual(6000, result.Width);
 		Assert.AreEqual(4200, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_NormalSizedImage_IsNotReduced()
+	{
+		// below the pixel limit the image is always decoded at full size
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(800, 400));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200);
+		Assert.AreEqual(800, result.Width);
+		Assert.AreEqual(400, result.Height);
 	}
 
 	[TestMethod]

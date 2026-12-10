@@ -24,18 +24,23 @@ public static class SkiaImageHelper
 	/// </summary>
 	/// <param name="stream">image</param>
 	/// <param name="minLongSide">
-	///     when above 0 the codec may decode at a reduced size (e.g. JPEG 1/2, 1/4, 1/8),
-	///     as long as the longest side stays at least this many pixels. Prevents
-	///     "Unable to allocate pixels" on very large images (panoramas) when only a thumbnail is needed
+	///     when above 0 and the image has more than <paramref name="maxFullDecodePixels" /> pixels,
+	///     it is decoded at a reduced size (JPEG 1/2, 1/4, 1/8 or a streaming PNG reader), as long
+	///     as the longest side stays at least this many pixels. Prevents
+	///     "Unable to allocate pixels" on insanely large images (panoramas); normal images are
+	///     always decoded at full size
 	/// </param>
+	/// <param name="maxFullDecodePixels">pixel count above which reducing is allowed</param>
 	/// <exception cref="InvalidDataException">when the stream is not a supported image</exception>
-	public static SKBitmap DecodeAutoOrient(Stream stream, int minLongSide = 0)
+	public static SKBitmap DecodeAutoOrient(Stream stream, int minLongSide = 0,
+		long maxFullDecodePixels = MaxFullDecodePixels)
 	{
 		var source = EnsureSeekable(stream);
 		using var codec = CreateCodec(source);
 		var origin = codec.EncodedOrigin;
-		var size = GetDecodeSize(codec, minLongSide);
-		var bitmap = TryDecodePngDownscaled(codec, size, minLongSide, source) ??
+		var size = GetDecodeSize(codec, minLongSide, maxFullDecodePixels);
+		var bitmap = TryDecodePngDownscaled(codec, size, minLongSide, maxFullDecodePixels,
+						 source) ??
 					 SKBitmap.Decode(codec,
 						 new SKImageInfo(size.Width, size.Height,
 							 SKImageInfo.PlatformColorType, SKAlphaType.Premul)) ??
@@ -74,11 +79,11 @@ public static class SkiaImageHelper
 	///     be allocated at full size. Use a streaming decoder to a reduced size instead
 	/// </summary>
 	private static SKBitmap? TryDecodePngDownscaled(SKCodec codec, SKSizeI size, int minLongSide,
-		Stream source)
+		long maxFullDecodePixels, Stream source)
 	{
 		if ( minLongSide <= 0 || codec.EncodedFormat != SKEncodedImageFormat.Png ||
 			 size.Width != codec.Info.Width || size.Height != codec.Info.Height ||
-			 ( long ) size.Width * size.Height <= MaxFullDecodePixels )
+			 ( long ) size.Width * size.Height <= maxFullDecodePixels )
 		{
 			return null;
 		}
@@ -93,10 +98,11 @@ public static class SkiaImageHelper
 		return PngDownscaler.TryDecode(source, factor);
 	}
 
-	private static SKSizeI GetDecodeSize(SKCodec codec, int minLongSide)
+	private static SKSizeI GetDecodeSize(SKCodec codec, int minLongSide,
+		long maxFullDecodePixels)
 	{
 		var full = new SKSizeI(codec.Info.Width, codec.Info.Height);
-		if ( minLongSide <= 0 )
+		if ( minLongSide <= 0 || ( long ) full.Width * full.Height <= maxFullDecodePixels )
 		{
 			return full;
 		}

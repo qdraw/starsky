@@ -259,6 +259,18 @@ public sealed class PngDownscalerTests
 	}
 
 	[TestMethod]
+	public void TryDecode_Rgba8_Factor2_TransparentPixelColorDoesNotLeakIn()
+	{
+		// the colour of the transparent pixel (200) must not influence the result (100)
+		using var result = Decode(
+			CreatePng(2, 1, 8, 6, [100, 0, 0, 255, 200, 0, 0, 0]), 2);
+		Assert.IsNotNull(result);
+		var pixel = result.GetPixel(0, 0);
+		Assert.AreEqual(128, pixel.Alpha);
+		Assert.IsLessThanOrEqualTo(2, Math.Abs(pixel.Red - 100), $"red was {pixel.Red}");
+	}
+
+	[TestMethod]
 	public void TryDecode_Palette8_WithTransparency()
 	{
 		byte[] palette = [255, 0, 0, 0, 255, 0];
