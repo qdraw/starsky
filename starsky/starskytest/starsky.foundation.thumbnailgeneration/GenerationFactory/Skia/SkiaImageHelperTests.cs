@@ -124,6 +124,77 @@ public class SkiaImageHelperTests
 	}
 
 	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_DecodesReducedButNotBelowMinimum()
+	{
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(800, 400));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200, 0);
+		Assert.AreEqual(200, result.Width);
+		Assert.AreEqual(100, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_WithExifOrientation_IsReducedAndRotated()
+	{
+		using var stream =
+			new MemoryStream(CreateAnImageWithExifOrientation.Jpeg(800, 400, 6));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200, 0);
+		Assert.AreEqual(100, result.Width);
+		Assert.AreEqual(200, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_ImageOverDefaultLimit_IsReduced()
+	{
+		// 6000 x 4300 = 25.8 MP, just above the default limit (no custom limit passed)
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(6000, 4300));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 1000);
+		Assert.AreEqual(1500, result.Width); // 1/4 size, 1/8 would be below 1000
+		Assert.AreEqual(1075, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_ImageUnderDefaultLimit_IsNotReduced()
+	{
+		// 6000 x 4000 = 24 MP, a normal photo
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(6000, 4000));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 1000);
+		Assert.AreEqual(6000, result.Width);
+		Assert.AreEqual(4000, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_NormalSizedImage_IsNotReduced()
+	{
+		// below the pixel limit the image is always decoded at full size
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(800, 400));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200);
+		Assert.AreEqual(800, result.Width);
+		Assert.AreEqual(400, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_Png_CannotBeReduced_FullSize()
+	{
+		// the PNG codec has no reduced size decoding
+		using var source = RedTopLeft(30, 20);
+		using var image = SKImage.FromBitmap(source);
+		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+		using var stream = new MemoryStream(data.ToArray());
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 10, 0);
+		Assert.AreEqual(30, result.Width);
+		Assert.AreEqual(20, result.Height);
+	}
+
+	[TestMethod]
+	public void DecodeAutoOrient_MinLongSide_LargerThanImage_FullSize()
+	{
+		using var stream = new MemoryStream(CreateAnSyntheticImage.Jpeg(40, 20));
+		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 1000);
+		Assert.AreEqual(40, result.Width);
+		Assert.AreEqual(20, result.Height);
+	}
+
+	[TestMethod]
 	public void DecodeAutoOrient_NonSeekableStream()
 	{
 		using var stream = new NonSeekableStream(CreateAnSyntheticImage.Jpeg(40, 20));
