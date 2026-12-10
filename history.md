@@ -42,7 +42,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 > Within a version block the top are item is the newest
 
-## version 0.9.10 - _(Unreleased)_ - 2026-?-? {#0.9.10}
+## version 0.9.10 - 2026-12-10 {#0.9.10}
 
 - [x] (Fixed) _Back-end_ Thumbnail generation failed with "Unable to allocate pixels for the bitmap"
   on very large images (for example a 37041x15677 panorama). Above 25 million pixels the image is
