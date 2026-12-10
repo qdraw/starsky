@@ -44,6 +44,10 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.10 - _(Unreleased)_ - 2026-?-? {#0.9.10}
 
+- [x] (Fixed) _Back-end_ Thumbnail generation failed with "Unable to allocate pixels for the bitmap"
+  on very large images (for example a 37041x15677 panorama). Above 25 million pixels the image is
+  now decoded at a reduced size (JPEG 1/2, 1/4 or 1/8) as long as it stays at least as large as the
+  thumbnail; normal photos are still decoded at full size
 - [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.405 (Runtime: 10.0.16)
 
 - [x] (Added) _macOS app_ Language switcher in the connection settings (System default, English,
