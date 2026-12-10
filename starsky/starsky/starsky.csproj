@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
-        <RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>
+        <RuntimeFrameworkVersion>10.0.16</RuntimeFrameworkVersion>
         <Description>An attempt to create a database driven photo library</Description>
         <!-- use node script to update version -->
         <Version>0.9.9</Version>
@@ -60,8 +60,8 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
-        <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.15" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+        <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
         <PackageReference Include="Scalar.AspNetCore" Version="2.21.0" />
     </ItemGroup>
     <!-- generate xml file for OpenAPI descriptions -->
