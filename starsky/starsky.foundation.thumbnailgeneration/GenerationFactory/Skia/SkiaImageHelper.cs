@@ -25,7 +25,7 @@ public static class SkiaImageHelper
 	/// <param name="stream">image</param>
 	/// <param name="minLongSide">
 	///     when above 0 and the image has more than <paramref name="maxFullDecodePixels" /> pixels,
-	///     it is decoded at a reduced size (JPEG 1/2, 1/4, 1/8 or a streaming PNG reader), as long
+	///     it is decoded at a reduced size when the codec supports it (JPEG 1/2, 1/4, 1/8), as long
 	///     as the longest side stays at least this many pixels. Prevents
 	///     "Unable to allocate pixels" on insanely large images (panoramas); normal images are
 	///     always decoded at full size
@@ -35,15 +35,12 @@ public static class SkiaImageHelper
 	public static SKBitmap DecodeAutoOrient(Stream stream, int minLongSide = 0,
 		long maxFullDecodePixels = MaxFullDecodePixels)
 	{
-		var source = EnsureSeekable(stream);
-		using var codec = CreateCodec(source);
+		using var codec = CreateCodec(stream);
 		var origin = codec.EncodedOrigin;
 		var size = GetDecodeSize(codec, minLongSide, maxFullDecodePixels);
-		var bitmap = TryDecodePngDownscaled(codec, size, minLongSide, maxFullDecodePixels,
-						 source) ??
-					 SKBitmap.Decode(codec,
-						 new SKImageInfo(size.Width, size.Height,
-							 SKImageInfo.PlatformColorType, SKAlphaType.Premul)) ??
+		var info = new SKImageInfo(size.Width, size.Height,
+			SKImageInfo.PlatformColorType, SKAlphaType.Premul);
+		var bitmap = SKBitmap.Decode(codec, info) ??
 					 throw new InvalidDataException(ImageCannotBeLoaded);
 		if ( origin == SKEncodedOrigin.TopLeft )
 		{
@@ -61,7 +58,7 @@ public static class SkiaImageHelper
 	/// </summary>
 	public static SKBitmap Decode(Stream stream)
 	{
-		using var codec = CreateCodec(EnsureSeekable(stream));
+		using var codec = CreateCodec(stream);
 		var info = new SKImageInfo(codec.Info.Width, codec.Info.Height,
 			SKImageInfo.PlatformColorType, SKAlphaType.Premul);
 		return SKBitmap.Decode(codec, info) ??
@@ -73,30 +70,6 @@ public static class SkiaImageHelper
 	///     when the caller only needs a smaller image
 	/// </summary>
 	internal const long MaxFullDecodePixels = 25_000_000;
-
-	/// <summary>
-	///     The Skia PNG codec cannot scale, subset or decode by scanline, so a huge PNG would always
-	///     be allocated at full size. Use a streaming decoder to a reduced size instead
-	/// </summary>
-	private static SKBitmap? TryDecodePngDownscaled(SKCodec codec, SKSizeI size, int minLongSide,
-		long maxFullDecodePixels, Stream source)
-	{
-		if ( minLongSide <= 0 || codec.EncodedFormat != SKEncodedImageFormat.Png ||
-			 size.Width != codec.Info.Width || size.Height != codec.Info.Height ||
-			 ( long ) size.Width * size.Height <= maxFullDecodePixels )
-		{
-			return null;
-		}
-
-		var factor = Math.Max(size.Width, size.Height) / minLongSide;
-		if ( factor < 2 )
-		{
-			return null;
-		}
-
-		source.Seek(0, SeekOrigin.Begin);
-		return PngDownscaler.TryDecode(source, factor);
-	}
 
 	private static SKSizeI GetDecodeSize(SKCodec codec, int minLongSide,
 		long maxFullDecodePixels)
@@ -122,21 +95,16 @@ public static class SkiaImageHelper
 		return full;
 	}
 
-	private static Stream EnsureSeekable(Stream stream)
+	private static SKCodec CreateCodec(Stream stream)
 	{
-		if ( stream.CanSeek )
+		var source = stream;
+		if ( !stream.CanSeek )
 		{
-			return stream;
+			source = new MemoryStream();
+			stream.CopyTo(source);
+			source.Seek(0, SeekOrigin.Begin);
 		}
 
-		var copy = new MemoryStream();
-		stream.CopyTo(copy);
-		copy.Seek(0, SeekOrigin.Begin);
-		return copy;
-	}
-
-	private static SKCodec CreateCodec(Stream source)
-	{
 		// SKData copies the bytes, so the stream is not needed after this call
 		using var data = SKData.Create(source);
 		return SKCodec.Create(data) ?? throw new InvalidDataException(ImageCannotBeLoaded);

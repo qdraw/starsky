@@ -133,33 +133,6 @@ public class SkiaImageHelperTests
 	}
 
 	[TestMethod]
-	public void DecodeAutoOrient_MinLongSide_LargePng_IsDownscaledByScanlines()
-	{
-		// PNG has no reduced size decoding, above the pixel limit it is read row by row
-		var width = 6000;
-		var height = 4200;
-		Assert.IsGreaterThan(SkiaImageHelper.MaxFullDecodePixels, ( long ) width * height);
-		using var source = new SKBitmap(width, height);
-		source.Erase(SKColors.Blue);
-		using ( var canvas = new SKCanvas(source) )
-		{
-			canvas.DrawRect(0, 0, width / 2f, height, new SKPaint { Color = SKColors.Red });
-		}
-
-		using var image = SKImage.FromBitmap(source);
-		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-		using var stream = new MemoryStream(data.ToArray());
-
-		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 1000);
-
-		Assert.AreEqual(1000, result.Width);
-		Assert.AreEqual(700, result.Height);
-		AssertIsRed(result.GetPixel(100, 350), "left half should be red");
-		AssertIsBlue(result.GetPixel(900, 350), "right half should be blue");
-		AssertIsBlue(result.GetPixel(999, 699), "last pixel should be blue");
-	}
-
-	[TestMethod]
 	public void DecodeAutoOrient_MinLongSide_WithExifOrientation_IsReducedAndRotated()
 	{
 		using var stream =
@@ -167,45 +140,6 @@ public class SkiaImageHelperTests
 		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 200, 0);
 		Assert.AreEqual(100, result.Width);
 		Assert.AreEqual(200, result.Height);
-	}
-
-	[TestMethod]
-	public void DecodeAutoOrient_MinLongSide_SmallPng_UsesNormalDecode()
-	{
-		using var source = RedTopLeft(30, 20);
-		using var image = SKImage.FromBitmap(source);
-		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-		using var stream = new MemoryStream(data.ToArray());
-		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 10);
-		Assert.AreEqual(30, result.Width);
-		Assert.AreEqual(SKColors.Red, result.GetPixel(0, 0));
-	}
-
-	[TestMethod]
-	public void DecodeAutoOrient_MinLongSide_LargePng_NonSeekableStream()
-	{
-		using var source = new SKBitmap(6000, 4200);
-		source.Erase(SKColors.Red);
-		using var image = SKImage.FromBitmap(source);
-		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-		using var stream = new NonSeekableStream(data.ToArray());
-		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 1000);
-		Assert.AreEqual(1000, result.Width);
-		AssertIsRed(result.GetPixel(10, 10), "red");
-	}
-
-	[TestMethod]
-	public void DecodeAutoOrient_MinLongSide_LargePng_TargetNotMuchSmaller_FullDecode()
-	{
-		// factor below 2: the streaming decoder is not used
-		using var source = new SKBitmap(6000, 4200);
-		source.Erase(SKColors.Blue);
-		using var image = SKImage.FromBitmap(source);
-		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-		using var stream = new MemoryStream(data.ToArray());
-		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 4000);
-		Assert.AreEqual(6000, result.Width);
-		Assert.AreEqual(4200, result.Height);
 	}
 
 	[TestMethod]
@@ -219,16 +153,16 @@ public class SkiaImageHelperTests
 	}
 
 	[TestMethod]
-	public void DecodeAutoOrient_MinLongSide_Png_CodecCannotScale_UsesStreamingReader()
+	public void DecodeAutoOrient_MinLongSide_Png_CannotBeReduced_FullSize()
 	{
-		// limit 0: the codec reports no reduced size for PNG, the streaming reader is used
+		// the PNG codec has no reduced size decoding
 		using var source = RedTopLeft(30, 20);
 		using var image = SKImage.FromBitmap(source);
 		using var data = image.Encode(SKEncodedImageFormat.Png, 100);
 		using var stream = new MemoryStream(data.ToArray());
 		using var result = SkiaImageHelper.DecodeAutoOrient(stream, 10, 0);
-		Assert.AreEqual(10, result.Width);
-		Assert.AreEqual(7, result.Height);
+		Assert.AreEqual(30, result.Width);
+		Assert.AreEqual(20, result.Height);
 	}
 
 	[TestMethod]
