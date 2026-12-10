@@ -67,7 +67,12 @@ public static class SkiaImageHelper
 
 	/// <summary>
 	///     Above this amount of pixels (~100 MB as 32 bit bitmap) a full decode is avoided
-	///     when the caller only needs a smaller image
+	///     when the caller only needs a smaller image.
+	///     Why 25 MP: Skia cannot allocate a bitmap above 2 GiB (~536 MP) on any platform, and in
+	///     a memory limited container (e.g. 5 GiB) it fails earlier. A full decode needs 4 bytes per
+	///     pixel, and an EXIF rotation allocates a second full size bitmap. Thumbnails are
+	///     generated in parallel, so one image has to stay far below the limit. Normal photos
+	///     (e.g. 6000x4000 = 24 MP) stay under this value and are decoded at full size as before.
 	/// </summary>
 	internal const long MaxFullDecodePixels = 25_000_000;
 
