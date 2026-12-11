@@ -216,6 +216,15 @@ internal static class LosslessJpegDecoder
 						throw new InvalidDataException("Unsupported lossless JPEG frame");
 					}
 
+					for ( var i = 0; i < components; i++ )
+					{
+						if ( data[pos + 9 + ( i * 3 )] != 0x11 )
+						{
+							throw new NotSupportedException(
+								"Subsampled (YCbCr) lossless JPEG is not supported");
+						}
+					}
+
 					break;
 				case 0xDD:
 					restartInterval = ( data[pos + 2] << 8 ) | data[pos + 3];

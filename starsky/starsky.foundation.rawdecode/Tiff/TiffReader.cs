@@ -19,6 +19,9 @@ internal sealed class TiffIfd(TiffReader reader)
 	public double[]? Doubles(ushort tag) =>
 		Entries.TryGetValue(tag, out var e) ? reader.ReadDoubles(e) : null;
 
+	public string? Ascii(ushort tag) =>
+		Entries.TryGetValue(tag, out var e) ? reader.ReadAscii(e) : null;
+
 	public uint UInt(ushort tag, uint fallback)
 	{
 		var values = UInts(tag);
@@ -115,6 +118,22 @@ internal sealed class TiffReader
 		}
 
 		return result;
+	}
+
+	/// <summary>Reads a single IFD at an absolute offset (EXIF IFD, MakerNote IFD, ...)</summary>
+	public TiffIfd ReadIfdAt(long offset) => ReadIfd(offset, out _);
+
+	public string ReadAscii(TiffEntry e)
+	{
+		if ( e.Count > 4096 )
+		{
+			return string.Empty;
+		}
+
+		Check(e.DataOffset, e.Count);
+		var text = System.Text.Encoding.Latin1.GetString(_data, (int) e.DataOffset, (int) e.Count);
+		var end = text.IndexOf('\0');
+		return ( end >= 0 ? text[..end] : text ).Trim();
 	}
 
 	private TiffIfd ReadIfd(long offset, out long next)

@@ -13,12 +13,26 @@ public static class RawRenderer
 		0.0557, -0.2040, 1.0570
 	];
 
-	public static RgbImage Render(RawImage raw)
+	/// <param name="raw">decoded sensor data</param>
+	/// <param name="useCameraProfiles">
+	///     use the built-in colour matrix for cameras whose file has none (CR2, ARW); turned off to
+	///     measure raw camera colour when fitting new profiles
+	/// </param>
+	/// <param name="applyToneCurve">
+	///     lift the midtones like a RAW viewer does; off gives plain linear data with an sRGB gamma
+	/// </param>
+	public static RgbImage Render(RawImage raw, bool useCameraProfiles = true,
+		bool applyToneCurve = true)
 	{
-		var wb = WhiteBalanceMultipliers(raw.AsShotNeutral);
+		var wb = raw.AsShotNeutral != null || raw.ColorMatrix != null
+			? WhiteBalanceMultipliers(raw.AsShotNeutral)
+			: GrayWorldMultipliers(raw);
 		var scaled = Normalize(raw, wb);
 		var rgb = Demosaic.Bilinear(scaled, raw.Width, raw.Height, raw.CfaPattern);
-		var matrix = CameraToSrgb(raw.ColorMatrix, wb);
+		var profile = raw.ColorMatrix == null && useCameraProfiles
+			? CameraProfiles.Find(raw.Make, raw.Model)
+			: null;
+		var matrix = profile != null ? (double[]) profile.Clone() : CameraToSrgb(raw.ColorMatrix, wb);
 		var gain = Math.Pow(2, raw.BaselineExposure);
 		for ( var i = 0; i < matrix.Length; i++ )
 		{
@@ -28,7 +42,7 @@ public static class RawRenderer
 		var crop = raw.DefaultCrop is { Length: 4 } c
 			? ( X: c[0], Y: c[1], W: c[2], H: c[3] )
 			: ( X: 0, Y: 0, W: raw.Width, H: raw.Height );
-		var pixels = ApplyColor(rgb, raw.Width, crop, matrix);
+		var pixels = ApplyColor(rgb, raw.Width, crop, matrix, applyToneCurve);
 		return Orient(pixels, crop.W, crop.H, raw.Orientation);
 	}
 
@@ -42,14 +56,44 @@ public static class RawRenderer
 		return [neutral[1] / neutral[0], 1, neutral[1] / neutral[2]];
 	}
 
+	/// <summary>Fallback when a file has no white balance: assume the scene averages to grey</summary>
+	private static double[] GrayWorldMultipliers(RawImage raw)
+	{
+		var sum = new double[3];
+		var count = new long[3];
+		var period = CfaLayout.Period(raw.CfaPattern);
+		for ( var y = 0; y < raw.Height; y += 2 )
+		{
+			for ( var x = 0; x < raw.Width; x++ )
+			{
+				var cell = CfaLayout.Cell(period, x, y);
+				var black = raw.BlackLevel[cell];
+				var v = ( raw.Mosaic[( y * raw.Width ) + x] - black ) /
+						Math.Max(1, raw.WhiteLevel - black);
+				var color = raw.CfaPattern[cell];
+				sum[color] += Math.Max(0, v);
+				count[color]++;
+			}
+		}
+
+		if ( count[0] == 0 || count[1] == 0 || count[2] == 0 || sum[0] <= 0 || sum[2] <= 0 )
+		{
+			return [1, 1, 1];
+		}
+
+		var mean = new[] { sum[0] / count[0], sum[1] / count[1], sum[2] / count[2] };
+		return [Math.Clamp(mean[1] / mean[0], 0.3, 6), 1, Math.Clamp(mean[1] / mean[2], 0.3, 6)];
+	}
+
 	private static ushort[] Normalize(RawImage raw, double[] wb)
 	{
 		var result = new ushort[raw.Mosaic.Length];
+		var period = CfaLayout.Period(raw.CfaPattern);
 		for ( var y = 0; y < raw.Height; y++ )
 		{
 			for ( var x = 0; x < raw.Width; x++ )
 			{
-				var cell = ( ( y & 1 ) * 2 ) + ( x & 1 );
+				var cell = CfaLayout.Cell(period, x, y);
 				var black = raw.BlackLevel[cell];
 				var range = Math.Max(1, raw.WhiteLevel - black);
 				var v = ( raw.Mosaic[( y * raw.Width ) + x] - black ) / range;
@@ -99,12 +143,17 @@ public static class RawRenderer
 
 	/// <summary>Colour converts only the crop rectangle of the demosaiced image</summary>
 	private static byte[] ApplyColor(ushort[] rgb, int width,
-		( int X, int Y, int W, int H ) crop, double[] m)
+		( int X, int Y, int W, int H ) crop, double[] m, bool applyToneCurve)
 	{
 		var gamma = new byte[65536];
 		for ( var i = 0; i < gamma.Length; i++ )
 		{
 			var l = i / 65535.0;
+			if ( applyToneCurve )
+			{
+				l = ToneCurve.Apply(l);
+			}
+
 			var s = l <= 0.0031308 ? 12.92 * l : ( 1.055 * Math.Pow(l, 1 / 2.4) ) - 0.055;
 			gamma[i] = (byte) Math.Clamp(Math.Round(s * 255), 0, 255);
 		}

@@ -12,6 +12,10 @@
         <!-- Pure managed code on purpose: no package or project references -->
     </PropertyGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="starskytest" />
+    </ItemGroup>
+
     <PropertyGroup Condition=" '$(noSonar)' == 'true' ">
         <SonarQubeExclude>true</SonarQubeExclude>
     </PropertyGroup>

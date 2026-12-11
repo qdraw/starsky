@@ -11,7 +11,10 @@ public sealed class RawImage
 	/// <summary>Row-major, <see cref="Width" /> * <see cref="Height" /> samples</summary>
 	public required ushort[] Mosaic { get; init; }
 
-	/// <summary>2x2 CFA colours in row-major order, 0 = red, 1 = green, 2 = blue</summary>
+	/// <summary>
+	///     CFA colours in row-major order, 0 = red, 1 = green, 2 = blue: 4 values for a 2x2 Bayer
+	///     pattern or 36 for a 6x6 X-Trans pattern
+	/// </summary>
 	public required byte[] CfaPattern { get; init; }
 
 	/// <summary>Black level per CFA cell (same order as <see cref="CfaPattern" />)</summary>
@@ -24,6 +27,9 @@ public sealed class RawImage
 
 	/// <summary>Row-major 3x3, maps XYZ (D65 assumed) to camera RGB, or null when unknown</summary>
 	public double[]? ColorMatrix { get; init; }
+
+	public string Make { get; init; } = string.Empty;
+	public string Model { get; init; } = string.Empty;
 
 	/// <summary>EXIF orientation 1..8; rendering rotates/mirrors the output accordingly</summary>
 	public int Orientation { get; init; } = 1;

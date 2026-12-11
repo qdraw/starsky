@@ -6,17 +6,33 @@ namespace starsky.foundation.rawdecode;
 
 /// <summary>
 ///     Decodes sensor data of RAW files without any external library or embedded preview.
-///     Currently: DNG (CFA, uncompressed / lossless JPEG / deflate).
+///     Supported: Canon CR2 (not sRAW), DNG (CFA: uncompressed, lossless JPEG, deflate) and
+///     Sony ARW (ARW2, uncompressed, lossless; not the old ARW1) and
+///     Nikon NEF/NRW (uncompressed, packed and Huffman coded; not High Efficiency) and
+///     Fujifilm RAF (uncompressed, Bayer and X-Trans; not the compressed variant).
 /// </summary>
 public static class RawDecoder
 {
+	// Order matters: a Sony DNG must reach the DNG decoder before the generic Sony check
+	private static readonly IRawDecoder[] Decoders =
+	[
+		new RawDecoderAdapter("Canon CR2", Cr2Decoder.IsCr2, Cr2Decoder.Decode),
+		new RawDecoderAdapter("Adobe DNG", DngDecoder.IsDng, DngDecoder.Decode),
+		new RawDecoderAdapter("Sony ARW", ArwDecoder.IsArw, ArwDecoder.Decode),
+		new RawDecoderAdapter("Nikon NEF", NefDecoder.IsNef, NefDecoder.Decode),
+		new RawDecoderAdapter("Fujifilm RAF", RafDecoder.IsRaf, RafDecoder.Decode)
+	];
+
 	/// <exception cref="NotSupportedException">Format or variant is not supported (yet)</exception>
 	/// <exception cref="System.IO.InvalidDataException">File is corrupt or truncated</exception>
 	public static RawImage Decode(byte[] data)
 	{
-		if ( DngDecoder.IsDng(data) )
+		foreach ( var decoder in Decoders )
 		{
-			return DngDecoder.Decode(data);
+			if ( decoder.CanDecode(data) )
+			{
+				return decoder.Decode(data);
+			}
 		}
 
 		throw new NotSupportedException("Unsupported RAW format");

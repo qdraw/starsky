@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using starsky.foundation.rawdecode.Codecs;
 using starsky.foundation.rawdecode.Models;
+using starsky.foundation.rawdecode.Processing;
 using starsky.foundation.rawdecode.Tiff;
 
 namespace starsky.foundation.rawdecode.Decoders;
@@ -116,6 +117,8 @@ internal static class DngDecoder
 
 		return new RawImage
 		{
+			Make = ifds[0].Ascii(271) ?? string.Empty,
+			Model = ifds[0].Ascii(272) ?? string.Empty,
 			Width = width,
 			Height = height,
 			Mosaic = mosaic,
@@ -245,25 +248,12 @@ internal static class DngDecoder
 
 		var newWidth = right - left;
 		var newHeight = bottom - top;
-		var cropped = new ushort[newWidth * newHeight];
-		for ( var y = 0; y < newHeight; y++ )
-		{
-			Array.Copy(mosaic, ( ( top + y ) * width ) + left, cropped, y * newWidth, newWidth);
-		}
-
-		var shifted = new byte[4];
-		for ( var r = 0; r < 2; r++ )
-		{
-			for ( var c = 0; c < 2; c++ )
-			{
-				shifted[( r * 2 ) + c] = cfa[( ( ( top + r ) & 1 ) * 2 ) + ( ( left + c ) & 1 )];
-			}
-		}
-
+		var ( cropped, shifted ) =
+			MosaicCrop.Crop(mosaic, width, cfa, left, top, newWidth, newHeight);
 		return ( cropped, newWidth, newHeight, shifted );
 	}
 
-	private static ushort[] Unpack(TiffReader tiff, TiffIfd raw, int width, int height, int bits)
+	internal static ushort[] Unpack(TiffReader tiff, TiffIfd raw, int width, int height, int bits)
 	{
 		if ( raw.UInt(TagSamplesPerPixel, 1) != 1 )
 		{
@@ -353,6 +343,12 @@ internal static class DngDecoder
 					storedRows, tiff.Little);
 			case 7:
 				var jpeg = LosslessJpegDecoder.Decode(tiff.Data, offset, count);
+				if ( jpeg.Components == 4 && jpeg.FrameWidth * 2 == blockWidth &&
+					 jpeg.Height * 2 == blockHeight )
+				{
+					return InterleaveQuads(jpeg, blockWidth);
+				}
+
 				var rowSamples = jpeg.FrameWidth * jpeg.Components;
 				var block = new ushort[blockWidth * blockHeight];
 				for ( var y = 0; y < Math.Min(jpeg.Height, blockHeight); y++ )
@@ -393,6 +389,29 @@ internal static class DngDecoder
 			default:
 				throw new NotSupportedException($"DNG compression {compression} is not supported");
 		}
+	}
+
+	/// <summary>
+	///     Four component frames of half the tile size (Sony lossless): component k of pixel (x, y)
+	///     is sensor pixel (2x + k % 2, 2y + k / 2)
+	/// </summary>
+	private static ushort[] InterleaveQuads(LosslessJpegDecoder.Result jpeg, int blockWidth)
+	{
+		var block = new ushort[blockWidth * jpeg.Height * 2];
+		for ( var y = 0; y < jpeg.Height; y++ )
+		{
+			for ( var x = 0; x < jpeg.FrameWidth; x++ )
+			{
+				var s = ( ( y * jpeg.FrameWidth ) + x ) * 4;
+				var o = ( y * 2 * blockWidth ) + ( x * 2 );
+				block[o] = jpeg.Samples[s];
+				block[o + 1] = jpeg.Samples[s + 1];
+				block[o + blockWidth] = jpeg.Samples[s + 2];
+				block[o + blockWidth + 1] = jpeg.Samples[s + 3];
+			}
+		}
+
+		return block;
 	}
 
 	private static void ApplyHorizontalPredictor16(byte[] bytes, int width, int stride,
