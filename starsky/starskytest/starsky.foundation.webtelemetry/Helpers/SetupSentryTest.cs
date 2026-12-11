@@ -323,6 +323,71 @@ public partial class SetupSentryTest
 	}
 
 	[TestMethod]
+	public void AddDiagnostics_UnobservedTask_TagsRootCauseAndSplitsFingerprint()
+	{
+		var sentryEvent = new SentryEvent
+		{
+			SentryExceptions =
+			[
+				new SentryException
+				{
+					Type = "System.InvalidOperationException",
+					Stacktrace = new SentryStackTrace
+					{
+						Frames =
+						[
+							new SentryStackFrame
+							{
+								Function = "LifetimeDiagnosticsService.AddOrUpdateApplicationStopping",
+								Package = "starsky.feature.packagetelemetry, Version=0.9.9.0"
+							},
+							new SentryStackFrame
+							{
+								Function = "MySqlConnection.get_Session()",
+								Package = "MySqlConnector, Version=2.0.0.0"
+							}
+						]
+					}
+				},
+				new SentryException
+				{
+					Type = "System.AggregateException",
+					Mechanism = new Mechanism { Type = "UnobservedTaskException" }
+				}
+			]
+		};
+
+		SetupSentry.AddDiagnostics(sentryEvent);
+
+		Assert.AreEqual("true", sentryEvent.Tags["unobserved_task"]);
+		Assert.AreEqual("System.InvalidOperationException", sentryEvent.Tags["root_exception"]);
+		Assert.AreEqual("LifetimeDiagnosticsService.AddOrUpdateApplicationStopping",
+			sentryEvent.Tags["task_origin"]);
+		Assert.IsTrue(sentryEvent.Tags.ContainsKey("process_uptime_minutes"));
+		Assert.AreSequenceEqual(
+			new[]
+			{
+				"unobserved-task", "System.InvalidOperationException",
+				"LifetimeDiagnosticsService.AddOrUpdateApplicationStopping"
+			}, sentryEvent.Fingerprint.ToArray());
+	}
+
+	[TestMethod]
+	public void AddDiagnostics_HandledException_OnlyAddsUptime()
+	{
+		var sentryEvent = new SentryEvent
+		{
+			SentryExceptions = [new SentryException { Type = "System.IOException" }]
+		};
+
+		SetupSentry.AddDiagnostics(sentryEvent);
+
+		Assert.IsFalse(sentryEvent.Tags.ContainsKey("unobserved_task"));
+		Assert.IsTrue(sentryEvent.Tags.ContainsKey("process_uptime_minutes"));
+		Assert.IsEmpty(sentryEvent.Fingerprint.ToList());
+	}
+
+	[TestMethod]
 	public void ScrubAndLog_WithoutException_StillWritesTheEventId()
 	{
 		var webLogger = new FakeIWebLogger();
