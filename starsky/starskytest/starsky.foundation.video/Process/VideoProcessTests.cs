@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Services;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.video.GetDependencies.Models;
@@ -36,7 +37,8 @@ public class VideoProcessTests
 
 		_videoProcess = new VideoProcess(selectorStorage, _ffMpegDownload,
 			thumbnailPost, logger,
-			new FullFilePathExistsService(selectorStorage, new AppSettings()));
+			new FullFilePathExistsService(selectorStorage,
+				new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings())));
 	}
 
 	[TestCleanup]

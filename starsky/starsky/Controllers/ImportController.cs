@@ -19,6 +19,7 @@ using starsky.foundation.import.Services;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Services;
 using starsky.foundation.storage.Storage;
@@ -41,11 +42,14 @@ public sealed class ImportController : Controller
 	private readonly IImport _import;
 	private readonly IWebLogger _logger;
 	private readonly ISelectorStorage _selectorStorage;
+	private readonly ITenantSettings _tenantSettings;
 
 	public ImportController(IImport import, AppSettings appSettings,
 		IUpdateBackgroundTaskQueue queue,
-		IHttpClientHelper httpClientHelper, ISelectorStorage selectorStorage, IWebLogger logger)
+		IHttpClientHelper httpClientHelper, ISelectorStorage selectorStorage, IWebLogger logger,
+		ITenantSettings tenantSettings)
 	{
+		_tenantSettings = tenantSettings;
 		_appSettings = appSettings;
 		_import = import;
 		_bgTaskQueue = queue;
@@ -75,7 +79,8 @@ public sealed class ImportController : Controller
 		415)] // Wrong input (e.g. wrong extenstion type)
 	public async Task<IActionResult> IndexPost() // aka ActionResult Import
 	{
-		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage);
+		var tempImportPaths =
+			await Request.StreamFile(_appSettings, _selectorStorage, _tenantSettings.TempFolder);
 		var importSettings = new ImportSettingsModel(Request);
 
 		var fileIndexResultsList = await _import.Preflight(tempImportPaths, importSettings);
@@ -106,7 +111,8 @@ public sealed class ImportController : Controller
 		// Wrong input (extension is not allowed)
 		// Only treat as wrong input when there are items and all of them are FileError.
 		// An empty preflight list should not be considered a wrong input (it may mean nothing to import)
-		if ( fileIndexResultsList.Count > 0 && fileIndexResultsList.TrueForAll(p => p.Status == ImportStatus.FileError) )
+		if ( fileIndexResultsList.Count > 0 &&
+		     fileIndexResultsList.TrueForAll(p => p.Status == ImportStatus.FileError) )
 		{
 			_logger.LogDebug("Wrong input");
 			Response.StatusCode = 415;
@@ -149,7 +155,10 @@ public sealed class ImportController : Controller
 			return BadRequest();
 		}
 
-		var tempImportFullPath = Path.Combine(_appSettings.TempFolder, filename);
+		// a folder of its own in the temp folder of the tenant: the name is chosen by the user, it
+		// may not replace (or delete) the export or publish zip of anybody else
+		var tempImportFullPath = Path.Combine(_tenantSettings.TempFolder,
+			"import_" + Base32.Encode(FileHash.GenerateRandomBytes(4)), filename);
 		var importSettings = new ImportSettingsModel(Request) { Structure = structure };
 		if ( !Uri.TryCreate(fileUrl, UriKind.Absolute, out var fileUri) )
 		{
@@ -165,7 +174,7 @@ public sealed class ImportController : Controller
 
 		var importedFiles =
 			await _import.Importer(new List<string> { tempImportFullPath }, importSettings);
-		new RemoveTempAndParentStreamFolderHelper(_hostFileSystemStorage, _appSettings)
+		new RemoveTempAndParentStreamFolderHelper(_hostFileSystemStorage, _tenantSettings)
 			.RemoveTempAndParentStreamFolder(tempImportFullPath);
 
 		if ( importedFiles.Count == 0 )
