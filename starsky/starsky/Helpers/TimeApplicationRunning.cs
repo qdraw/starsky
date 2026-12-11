@@ -29,9 +29,13 @@ public static class TimeApplicationRunning
 			// an unobserved AggregateException in Sentry, without any hint of its origin.
 			try
 			{
-				if ( !diagnostics.AddOrUpdateApplicationStopping(startTime)
-					    .Wait(ShutdownTimeout) )
+				var task = diagnostics.AddOrUpdateApplicationStopping(startTime);
+				if ( !task.Wait(ShutdownTimeout) )
 				{
+					// the scope is disposed after this callback; observe a later failure
+					// so it does not surface as an unobserved task exception
+					_ = task.ContinueWith(t => _ = t.Exception,
+						TaskContinuationOptions.OnlyOnFaulted);
 					logger?.LogInformation(
 						"[TimeApplicationRunning] Saving the application stopping time " +
 						$"timed out after {ShutdownTimeout.TotalSeconds}s");

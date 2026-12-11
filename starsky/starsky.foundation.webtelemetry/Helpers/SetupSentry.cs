@@ -149,14 +149,19 @@ public static partial class SetupSentry
 			return;
 		}
 
-		// the oldest exception is the first one, the wrapper added by the runtime the last
-		var root = exceptions[0];
+		// the oldest exception is normally first, the wrapper added by the runtime last;
+		// do not rely on the order alone, skip the wrappers
+		var root = exceptions.FirstOrDefault(p =>
+			           p.Type?.EndsWith("AggregateException", StringComparison.Ordinal) != true)
+		           ?? exceptions[0];
 		var unobserved = exceptions.Any(p =>
 			p.Mechanism?.Type == "UnobservedTaskException");
 
-		sentryEvent.SetTag("process_uptime_minutes",
-			Math.Round(( DateTime.UtcNow - Process.GetCurrentProcess().StartTime.ToUniversalTime() )
-				.TotalMinutes).ToString(CultureInfo.InvariantCulture));
+		var uptime = GetProcessUptimeMinutes();
+		if ( uptime != null )
+		{
+			sentryEvent.SetTag("process_uptime_minutes", uptime);
+		}
 
 		if ( !unobserved )
 		{
@@ -172,6 +177,25 @@ public static partial class SetupSentry
 		sentryEvent.SetTag("root_exception", root.Type ?? "unknown");
 		sentryEvent.SetTag("task_origin", origin);
 		sentryEvent.SetFingerprint(["unobserved-task", root.Type ?? "unknown", origin]);
+	}
+
+	/// <summary>
+	///     Never throws: this runs inside BeforeSend, a failure would drop the crash report
+	/// </summary>
+	private static string? GetProcessUptimeMinutes()
+	{
+		try
+		{
+			using var process = Process.GetCurrentProcess();
+			return Math.Round(( DateTime.UtcNow - process.StartTime.ToUniversalTime() )
+				.TotalMinutes).ToString(CultureInfo.InvariantCulture);
+		}
+		catch ( Exception exception ) when ( exception is InvalidOperationException
+			                                     or NotSupportedException
+			                                     or System.ComponentModel.Win32Exception )
+		{
+			return null;
+		}
 	}
 
 	/// <summary>
