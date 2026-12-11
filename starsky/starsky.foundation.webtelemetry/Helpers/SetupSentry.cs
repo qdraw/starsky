@@ -176,7 +176,7 @@ public static partial class SetupSentry
 		sentryEvent.SetTag("unobserved_task", "true");
 		sentryEvent.SetTag("root_exception", root.Type ?? "unknown");
 		sentryEvent.SetTag("task_origin", origin);
-		sentryEvent.SetFingerprint(["unobserved-task", root.Type ?? "unknown", origin]);
+		sentryEvent.SetFingerprint("unobserved-task", root.Type ?? "unknown", origin);
 	}
 
 	/// <summary>

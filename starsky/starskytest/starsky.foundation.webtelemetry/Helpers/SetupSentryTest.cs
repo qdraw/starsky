@@ -322,6 +322,12 @@ public partial class SetupSentryTest
 		Assert.DoesNotContain("/Users/dion", message);
 	}
 
+	private static readonly string[] ExpectedUnobservedFingerprint =
+	[
+		"unobserved-task", "System.InvalidOperationException",
+		"LifetimeDiagnosticsService.AddOrUpdateApplicationStopping"
+	];
+
 	[TestMethod]
 	public void AddDiagnostics_UnobservedTask_TagsRootCauseAndSplitsFingerprint()
 	{
@@ -364,12 +370,8 @@ public partial class SetupSentryTest
 		Assert.AreEqual("LifetimeDiagnosticsService.AddOrUpdateApplicationStopping",
 			sentryEvent.Tags["task_origin"]);
 		Assert.IsTrue(sentryEvent.Tags.ContainsKey("process_uptime_minutes"));
-		Assert.AreSequenceEqual(
-			new[]
-			{
-				"unobserved-task", "System.InvalidOperationException",
-				"LifetimeDiagnosticsService.AddOrUpdateApplicationStopping"
-			}, sentryEvent.Fingerprint.ToArray());
+		Assert.AreSequenceEqual(ExpectedUnobservedFingerprint,
+			sentryEvent.Fingerprint.ToArray());
 	}
 
 	[TestMethod]
