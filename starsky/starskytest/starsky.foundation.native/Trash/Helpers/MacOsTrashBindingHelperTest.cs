@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -57,7 +58,11 @@ public class MacOsTrashBindingHelperTest
 
 		var result = MacOsTrashBindingHelper.Trash(destPath, OSPlatform.OSX);
 
-		await Task.Delay(1000, TestContext.CancellationTokenSource.Token);
+		var timer = Stopwatch.StartNew();
+		while ( File.Exists(destPath) && timer.Elapsed < TimeSpan.FromSeconds(15) )
+		{
+			await Task.Delay(100, TestContext.CancellationTokenSource.Token);
+		}
 
 		Assert.IsTrue(result);
 
