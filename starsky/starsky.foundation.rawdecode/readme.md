@@ -15,6 +15,9 @@ bytes -> IRawDecoder (per format) -> RawImage (CFA mosaic + levels + white balan
 | CR2 | lossless JPEG with slices. Not: sRAW/mRAW (YCbCr) |
 | ARW | ARW2, uncompressed, tiled lossless. Not: ARW1 (A100, A300, A330, A350) |
 | NEF / NRW | uncompressed, packed 12 bit, Huffman lossy (type 1 and 2) and lossless, 12 and 14 bit. Not: High Efficiency (TicoRAW, e.g. Z6 III) |
+| RW2 | Panasonic RawFormat 2-4 (14 pixel bit groups) and 6 (16 byte blocks: S1R, GH5 II). Not: formats 5, 7, 8 (GH5S, pixel shift, GH6/S5 II tiled) |
+| ORF | uncompressed 16 bit words (E-1) and the 12/14 bit prefix code (E-5xx, E-P, E-M). Not: packed 12 bit E-300/E-500 |
+| PEF | packed 12 bit (*ist DL) and Pentax Huffman (K-3). Not: lossy |
 | RAF | uncompressed Bayer (12 bit packed) and X-Trans (16 bit words), lossless compressed X-Trans. Not: lossy compressed, compressed Bayer, Super CCD (FinePix E900) |
 
 Everything else ( RW2, ORF, PEF, CR3, CRW, X3F, ...) throws `NotSupportedException`.
@@ -23,11 +26,11 @@ Everything else ( RW2, ORF, PEF, CR3, CRW, X3F, ...) throws `NotSupportedExcepti
 
 Implement the check and the decode (see `Decoders/`) and register it in `RawDecoder.Decoders`.
 Return a `RawImage`; the rest of the pipeline is shared. Formats that carry no colour matrix
-(CR2, ARW, NEF, RAF) need an entry in `Processing/CameraProfiles.cs`.
+(CR2, ARW, NEF, RAF, RW2, ORF, PEF) need an entry in `Processing/CameraProfiles.cs`.
 
 ## Colour profiles and the tone curve
 
-CR2, ARW, NEF and RAF have no embedded colour matrix. `CameraProfiles` holds a camera RGB to linear sRGB
+CR2, ARW, NEF, RAF, RW2, ORF and PEF have no embedded colour matrix. `CameraProfiles` holds a camera RGB to linear sRGB
 matrix per model plus one per brand as fallback. These were **fitted against macOS QuickLook
 renderings** of the sample files (luminance normalised, ridge regularised towards the brand
 matrix, rows summing to one so white stays white). They reproduce that look; they are not
@@ -77,3 +80,23 @@ The CR2 Bayer phase is the one *after* cropping to the active area. A frame that
 odd crop offset (PowerShot G10: GBRG frame, crop 20,17) can leave a phase the detector cannot
 recover, so such bodies are pinned in `CameraProfiles.CfaPhases`. The G10 also stores its ColorData
 as bytes and has its white balance and black level there (the masked strip measures wrongly).
+
+## Panasonic, Olympus and Pentax notes
+
+All three were checked bit-exact against LibRaw's `unprocessed_raw` mosaic dumps (reference only, never
+a runtime dependency); the bit layouts follow LibRaw's decoders, credited to Dave Coffin and the LibRaw authors.
+
+- RW2 is a TIFF with version number 0x55 and Panasonic specific IFD0 tags: sensor size (2, 3), active area
+  borders (4-7), CFA (9: 1=RGGB 2=GRBG 3=GBRG 4=BGGR), per channel black (0x1c-0x1e, plus 15 for RawFormat 4),
+  white balance (0x24-0x26) and RawFormat (0x2d). The camera's aspect-ratio crop (0x2f-0x32) is ignored so
+  a 1:1 shot keeps the full sensor, like macOS QuickLook and LibRaw.
+- RawFormat 2-4 read backwards through 0x4000 byte pages that start at a rotation of 0x2008, which is why
+  `LegacyBitReader` looks odd. RawFormat 6 rows are independent, so they decode in parallel.
+- ORF stores the coding constants of the compressed variant in the MakerNote ImageProcessing block (tags
+  0x640-0x653, hexadecimal ids). Crop, black, white balance and valid bits come from the same block (E-1: the
+  older main MakerNote tags). Two MakerNote layouts exist: `OLYMP\0` (offsets from the file) and `OLYMPUS\0II`
+  (offsets from the note).
+- PEF compressed data is described by a Huffman table in MakerNote tag 0x220. The K-3 has no crop tags;
+  a four pixel shielded border on left and right is removed by model.
+- `CameraProfiles.Key` strips company suffixes ("IMAGING CORP.", "CORPORATION") so all makes of a brand
+  share one profile; Ricoh-made Pentax files are reported as PENTAX.

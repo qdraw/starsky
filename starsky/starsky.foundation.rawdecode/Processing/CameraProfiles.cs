@@ -42,6 +42,21 @@ internal static class CameraProfiles
 		["nikon|nikond3100"] = [1.2621, -0.0918, -0.1703, -0.0403, 1.0267, 0.0137, -0.3447, -0.1380, 1.4827],
 		["fujifilm|"] = [1.3384, -0.2059, -0.1325, -0.0564, 1.0769, -0.0206, -0.3277, -0.2271, 1.5549],
 		["fujifilm|xh2s"] = [1.6799, -0.5506, -0.1293, -0.1459, 1.1618, -0.0159, -0.0296, -0.6475, 1.6771],
+		["olympus|"] = [1.0926, -0.1335, 0.0409, -0.0349, 1.0805, -0.0456, -0.0109, -0.2606, 1.2715],
+		["olympus|e1"] = [1.0917, -0.1234, 0.0317, -0.0324, 1.0781, -0.0457, 0.0130, -0.2632, 1.2502],
+		["olympus|e520"] = [1.0773, -0.1560, 0.0787, -0.0628, 1.1254, -0.0626, -0.0137, -0.3259, 1.3397],
+		["olympus|ep3"] = [1.1360, -0.1416, 0.0056, -0.0388, 1.0827, -0.0439, -0.0462, -0.2298, 1.2760],
+		["panasonic|"] = [1.5725, -0.3600, -0.2125, -0.1843, 1.1433, 0.0409, -0.1233, -0.1191, 1.2424],
+		["panasonic|dcgh5m2"] = [1.5628, -0.3579, -0.2049, -0.1834, 1.1450, 0.0384, -0.1208, -0.1175, 1.2382],
+		["panasonic|dcs1r"] = [1.5686, -0.3566, -0.2120, -0.1848, 1.1458, 0.0389, -0.1198, -0.1107, 1.2306],
+		["panasonic|dctz200d"] = [1.4598, -0.3469, -0.1130, -0.1584, 1.1525, 0.0059, -0.1614, -0.1423, 1.3038],
+		["panasonic|dmcfz100"] = [1.6170, -0.3852, -0.2318, -0.1801, 1.1410, 0.0391, -0.1278, -0.1065, 1.2344],
+		["panasonic|dmcgf1"] = [1.5655, -0.3758, -0.1897, -0.1747, 1.1491, 0.0256, -0.1629, -0.1549, 1.3178],
+		["panasonic|dmcgf5"] = [1.5592, -0.3482, -0.2110, -0.2073, 1.1688, 0.0384, -0.1441, -0.1061, 1.2502],
+		["panasonic|dmcgx7"] = [1.5969, -0.3610, -0.2359, -0.2151, 1.1619, 0.0532, -0.1104, -0.1384, 1.2488],
+		["pentax|"] = [1.7590, -0.7234, -0.0356, -0.2246, 1.2261, -0.0014, -0.1609, -0.1990, 1.3600],
+		["pentax|pentaxistdl"] = [1.9281, -0.8829, -0.0452, -0.1846, 1.1779, 0.0066, -0.2268, -0.3240, 1.5508],
+		["pentax|pentaxk3"] = [1.7021, -0.6557, -0.0464, -0.2735, 1.2719, 0.0016, -0.2019, -0.2087, 1.4106],
 		// </generated-profiles>
 	};
 
@@ -66,6 +81,9 @@ internal static class CameraProfiles
 		Profiles.TryGetValue(Key(make, model), out var matrix) ? matrix :
 		Profiles.TryGetValue(Key(make, "*"), out var brand) ? brand : null;
 
+	private static readonly string[] BrandNoise =
+		["corporation", "imagingcorp", "imaging", "company", "ltd", "corp"];
+
 	internal static string Key(string make, string model)
 	{
 		static string Clean(string value)
@@ -82,7 +100,17 @@ internal static class CameraProfiles
 			return new string(chars.ToArray());
 		}
 
-		// "NIKON CORPORATION" and "NIKON" are the same brand
-		return Clean(make).Replace("corporation", string.Empty) + "|" + Clean(model);
+		// "NIKON CORPORATION", "OLYMPUS IMAGING CORP." and "Panasonic" are brands, the rest is noise
+		var brand = Clean(make);
+		foreach ( var noise in BrandNoise )
+		{
+			var stripped = brand.Replace(noise, string.Empty);
+			if ( stripped.Length > 0 )
+			{
+				brand = stripped;
+			}
+		}
+
+		return brand + "|" + Clean(model);
 	}
 }

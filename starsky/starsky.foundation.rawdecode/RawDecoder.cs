@@ -9,7 +9,9 @@ namespace starsky.foundation.rawdecode;
 ///     Supported: Canon CR2 (not sRAW), DNG (CFA: uncompressed, lossless JPEG, deflate) and
 ///     Sony ARW (ARW2, uncompressed, lossless; not the old ARW1) and
 ///     Nikon NEF/NRW (uncompressed, packed and Huffman coded; not High Efficiency) and
-///     Fujifilm RAF (uncompressed, Bayer and X-Trans; not the compressed variant).
+///     Fujifilm RAF (uncompressed and lossless compressed, Bayer and X-Trans) and
+///     Panasonic RW2 (RawFormat 2-4 and 6), Olympus ORF (uncompressed and 12/14 bit compressed) and
+///     Pentax PEF (packed 12 bit and Huffman compressed).
 /// </summary>
 public static class RawDecoder
 {
@@ -22,7 +24,8 @@ public static class RawDecoder
 		new RawDecoderAdapter("Nikon NEF", NefDecoder.IsNef, NefDecoder.Decode),
 		new RawDecoderAdapter("Fujifilm RAF", RafDecoder.IsRaf, RafDecoder.Decode),
 		new RawDecoderAdapter("Panasonic RW2", Rw2Decoder.IsRw2, Rw2Decoder.Decode),
-		new RawDecoderAdapter("Olympus ORF", OrfDecoder.IsOrf, OrfDecoder.Decode)
+		new RawDecoderAdapter("Olympus ORF", OrfDecoder.IsOrf, OrfDecoder.Decode),
+		new RawDecoderAdapter("Pentax PEF", PefDecoder.IsPef, PefDecoder.Decode)
 	];
 
 	/// <exception cref="NotSupportedException">Format or variant is not supported (yet)</exception>

@@ -35,10 +35,6 @@ internal static class Rw2Decoder
 	private const ushort TagWbGreen = 0x25;
 	private const ushort TagWbBlue = 0x26;
 	private const ushort TagRawFormat = 0x2d;
-	private const ushort TagCropTop = 0x2f;
-	private const ushort TagCropLeft = 0x30;
-	private const ushort TagCropBottom = 0x31;
-	private const ushort TagCropRight = 0x32;
 	private const ushort TagStripOffset = 0x111;
 	private const ushort TagOrientation = 0x112;
 	private const ushort TagStripBytes = 0x117;
@@ -124,13 +120,13 @@ internal static class Rw2Decoder
 	}
 
 	/// <summary>
-	///     The user crop (aspect ratio selected on the camera) when present, else the optically
-	///     active area; both drop the masked border pixels.
+	///     The optically active area: drops the masked border pixels. The aspect ratio the user
+	///     picked on the camera (tags 0x2f-0x32) is deliberately ignored, like LibRaw and macOS do,
+	///     so a 1:1 shot still keeps the full sensor.
 	/// </summary>
 	private static RawImage CropToActive(RawImage raw, TiffIfd ifd, uint[] black)
 	{
-		if ( !TryRect(ifd, TagCropTop, TagCropLeft, TagCropBottom, TagCropRight, raw, out var r) &&
-			 !TryRect(ifd, TagTop, TagLeft, TagBottom, TagRight, raw, out r) )
+		if ( !TryRect(ifd, TagTop, TagLeft, TagBottom, TagRight, raw, out var r) )
 		{
 			return raw;
 		}
@@ -197,8 +193,9 @@ internal static class Rw2Decoder
 	};
 
 	/// <summary>
-	///     Highest value that is still linear. Panasonic reports the nominal 12/14 bit maximum
-	///     and the usable range ends a little below it.
+	///     Highest value that is still linear. Panasonic reports the usable limit per channel, which
+	///     can exceed what the stored bit depth holds (a DMC-GF1 claims 14 bit but stores 12), so the
+	///     bit depth caps it.
 	/// </summary>
 	private static double ReadWhite(TiffIfd ifd, int bits, uint[] black)
 	{
@@ -212,12 +209,13 @@ internal static class Rw2Decoder
 				continue;
 			}
 
+			// The nominal maximum itself is reported although the last values are not linear
 			v = v switch { 16383 => 16319, 4095 => 4079, _ => v };
 			limit = Math.Min(limit, v);
 		}
 
 		var minBlack = Math.Min(black[0], Math.Min(black[1], black[2]));
-		return limit == uint.MaxValue || limit <= minBlack + 64 ? nominal : limit;
+		return limit == uint.MaxValue || limit <= minBlack + 64 ? nominal : Math.Min(limit, nominal);
 	}
 
 	private static double[]? ReadNeutral(TiffIfd ifd)
