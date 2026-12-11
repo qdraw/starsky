@@ -20,7 +20,9 @@ public static class RawDecoder
 		new RawDecoderAdapter("Adobe DNG", DngDecoder.IsDng, DngDecoder.Decode),
 		new RawDecoderAdapter("Sony ARW", ArwDecoder.IsArw, ArwDecoder.Decode),
 		new RawDecoderAdapter("Nikon NEF", NefDecoder.IsNef, NefDecoder.Decode),
-		new RawDecoderAdapter("Fujifilm RAF", RafDecoder.IsRaf, RafDecoder.Decode)
+		new RawDecoderAdapter("Fujifilm RAF", RafDecoder.IsRaf, RafDecoder.Decode),
+		new RawDecoderAdapter("Panasonic RW2", Rw2Decoder.IsRw2, Rw2Decoder.Decode),
+		new RawDecoderAdapter("Olympus ORF", OrfDecoder.IsOrf, OrfDecoder.Decode)
 	];
 
 	/// <exception cref="NotSupportedException">Format or variant is not supported (yet)</exception>

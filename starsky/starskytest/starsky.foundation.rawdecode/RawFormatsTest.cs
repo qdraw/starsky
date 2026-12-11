@@ -268,4 +268,13 @@ public sealed class RawFormatsTest
 		Assert.AreEqual(toned.Pixels[0], toned.Pixels[1]);
 		Assert.AreEqual(toned.Pixels[1], toned.Pixels[2]);
 	}
+
+	[TestMethod]
+	public void CameraProfiles_FindCfa_PinsCroppedPhaseOfKnownBodies()
+	{
+		// G10: GBRG frame, cropped at an odd row offset, leaves RGGB
+		Assert.AreSequenceEqual(new byte[] { 0, 1, 1, 2 },
+			CameraProfiles.FindCfa("Canon", "Canon PowerShot G10")!);
+		Assert.IsNull(CameraProfiles.FindCfa("Canon", "Canon EOS Unknown"));
+	}
 }

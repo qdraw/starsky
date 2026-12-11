@@ -41,6 +41,7 @@ internal static class CameraProfiles
 		["nikon|nikon1v1"] = [1.2901, -0.0931, -0.1970, -0.0252, 1.0008, 0.0243, -0.3703, -0.1507, 1.5210],
 		["nikon|nikond3100"] = [1.2621, -0.0918, -0.1703, -0.0403, 1.0267, 0.0137, -0.3447, -0.1380, 1.4827],
 		["fujifilm|"] = [1.3384, -0.2059, -0.1325, -0.0564, 1.0769, -0.0206, -0.3277, -0.2271, 1.5549],
+		["fujifilm|xh2s"] = [1.6799, -0.5506, -0.1293, -0.1459, 1.1618, -0.0159, -0.0296, -0.6475, 1.6771],
 		// </generated-profiles>
 	};
 
@@ -52,7 +53,9 @@ internal static class CameraProfiles
 	private static readonly Dictionary<string, byte[]> CfaPhases = new(StringComparer.Ordinal)
 	{
 		["canon|canoneos5dmarkii"] = [1, 2, 0, 1],
-		["canon|canoneos7d"] = [1, 2, 0, 1]
+		["canon|canoneos7d"] = [1, 2, 0, 1],
+		// The frame is GBRG; after the 20,17 crop of the active area this is what is left
+		["canon|canonpowershotg10"] = [0, 1, 1, 2]
 	};
 
 	public static byte[]? FindCfa(string make, string model) =>

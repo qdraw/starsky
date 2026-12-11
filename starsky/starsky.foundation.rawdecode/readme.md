@@ -72,3 +72,8 @@ Compressed X-Trans (`Codecs/FujiCompressedDecoder.cs`) follows the format as doc
 the code here is an independent C# implementation. It is bit-exact against LibRaw for the X-H2S
 sample. The lossy variant and the compressed Bayer variant are spelled out in that source too but
 are not implemented because there is no sample file to verify them with.
+
+The CR2 Bayer phase is the one *after* cropping to the active area. A frame that is not RGGB with an
+odd crop offset (PowerShot G10: GBRG frame, crop 20,17) can leave a phase the detector cannot
+recover, so such bodies are pinned in `CameraProfiles.CfaPhases`. The G10 also stores its ColorData
+as bytes and has its white balance and black level there (the masked strip measures wrongly).

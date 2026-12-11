@@ -38,7 +38,11 @@ internal sealed class TiffReader
 
 	private readonly byte[] _data;
 
-	public TiffReader(byte[] data)
+	/// <summary>
+	///     Panasonic (magic 0x55) and Olympus (0x4f52) use a classic TIFF structure behind a
+	///     different version number; <paramref name="anyMagic" /> accepts those.
+	/// </summary>
+	public TiffReader(byte[] data, bool anyMagic = false)
 	{
 		_data = data;
 		if ( data.Length < 8 )
@@ -52,11 +56,20 @@ internal sealed class TiffReader
 			throw new InvalidDataException("Not a TIFF: bad byte order mark");
 		}
 
-		if ( U16(2) != 42 )
+		if ( !anyMagic && U16(2) != 42 )
 		{
 			throw new NotSupportedException("Only classic TIFF (magic 42) is supported");
 		}
 	}
+
+	/// <summary>A reader over a structure that has no TIFF header (maker notes), byte order given</summary>
+	private TiffReader(byte[] data, bool little, bool headerless)
+	{
+		_data = data;
+		Little = little && headerless;
+	}
+
+	public static TiffReader ForMakerNote(byte[] data, bool little) => new(data, little, true);
 
 	public bool Little { get; }
 	public byte[] Data => _data;

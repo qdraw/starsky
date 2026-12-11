@@ -74,6 +74,9 @@ internal static class Cr2Decoder
 			}
 		}
 
+		// Measuring the masked strip fails on some compacts; ColorData has the level where known
+		black = ReadColorDataBlack(maker, tiff) ?? black;
+
 		if ( left != 0 || top != 0 || width != jwide || height != jheight )
 		{
 			// Black level cell order must follow the cropped pattern
@@ -226,6 +229,54 @@ internal static class Cr2Decoder
 		}
 	}
 
+	private static uint[] ColorDataWords(TiffReader tiff, TiffEntry entry)
+	{
+		var values = tiff.ReadUInts(entry);
+		if ( entry.Type != 7 )
+		{
+			return values;
+		}
+
+		// Stored as undefined bytes; the values are little endian 16 bit words
+		var words = new uint[values.Length / 2];
+		for ( var i = 0; i < words.Length; i++ )
+		{
+			words[i] = values[i * 2] | ( values[( i * 2 ) + 1] << 8 );
+		}
+
+		return words;
+	}
+
+	/// <summary>Per channel black level (RGGB) for the layouts where its position is known</summary>
+	private static double[]? ReadColorDataBlack(TiffIfd? maker, TiffReader tiff)
+	{
+		if ( maker == null || !maker.Entries.TryGetValue(TagColorData, out var entry ) ||
+			 entry.Count != 5120 )
+		{
+			return null;
+		}
+
+		var values = ColorDataWords(tiff, entry);
+		const int index = 264;
+		if ( values.Length < index + 4 )
+		{
+			return null;
+		}
+
+		var black = new double[4];
+		for ( var i = 0; i < 4; i++ )
+		{
+			if ( values[index + i] is 0 or > 2000 )
+			{
+				return null;
+			}
+
+			black[i] = values[index + i];
+		}
+
+		return black;
+	}
+
 	/// <summary>
 	///     As-shot RGGB gains live in ColorData at an index that depends on the layout (by entry count).
 	///     Unknown layouts return null and the renderer estimates white balance from the image.
@@ -241,6 +292,8 @@ internal static class Cr2Decoder
 		{
 			582 => 25,
 			692 or 796 or 1250 or 1313 or 1316 or 1337 or 1592 => 63,
+			// PowerShot G10: the entry is stored as bytes, so this counts bytes
+			5120 => 71,
 			_ => -1
 		};
 		if ( index < 0 )
@@ -248,7 +301,7 @@ internal static class Cr2Decoder
 			return null;
 		}
 
-		var values = tiff.ReadUInts(entry);
+		var values = ColorDataWords(tiff, entry);
 		if ( values.Length < index + 4 )
 		{
 			return null;
