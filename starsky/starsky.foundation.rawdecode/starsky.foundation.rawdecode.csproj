@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <!-- SonarQube needs this -->
+        <ProjectGuid>{7d1f2c6e-5b0a-4f3e-9a41-0c5e8d2b7a13}</ProjectGuid>
+        <DebugType>Full</DebugType>
+        <Version>0.9.10</Version>
+        <Nullable>enable</Nullable>
+        <RootNamespace>starsky.foundation.rawdecode</RootNamespace>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <!-- Pure managed code on purpose: no package or project references -->
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(noSonar)' == 'true' ">
+        <SonarQubeExclude>true</SonarQubeExclude>
+    </PropertyGroup>
+</Project>
