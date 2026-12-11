@@ -9,8 +9,14 @@ Run from the repo root. Never commit; leave that to the user.
 
 1. **Pick the new version** (semver, e.g. `0.9.11`). If not given, increment the patch of the
    current `newVersion` in `starsky-tools/build-tools/app-version-update.js`.
-2. **Update the default** in `starsky-tools/build-tools/app-version-update.js`:
-   `let newVersion = "X.Y.Z";`
+2. **Update the variable** in `starsky-tools/build-tools/app-version-update.js` (required: the
+   script uses this value when run without an argument):
+
+   ```js
+   let newVersion = "0.9.10";
+   ```
+
+   Change `0.9.10` to the new version.
 3. **Update `history.md`** (repo root, not `documentation/docs/advanced-options/history.md`, which
    is auto-copied by `documentation/scripts/prestart.js`):
    - If an `## version X.Y.Z - _(Unreleased)_ - 2026-?-? {#X.Y.Z}` block exists, change the
