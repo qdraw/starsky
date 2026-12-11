@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using helpers;
-using Nuke.Common;
-using Nuke.Common.CI;
-using Nuke.Common.ProjectModel;
+using Fallout.Common;
+using Fallout.Common.CI;
+using Fallout.Solutions;
 using Serilog;
 
 // ReSharper disable once CheckNamespace
@@ -26,7 +26,7 @@ namespace build;
 	"S6664: Reduce the number of Information logging calls within this code block",
 	Justification = "Not production code.")]
 [ShutdownDotNetAfterServerBuild]
-public sealed class Build : NukeBuild
+public sealed class Build : FalloutBuild
 {
 	public const string GenericRuntimeName = "generic-netcore";
 
