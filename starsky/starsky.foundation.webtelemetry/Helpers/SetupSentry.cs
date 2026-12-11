@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -121,6 +123,7 @@ public static partial class SetupSentry
 	internal static SentryEvent ScrubAndLog(SentryEvent sentryEvent, IWebLogger? webLogger)
 	{
 		var scrubbed = Scrub(sentryEvent);
+		AddDiagnostics(scrubbed);
 		if ( webLogger == null )
 		{
 			return scrubbed;
@@ -130,6 +133,69 @@ public static partial class SetupSentry
 		webLogger.LogInformation(
 			$"crash report {scrubbed.EventId} {exception?.Type}: {exception?.Value}");
 		return scrubbed;
+	}
+
+	/// <summary>
+	///     Make an anonymous report searchable: an unobserved task exception is reported as
+	///     'AggregateException: A Task's exception(s) were not observed', and every cause ends
+	///     up in one issue. Tags show the real cause and where the task was started, and the
+	///     fingerprint splits the issue per cause. Only type and method names, no data.
+	/// </summary>
+	internal static void AddDiagnostics(SentryEvent sentryEvent)
+	{
+		var exceptions = sentryEvent.SentryExceptions?.ToList() ?? [];
+		if ( exceptions.Count == 0 )
+		{
+			return;
+		}
+
+		// the oldest exception is normally first, the wrapper added by the runtime last;
+		// do not rely on the order alone, skip the wrappers
+		var root = exceptions.FirstOrDefault(p =>
+			           p.Type?.EndsWith("AggregateException", StringComparison.Ordinal) != true)
+		           ?? exceptions[0];
+		var unobserved = exceptions.Any(p =>
+			p.Mechanism?.Type == "UnobservedTaskException");
+
+		var uptime = GetProcessUptimeMinutes();
+		if ( uptime != null )
+		{
+			sentryEvent.SetTag("process_uptime_minutes", uptime);
+		}
+
+		if ( !unobserved )
+		{
+			return;
+		}
+
+		// the outermost frame of this application is the code that started the task
+		var origin = root.Stacktrace?.Frames
+			.FirstOrDefault(frame => frame.Package?.StartsWith("starsky",
+				StringComparison.Ordinal) == true)?.Function ?? "unknown";
+
+		sentryEvent.SetTag("unobserved_task", "true");
+		sentryEvent.SetTag("root_exception", root.Type ?? "unknown");
+		sentryEvent.SetTag("task_origin", origin);
+		sentryEvent.SetFingerprint(["unobserved-task", root.Type ?? "unknown", origin]);
+	}
+
+	/// <summary>
+	///     Never throws: this runs inside BeforeSend, a failure would drop the crash report
+	/// </summary>
+	private static string? GetProcessUptimeMinutes()
+	{
+		try
+		{
+			using var process = Process.GetCurrentProcess();
+			return Math.Round(( DateTime.UtcNow - process.StartTime.ToUniversalTime() )
+				.TotalMinutes).ToString(CultureInfo.InvariantCulture);
+		}
+		catch ( Exception exception ) when ( exception is InvalidOperationException
+			                                     or NotSupportedException
+			                                     or System.ComponentModel.Win32Exception )
+		{
+			return null;
+		}
 	}
 
 	/// <summary>
