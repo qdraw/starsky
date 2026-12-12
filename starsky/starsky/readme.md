@@ -209,6 +209,8 @@ and the desktop app other locations are used, see the matching getting-started p
 67. `RawDecodeThumbnail` - Make thumbnails of RAW files by decoding the sensor data (managed code,
     no embedded preview). Slower; unsupported formats fall back to the embedded preview
     _(default false)_
+68. `NativePreviewThumbnail` - Use the operating system preview (macOS) as a source for thumbnails;
+    set to false to skip it _(default true)_
 
 ### Appsettings.json example
 

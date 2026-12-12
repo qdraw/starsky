@@ -17,7 +17,8 @@ public class NativePreviewThumbnailGeneratorTests
 {
 	private readonly NativePreviewThumbnailGenerator _generator = CreateSut();
 
-	private static NativePreviewThumbnailGenerator CreateSut(bool isSupported = true)
+	private static NativePreviewThumbnailGenerator CreateSut(bool isSupported = true,
+		bool? nativePreviewThumbnail = true)
 	{
 		var storage = new FakeIStorage(["/"],
 			["/test.jpg", "/corrupted.jpg"],
@@ -26,7 +27,7 @@ public class NativePreviewThumbnailGeneratorTests
 		var selectorStorage = new FakeSelectorStorage(storage);
 		var imageNativeService = new FakeIPreviewImageNativeService(storage, isSupported);
 		var logger = new FakeIWebLogger();
-		var appSettings = new AppSettings();
+		var appSettings = new AppSettings { NativePreviewThumbnail = nativePreviewThumbnail };
 		var readMeta = new FakeReadMetaSubPathStorage();
 		var existsService = new FakeIFullFilePathExistsService();
 
@@ -38,6 +39,17 @@ public class NativePreviewThumbnailGeneratorTests
 			readMeta,
 			existsService
 		);
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_SettingFalse_ReturnsEmptyAndSkips()
+	{
+		var generator = CreateSut(true, false);
+
+		var results = await generator.GenerateThumbnail("/test.jpg", "hash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]);
+
+		Assert.AreEqual(0, results.Count());
 	}
 
 	[TestMethod]
