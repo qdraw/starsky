@@ -179,7 +179,7 @@ internal static class Cr2Decoder
 		var height = (int) ( samples.Length / jwide );
 
 		var result = new ushort[samples.Length];
-		var fullSliceSamples = (long) sliceWidth * height;
+		var fullSliceSamples = sliceWidth * height;
 		for ( long i = 0; i < samples.Length; i++ )
 		{
 			var slice = i / fullSliceSamples;

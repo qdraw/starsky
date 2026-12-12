@@ -164,14 +164,10 @@ public sealed class PanasonicOlympusPentaxTest
 	[TestMethod]
 	public void Rw2_LegacyStreamEndingBeforeTheLastPage_DoesNotThrowArgumentException()
 	{
-		try
-		{
-			RawDecoder.Decode(Rw2With(3, 12, 400, 100, 1000));
-		}
-		catch ( InvalidDataException )
-		{
-			// a clean rejection is fine too
-		}
+		// A short stream decodes what is there (like LibRaw) instead of failing with ArgumentException
+		var raw = RawDecoder.Decode(Rw2With(3, 12, 400, 100, 1000));
+		Assert.AreEqual(400, raw.Width);
+		Assert.AreEqual(100, raw.Height);
 	}
 
 	[TestMethod]

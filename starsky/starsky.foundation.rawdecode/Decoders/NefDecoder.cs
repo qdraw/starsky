@@ -190,17 +190,31 @@ internal static class NefDecoder
 			return ( UnpackPacked12(tiff.Data, (int) offset, width, height), ( 1 << bits ) - 1 );
 		}
 
-		TiffEntry entry = default!;
-		if ( bits is not ( 12 or 14 ) || maker == null ||
-			 !( maker.Entries.TryGetValue(NikonLinearization, out entry! ) ||
-				maker.Entries.TryGetValue(NikonLinearizationOld, out entry! ) ) )
+		var entry = bits is 12 or 14 ? FindLinearization(maker) : null;
+		if ( maker == null || entry is null )
 		{
 			throw new NotSupportedException(
 				"This Nikon compression is not supported (High Efficiency / TicoRAW)");
 		}
 
 		return DecodeHuffman(new Strip(tiff.Data, (int) offset, (int) length), width, height, bits,
-			maker, entry);
+			maker, entry.Value);
+	}
+
+	private static TiffEntry? FindLinearization(MakerNoteData? maker)
+	{
+		if ( maker == null )
+		{
+			return null;
+		}
+
+		if ( maker.Entries.TryGetValue(NikonLinearization, out var entry ) ||
+			 maker.Entries.TryGetValue(NikonLinearizationOld, out entry ) )
+		{
+			return entry;
+		}
+
+		return null;
 	}
 
 	/// <summary>Two samples in three bytes, high bits first</summary>
@@ -225,29 +239,12 @@ internal static class NefDecoder
 	private static Linearization ReadLinearization(MakerNoteData maker, TiffEntry entry, int bits)
 	{
 		var md = maker.Reader.Data;
-		var position = entry.DataOffset;
-		if ( position + 12 > md.Length )
+		if ( entry.DataOffset + 12 > md.Length )
 		{
 			throw new InvalidDataException("Nikon linearization table outside file");
 		}
 
-		var meta = (int) position;
-
-		int ver0 = md[meta], ver1 = md[meta + 1];
-		if ( ver0 == 0x49 || ver1 == 0x58 )
-		{
-			// The curve block follows 2110 bytes of other data
-			meta += 2110;
-			if ( meta + 12 > md.Length )
-			{
-				throw new InvalidDataException("Nikon linearization table outside file");
-			}
-		}
-		else if ( ver0 is not ( 0x44 or 0x46 ) )
-		{
-			throw new NotSupportedException($"Nikon linearization version {ver0:X2}{ver1:X2}");
-		}
-
+		var (meta, ver0, ver1) = LocateCurveBlock(md, (int) entry.DataOffset);
 		var vpred = new int[2, 2];
 		for ( var i = 0; i < 4; i++ )
 		{
@@ -257,15 +254,10 @@ internal static class NefDecoder
 		var max = ( 1 << bits ) & 0x7fff;
 		int csize = maker.Reader.U16(meta + 10);
 		var step = csize > 1 ? max / ( csize - 1 ) : 0;
-		var curve = new int[0x10000];
-		for ( var i = 0; i < curve.Length; i++ )
-		{
-			curve[i] = i;
-		}
+		var curve = Enumerable.Range(0, 0x10000).ToArray();
 
 		var split = 0;
-		var hasSplit = ver0 == 0x44 && ver1 is 0x20 or 0x40;
-		if ( hasSplit )
+		if ( ver0 == 0x44 && ver1 is 0x20 or 0x40 )
 		{
 			if ( meta + 564 > md.Length )
 			{
@@ -282,13 +274,8 @@ internal static class NefDecoder
 
 		if ( ver0 == 0x44 && ( ver1 == 0x20 || ( ver1 == 0x40 && step > 3 ) ) && step > 0 )
 		{
-			if ( ver1 == 0x40 )
-			{
-				// 0x40 files store knots at a quarter of the spacing
-				step /= 4;
-			}
-
-			ReadInterpolatedCurve(maker, meta, csize, step, max, curve);
+			// 0x40 files store knots at a quarter of the spacing
+			ReadInterpolatedCurve(maker, meta, csize, ver1 == 0x40 ? step / 4 : step, max, curve);
 		}
 		else if ( ver0 != 0x46 && csize <= 0x4001 )
 		{
@@ -302,6 +289,26 @@ internal static class NefDecoder
 		}
 
 		return new Linearization(curve, max, split, ver0, vpred);
+	}
+
+	/// <summary>Version bytes and the position of the block (some bodies put it 2110 bytes further on)</summary>
+	private static (int meta, int ver0, int ver1) LocateCurveBlock(byte[] md, int meta)
+	{
+		int ver0 = md[meta], ver1 = md[meta + 1];
+		if ( ver0 == 0x49 || ver1 == 0x58 )
+		{
+			meta += 2110;
+			if ( meta + 12 > md.Length )
+			{
+				throw new InvalidDataException("Nikon linearization table outside file");
+			}
+		}
+		else if ( ver0 is not ( 0x44 or 0x46 ) )
+		{
+			throw new NotSupportedException($"Nikon linearization version {ver0:X2}{ver1:X2}");
+		}
+
+		return ( meta, ver0, ver1 );
 	}
 
 	/// <summary>Knots every <paramref name="step" /> values, linearly interpolated</summary>
