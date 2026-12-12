@@ -208,7 +208,7 @@ internal sealed class HevcReconstructor
 	}
 
 	/// <summary>Table 8-10 for 4:2:0</summary>
-	private static int MapChromaQp(int qpi)
+	internal static int MapChromaQp(int qpi)
 	{
 		if ( qpi < 30 )
 		{

@@ -18,12 +18,9 @@ internal sealed class Vui
 	public static Vui Parse(BitReader r, int maxSubLayersMinus1)
 	{
 		var vui = new Vui();
-		if ( r.ReadFlag() ) // aspect_ratio_info_present_flag
+		if ( r.ReadFlag() && r.ReadBits(8) == 255 ) // aspect_ratio_info_present_flag, EXTENDED_SAR
 		{
-			if ( r.ReadBits(8) == 255 ) // EXTENDED_SAR
-			{
-				r.Skip(32);
-			}
+			r.Skip(32);
 		}
 
 		if ( r.ReadFlag() ) // overscan_info_present_flag

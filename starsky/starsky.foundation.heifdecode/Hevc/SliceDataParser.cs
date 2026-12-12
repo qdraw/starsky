@@ -579,8 +579,8 @@ internal sealed class SliceDataParser
 		{
 			var xPb = x0 + ( ( p & 1 ) * pbSize );
 			var yPb = y0 + ( ( p >> 1 ) * pbSize );
-			int mpmIdx = 0;
-			int rem = 0;
+			var mpmIdx = 0;
+			var rem = 0;
 			if ( prev[p] )
 			{
 				if ( _cabac.DecodeBypass() == 1 )
@@ -1169,9 +1169,9 @@ internal sealed class SliceDataParser
 		{
 			sigCtx = prevCsbf switch
 			{
-				0 => xP + yP == 0 ? 2 : xP + yP < 3 ? 1 : 0,
-				1 => yP == 0 ? 2 : yP == 1 ? 1 : 0,
-				2 => xP == 0 ? 2 : xP == 1 ? 1 : 0,
+				0 => DiagonalCtx(xP + yP, 3),
+				1 => DiagonalCtx(yP, 2),
+				2 => DiagonalCtx(xP, 2),
 				_ => 2
 			};
 			if ( cIdx == 0 )
@@ -1217,5 +1217,16 @@ internal sealed class SliceDataParser
 		}
 
 		return ( int ) Math.Min(value, int.MaxValue);
+	}
+
+	/// <summary>Context 2 for position 0, 1 for the next ones below the limit, otherwise 0 (9.3.4.2.5)</summary>
+	private static int DiagonalCtx(int position, int limit)
+	{
+		if ( position == 0 )
+		{
+			return 2;
+		}
+
+		return position < limit ? 1 : 0;
 	}
 }

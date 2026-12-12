@@ -128,7 +128,14 @@ internal static class IntraPredictor
 		var vertical = mode >= 18;
 		for ( var k = 0; k <= n; k++ )
 		{
-			refs[o + k] = vertical ? ( k == 0 ? r[n2] : Top(k - 1) ) : ( k == 0 ? r[n2] : Left(k - 1) );
+			if ( k == 0 )
+			{
+				refs[o + k] = r[n2];
+			}
+			else
+			{
+				refs[o + k] = vertical ? Top(k - 1) : Left(k - 1);
+			}
 		}
 
 		if ( angle < 0 )

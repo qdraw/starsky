@@ -17,7 +17,6 @@ internal static class LoopFilter
 		3, 3, 4, 4, 4, 5, 5, 6, 6, 7, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22, 24
 	];
 
-	private static readonly int[] ChromaQpTable = [29, 30, 31, 32, 33, 33, 34, 34, 35, 35, 36, 36, 37, 37];
 
 	public static void Apply(Sps sps, Pps pps, HevcReconstructor r)
 	{
@@ -107,7 +106,7 @@ internal static class LoopFilter
 				{
 					var qpi = qpAverage + ( cIdx == 1 ? c.Pps.CbQpOffset : c.Pps.CrQpOffset );
 					var qpc = sps.ChromaArrayType == 1
-						? ( qpi < 30 ? qpi : qpi >= 43 ? qpi - 6 : ChromaQpTable[qpi - 30] )
+						? HevcReconstructor.MapChromaQp(qpi)
 						: Math.Min(qpi, 51);
 					var bd = sps.BitDepthChroma;
 					var tc = TcTable[Math.Clamp(qpc + 2 + ( slice.TcOffsetDiv2 << 1 ), 0, 53)] * ( 1 << ( bd - 8 ) );
