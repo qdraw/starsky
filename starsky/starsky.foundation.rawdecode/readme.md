@@ -20,7 +20,10 @@ bytes -> IRawDecoder (per format) -> RawImage (CFA mosaic + levels + white balan
 | PEF | packed 12 bit (*ist DL) and Pentax Huffman (K-3). Not: lossy |
 | RAF | uncompressed Bayer (12 bit packed) and X-Trans (16 bit words), lossless compressed X-Trans. Not: lossy compressed, compressed Bayer, Super CCD (FinePix E900) |
 
-Everything else ( RW2, ORF, PEF, CR3, CRW, X3F, ...) throws `NotSupportedException`.
+Everything else (CR3, CRW, X3F, ...) throws `NotSupportedException`.
+
+For an explanation of how RAW files are built and how this decoder is used, see
+`starsky.foundation.thumbnailgeneration/raw-formats.md`.
 
 ## Adding a format
 

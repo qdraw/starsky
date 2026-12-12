@@ -108,7 +108,9 @@ writeFile(
 	"Source files:\n" +
 	"  starsky/starsky.foundation.thumbnailgeneration/readme.md                    -> advanced-options/thumbnail-generation/readme.md\n" +
 	"  starsky/starsky.foundation.thumbnailgeneration/raw-embedded-preview-extraction.md -> advanced-options/thumbnail-generation/raw-embedded-preview-extraction.md\n" +
-	"  starsky/starsky.foundation.thumbnailgeneration/heic-decoding.md                    -> advanced-options/thumbnail-generation/heic-decoding.md\n"
+	"  starsky/starsky.foundation.thumbnailgeneration/heic-decoding.md                    -> advanced-options/thumbnail-generation/heic-decoding.md\n" +
+	"  starsky/starsky.foundation.thumbnailgeneration/heic-format.md                      -> advanced-options/thumbnail-generation/heic-format.md\n" +
+	"  starsky/starsky.foundation.thumbnailgeneration/raw-formats.md                      -> advanced-options/thumbnail-generation/raw-formats.md\n"
 );
 
 copyFileSync(
@@ -119,6 +121,16 @@ copyFileSync(
 copyFileSync(
 	"starsky/starsky.foundation.thumbnailgeneration/heic-decoding.md",
 	"advanced-options/thumbnail-generation/heic-decoding.md"
+);
+
+copyFileSync(
+	"starsky/starsky.foundation.thumbnailgeneration/heic-format.md",
+	"advanced-options/thumbnail-generation/heic-format.md"
+);
+
+copyFileSync(
+	"starsky/starsky.foundation.thumbnailgeneration/raw-formats.md",
+	"advanced-options/thumbnail-generation/raw-formats.md"
 );
 
 copyFileSync(

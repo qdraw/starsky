@@ -43,5 +43,5 @@ The decoder is slower than a native one: a 12 megapixel iPhone photo takes about
 runs at most `ProcessorCount / 4` HEIC decodes at the same time. Memory use is the main thing to
 watch with large photos on a small container.
 
-For how the decoder works and why it was written this way, see the readme of
-`starsky.foundation.heifdecode`.
+For what is inside a HEIC file and how it becomes pixels, see [How a HEIC file works](heic-format.md). For
+why the decoder was written this way, see the readme of `starsky.foundation.heifdecode`.
