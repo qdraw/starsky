@@ -15,25 +15,8 @@ internal static class ExifOrientation
 	/// <returns>1 to 8, or null when absent or malformed (never throws: broken Exif is not a reason to fail a decode)</returns>
 	public static int? Parse(byte[] item)
 	{
-		if ( item.Length < 4 )
-		{
-			return null;
-		}
-
-		var tiff = 4 + ( int ) Math.Min(ReadUInt(item, 0, 4, false), int.MaxValue - 4);
-		if ( tiff < 4 || tiff + 8 > item.Length )
-		{
-			return null;
-		}
-
-		var littleEndian = item[tiff] == 'I' && item[tiff + 1] == 'I';
-		if ( !littleEndian && !( item[tiff] == 'M' && item[tiff + 1] == 'M' ) )
-		{
-			return null;
-		}
-
-		var ifd = tiff + ( int ) Math.Min(ReadUInt(item, tiff + 4, 4, littleEndian), int.MaxValue - tiff);
-		if ( ifd < tiff || ifd + 2 > item.Length )
+		var ifd = LocateFirstIfd(item, out var littleEndian);
+		if ( ifd < 0 )
 		{
 			return null;
 		}
@@ -52,6 +35,31 @@ internal static class ExifOrientation
 		}
 
 		return null;
+	}
+
+	/// <returns>The position of IFD0 in the item, or -1 when the TIFF header is missing or points outside</returns>
+	private static int LocateFirstIfd(byte[] item, out bool littleEndian)
+	{
+		littleEndian = false;
+		if ( item.Length < 4 )
+		{
+			return -1;
+		}
+
+		var tiff = 4 + ( int ) Math.Min(ReadUInt(item, 0, 4, false), int.MaxValue - 4);
+		if ( tiff + 8 > item.Length )
+		{
+			return -1;
+		}
+
+		littleEndian = item[tiff] == 'I' && item[tiff + 1] == 'I';
+		if ( !littleEndian && !( item[tiff] == 'M' && item[tiff + 1] == 'M' ) )
+		{
+			return -1;
+		}
+
+		var ifd = tiff + ( int ) Math.Min(ReadUInt(item, tiff + 4, 4, littleEndian), int.MaxValue - tiff);
+		return ifd + 2 > item.Length ? -1 : ifd;
 	}
 
 	/// <summary>

@@ -12,6 +12,8 @@ namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory;
 [TestClass]
 public class ThumbnailGeneratorFactoryTests
 {
+	public TestContext TestContext { get; set; } = null!;
+
 	private readonly ThumbnailGeneratorFactory _factory;
 
 	public ThumbnailGeneratorFactoryTests()
@@ -82,7 +84,7 @@ public class ThumbnailGeneratorFactoryTests
 		}
 
 		var file = SyntheticRaf.Create(8, 4, 14, SyntheticRaf.Words(samples), "X70");
-		var jpeg = RawDecodeThumbnailGenerator.RenderJpeg(file);
+		var jpeg = RawDecodeThumbnailGenerator.RenderJpeg(file, TestContext.CancellationToken);
 
 		Assert.AreEqual(0xFF, jpeg[0]);
 		Assert.AreEqual(0xD8, jpeg[1]);

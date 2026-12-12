@@ -16,6 +16,8 @@ namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory.G
 [TestClass]
 public class HeifDecodeThumbnailGeneratorTests
 {
+	public TestContext TestContext { get; set; } = null!;
+
 	private static byte[] ValidHeic()
 	{
 		var (hvcc, sample) = HeifDecoderTest.TileParts();
@@ -71,7 +73,7 @@ public class HeifDecodeThumbnailGeneratorTests
 	[TestMethod]
 	public void RenderJpeg_ProducesJpeg()
 	{
-		var jpeg = HeifDecodeThumbnailGenerator.RenderJpeg(ValidHeic());
+		var jpeg = HeifDecodeThumbnailGenerator.RenderJpeg(ValidHeic(), TestContext.CancellationToken);
 		Assert.AreEqual(0xFF, jpeg[0]);
 		Assert.AreEqual(0xD8, jpeg[1]);
 	}
