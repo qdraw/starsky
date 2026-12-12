@@ -11,11 +11,14 @@ using starsky.foundation.rawdecode.Tiff;
 namespace starsky.foundation.rawdecode.Decoders;
 
 /// <summary>
-///     Sony ARW: ARW2 (curve compressed 8 bit blocks), uncompressed 16 bit and tiled lossless
-///     JPEG. The old ARW1 Huffman variant (A100, A300, A330, A350) is not supported.
+///     Sony ARW: ARW2 (curve compressed 8 bit blocks), ARW1 (Huffman, A100 to A390), uncompressed 16 bit and
+///     tiled lossless JPEG.
 /// </summary>
 internal static class ArwDecoder
 {
+	private const string A100Model = "DSLR-A100";
+	private const int A100Width = 3881;
+	private const int A100StoredHeight = 2608;
 	private const ushort TagSonyCurve = 0x7010;
 	private const ushort TagDngPrivateData = 50740;
 	private const ushort Sr2Offset = 0x7200;
@@ -31,9 +34,9 @@ internal static class ArwDecoder
 		try
 		{
 			var tiff = new TiffReader(data);
-			var ifds = tiff.ReadAllIfds();
-			return ifds.Count > 0 && ( ifds[0].Ascii(271)?.StartsWith("SONY",
-				StringComparison.OrdinalIgnoreCase) ?? false );
+			// only the first IFD: on the A100 tag 330 is not a list of IFDs
+			return tiff.ReadIfdAt(tiff.U32(4)).Ascii(271)?.StartsWith("SONY",
+				StringComparison.OrdinalIgnoreCase) ?? false;
 		}
 		catch ( Exception e ) when ( e is InvalidDataException or NotSupportedException )
 		{
@@ -56,11 +59,16 @@ internal static class ArwDecoder
 				return DecodeArw2(tiff, ifd0, raw, width, height);
 			case 32767 when stripBytes == (long) width * height * 2:
 				return DngDecoder.Unpack(tiff, raw, width, height, 16, 1);
+			case 32767:
+				return DecodeArw1(tiff, raw, width, height);
 			default:
-				throw new NotSupportedException(
-					"This Sony ARW variant (ARW1: A100, A300, A330, A350) is not supported");
+				throw new NotSupportedException($"Sony ARW compression {raw.UInt(259, 1)} is not supported");
 		}
 	}
+
+	/// <summary>The stored image is eight rows taller than the one that is used</summary>
+	private static ushort[] DecodeArw1(TiffReader tiff, TiffIfd raw, int width, int height) =>
+		SonyArw1Decoder.Decode(tiff.Data, (int) raw.UInt(273, 0), width, height + 8, height);
 
 	/// <summary>Sony stores the level in the units of the 14 bit data</summary>
 	private static double[] ReadBlack(Dictionary<ushort, ushort[]> sr2)
@@ -75,6 +83,61 @@ internal static class ArwDecoder
 		}
 
 		return black;
+	}
+
+	/// <summary>
+	///     The A100 has no raw IFD: tag 330 holds the offset of the data itself, and the size of
+	///     the stored image is not written anywhere in the file.
+	/// </summary>
+	private static RawImage DecodeA100(TiffReader tiff, TiffIfd ifd0)
+	{
+		var sr2 = ReadSr2(tiff, ifd0);
+		var mosaic = SonyArw1Decoder.Decode(tiff.Data, (int) ifd0.UInt(330, 0),
+			A100Width, A100StoredHeight, A100StoredHeight - 1);
+		var neutral = ReadNeutral(sr2) ?? ReadA100Neutral(tiff);
+		return new RawImage
+		{
+			Make = ifd0.Ascii(271) ?? "SONY",
+			Model = A100Model,
+			Width = A100Width,
+			Height = A100StoredHeight - 1,
+			Mosaic = mosaic,
+			// the extra column shifts the pattern by one: GRBG
+			CfaPattern = [1, 0, 2, 1],
+			BlackLevel = ReadBlack(sr2),
+			WhiteLevel = 4095,
+			AsShotNeutral = neutral,
+			Orientation = (int) Math.Clamp(ifd0.UInt(274, 1), 1, 8)
+		};
+	}
+
+	/// <summary>
+	///     The A100 embeds the segments of a Minolta MRW header (PRD, then WBG with the gains as
+	///     R, G, G, B), here in the byte order of the file, in the first tens of kilobytes of the file.
+	/// </summary>
+	private static double[]? ReadA100Neutral(TiffReader tiff)
+	{
+		var data = tiff.Data;
+		var limit = Math.Min(data.Length, 131072);
+		var start = data.AsSpan(0, limit).IndexOf("\0PRD"u8);
+		for ( var p = start; start >= 0 && p + 8 <= limit; )
+		{
+			var length = tiff.U32(p + 4);
+			if ( data[p + 1] == 'W' && data[p + 2] == 'B' && data[p + 3] == 'G' && length >= 12 &&
+				 p + 8 + 12 <= limit )
+			{
+				return NeutralFromGains(tiff.U16(p + 12), tiff.U16(p + 14), tiff.U16(p + 18));
+			}
+
+			if ( length > limit )
+			{
+				return null;
+			}
+
+			p += 8 + (int) length;
+		}
+
+		return null;
 	}
 
 	private static double[]? ReadNeutral(Dictionary<ushort, ushort[]> sr2)
@@ -95,6 +158,12 @@ internal static class ArwDecoder
 	public static RawImage Decode(byte[] data)
 	{
 		var tiff = new TiffReader(data);
+		var first = tiff.ReadIfdAt(tiff.U32(4));
+		if ( first.Ascii(272) == A100Model )
+		{
+			return DecodeA100(tiff, first);
+		}
+
 		var ifds = tiff.ReadAllIfds();
 		var raw = ifds.Where(i => i.UInt(262, 0) == 32803)
 					  .OrderByDescending(i => (long) i.UInt(256, 0) * i.UInt(257, 0))
@@ -108,6 +177,8 @@ internal static class ArwDecoder
 		}
 
 		var bits = (int) raw.UInt(258, 14);
+		var arw1 = raw.UInt(259, 1) == 32767 && raw.UInt(279, 0) != (long) width * height &&
+				   raw.UInt(279, 0) != (long) width * height * 2;
 		var mosaic = Unpack(tiff, ifds[0], raw, width, height, bits);
 
 		var cfa = new byte[] { 0, 1, 1, 2 };
@@ -133,7 +204,8 @@ internal static class ArwDecoder
 			Mosaic = mosaic,
 			CfaPattern = cfa,
 			BlackLevel = black,
-			WhiteLevel = sr2.TryGetValue(Sr2WhiteLevel, out var wl) && wl.Length > 0 && wl[0] > 1000
+			// ARW1 stays in its own 12 bit range, the SR2 level is for the 14 bit models
+			WhiteLevel = !arw1 && sr2.TryGetValue(Sr2WhiteLevel, out var wl) && wl.Length > 0 && wl[0] > 1000
 				? wl[0]
 				: ( 1 << Math.Min(bits, 14) ) - 1,
 			AsShotNeutral = neutral,

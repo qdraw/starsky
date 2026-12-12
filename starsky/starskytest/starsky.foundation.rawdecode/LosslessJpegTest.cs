@@ -326,7 +326,7 @@ public sealed class LosslessJpegTest
 	[TestMethod]
 	public void SubsampledComponents_AreNotSupported()
 	{
-		var jpeg = Join(Soi, Sof(12, Height, Width, 3, 0x21), Eoi, new byte[8]);
+		var jpeg = Join(Soi, Sof(12, Height, Width, 3, 0x12), Eoi, new byte[8]);
 		Assert.ThrowsExactly<NotSupportedException>(() => Decode(jpeg));
 	}
 

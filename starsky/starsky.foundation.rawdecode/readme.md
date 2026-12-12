@@ -11,9 +11,9 @@ bytes -> IRawDecoder (per format) -> RawImage (CFA mosaic + levels + white balan
 
 | Format | Status |
 |---|---|
-| DNG (CFA) | uncompressed, lossless JPEG, deflate. Not: linear/ProRAW DNG, half-float DNG |
-| CR2 | lossless JPEG with slices. Not: sRAW/mRAW (YCbCr) |
-| ARW | ARW2, uncompressed, tiled lossless. Not: ARW1 (A100, A300, A330, A350) |
+| DNG | CFA and linear (ProRAW, scanners): uncompressed, lossless JPEG, deflate, lossy JPEG, half, 24 and 32 bit float. Not: JPEG XL, OpcodeList gain maps |
+| CR2 | lossless JPEG with slices, and sRAW/mRAW (subsampled YCbCr, converted to RGB the way the camera encodes it) |
+| ARW | ARW1 (A100, A300, A330, A350), ARW2, uncompressed, tiled lossless |
 | NEF / NRW | uncompressed, packed 12 bit, Huffman lossy (type 1 and 2) and lossless, 12 and 14 bit. Not: High Efficiency (TicoRAW, e.g. Z6 III) |
 | RW2 | Panasonic RawFormat 2-4 (14 pixel bit groups) and 6 (16 byte blocks: S1R, GH5 II). Not: formats 5, 7, 8 (GH5S, pixel shift, GH6/S5 II tiled) |
 | ORF | uncompressed 16 bit words (E-1) and the 12/14 bit prefix code (E-5xx, E-P, E-M). Not: packed 12 bit E-300/E-500 |

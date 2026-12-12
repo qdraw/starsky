@@ -24,11 +24,12 @@ public static class RawRenderer
 	public static RgbImage Render(RawImage raw, bool useCameraProfiles = true,
 		bool applyToneCurve = true)
 	{
-		var wb = raw.AsShotNeutral != null || raw.ColorMatrix != null
+		var wb = raw.AsShotNeutral != null || raw.ColorMatrix != null || raw.IsDemosaiced
 			? WhiteBalanceMultipliers(raw.AsShotNeutral)
 			: GrayWorldMultipliers(raw);
-		var scaled = Normalize(raw, wb);
-		var rgb = Demosaic.Bilinear(scaled, raw.Width, raw.Height, raw.CfaPattern);
+		var rgb = raw.IsDemosaiced
+			? NormalizeDemosaiced(raw, wb)
+			: Demosaic.Bilinear(Normalize(raw, wb), raw.Width, raw.Height, raw.CfaPattern);
 		var profile = raw.ColorMatrix == null && useCameraProfiles
 			? CameraProfiles.Find(raw.Make, raw.Model)
 			: null;
@@ -83,6 +84,20 @@ public static class RawRenderer
 
 		var mean = new[] { sum[0] / count[0], sum[1] / count[1], sum[2] / count[2] };
 		return [Math.Clamp(mean[1] / mean[0], 0.3, 6), 1, Math.Clamp(mean[1] / mean[2], 0.3, 6)];
+	}
+
+	private static ushort[] NormalizeDemosaiced(RawImage raw, double[] wb)
+	{
+		var result = new ushort[raw.Mosaic.Length];
+		for ( var i = 0; i < result.Length; i++ )
+		{
+			var c = i % 3;
+			var black = raw.BlackLevel[c];
+			var v = ( raw.Mosaic[i] - black ) / Math.Max(1, raw.WhiteLevel - black) * wb[c];
+			result[i] = (ushort) Math.Clamp(v * 65535.0, 0, 65535);
+		}
+
+		return result;
 	}
 
 	private static ushort[] Normalize(RawImage raw, double[] wb)

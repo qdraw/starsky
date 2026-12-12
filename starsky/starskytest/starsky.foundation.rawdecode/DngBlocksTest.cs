@@ -220,9 +220,9 @@ public sealed class DngBlocksTest
 		Assert.ThrowsExactly<NotSupportedException>(() =>
 			RawDecoder.Decode(Dng(threeSamples, false, block)));
 
-		var floats = Common(Size, Size, 16, 1);
-		floats.Add(SyntheticNef.Short(339, 3));
-		Assert.ThrowsExactly<NotSupportedException>(() => RawDecoder.Decode(Dng(floats, false, block)));
+		var signed = Common(Size, Size, 16, 1);
+		signed.Add(SyntheticNef.Short(339, 2));
+		Assert.ThrowsExactly<NotSupportedException>(() => RawDecoder.Decode(Dng(signed, false, block)));
 
 		var badPredictor = Common(Size, Size, 16, 1);
 		badPredictor.Add(SyntheticNef.Short(317, 9));

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 
 namespace starsky.foundation.rawdecode.Codecs;
 
@@ -14,7 +15,8 @@ internal static class LosslessJpegDecoder
 		int Height,
 		int Components,
 		int Precision,
-		ushort[] Samples);
+		ushort[] Samples,
+		int Subsampling = 0);
 
 	private sealed class HuffmanTable
 	{
@@ -165,6 +167,12 @@ internal static class LosslessJpegDecoder
 		public int RestartInterval { get; set; }
 		public int Predictor { get; set; }
 		public int PointTransform { get; set; }
+
+		/// <summary>
+		///     Canon sRAW and mRAW: Y at twice the resolution of Cb and Cr, 1 for two Y samples
+		///     per MCU and 3 for four. Zero for ordinary frames.
+		/// </summary>
+		public int Subsampling { get; set; }
 	}
 
 	public static Result Decode(byte[] data, int offset, int length)
@@ -255,13 +263,25 @@ internal static class LosslessJpegDecoder
 			throw new InvalidDataException("Unsupported lossless JPEG frame");
 		}
 
+		var sampling = new int[frame.Components];
 		for ( var i = 0; i < frame.Components; i++ )
 		{
-			if ( data[pos + 9 + ( i * 3 )] != 0x11 )
-			{
-				throw new NotSupportedException("Subsampled (YCbCr) lossless JPEG is not supported");
-			}
+			sampling[i] = data[pos + 9 + ( i * 3 )];
 		}
+
+		if ( sampling.All(x => x == 0x11) )
+		{
+			return;
+		}
+
+		// the layouts Canon uses: luma 2x1 or 2x2, both chroma components 1x1
+		if ( frame.Components != 3 || sampling[0] is not (0x21 or 0x22) || sampling[1] != 0x11 ||
+			 sampling[2] != 0x11 || frame.Width % 2 != 0 )
+		{
+			throw new NotSupportedException("This subsampling of lossless JPEG is not supported");
+		}
+
+		frame.Subsampling = ( ( sampling[0] >> 4 ) * ( sampling[0] & 15 ) ) - 1;
 	}
 
 	private static void ReadScanHeader(byte[] data, int pos, Frame frame)
@@ -314,8 +334,95 @@ internal static class LosslessJpegDecoder
 		}
 	}
 
+	/// <summary>
+	///     Canon sRAW: a unit of the scan is two columns, carrying the luma samples of all their
+	///     pixels followed by one Cb and one Cr. A luma sample is predicted from the luma sample
+	///     before it, a chroma sample from the same one of the unit before, and the first unit of
+	///     a row from the first unit of the row above.
+	/// </summary>
+	private static Result DecodeSubsampled(byte[] data, int start, int end, Frame frame)
+	{
+		if ( frame.Predictor != 1 )
+		{
+			throw new NotSupportedException("Subsampled lossless JPEG with a predictor other than 1");
+		}
+
+		var sraw = frame.Subsampling;
+		var clrs = 3 + sraw;
+		var units = frame.Width / 2;
+		var luma = ( clrs >> 1 ) - 1;
+		var rows = ( frame.Height + luma - 1 ) / luma;
+		if ( (long) units * rows * clrs > 1L << 30 )
+		{
+			throw new InvalidDataException("Implausible JPEG dimensions");
+		}
+
+		var lumaTable = frame.Tables[frame.TableSelect[0]] ??
+						throw new InvalidDataException("Missing Huffman table");
+		var chromaTable = frame.Tables[frame.TableSelect[1]] ??
+						  throw new InvalidDataException("Missing Huffman table");
+		var samples = new ushort[units * rows * clrs];
+		var br = new BitReader(data, start, end);
+		var initial = 1 << ( frame.Precision - frame.PointTransform - 1 );
+		var firstOfRow = new int[clrs];
+		Array.Fill(firstOfRow, initial);
+		var previousLuma = 0;
+		for ( var unit = 0; unit < units * rows; unit++ )
+		{
+			if ( frame.RestartInterval > 0 && unit > 0 && unit % frame.RestartInterval == 0 )
+			{
+				br.Restart();
+				Array.Fill(firstOfRow, initial);
+			}
+
+			var column = unit % units;
+			for ( var c = 0; c < clrs; c++ )
+			{
+				var isLuma = c <= sraw;
+				var diff = ReadDifference(isLuma ? lumaTable : chromaTable, ref br);
+				var index = ( unit * clrs ) + c;
+				int prediction;
+				if ( isLuma && ( column | c ) != 0 )
+				{
+					prediction = previousLuma;
+				}
+				else if ( column != 0 )
+				{
+					prediction = samples[index - clrs];
+				}
+				else
+				{
+					prediction = firstOfRow[c];
+				}
+
+				var value = prediction + diff;
+				samples[index] = (ushort) value;
+				previousLuma = isLuma ? value : previousLuma;
+				if ( column == 0 && ( c == 0 || !isLuma ) )
+				{
+					firstOfRow[c] = value;
+				}
+			}
+		}
+
+		if ( frame.PointTransform > 0 )
+		{
+			for ( var i = 0; i < samples.Length; i++ )
+			{
+				samples[i] <<= frame.PointTransform;
+			}
+		}
+
+		return new Result(units, rows, clrs, frame.Precision, samples, sraw);
+	}
+
 	private static Result DecodeScan(byte[] data, int start, int end, Frame frame)
 	{
+		if ( frame.Subsampling > 0 )
+		{
+			return DecodeSubsampled(data, start, end, frame);
+		}
+
 		var width = frame.Width;
 		var components = frame.Components;
 		if ( (long) width * frame.Height * components > 1L << 30 )

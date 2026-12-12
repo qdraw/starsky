@@ -8,8 +8,14 @@ public sealed class RawImage
 	public required int Width { get; init; }
 	public required int Height { get; init; }
 
-	/// <summary>Row-major, <see cref="Width" /> * <see cref="Height" /> samples</summary>
+	/// <summary>
+	///     Row-major, <see cref="Width" /> * <see cref="Height" /> samples, or three interleaved
+	///     red, green and blue samples per pixel when <see cref="IsDemosaiced" /> is set
+	/// </summary>
 	public required ushort[] Mosaic { get; init; }
+
+	/// <summary>Linear DNG (ProRAW, scanners): the camera already combined the colour planes</summary>
+	public bool IsDemosaiced { get; init; }
 
 	/// <summary>
 	///     CFA colours in row-major order, 0 = red, 1 = green, 2 = blue: 4 values for a 2x2 Bayer

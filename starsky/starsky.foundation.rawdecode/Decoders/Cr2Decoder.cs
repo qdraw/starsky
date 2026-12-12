@@ -9,7 +9,7 @@ namespace starsky.foundation.rawdecode.Decoders;
 
 /// <summary>
 ///     Canon CR2: TIFF container whose raw IFD holds one lossless JPEG with 2 or 4 interleaved
-///     components, optionally stored as vertical slices. sRAW (3 components, YCbCr) is not supported.
+///     components, optionally stored as vertical slices. sRAW and mRAW (YCbCr) take a path of their own.
 /// </summary>
 internal static class Cr2Decoder
 {
@@ -37,9 +37,15 @@ internal static class Cr2Decoder
 		}
 
 		var jpeg = LosslessJpegDecoder.Decode(data, offset, length);
+		if ( jpeg.Subsampling > 0 )
+		{
+			return Cr2SrawDecoder.Decode(jpeg, raw.UInts(TagSlices), tiff, ifds[0],
+				ReadMakerNote(tiff, ifds[0]), ifds[0].Ascii(271) ?? "Canon", ifds[0].Ascii(272) ?? string.Empty);
+		}
+
 		if ( jpeg.Components is not ( 2 or 4 ) )
 		{
-			throw new NotSupportedException("CR2 sRAW/mRAW (YCbCr) is not supported");
+			throw new NotSupportedException("Unsupported number of components in the CR2 raw image");
 		}
 
 		var jwide = jpeg.FrameWidth * jpeg.Components;
@@ -117,7 +123,7 @@ internal static class Cr2Decoder
 			: null;
 	}
 
-	private static int ReadOrientation(TiffIfd ifd0)
+	internal static int ReadOrientation(TiffIfd ifd0)
 	{
 		var value = (int) ifd0.UInt(274, 1);
 		return value is >= 1 and <= 8 ? value : 1;
@@ -230,7 +236,7 @@ internal static class Cr2Decoder
 		}
 	}
 
-	private static uint[] ColorDataWords(TiffReader tiff, TiffEntry entry)
+	internal static uint[] ColorDataWords(TiffReader tiff, TiffEntry entry)
 	{
 		var values = tiff.ReadUInts(entry);
 		if ( entry.Type != 7 )
@@ -278,7 +284,7 @@ internal static class Cr2Decoder
 	///     As-shot RGGB gains live in ColorData at an index that depends on the layout (by entry count).
 	///     Unknown layouts return null and the renderer estimates white balance from the image.
 	/// </summary>
-	private static double[]? ReadNeutral(TiffIfd? maker, TiffReader tiff)
+	internal static double[]? ReadNeutral(TiffIfd? maker, TiffReader tiff)
 	{
 		if ( maker == null || !maker.Entries.TryGetValue(TagColorData, out var entry) )
 		{

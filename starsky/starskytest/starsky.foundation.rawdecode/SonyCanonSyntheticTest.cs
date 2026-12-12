@@ -269,7 +269,7 @@ public sealed class SonyCanonSyntheticTest
 	public void Arw_BrokenFiles_Throw()
 	{
 		var strip = Le16(Pattern(16, 16));
-		// ARW1 compression
+		// unknown compression
 		Assert.ThrowsExactly<NotSupportedException>(() =>
 			ArwDecoder.Decode(Arw(strip, new ArwOptions(16, 16, 99))));
 		// no CFA image
