@@ -27,7 +27,7 @@ app__HeifDecodeThumbnail=false
 | Supported | Not supported (no thumbnail from this decoder) |
 |---|---|
 | Single images and tile grids (iPhone) | Overlay images (`iovl`) |
-| 8 and 10 bit, 4:2:0 and black and white | 4:2:2, 4:4:4, more than 10 bit |
+| 8 and 10 bit, 4:2:0, 4:2:2 (macOS screenshots) and black and white | 4:4:4, more than 10 bit |
 | Rotation, mirror and crop, alpha | HEIC image sequences (inter-coded frames) |
 | Several HEIC variants from iPhone and Android | Gain maps and depth maps (ignored) |
 

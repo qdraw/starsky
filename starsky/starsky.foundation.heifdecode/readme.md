@@ -24,9 +24,9 @@ setting, on by default).
 
 ## Scope
 
-Still pictures only: intra slices, 8 and 10 bit, 4:2:0 and 4:0:0. This covers what iPhones and
-Android phones write. Anything else throws `NotSupportedException` (inter prediction, 4:2:2 and
-4:4:4, more than 10 bit, PCM, `transform_skip_context`, `persistent_rice_adaptation`, `iovl`
+Still pictures only: intra slices, 8 and 10 bit, 4:2:0, 4:2:2 and 4:0:0. This covers what iPhones,
+Android phones and macOS screenshots write. Anything else throws `NotSupportedException` (inter
+prediction, 4:4:4, more than 10 bit, PCM, `transform_skip_context`, `persistent_rice_adaptation`, `iovl`
 overlays); corrupt input throws `InvalidDataException`. A caller, such as the composite
 thumbnail generator, treats both as "try the next source". The decoder never returns a wrong
 picture silently for a stream it does not understand.
@@ -74,6 +74,11 @@ Choices and the reasons behind them:
 - `x265` streams (8/10 bit, 4:0:0, CTB 16/32/64, cropping, scaling lists, transform skip, QP
   deltas, lossless, tc/beta offsets, edge and band SAO) are compared sample for sample with the
   output of `ffmpeg`; the expected MD5 values are in the tests.
+- 4:2:2 (macOS screenshots) is verified with x265 streams, bit exact against ffmpeg with and without
+  deblocking, SAO, chroma QP offsets and lossless coding. A 4:2:2 chroma block is two square blocks
+  on top of each other, predicted one after the other, with its own intra mode table (Table 8-3).
+  The ffmpeg output of the macOS screenshot (HEIF `clap` crop) has its chroma shifted two rows, so
+  that file is compared with Apple ImageIO instead (mean difference 0.14).
 - Real iPhone files: Y, Cb and Cr are bit exact against ffmpeg. The final RGB differs from
   ffmpeg's swscale by 0.33 on average, because chroma is upsampled differently (bilinear here).
   Apple ImageIO (`sips`) agrees with this decoder within 0.19.
@@ -95,7 +100,7 @@ Choices and the reasons behind them:
 `starskytest/starsky.foundation.heifdecode`. Most tests use small HEIC files and HEVC streams
 built in memory. Tests on real files are skipped (inconclusive) unless the environment variable
 `STARSKY_HEIC_SAMPLES` points to a folder with `.heic` files; files this decoder does not
-support (for example 4:2:2) are skipped.
+support (for example 4:4:4) are skipped.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)/starsky" && STARSKY_HEIC_SAMPLES=/path/to/heic \
