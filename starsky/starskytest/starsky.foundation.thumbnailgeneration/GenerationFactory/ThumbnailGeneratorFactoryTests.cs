@@ -22,7 +22,7 @@ public class ThumbnailGeneratorFactoryTests
 		_factory = new ThumbnailGeneratorFactory(selectorStorageMock, loggerMock, videoProcessMock,
 			new FakeINativePreviewThumbnailGenerator(),
 			new EmbeddedRawThumbnailGenerator(selectorStorageMock,
-				new FakeEmbeddedRawThumbnailService(selectorStorageMock), loggerMock));
+				new FakeEmbeddedRawThumbnailService(selectorStorageMock), loggerMock, new AppSettings()));
 	}
 
 	[TestMethod]
@@ -50,10 +50,26 @@ public class ThumbnailGeneratorFactoryTests
 		var factory = new ThumbnailGeneratorFactory(storage, logger,
 			new FakeIVideoProcess(storage), new FakeINativePreviewThumbnailGenerator(),
 			new EmbeddedRawThumbnailGenerator(storage,
-				new FakeEmbeddedRawThumbnailService(storage), logger),
+				new FakeEmbeddedRawThumbnailService(storage), logger, new AppSettings()),
 			new AppSettings { RawDecodeThumbnail = true });
 
 		Assert.IsInstanceOfType<CompositeThumbnailGenerator>(factory.GetGenerator("test.raf"));
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void GetGenerator_Heic_ReturnsComposite(bool heifDecode)
+	{
+		var storage = new FakeSelectorStorage();
+		var logger = new FakeIWebLogger();
+		var factory = new ThumbnailGeneratorFactory(storage, logger,
+			new FakeIVideoProcess(storage), new FakeINativePreviewThumbnailGenerator(),
+			new EmbeddedRawThumbnailGenerator(storage,
+				new FakeEmbeddedRawThumbnailService(storage), logger, new AppSettings()),
+			new AppSettings { HeifDecodeThumbnail = heifDecode });
+
+		Assert.IsInstanceOfType<CompositeThumbnailGenerator>(factory.GetGenerator("test.heic"));
 	}
 
 	[TestMethod]

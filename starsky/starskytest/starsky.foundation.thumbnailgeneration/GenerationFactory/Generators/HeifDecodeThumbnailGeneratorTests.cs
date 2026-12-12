@@ -1,0 +1,66 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using starsky.foundation.platform.Enums;
+using starsky.foundation.platform.Thumbnails;
+using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
+using starskytest.FakeMocks;
+using starskytest.starsky.foundation.heifdecode;
+
+namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
+
+[TestClass]
+public class HeifDecodeThumbnailGeneratorTests
+{
+	private static byte[] ValidHeic()
+	{
+		var (hvcc, sample) = HeifDecoderTest.TileParts();
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(72, 56));
+		var hvccIndex = heif.AddProperty(hvcc);
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, hvccIndex);
+		return heif.Build();
+	}
+
+	private static HeifDecodeThumbnailGenerator CreateSut()
+	{
+		var storage = new FakeIStorage(["/"], ["/test.heic", "/broken.heic", "/test.jpg"],
+			new List<byte[]> { ValidHeic(), new byte[64], new byte[8] });
+		return new HeifDecodeThumbnailGenerator(new FakeSelectorStorage(storage), new FakeIWebLogger());
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_NotHeic_ReturnsNothing()
+	{
+		var results = await CreateSut().GenerateThumbnail("/test.jpg", "hash", ThumbnailImageFormat.jpg,
+			[ThumbnailSize.Small]);
+		Assert.IsEmpty(results);
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_CorruptHeic_FailsInsteadOfThrowing()
+	{
+		var results = await CreateSut().GenerateThumbnail("/broken.heic", "hash", ThumbnailImageFormat.jpg,
+			[ThumbnailSize.Small]);
+		Assert.IsNotEmpty(results);
+		Assert.IsTrue(results.All(r => !r.Success));
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_ValidHeic_Succeeds()
+	{
+		var results = ( await CreateSut().GenerateThumbnail("/test.heic", "hash", ThumbnailImageFormat.jpg,
+			[ThumbnailSize.Small, ThumbnailSize.Large]) ).ToList();
+		Assert.IsNotEmpty(results);
+		Assert.IsTrue(results.Exists(r => r.Success), string.Join(";", results.Select(r => r.ErrorMessage)));
+	}
+
+	[TestMethod]
+	public void RenderJpeg_ProducesJpeg()
+	{
+		var jpeg = HeifDecodeThumbnailGenerator.RenderJpeg(ValidHeic());
+		Assert.AreEqual(0xFF, jpeg[0]);
+		Assert.AreEqual(0xD8, jpeg[1]);
+	}
+}

@@ -29,7 +29,7 @@ public sealed class ToBase64DataUriListTest
 				new FakeINativePreviewThumbnailGenerator(),
 				new EmbeddedRawThumbnailGenerator(new FakeSelectorStorage(storage),
 					new FakeEmbeddedRawThumbnailService(new FakeSelectorStorage(storage)),
-					new FakeIWebLogger())));
+					new FakeIWebLogger(), new AppSettings())));
 	}
 
 	[TestMethod]

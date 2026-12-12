@@ -42,7 +42,7 @@ public sealed class WebHtmlPublishServiceTest
 				new FakeINativePreviewThumbnailGenerator(),
 				new EmbeddedRawThumbnailGenerator(selectorStorage,
 					new FakeEmbeddedRawThumbnailService(selectorStorage),
-					new FakeIWebLogger())));
+					new FakeIWebLogger(), new AppSettings())));
 	}
 
 	[TestMethod]

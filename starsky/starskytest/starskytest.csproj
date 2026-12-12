@@ -58,6 +58,7 @@
         <ProjectReference Include="..\starsky.foundation.storage\starsky.foundation.storage.csproj" />
         <ProjectReference Include="..\starsky.foundation.sync\starsky.foundation.sync.csproj" />
         <ProjectReference Include="..\starsky.foundation.thumbnailgeneration\starsky.foundation.thumbnailgeneration.csproj" />
+        <ProjectReference Include="..\starsky.foundation.heifdecode\starsky.foundation.heifdecode.csproj" />
         <ProjectReference Include="..\starsky.foundation.thumbnailmeta\starsky.foundation.thumbnailmeta.csproj" />
         <ProjectReference Include="..\starsky.foundation.video\starsky.foundation.video.csproj" />
         <ProjectReference Include="..\starsky.foundation.optimisation\starsky.foundation.optimisation.csproj" />

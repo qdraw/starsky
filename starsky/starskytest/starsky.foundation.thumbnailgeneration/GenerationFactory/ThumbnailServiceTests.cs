@@ -101,7 +101,7 @@ public sealed class ThumbnailServiceTests
 			new FakeINativePreviewThumbnailGenerator(),
 			new EmbeddedRawThumbnailGenerator(selectorStorage,
 				service,
-				new FakeIWebLogger()));
+				new FakeIWebLogger(), new AppSettings()));
 
 		return new ThumbnailService(selectorStorage,
 			new FakeIWebLogger(), _appSettings,

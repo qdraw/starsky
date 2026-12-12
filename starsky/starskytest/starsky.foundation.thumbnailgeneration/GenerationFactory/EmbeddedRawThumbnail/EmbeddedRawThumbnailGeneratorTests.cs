@@ -30,7 +30,7 @@ public class EmbeddedRawThumbnailGeneratorTests
 			new FakeEmbeddedRawThumbnailService(new FakeSelectorStorage());
 		_generator = new EmbeddedRawThumbnailGenerator(_selectorStorage,
 			_embeddedRawThumbnailService,
-			_logger);
+			_logger, new AppSettings());
 	}
 
 	[TestMethod]
@@ -106,7 +106,7 @@ public class EmbeddedRawThumbnailGeneratorTests
 			[], tryExtractStatus);
 		var logger = new FakeIWebLogger();
 
-		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger);
+		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger, new AppSettings());
 
 		var results = ( await generator.GenerateThumbnail(
 			"/test/image.dng",
@@ -133,7 +133,7 @@ public class EmbeddedRawThumbnailGeneratorTests
 			[], true, new Exception("EXCEPTION"));
 		var logger = new FakeIWebLogger();
 
-		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger);
+		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger, new AppSettings());
 
 		var results = ( await generator.GenerateThumbnail(
 			"/test/image.dng",

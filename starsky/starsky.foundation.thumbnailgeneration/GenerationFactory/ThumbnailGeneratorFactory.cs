@@ -19,7 +19,10 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory;
 /// <param name="videoProcess">video</param>
 /// <param name="nativePreviewThumbnailGenerator">native</param>
 /// <param name="embeddedRawThumbnailGenerator">embedded</param>
-/// <param name="appSettings">RawDecodeThumbnail turns on decoding of the sensor data (optional)</param>
+/// <param name="appSettings">
+///     RawDecodeThumbnail turns on decoding of the sensor data, HeifDecodeThumbnail the managed HEIC
+///     decoder (optional)
+/// </param>
 [Service(typeof(IThumbnailGeneratorFactory), InjectionLifetime = InjectionLifetime.Scoped)]
 public class ThumbnailGeneratorFactory(
 	ISelectorStorage selectorStorage,
@@ -45,6 +48,16 @@ public class ThumbnailGeneratorFactory(
 
 		if ( ExtensionRolesHelper.IsExtensionImageHeic(filePath) )
 		{
+			if ( appSettings?.HeifDecodeThumbnail == true )
+			{
+				// The operating system decoder is faster and colour managed; the managed one is the fallback
+				return new CompositeThumbnailGenerator(
+				[
+					nativePreviewThumbnailGenerator,
+					new HeifDecodeThumbnailGenerator(selectorStorage, logger)
+				], logger);
+			}
+
 			return new CompositeThumbnailGenerator(
 			[
 				nativePreviewThumbnailGenerator

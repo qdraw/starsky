@@ -808,6 +808,14 @@ public sealed class AppSettings
 	public bool? RawDecodeThumbnail { get; set; } = false;
 
 	/// <summary>
+	///     Decode HEIC/HEIF files with the managed HEVC decoder (starsky.foundation.heifdecode) to
+	///     make thumbnails, after the operating system preview failed. Useful on Linux and Docker,
+	///     where no system decoder exists. Off by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? HeifDecodeThumbnail { get; set; } = false;
+
+	/// <summary>
 	///     Background Task to run when the CPU is not busy
 	/// </summary>
 	[PackageTelemetry]

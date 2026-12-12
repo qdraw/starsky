@@ -213,6 +213,10 @@ and the desktop app other locations are used, see the matching getting-started p
     set to false to skip it _(default true)_
 69. `EmbeddedRawThumbnail` - Use the preview embedded in RAW files as a source for thumbnails;
     set to false to skip it _(default true)_
+70. `HeifDecodeThumbnail` - Make thumbnails of HEIC files with the built-in managed decoder when the
+    operating system preview fails (e.g. Linux and Docker). Slower than a native decoder; HEIC
+    files with inter-coded frames, overlays or more than 10 bits fall back to no thumbnail
+    _(default false)_
 
 ### Appsettings.json example
 
