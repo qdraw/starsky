@@ -56,7 +56,7 @@ internal static class ToneCurve
 	}
 
 	/// <summary>Monotone cubic Hermite tangents (Fritsch-Carlson)</summary>
-	private static double[] FritschCarlson(double[] x, double[] y)
+	internal static double[] FritschCarlson(double[] x, double[] y)
 	{
 		var n = x.Length;
 		var delta = new double[n - 1];

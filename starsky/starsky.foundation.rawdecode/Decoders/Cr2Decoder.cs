@@ -257,13 +257,9 @@ internal static class Cr2Decoder
 			return null;
 		}
 
+		// the entry count was matched above, so the words cover every index used below
 		var values = ColorDataWords(tiff, entry);
 		const int index = 264;
-		if ( values.Length < index + 4 )
-		{
-			return null;
-		}
-
 		var black = new double[4];
 		for ( var i = 0; i < 4; i++ )
 		{
@@ -303,11 +299,6 @@ internal static class Cr2Decoder
 		}
 
 		var values = ColorDataWords(tiff, entry);
-		if ( values.Length < index + 4 )
-		{
-			return null;
-		}
-
 		double r = values[index], g1 = values[index + 1], g2 = values[index + 2], b = values[index + 3];
 		var g = ( g1 + g2 ) / 2;
 		return r <= 0 || b <= 0 || g <= 0 ? null : [g / r, 1, g / b];

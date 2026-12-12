@@ -55,7 +55,7 @@ internal static class ArwDecoder
 			case 32767 when stripBytes == (long) width * height:
 				return DecodeArw2(tiff, ifd0, raw, width, height);
 			case 32767 when stripBytes == (long) width * height * 2:
-				return DngDecoder.Unpack(tiff, raw, width, height, 16);
+				return DngDecoder.Unpack(tiff, raw, width, height, 16, 1);
 			default:
 				throw new NotSupportedException(
 					"This Sony ARW variant (ARW1: A100, A300, A330, A350) is not supported");

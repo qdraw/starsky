@@ -253,7 +253,9 @@ internal static class DngDecoder
 		return ( cropped, newWidth, newHeight, shifted );
 	}
 
-	internal static ushort[] Unpack(TiffReader tiff, TiffIfd raw, int width, int height, int bits)
+	/// <param name="compressionOverride">For vendors that label plain 16 bit words with their own compression id</param>
+	internal static ushort[] Unpack(TiffReader tiff, TiffIfd raw, int width, int height, int bits,
+		uint? compressionOverride = null)
 	{
 		if ( raw.UInt(TagSamplesPerPixel, 1) != 1 )
 		{
@@ -283,7 +285,7 @@ internal static class DngDecoder
 			throw new InvalidDataException("Tile or strip count does not match image size");
 		}
 
-		var codec = new BlockCodec(raw.UInt(TagCompression, 1), raw.UInt(TagPredictor, 1), bits);
+		var codec = new BlockCodec(compressionOverride ?? raw.UInt(TagCompression, 1), raw.UInt(TagPredictor, 1), bits);
 		var mosaic = new ushort[width * height];
 		for ( var i = 0; i < offsets.Length; i++ )
 		{
