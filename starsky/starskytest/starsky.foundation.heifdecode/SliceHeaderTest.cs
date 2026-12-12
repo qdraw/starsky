@@ -1,9 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using starsky.foundation.heifdecode.Container;
 using starsky.foundation.heifdecode.Hevc;
 
 namespace starskytest.starsky.foundation.heifdecode;

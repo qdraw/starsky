@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.heifdecode.Container;
@@ -193,6 +194,7 @@ public sealed class SliceDataParserTest
 	public void MutatedStreams_OnlyDocumentedExceptions()
 	{
 		var rnd = new Random(12345);
+		var runs = 0;
 		foreach ( var stream in Streams() )
 		{
 			for ( var i = 0; i < 150; i++ )
@@ -200,8 +202,12 @@ public sealed class SliceDataParserTest
 				var picture = PictureOf(stream);
 				Mutate(picture, rnd, out var segment, out var state);
 				RunTolerant(state, segment, rnd.Next(4));
+				runs++;
 			}
 		}
+
+		// reaching this point means every mutation threw only the documented exceptions
+		Assert.AreEqual(Streams().Count() * 150, runs);
 	}
 
 	[TestMethod]
@@ -238,7 +244,9 @@ public sealed class SliceDataParserTest
 	{
 		var picture = PictureOf(HevcTestStreams.A8BitWpp);
 		Set(picture.Pps, nameof(Pps.DependentSliceSegmentsEnabled), true);
-		PictureSyntaxParser.Parse(picture, _ => { });
+		var ctus = 0;
+		PictureSyntaxParser.Parse(picture, _ => ctus++);
+		Assert.IsGreaterThan(0, ctus);
 	}
 
 	[TestMethod]
@@ -366,7 +374,7 @@ public sealed class SliceDataParserTest
 			BindingFlags.NonPublic | BindingFlags.Instance)!;
 		var e = Assert.ThrowsExactly<TargetInvocationException>(() => decode.Invoke(parser, [0]));
 		Assert.IsInstanceOfType<InvalidDataException>(e.InnerException);
-		StringAssert.Contains(e.InnerException!.Message, "out of range");
+		Assert.Contains("out of range", e.InnerException!.Message);
 	}
 
 	[TestMethod]

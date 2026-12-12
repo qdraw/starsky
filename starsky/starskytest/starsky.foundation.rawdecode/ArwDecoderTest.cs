@@ -53,6 +53,8 @@ public sealed class ArwDecoderTest
 		return entries;
 	}
 
+	private static readonly int[] ExpectedCrop = [0, 0, 2, 1];
+
 	private static byte[] SrawJpeg() => LosslessJpegDecoderTest.ZeroScanJpeg(4, [0x21, 0x11, 0x11], 15);
 
 	[TestMethod]
@@ -68,7 +70,7 @@ public sealed class ArwDecoderTest
 		Assert.AreEqual("SONY", raw.Make);
 		Assert.AreEqual(string.Empty, raw.Model);
 		Assert.IsTrue(raw.IsDemosaiced);
-		Assert.AreSequenceEqual(new[] { 0, 0, 2, 1 }, raw.DefaultCrop!);
+		Assert.AreSequenceEqual(ExpectedCrop, raw.DefaultCrop!);
 	}
 
 	[TestMethod]

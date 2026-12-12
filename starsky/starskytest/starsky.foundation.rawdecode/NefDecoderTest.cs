@@ -29,13 +29,17 @@ public sealed class NefDecoderTest
 	{
 		var table = new byte[2300];
 		table[0] = 0x49;
+		Exception? refused = null;
 		try
 		{
 			RawDecoder.Decode(LinearizationNef(table));
 		}
-		catch ( Exception exception ) when ( exception is InvalidDataException or NotSupportedException )
+		catch ( Exception exception )
 		{
 			// the block is empty, so the rest of the decode may well refuse the file
+			refused = exception;
 		}
+
+		Assert.IsTrue(refused is null or InvalidDataException or NotSupportedException);
 	}
 }
