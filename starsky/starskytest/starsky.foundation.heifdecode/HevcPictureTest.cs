@@ -36,7 +36,7 @@ public sealed class HevcPictureTest
 	[TestMethod]
 	public void HevcPicture_PpsWithOtherExtensions_IsNotSupported()
 	{
-		var pps = SyntheticHevc.Nal(NalHeader.Pps, PpsBytes(extension: ( true, false, false, 0 )));
+		var pps = SyntheticHevc.Nal(NalHeader.Pps, PpsBytes(extension: (true, false, false, 0)));
 		Assert.ThrowsExactly<NotSupportedException>(() => ParsePicture(SpsNal, pps, SliceNal(2, null, true)));
 	}
 }

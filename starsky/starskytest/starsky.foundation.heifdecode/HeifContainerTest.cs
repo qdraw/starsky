@@ -692,6 +692,6 @@ public sealed class HeifContainerTest
 
 		var result = HeifContainer.Parse(heif.Build()).GetAuxiliaryImages(1);
 
-		Assert.AreSequenceEqual(new[] { ( 2u, "" ), ( 3u, "urn:alpha" ), ( 99u, "" ) }, result.ToArray());
+		Assert.AreSequenceEqual(new[] { (2u, ""), (3u, "urn:alpha"), (99u, "") }, result.ToArray());
 	}
 }

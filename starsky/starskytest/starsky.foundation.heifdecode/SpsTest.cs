@@ -22,7 +22,7 @@ public sealed class SpsTest
 	[DataRow(0, 8)] // chroma pcm bit depth 9 > 8
 	public void Sps_PcmBitDepthAboveSampleDepth_IsRejected(int luma, int chroma)
 	{
-		var bytes = SpsBytes(pcm: ( luma, chroma, 0, 0 ));
+		var bytes = SpsBytes(pcm: (luma, chroma, 0, 0));
 		Assert.ThrowsExactly<InvalidDataException>(() => Sps.Parse(bytes));
 	}
 
@@ -30,13 +30,13 @@ public sealed class SpsTest
 	public void Sps_PcmBlockLargerThanCtb_IsRejected()
 	{
 		// 16x16 CTBs, 32x32 pcm blocks
-		var bytes = SpsBytes(log2DiffCb: 1, log2DiffTb: 2, pcm: ( 7, 7, 0, 2 ));
+		var bytes = SpsBytes(log2DiffCb: 1, log2DiffTb: 2, pcm: (7, 7, 0, 2));
 		Assert.ThrowsExactly<InvalidDataException>(() => Sps.Parse(bytes));
 	}
 
 	[TestMethod]
 	public void Sps_ValidPcm_Parses()
 	{
-		Assert.IsTrue(Sps.Parse(SpsBytes(pcm: ( 7, 7, 0, 1 ))).PcmEnabled);
+		Assert.IsTrue(Sps.Parse(SpsBytes(pcm: (7, 7, 0, 1))).PcmEnabled);
 	}
 }

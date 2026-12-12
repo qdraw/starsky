@@ -234,7 +234,9 @@ public sealed class SliceDataParserTest
 		var picture = PictureOf(HevcTestStreams.A8BitWpp);
 		var twice = new HevcPicture
 		{
-			Sps = picture.Sps, Pps = picture.Pps, Slices = [picture.Slices[0], picture.Slices[0]]
+			Sps = picture.Sps,
+			Pps = picture.Pps,
+			Slices = [picture.Slices[0], picture.Slices[0]]
 		};
 		Assert.ThrowsExactly<InvalidDataException>(() => PictureSyntaxParser.Parse(twice, _ => { }));
 	}

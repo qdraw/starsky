@@ -23,8 +23,8 @@ public sealed class SliceHeaderTest
 	{
 		var parsedSps = Sps.Parse(SyntheticHevc.Sps(sps ?? new SpsOptions()));
 		var parsedPps = Pps.Parse(SyntheticHevc.Pps(pps ?? new SyntheticHevc.PpsOptions()));
-		return ( new Dictionary<int, Sps> { [parsedSps.SpsId] = parsedSps },
-			new Dictionary<int, Pps> { [parsedPps.PpsId] = parsedPps }, parsedSps );
+		return (new Dictionary<int, Sps> { [parsedSps.SpsId] = parsedSps },
+			new Dictionary<int, Pps> { [parsedPps.PpsId] = parsedPps }, parsedSps);
 	}
 
 	private static SliceHeader Parse(BitWriter header, int nalType, Dictionary<int, Sps> spsById,
@@ -51,7 +51,8 @@ public sealed class SliceHeaderTest
 	{
 		var (spsById, ppsById, _) = Sets(null, new SyntheticHevc.PpsOptions
 		{
-			DeblockingControl = true, DeblockingOverride = true
+			DeblockingControl = true,
+			DeblockingOverride = true
 		});
 		var w = new BitWriter();
 		w.Flag(true).Flag(false).Ue(2).Ue(2).Se(1).Flag(true).Flag(true);

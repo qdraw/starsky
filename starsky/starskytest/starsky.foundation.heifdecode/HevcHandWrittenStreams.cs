@@ -78,7 +78,7 @@ internal static class HevcHandWrittenStreams
 		w.Flag(hasExtension);
 		if ( hasExtension )
 		{
-			var e = extension ?? ( false, false, false, 0 );
+			var e = extension ?? (false, false, false, 0);
 			w.Flag(crossComponent).Flag(e.Multilayer).Flag(e.ThreeD).Flag(e.Scc).Bits(( ulong ) e.Other, 4);
 			if ( crossComponent )
 			{

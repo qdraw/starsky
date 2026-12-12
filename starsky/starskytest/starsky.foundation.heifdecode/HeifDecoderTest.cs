@@ -401,8 +401,8 @@ public sealed class HeifDecoderTest
 	private static byte[] TileFileWithSps(byte[][] nals, byte[] sps, int width, int height)
 	{
 		var sets = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) is 32 or 34)
-			.Select(n => ( Type: ( n[0] >> 1 ) & 0x3F, Data: n ))
-			.Append(( 33, sps )).ToArray();
+			.Select(n => (Type: ( n[0] >> 1 ) & 0x3F, Data: n))
+			.Append((33, sps)).ToArray();
 		var slices = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) < 32);
 		var heif = new SyntheticHeif();
 		var ispe = heif.AddProperty(SyntheticHeif.Ispe(( uint ) width, ( uint ) height));

@@ -15,7 +15,7 @@ public sealed class PpsTest
 	[DataRow(false, false, false, 0)]
 	public void Pps_OtherExtensions_AreNoted(bool multilayer, bool threeD, bool scc, int other)
 	{
-		var pps = Pps.Parse(PpsBytes(extension: ( multilayer, threeD, scc, other )));
+		var pps = Pps.Parse(PpsBytes(extension: (multilayer, threeD, scc, other)));
 		Assert.AreEqual(multilayer || threeD || scc || other != 0, pps.HasOtherExtensions);
 	}
 }
