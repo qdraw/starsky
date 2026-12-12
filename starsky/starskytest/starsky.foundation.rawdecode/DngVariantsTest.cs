@@ -5,7 +5,6 @@ using System.IO.Compression;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode;
-using global::starsky.foundation.rawdecode.Codecs;
 using Entry = starskytest.starsky.foundation.rawdecode.SyntheticNef.Entry;
 
 namespace starskytest.starsky.foundation.rawdecode;
@@ -173,7 +172,7 @@ public sealed class DngVariantsTest
 		var values = Ramp(6);
 		var raw = RawDecoder.Decode(Dng(new Layout(3, 2), Words(values)));
 		Assert.IsTrue(raw.IsDemosaiced);
-		Assert.AreEqual(18, raw.Mosaic.Length);
+		Assert.HasCount(18, raw.Mosaic);
 		Assert.AreEqual(values[4], raw.Mosaic[12]);
 		Assert.AreEqual(values[4], raw.Mosaic[13]);
 		Assert.AreEqual(values[4], raw.Mosaic[14]);

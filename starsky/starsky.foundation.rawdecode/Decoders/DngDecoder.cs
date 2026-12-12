@@ -494,8 +494,7 @@ internal static class DngDecoder
 		switch ( codec.Compression )
 		{
 			case 1:
-				return ReadPacked(tiff.Data, offset, count, codec.Bits, size.Width, size.Height,
-					size.StoredRows, tiff.Little);
+				return ReadPacked(tiff.Data, offset, count, codec.Bits, size, tiff.Little);
 			case 7:
 				return DecodeLosslessJpegBlock(tiff, offset, count, size);
 			case CompressionLossyJpeg:
@@ -510,8 +509,7 @@ internal static class DngDecoder
 						tiff.Little);
 				}
 
-				return ReadPacked(bytes, 0, bytes.Length, codec.Bits, size.Width, size.Height,
-					size.StoredRows, tiff.Little);
+				return ReadPacked(bytes, 0, bytes.Length, codec.Bits, size, tiff.Little);
 			default:
 				throw new NotSupportedException(
 					$"DNG compression {codec.Compression} is not supported");
@@ -870,9 +868,10 @@ internal static class DngDecoder
 		}
 	}
 
-	private static ushort[] ReadPacked(byte[] data, int offset, int count, int bits, int width,
-		int rows, int storedRows, bool little)
+	private static ushort[] ReadPacked(byte[] data, int offset, int count, int bits, BlockSize size,
+		bool little)
 	{
+		var (width, rows, storedRows) = size;
 		if ( bits is < 1 or > 16 )
 		{
 			throw new NotSupportedException($"{bits}-bit samples are not supported");

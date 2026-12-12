@@ -57,7 +57,7 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 			// CPU heavy; keep it off the request thread
 			var jpeg = await Task.Run(() => RenderJpeg(memory.ToArray()));
 			using var jpegStream = new MemoryStream(jpeg);
-			tempStorage.WriteStream(jpegStream, tempPath);
+			await tempStorage.WriteStreamAsync(jpegStream, tempPath);
 
 			var resizeHelper = new ImageProviderFactory(selectorStorage, logger)
 				.CreateResizeThumbnailFromSourceImageHelper();

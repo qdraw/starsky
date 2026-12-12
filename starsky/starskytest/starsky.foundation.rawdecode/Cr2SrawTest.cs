@@ -421,7 +421,7 @@ public sealed class Cr2SrawTest
 	[TestMethod]
 	public void Decode_ColorDataOfEveryLayout_IsFound()
 	{
-		foreach ( var count in new[] { 674, 1273, 1312, 1560, 1111 } )
+		foreach ( var count in new[] { 674, 692, 702, 1227, 1250, 1251, 1337, 1338, 1346, 1273, 1275, 1312, 1313, 1316, 1506, 1560, 1592, 1353, 1602, 1111 } )
 		{
 			var colorData = new ushort[count];
 			var raw = Cr2Decoder.Decode(FlatFile(1, 8000, Maker(0x80000190, colorData: colorData)));

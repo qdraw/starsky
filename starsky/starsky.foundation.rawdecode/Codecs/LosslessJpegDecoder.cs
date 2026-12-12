@@ -178,11 +178,7 @@ internal static class LosslessJpegDecoder
 	public static Result Decode(byte[] data, int offset, int length)
 	{
 		var end = offset + length;
-		if ( offset < 0 || length < 4 || end > data.Length || data[offset] != 0xFF ||
-			 data[offset + 1] != 0xD8 )
-		{
-			throw new InvalidDataException("Not a JPEG stream");
-		}
+		EnsureJpegStart(data, offset, length);
 
 		var frame = new Frame();
 		var pos = offset + 2;
@@ -206,12 +202,7 @@ internal static class LosslessJpegDecoder
 				break;
 			}
 
-			var segEnd = pos + ( ( data[pos] << 8 ) | data[pos + 1] );
-			if ( segEnd < pos + 2 || segEnd > end )
-			{
-				throw new InvalidDataException("Bad JPEG segment length");
-			}
-
+			var segEnd = SegmentEnd(data, pos, end);
 			if ( ReadSegment(marker, data, pos, segEnd, frame) )
 			{
 				return DecodeScan(data, segEnd, end, frame);
@@ -221,6 +212,23 @@ internal static class LosslessJpegDecoder
 		}
 
 		throw new InvalidDataException("No scan found in JPEG");
+	}
+
+	private static void EnsureJpegStart(byte[] data, int offset, int length)
+	{
+		if ( offset < 0 || length < 4 || offset + length > data.Length || data[offset] != 0xFF ||
+			 data[offset + 1] != 0xD8 )
+		{
+			throw new InvalidDataException("Not a JPEG stream");
+		}
+	}
+
+	private static int SegmentEnd(byte[] data, int pos, int end)
+	{
+		var segEnd = pos + ( ( data[pos] << 8 ) | data[pos + 1] );
+		return segEnd < pos + 2 || segEnd > end
+			? throw new InvalidDataException("Bad JPEG segment length")
+			: segEnd;
 	}
 
 	/// <summary>Applies one header segment; true when it was the scan header (start of data)</summary>
@@ -454,7 +462,7 @@ internal static class LosslessJpegDecoder
 				var prediction = m == segmentStart
 					? initial
 					: Predict(samples, idx, m - segmentStart, m % width, components, rowStride,
-						width, frame.Predictor);
+						frame.Predictor);
 				samples[idx] = (ushort) ( prediction + diff );
 			}
 		}
@@ -492,9 +500,9 @@ internal static class LosslessJpegDecoder
 	///     rest with the scan's predictor over the left (a), above (b) and above-left (c) samples.
 	/// </summary>
 	private static int Predict(ushort[] samples, int idx, int sinceSegmentStart, int x,
-		int components, int rowStride, int width, int predictor)
+		int components, int rowStride, int predictor)
 	{
-		if ( sinceSegmentStart < width )
+		if ( sinceSegmentStart < rowStride / components )
 		{
 			return samples[idx - components];
 		}

@@ -11,6 +11,9 @@ namespace starskytest.starsky.foundation.rawdecode;
 [TestClass]
 public sealed class DngMetadataTest
 {
+	private static readonly int[] CropFromOne = [1, 1, 8, 8];
+	private static readonly int[] CropFromTwo = [2, 2, 8, 8];
+
 	private const int Size = 16;
 
 	private static readonly uint[] Identity = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -60,7 +63,7 @@ public sealed class DngMetadataTest
 		Assert.AreEqual(12, raw.Height);
 		Assert.AreEqual(6, raw.Orientation);
 		Assert.AreEqual(0.5, raw.BaselineExposure, 1e-9);
-		Assert.AreSequenceEqual(new[] { 1, 1, 8, 8 }, raw.DefaultCrop!);
+		Assert.AreSequenceEqual(CropFromOne, raw.DefaultCrop!);
 		Assert.AreSequenceEqual(new double[] { 1, 2, 3, 4 }, raw.BlackLevel);
 		Assert.HasCount(9, raw.ColorMatrix!);
 		Assert.AreSequenceEqual(new double[] { 1, 2, 3 }, raw.AsShotNeutral!);
@@ -178,7 +181,7 @@ public sealed class DngMetadataTest
 		Assert.IsNotNull(raw.ColorMatrix);
 		Assert.IsNotNull(raw.AsShotNeutral);
 		Assert.AreEqual(1, raw.BaselineExposure);
-		Assert.AreSequenceEqual(new[] { 2, 2, 8, 8 }, raw.DefaultCrop!);
+		Assert.AreSequenceEqual(CropFromTwo, raw.DefaultCrop!);
 	}
 
 	[TestMethod]

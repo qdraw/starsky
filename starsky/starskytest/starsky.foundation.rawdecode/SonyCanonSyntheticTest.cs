@@ -247,7 +247,7 @@ public sealed class SonyCanonSyntheticTest
 		var file = Arw(new byte[32 * 2], new ArwOptions(32, 2, 32767, Extra: [curve]));
 		var raw = ArwDecoder.Decode(file);
 		Assert.AreEqual(32, raw.Width);
-		Assert.AreEqual(64, raw.Mosaic.Length);
+		Assert.HasCount(64, raw.Mosaic);
 	}
 
 	[TestMethod]
@@ -545,8 +545,8 @@ public sealed class SonyCanonSyntheticTest
 		Assert.AreEqual(20, raw.Width);
 		Assert.AreEqual(20, raw.Height);
 		Assert.AreSequenceEqual(Crop(pixels, 32, 12, 4, 20, 20), raw.Mosaic);
-		Assert.AreEqual(4, raw.BlackLevel.Length);
-		Assert.IsTrue(raw.BlackLevel[0] > 0);
+		Assert.HasCount(4, raw.BlackLevel);
+		Assert.IsGreaterThan(0, raw.BlackLevel[0]);
 		Assert.AreEqual(3, raw.Orientation);
 		Assert.AreEqual("Canon", raw.Make);
 	}

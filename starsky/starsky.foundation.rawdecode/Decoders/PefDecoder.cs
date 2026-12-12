@@ -189,46 +189,14 @@ internal static class PefDecoder
 		int height, ushort[] huff)
 	{
 		var mosaic = new ushort[width * height];
-		var end = offset + length;
-		var position = offset;
-		uint bitBuffer = 0;
-		var bitCount = 0;
-
-		uint Peek(int n)
-		{
-			while ( bitCount < n )
-			{
-				bitBuffer = ( bitBuffer << 8 ) + ( position < end ? data[position] : 0u );
-				position++;
-				bitCount += 8;
-			}
-
-			return bitBuffer << ( 32 - bitCount ) >> ( 32 - n );
-		}
-
+		var bits = new BitSource(data, offset, offset + length);
 		var vertical = new ushort[4];
 		var horizontal = new ushort[2];
 		for ( var row = 0; row < height; row++ )
 		{
 			for ( var col = 0; col < width; col++ )
 			{
-				var entry = huff[1 + Peek(HuffmanBits)];
-				bitCount -= entry >> 8;
-				var len = (byte) entry;
-				var diff = 0;
-				if ( len == 16 )
-				{
-					diff = -32768;
-				}
-				else if ( len > 0 )
-				{
-					diff = (int) Peek(len);
-					bitCount -= len;
-					if ( ( diff & ( 1 << ( len - 1 ) ) ) == 0 )
-					{
-						diff -= ( 1 << len ) - 1;
-					}
-				}
+				var diff = ReadDifference(bits, huff);
 
 				if ( col < 2 )
 				{
@@ -246,6 +214,48 @@ internal static class PefDecoder
 		}
 
 		return mosaic;
+	}
+
+	/// <summary>Reads bits most significant first; past the end of the data it reads zeros</summary>
+	private sealed class BitSource(byte[] data, int start, int end)
+	{
+		private uint _buffer;
+		private int _count;
+		private int _position = start;
+
+		public uint Peek(int n)
+		{
+			while ( _count < n )
+			{
+				_buffer = ( _buffer << 8 ) + ( _position < end ? data[_position] : 0u );
+				_position++;
+				_count += 8;
+			}
+
+			return _buffer << ( 32 - _count ) >> ( 32 - n );
+		}
+
+		public void Skip(int n) => _count -= n;
+	}
+
+	private static int ReadDifference(BitSource bits, ushort[] huff)
+	{
+		var entry = huff[1 + bits.Peek(HuffmanBits)];
+		bits.Skip(entry >> 8);
+		var len = (byte) entry;
+		if ( len == 16 )
+		{
+			return -32768;
+		}
+
+		if ( len == 0 )
+		{
+			return 0;
+		}
+
+		var diff = (int) bits.Peek(len);
+		bits.Skip(len);
+		return ( diff & ( 1 << ( len - 1 ) ) ) == 0 ? diff - ( ( 1 << len ) - 1 ) : diff;
 	}
 
 	/// <summary>12 bit values, two per three bytes, most significant bits first</summary>

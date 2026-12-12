@@ -249,11 +249,6 @@ internal static class Cr2SrawDecoder
 		}
 
 		var words = Cr2Decoder.ColorDataWords(tiff, entry);
-		if ( words.Length < index + 4 )
-		{
-			return identity;
-		}
-
 		// recorded as red, green, green, blue
 		var values = new List<uint> { words[index], words[index + 1], words[index + 2], words[index + 3] };
 		var scale = (float) values.Max() / 1024f;

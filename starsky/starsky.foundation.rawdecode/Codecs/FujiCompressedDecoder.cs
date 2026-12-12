@@ -254,19 +254,20 @@ internal static class FujiCompressedDecoder
 		/// <summary>Quantises a difference to -4..4 (lossless main table, base 0)</summary>
 		private static sbyte[] BuildQuantTable(int maxValue)
 		{
+			// the constants ascend, so a threshold only ever has to be pulled down to the one before
 			int q1 = 0x12, q2 = 0x43, q3 = 0x114;
 			var limit = maxValue + 1;
-			if ( q1 >= limit || q1 < 1 )
+			if ( q1 >= limit )
 			{
 				q1 = 1;
 			}
 
-			if ( q2 < q1 || q2 >= limit )
+			if ( q2 >= limit )
 			{
 				q2 = q1;
 			}
 
-			if ( q3 < q2 || q3 >= limit )
+			if ( q3 >= limit )
 			{
 				q3 = q2;
 			}

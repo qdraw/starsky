@@ -44,7 +44,7 @@ public sealed class RawRendererTest
 	{
 		var image = RawRenderer.Render(Image());
 		Assert.AreEqual(8, image.Width);
-		Assert.AreEqual(6 * 8 * 3, image.Pixels.Length);
+		Assert.HasCount(6 * 8 * 3, image.Pixels);
 	}
 
 	[TestMethod]
@@ -60,7 +60,7 @@ public sealed class RawRendererTest
 	{
 		var zero = RawRenderer.Render(Image(neutral: [0.5, 1, 0]));
 		var wrongLength = RawRenderer.Render(Image(neutral: [0.5, 1]));
-		Assert.AreEqual(zero.Pixels.Length, wrongLength.Pixels.Length);
+		Assert.HasCount(zero.Pixels.Length, wrongLength.Pixels);
 	}
 
 	[TestMethod]
@@ -69,7 +69,7 @@ public sealed class RawRendererTest
 		var plain = RawRenderer.Render(Image(neutral: [1, 1, 1]));
 		var warm = RawRenderer.Render(Image(neutral: [0.5, 1, 1]));
 		// the red gain doubles, so the red channel can only get brighter
-		Assert.IsTrue(warm.Pixels[0] >= plain.Pixels[0]);
+		Assert.IsGreaterThanOrEqualTo(plain.Pixels[0], warm.Pixels[0]);
 		Assert.AreNotEqual(plain.Pixels[0], warm.Pixels[0]);
 	}
 
@@ -79,7 +79,7 @@ public sealed class RawRendererTest
 		var withMatrix = RawRenderer.Render(Image(neutral: [1, 1, 1], matrix: Identity));
 		var singular = RawRenderer.Render(Image(neutral: [1, 1, 1], matrix: new double[9]));
 		var unprofiled = RawRenderer.Render(Image(neutral: [1, 1, 1]));
-		Assert.AreEqual(withMatrix.Pixels.Length, singular.Pixels.Length);
+		Assert.HasCount(withMatrix.Pixels.Length, singular.Pixels);
 		Assert.AreSequenceEqual(unprofiled.Pixels, singular.Pixels);
 	}
 
@@ -99,7 +99,7 @@ public sealed class RawRendererTest
 	{
 		var normal = RawRenderer.Render(Image(neutral: [1, 1, 1], matrix: Identity));
 		var bright = RawRenderer.Render(Image(neutral: [1, 1, 1], matrix: Identity, exposure: 1));
-		Assert.IsTrue(bright.Pixels[10] >= normal.Pixels[10]);
+		Assert.IsGreaterThanOrEqualTo(normal.Pixels[10], bright.Pixels[10]);
 		Assert.AreNotSequenceEqual(normal.Pixels, bright.Pixels);
 	}
 
@@ -117,7 +117,7 @@ public sealed class RawRendererTest
 		var with = RawRenderer.Render(Image(neutral: [1, 1, 1], make: "Canon", model: "EOS 5D"));
 		var without = RawRenderer.Render(Image(neutral: [1, 1, 1], make: "Canon", model: "EOS 5D"),
 			false);
-		Assert.AreEqual(with.Pixels.Length, without.Pixels.Length);
+		Assert.HasCount(with.Pixels.Length, without.Pixels);
 	}
 
 	[TestMethod]

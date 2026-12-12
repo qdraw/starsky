@@ -74,7 +74,8 @@ public sealed class BaselineJpegTest
 		byte[]? Ids = null,
 		bool WideQuant = false,
 		int Sof = 0xc0,
-		int Precision = 8);
+		int Precision = 8,
+		int[]? Ac = null);
 
 	private static byte[] Segment(int marker, byte[] body)
 	{
@@ -116,7 +117,11 @@ public sealed class BaselineJpegTest
 		// twelve DC categories of four bits each, and an AC table that only knows end of block
 		file.AddRange(Segment(0xc4, [0x00, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 			.. Enumerable.Range(0, 12).Select(i => (byte) i)]));
-		file.AddRange(Segment(0xc4, [0x10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+		// with a script the AC table has four two bit codes: end of block, a run of 16 zeros,
+		// a one bit value and a run of 15 zeros followed by a one bit value
+		file.AddRange(o.Ac == null
+			? Segment(0xc4, [0x10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+			: Segment(0xc4, [0x10, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00, 0xf0, 0x01, 0xf1]));
 		if ( o.Restart > 0 )
 		{
 			file.AddRange(Segment(0xdd, [(byte) ( o.Restart >> 8 ), (byte) o.Restart]));
@@ -171,7 +176,20 @@ public sealed class BaselineJpegTest
 							bits.Put(diff >= 0 ? diff : diff + ( 1 << category ) - 1, category);
 						}
 
-						bits.Put(0, 1);
+						if ( o.Ac == null )
+						{
+							bits.Put(0, 1);
+							continue;
+						}
+
+						foreach ( var code in o.Ac )
+						{
+							bits.Put(code, 2);
+							if ( code >= 2 )
+							{
+								bits.Put(1, 1);
+							}
+						}
 					}
 				}
 			}
@@ -313,6 +331,79 @@ public sealed class BaselineJpegTest
 		var padded = new byte[] { 0xff, 0xd8, 0x00, 0xff, 0xff, 0xff, 0x01 }
 			.Concat(data.Skip(2)).ToArray();
 		Assert.AreEqual(90, BaselineJpegDecoder.Decode(padded, 0, padded.Length).Pixels[0]);
+	}
+
+	[TestMethod]
+	public void Gray_WithAcCoefficients_Decodes()
+	{
+		// one coefficient, a block that ends without an end of block, and zero runs of 16
+		foreach ( var ac in new[] { new[] { 2, 0 }, [1, 1, 1, 2, 0], [1, 1, 1, 1], [2, 2, 2, 0] } )
+		{
+			var o = new Options(16, 8, [( 1, 1 )], ( _, bx, _ ) => 60 + ( bx * 40 ), Ac: ac);
+			var data = Jpeg(o);
+			Assert.HasCount(256 - 128, BaselineJpegDecoder.Decode(data, 0, data.Length).Pixels);
+		}
+	}
+
+	[TestMethod]
+	public void Gray_AcRunPastTheBlock_IsRejected()
+	{
+		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90, Ac: [1, 1, 1, 3, 0]));
+		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(data, 0, data.Length));
+	}
+
+	[TestMethod]
+	public void Decode_TruncatedAnywhere_OnlyFailsCleanly()
+	{
+		var files = new[]
+		{
+			Jpeg(new Options(24, 16, [( 1, 1 )], Pattern, Restart: 2, Ac: [2, 1, 0])),
+			Jpeg(new Options(32, 16, [( 2, 1 ), ( 1, 1 ), ( 1, 1 )], Pattern, Adobe: 1, Restart: 1))
+		};
+		foreach ( var file in files )
+		{
+			for ( var length = 0; length < file.Length; length++ )
+			{
+				try
+				{
+					BaselineJpegDecoder.Decode(file, 0, length);
+				}
+				catch ( Exception e ) when ( e is InvalidDataException or NotSupportedException )
+				{
+					// the expected way to reject a short file
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void Decode_DataEndingOnAnFfByte_IsRejected()
+	{
+		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var sos = Array.FindIndex(data, 2, b => b == 0xda);
+		var cut = data[..( sos + 10 )];
+		cut[^1] = 0xff;
+		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(cut, 0, cut.Length));
+	}
+
+	[TestMethod]
+	[DataRow(0, 1)]
+	[DataRow(1, 0)]
+	[DataRow(1, 5)]
+	[DataRow(5, 2)]
+	public void Colour_SamplingOutOfRange_IsRejected(int h, int v)
+	{
+		var data = Jpeg(new Options(8, 8, [( h, v ), ( 1, 1 ), ( 1, 1 )], ( _, _, _ ) => 90));
+		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(data, 0, data.Length));
+	}
+
+	[TestMethod]
+	public void Decode_QuantTableWithAnUnknownId_IsRejected()
+	{
+		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var dqt = Array.FindIndex(data, 2, b => b == 0xdb);
+		data[dqt + 3] = 0x04;
+		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(data, 0, data.Length));
 	}
 
 	[TestMethod]
@@ -513,7 +604,7 @@ public sealed class BaselineJpegTest
 		var file = DngVariantsTest.Dng(
 			new DngVariantsTest.Layout(12, 10, 1, 8, 34892, Tile: 8), tile, tile, tile, tile);
 		var raw = RawDecoder.Decode(file);
-		Assert.AreEqual(12 * 10 * 3, raw.Mosaic.Length);
+		Assert.HasCount(12 * 10 * 3, raw.Mosaic);
 		Assert.AreEqual(raw.Mosaic[0], raw.Mosaic[^1]);
 	}
 

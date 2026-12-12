@@ -181,41 +181,41 @@ internal static class OlympusCompressedDecoder
 			vbits = ( ( code >> 1 ) & unchecked((int) 0xFFFFFFFE) ) + v + ( code >> 2 );
 			return code;
 		}
-	}
 
-	private static int Predict(int west, int north, int northWest, int limit)
-	{
-		if ( west >= north && northWest >= west )
+		private static int Predict(int west, int north, int northWest, int limit)
 		{
-			return north;
-		}
-
-		if ( northWest <= north && west >= north )
-		{
-			return west;
-		}
-
-		if ( northWest < north || west >= north )
-		{
-			if ( northWest > west || west >= north )
+			if ( west >= north && northWest >= west )
 			{
-				if ( Math.Abs(north - northWest) > limit )
+				return north;
+			}
+
+			if ( northWest <= north && west >= north )
+			{
+				return west;
+			}
+
+			if ( northWest < north || west >= north )
+			{
+				if ( northWest > west || west >= north )
 				{
+					if ( Math.Abs(north - northWest) > limit )
+					{
+						return north + west - northWest;
+					}
+
+					if ( Math.Abs(west - northWest) <= limit )
+					{
+						return ( north + west ) >> 1;
+					}
+
 					return north + west - northWest;
 				}
 
-				if ( Math.Abs(west - northWest) <= limit )
-				{
-					return ( north + west ) >> 1;
-				}
-
-				return north + west - northWest;
+				return north;
 			}
 
-			return north;
+			return west;
 		}
-
-		return west;
 	}
 
 	private static void Validate(Parameters p)
