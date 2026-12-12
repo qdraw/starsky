@@ -189,7 +189,7 @@ public static class RawRenderer
 		var result = new byte[crop.W * crop.H * 3];
 		Parallel.For(0, crop.H, () => new ushort[crop.W * 3], ( y, _, row ) =>
 		{
-			ushort[] rgb = normalized;
+			var rgb = normalized;
 			var src = ( ( ( crop.Y + y ) * width ) + crop.X ) * 3;
 			if ( plan != null )
 			{

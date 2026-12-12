@@ -69,81 +69,81 @@ internal static class Demosaic
 				}
 			}
 		}
-	}
 
-	/// <summary>The mean of the neighbours at the given offsets; the same sum and count as the window search</summary>
-	private static ushort Mean(ushort[] mosaic, int index, int[] offsets)
-	{
-		var sum = 0;
-		foreach ( var offset in offsets )
+		/// <summary>The mean of the neighbours at the given offsets; the same sum and count as the window search</summary>
+		private static ushort Mean(ushort[] mosaic, int index, int[] offsets)
 		{
-			sum += mosaic[index + offset];
+			var sum = 0;
+			foreach ( var offset in offsets )
+			{
+				sum += mosaic[index + offset];
+			}
+
+			return (ushort) ( sum / offsets.Length );
 		}
 
-		return (ushort) ( sum / offsets.Length );
-	}
+		/// <summary>
+		///     Per cell of the pattern and colour: the index offsets of the neighbours in the 3x3
+		///     window that have that colour. Away from the border these are all that is needed.
+		/// </summary>
+		private static int[][][] NearOffsets(int period, byte[] cfa, int width) =>
+			Enumerable.Range(0, period * period).Select(cell => Enumerable.Range(0, 3).Select(colour =>
+				NeighbourOffsets(period, cfa, cell, colour, width)).ToArray()).ToArray();
 
-	/// <summary>
-	///     Per cell of the pattern and colour: the index offsets of the neighbours in the 3x3
-	///     window that have that colour. Away from the border these are all that is needed.
-	/// </summary>
-	private static int[][][] NearOffsets(int period, byte[] cfa, int width) =>
-		Enumerable.Range(0, period * period).Select(cell => Enumerable.Range(0, 3).Select(colour =>
-			NeighbourOffsets(period, cfa, cell, colour, width)).ToArray()).ToArray();
-
-	private static int[] NeighbourOffsets(int period, byte[] cfa, int cell, int colour, int width)
-	{
-		int cx = cell % period, cy = cell / period;
-		var result = new List<int>();
-		for ( var dy = -1; dy <= 1; dy++ )
+		private static int[] NeighbourOffsets(int period, byte[] cfa, int cell, int colour, int width)
 		{
-			for ( var dx = -1; dx <= 1; dx++ )
+			int cx = cell % period, cy = cell / period;
+			var result = new List<int>();
+			for ( var dy = -1; dy <= 1; dy++ )
 			{
-				var neighbour = CfaLayout.Cell(period, cx + dx + period, cy + dy + period);
-				if ( cfa[neighbour] == colour )
+				for ( var dx = -1; dx <= 1; dx++ )
 				{
-					result.Add(( dy * width ) + dx);
+					var neighbour = CfaLayout.Cell(period, cx + dx + period, cy + dy + period);
+					if ( cfa[neighbour] == colour )
+					{
+						result.Add(( dy * width ) + dx);
+					}
 				}
 			}
+
+			return result.ToArray();
 		}
 
-		return result.ToArray();
-	}
-
-	/// <summary>Grows the window until it contains the colour; 0 when it never does</summary>
-	private static ushort Interpolate(Layout layout, int x, int y, int colour)
-	{
-		for ( var radius = 1; radius <= MaxRadius; radius++ )
+		/// <summary>Grows the window until it contains the colour; 0 when it never does</summary>
+		private static ushort Interpolate(Layout layout, int x, int y, int colour)
 		{
-			var (sum, count) = Average(layout, x, y, radius, colour);
-			if ( count > 0 )
+			for ( var radius = 1; radius <= MaxRadius; radius++ )
 			{
-				return (ushort) ( sum / count );
-			}
-		}
-
-		return 0;
-	}
-
-	private static (int sum, int count) Average(Layout layout, int x, int y, int radius, int colour)
-	{
-		var sum = 0;
-		var count = 0;
-		var yEnd = Math.Min(layout.Height - 1, y + radius);
-		var xEnd = Math.Min(layout.Width - 1, x + radius);
-		for ( var yy = Math.Max(0, y - radius); yy <= yEnd; yy++ )
-		{
-			for ( var xx = Math.Max(0, x - radius); xx <= xEnd; xx++ )
-			{
-				if ( layout.Cfa[CfaLayout.Cell(layout.Period, xx, yy)] == colour )
+				var (sum, count) = Average(layout, x, y, radius, colour);
+				if ( count > 0 )
 				{
-					sum += layout.Mosaic[( yy * layout.Width ) + xx];
-					count++;
+					return (ushort) ( sum / count );
 				}
 			}
+
+			return 0;
 		}
 
-		return ( sum, count );
+		private static (int sum, int count) Average(Layout layout, int x, int y, int radius, int colour)
+		{
+			var sum = 0;
+			var count = 0;
+			var yEnd = Math.Min(layout.Height - 1, y + radius);
+			var xEnd = Math.Min(layout.Width - 1, x + radius);
+			for ( var yy = Math.Max(0, y - radius); yy <= yEnd; yy++ )
+			{
+				for ( var xx = Math.Max(0, x - radius); xx <= xEnd; xx++ )
+				{
+					if ( layout.Cfa[CfaLayout.Cell(layout.Period, xx, yy)] == colour )
+					{
+						sum += layout.Mosaic[( yy * layout.Width ) + xx];
+						count++;
+					}
+				}
+			}
+
+			return ( sum, count );
+		}
 	}
 
 	private readonly record struct Layout(ushort[] Mosaic, int Width, int Height, byte[] Cfa,
