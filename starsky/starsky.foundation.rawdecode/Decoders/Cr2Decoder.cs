@@ -291,7 +291,11 @@ internal static class Cr2Decoder
 		var index = entry.Count switch
 		{
 			582 => 25,
-			692 or 796 or 1250 or 1313 or 1316 or 1337 or 1592 => 63,
+			// -1D Mark II: as shot sits at 0x22
+			653 => 34,
+			// ColorData versions 3 to 8 (LibRaw: AsShot_Auto_MeasuredWB(0x3f)), by entry count
+			674 or 692 or 702 or 796 or 1227 or 1250 or 1251 or 1273 or 1275 or 1312 or 1313 or 1316 or
+				1337 or 1338 or 1346 or 1353 or 1506 or 1560 or 1592 or 1602 => 63,
 			// PowerShot G10: the entry is stored as bytes, so this counts bytes
 			5120 => 71,
 			_ => -1

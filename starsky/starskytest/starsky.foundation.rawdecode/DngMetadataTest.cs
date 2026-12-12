@@ -142,6 +142,31 @@ public sealed class DngMetadataTest
 	}
 
 	[TestMethod]
+	public void CameraCalibrationAndAnalogBalance_ScaleTheColorMatrix()
+	{
+		var entries = Base();
+		entries.Add(SyntheticTiff.Rational(50721, Identity));
+		entries.Add(SyntheticTiff.Rational(50723, 2, 0, 0, 0, 1, 0, 0, 0, 1));
+		entries.Add(SyntheticTiff.Rational(50727, 1, 3, 1));
+		var matrix = DngDecoder.Decode(Build(entries)).ColorMatrix!;
+		Assert.AreEqual(2, matrix[0]);
+		Assert.AreEqual(3, matrix[4]);
+		Assert.AreEqual(1, matrix[8]);
+		Assert.AreEqual(0, matrix[1]);
+	}
+
+	[TestMethod]
+	public void BlackLevelDeltas_AreAddedAsTheirMean()
+	{
+		var entries = Base();
+		entries.Add(SyntheticNef.Short(50714, 64));
+		entries.Add(SyntheticTiff.Rational(50715, 2, 4));
+		entries.Add(SyntheticTiff.Rational(50716, 1, 1, 1));
+		Assert.AreSequenceEqual(new double[] { 68, 68, 68, 68 },
+			DngDecoder.Decode(Build(entries)).BlackLevel);
+	}
+
+	[TestMethod]
 	public void ImplausibleCropsAndOrientation_AreIgnored()
 	{
 		var entries = Base();

@@ -184,6 +184,42 @@ public sealed class NefVariantsTest
 	}
 
 	[TestMethod]
+	public void Lossy_Version0x40_UsesQuarterSpacedKnots()
+	{
+		// LibRaw divides step and max by four for 0x4440: the curve covers 0..1023
+		ushort[] vpred = [500, 503, 505, 508];
+		var samples = Smooth(16, 8, 500);
+		var file = Nef(16, 8, 12, Encode(samples, 16, 8, vpred, Lossy12), "NIKON D90",
+			Linearization(0x44, 0x40, vpred, 17, Knots(17, 64), 600));
+		var raw = RawDecoder.Decode(file);
+		Assert.AreSequenceEqual(samples, raw.Mosaic);
+		Assert.AreEqual(1023, raw.WhiteLevel);
+	}
+
+	[TestMethod]
+	public void Lossy_Version0x40_SplitRowIsReadAndRaisesTheWhitePoint()
+	{
+		ushort[] vpred = [500, 503, 505, 508];
+		var samples = Smooth(16, 8, 500);
+		var file = Nef(16, 8, 12, Encode(samples, 16, 8, vpred, Lossy12, Lossy12AfterSplit, 3),
+			"NIKON D90", Linearization(0x44, 0x40, vpred, 17, Knots(17, 64), 600, 3));
+		var raw = RawDecoder.Decode(file);
+		Assert.AreSequenceEqual(samples, raw.Mosaic);
+		Assert.AreEqual(1055, raw.WhiteLevel);
+	}
+
+	[TestMethod]
+	public void Lossy_OlderTag0x8C_IsUsedWhen0x96IsAbsent()
+	{
+		ushort[] vpred = [1000, 1003, 1005, 1008];
+		var samples = Smooth(16, 8);
+		var table = Linearization(0x44, 0x20, vpred, 17, Knots(17, 256), 600);
+		var file = Nef(16, 8, 12, Encode(samples, 16, 8, vpred, Lossy12), "NIKON D100",
+			SyntheticNef.Undefined(0x8c, table.Payload));
+		Assert.AreSequenceEqual(samples, RawDecoder.Decode(file).Mosaic);
+	}
+
+	[TestMethod]
 	public void Lossy_PlainCurve_MapsTheValues()
 	{
 		ushort[] vpred = [1000, 1003, 1005, 1008];

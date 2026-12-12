@@ -209,6 +209,14 @@ public sealed class SonyCanonSyntheticTest
 	}
 
 	[TestMethod]
+	public void Arw_WideSensorWithoutSr2Black_UsesTheSensorDefault()
+	{
+		var raw = ArwDecoder.Decode(Arw(Le16(Pattern(3900, 2)),
+			new ArwOptions(3900, 2, Sr2: false)));
+		Assert.AreSequenceEqual(new double[] { 512, 512, 512, 512 }, raw.BlackLevel);
+	}
+
+	[TestMethod]
 	public void Arw_DefaultCrop_CutsTheActiveArea()
 	{
 		var pixels = Pattern(24, 24);
@@ -693,8 +701,30 @@ public sealed class SonyCanonSyntheticTest
 	}
 
 	[TestMethod]
+	public void Cr2_EosOneDMarkIIColorData_ReadsTheGainsAtIndex34()
+	{
+		var colour = new ushort[653];
+		( colour[34], colour[35], colour[36], colour[37] ) = ( 2000, 1000, 1000, 1500 );
+		var maker = new List<Entry> { new(0x4001, 3, 653, ShortBytes(colour)) };
+		var raw = Cr2Decoder.Decode(Cr2(Pattern(32, 16), 16, 16, new CrwOptions(Maker: maker)));
+		Assert.AreEqual(0.5, raw.AsShotNeutral![0], 1e-9);
+	}
+
+	[TestMethod]
+	[DataRow(674)]
 	[DataRow(692)]
+	[DataRow(702)]
 	[DataRow(796)]
+	[DataRow(1227)]
+	[DataRow(1251)]
+	[DataRow(1273)]
+	[DataRow(1312)]
+	[DataRow(1338)]
+	[DataRow(1346)]
+	[DataRow(1353)]
+	[DataRow(1506)]
+	[DataRow(1560)]
+	[DataRow(1602)]
 	[DataRow(1250)]
 	[DataRow(1313)]
 	[DataRow(1316)]

@@ -187,6 +187,20 @@ internal static class ArwDecoder
 		var black = ReadBlack(sr2);
 		var neutral = ReadNeutral(sr2);
 
+		// LibRaw: ARW2 and uncompressed Sony data are always 14 bit, whatever BitsPerSample says
+		var bytes = raw.UInt(279, 0);
+		var arw2 = !arw1 && raw.UInt(259, 1) == 32767 && bytes == (long) width * height;
+		var levelBits = !arw1 && raw.UInt(259, 1) == 32767 &&
+						( bytes == (long) width * height || bytes == (long) width * height * 2 )
+			? 14
+			: bits;
+		if ( width > 3888 && black.All(b => b == 0) )
+		{
+			// Sensor black when the SR2 block has none: 512 for ARW2, else 128 << (bits - 12)
+			var fallback = arw2 ? 512 : 128 << Math.Clamp(levelBits - 12, 0, 4);
+			Array.Fill(black, fallback);
+		}
+
 		var crop = ReadCrop(raw, ifds[0], width, height);
 		if ( crop != null )
 		{
@@ -208,7 +222,7 @@ internal static class ArwDecoder
 			// ARW1 stays in its own 12 bit range, the SR2 level is for the 14 bit models
 			WhiteLevel = !arw1 && sr2.TryGetValue(Sr2WhiteLevel, out var wl) && wl.Length > 0 && wl[0] > 1000
 				? wl[0]
-				: ( 1 << Math.Min(bits, 14) ) - 1,
+				: ( 1 << Math.Min(levelBits, 14) ) - 1,
 			AsShotNeutral = neutral,
 			Orientation = (int) Math.Clamp(ifds[0].UInt(274, 1), 1, 8)
 		};

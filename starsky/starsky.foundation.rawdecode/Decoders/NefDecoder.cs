@@ -21,6 +21,8 @@ internal static class NefDecoder
 	private const ushort NikonColorBalance = 0x0097;
 	private const ushort NikonBlackLevel = 0x003d;
 	private const ushort NikonLinearization = 0x0096;
+	// Older bodies (D1X, D100, D2H ...) keep the same block under this tag
+	private const ushort NikonLinearizationOld = 0x008c;
 
 	/// <summary>
 	///     Huffman tables: 16 code counts (lengths 1..16) followed by the symbols. A symbol
@@ -188,8 +190,10 @@ internal static class NefDecoder
 			return ( UnpackPacked12(tiff.Data, (int) offset, width, height), ( 1 << bits ) - 1 );
 		}
 
-		if ( bits is not ( 12 or 14 ) || maker == null || !maker.Entries.TryGetValue(
-				 NikonLinearization, out var entry ) )
+		TiffEntry entry = default!;
+		if ( bits is not ( 12 or 14 ) || maker == null ||
+			 !( maker.Entries.TryGetValue(NikonLinearization, out entry! ) ||
+				maker.Entries.TryGetValue(NikonLinearizationOld, out entry! ) ) )
 		{
 			throw new NotSupportedException(
 				"This Nikon compression is not supported (High Efficiency / TicoRAW)");
@@ -230,7 +234,16 @@ internal static class NefDecoder
 		var meta = (int) position;
 
 		int ver0 = md[meta], ver1 = md[meta + 1];
-		if ( ver0 is not ( 0x44 or 0x46 ) )
+		if ( ver0 == 0x49 || ver1 == 0x58 )
+		{
+			// The curve block follows 2110 bytes of other data
+			meta += 2110;
+			if ( meta + 12 > md.Length )
+			{
+				throw new InvalidDataException("Nikon linearization table outside file");
+			}
+		}
+		else if ( ver0 is not ( 0x44 or 0x46 ) )
 		{
 			throw new NotSupportedException($"Nikon linearization version {ver0:X2}{ver1:X2}");
 		}
@@ -251,9 +264,31 @@ internal static class NefDecoder
 		}
 
 		var split = 0;
-		if ( ver0 == 0x44 && ( ver1 is 0x20 or 0x40 ) && step > 0 )
+		var hasSplit = ver0 == 0x44 && ver1 is 0x20 or 0x40;
+		if ( hasSplit )
 		{
-			split = ReadInterpolatedCurve(maker, meta, csize, step, max, curve);
+			if ( meta + 564 > md.Length )
+			{
+				throw new InvalidDataException("Nikon curve outside file");
+			}
+
+			// The split row is stored whether or not the curve itself is interpolated
+			split = maker.Reader.U16(meta + 562);
+			if ( ver1 == 0x40 )
+			{
+				max /= 4;
+			}
+		}
+
+		if ( ver0 == 0x44 && ( ver1 == 0x20 || ( ver1 == 0x40 && step > 3 ) ) && step > 0 )
+		{
+			if ( ver1 == 0x40 )
+			{
+				// 0x40 files store knots at a quarter of the spacing
+				step /= 4;
+			}
+
+			ReadInterpolatedCurve(maker, meta, csize, step, max, curve);
 		}
 		else if ( ver0 != 0x46 && csize <= 0x4001 )
 		{
@@ -269,8 +304,8 @@ internal static class NefDecoder
 		return new Linearization(curve, max, split, ver0, vpred);
 	}
 
-	/// <summary>Knots every <paramref name="step" /> values, linearly interpolated; returns the split row</summary>
-	private static int ReadInterpolatedCurve(MakerNoteData maker, int meta, int csize, int step,
+	/// <summary>Knots every <paramref name="step" /> values, linearly interpolated</summary>
+	private static void ReadInterpolatedCurve(MakerNoteData maker, int meta, int csize, int step,
 		int max, int[] curve)
 	{
 		var md = maker.Reader.Data;
@@ -292,7 +327,6 @@ internal static class NefDecoder
 					   step;
 		}
 
-		return maker.Reader.U16(meta + 562);
 	}
 
 	private static void ReadPlainCurve(MakerNoteData maker, int meta, int csize, int[] curve)

@@ -38,6 +38,11 @@ internal static class DngDecoder
 	private const ushort TagDngVersion = 50706;
 	private const ushort TagBlackLevelRepeatDim = 50713;
 	private const ushort TagBlackLevel = 50714;
+	private const ushort TagBlackLevelDeltaH = 50715;
+	private const ushort TagBlackLevelDeltaV = 50716;
+	private const ushort TagAnalogBalance = 50727;
+	private const ushort TagCameraCalibration1 = 50723;
+	private const ushort TagCameraCalibration2 = 50724;
 	private const ushort TagWhiteLevel = 50717;
 	private const ushort TagColorMatrix1 = 50721;
 	private const ushort TagColorMatrix2 = 50722;
@@ -189,7 +194,51 @@ internal static class DngDecoder
 						( !IsDaylight(first.UInt(TagCalibrationIlluminant1, 0)) ||
 						  first.UInt(TagCalibrationIlluminant2, 0) == IlluminantD65 );
 		var tag = useSecond ? TagColorMatrix2 : TagColorMatrix1;
-		return raw.Doubles(tag) ?? first.Doubles(tag);
+		var matrix = raw.Doubles(tag) ?? first.Doubles(tag);
+		if ( matrix is not { Length: 9 } )
+		{
+			return matrix;
+		}
+
+		// DNG spec: XYZtoCamera = AnalogBalance * CameraCalibration * ColorMatrix, the matrix that
+		// belongs to AsShotNeutral
+		var calibrationTag = useSecond ? TagCameraCalibration2 : TagCameraCalibration1;
+		var calibration = raw.Doubles(calibrationTag) ?? first.Doubles(calibrationTag);
+		var analog = raw.Doubles(TagAnalogBalance) ?? first.Doubles(TagAnalogBalance);
+		return ApplyCalibration(matrix, calibration, analog);
+	}
+
+	private static double[] ApplyCalibration(double[] matrix, double[]? calibration, double[]? analog)
+	{
+		var result = (double[]) matrix.Clone();
+		if ( calibration is { Length: 9 } && calibration.All(double.IsFinite) )
+		{
+			var product = new double[9];
+			for ( var r = 0; r < 3; r++ )
+			{
+				for ( var c = 0; c < 3; c++ )
+				{
+					product[( r * 3 ) + c] = ( calibration[r * 3] * result[c] ) +
+											 ( calibration[( r * 3 ) + 1] * result[3 + c] ) +
+											 ( calibration[( r * 3 ) + 2] * result[6 + c] );
+				}
+			}
+
+			result = product;
+		}
+
+		if ( analog is { Length: 3 } && analog.All(double.IsFinite) )
+		{
+			for ( var r = 0; r < 3; r++ )
+			{
+				for ( var c = 0; c < 3; c++ )
+				{
+					result[( r * 3 ) + c] *= analog[r];
+				}
+			}
+		}
+
+		return result;
 	}
 
 	/// <summary>Daylight, D55, D65, D75 and D50 (EXIF LightSource values)</summary>
@@ -369,7 +418,26 @@ internal static class DngDecoder
 			"No CFA or linear raw image in DNG");
 	}
 
+	/// <summary>BlackLevel plus the mean of the per column and per row deltas (LibRaw does the same)</summary>
 	private static double[] ReadBlackLevel(TiffIfd raw)
+	{
+		var result = ReadBaseBlackLevel(raw);
+		var delta = Mean(raw.Doubles(TagBlackLevelDeltaH)) + Mean(raw.Doubles(TagBlackLevelDeltaV));
+		if ( delta != 0 )
+		{
+			for ( var i = 0; i < result.Length; i++ )
+			{
+				result[i] += delta;
+			}
+		}
+
+		return result;
+	}
+
+	private static double Mean(double[]? values) =>
+		values is { Length: > 0 } && values.All(double.IsFinite) ? values.Average() : 0;
+
+	private static double[] ReadBaseBlackLevel(TiffIfd raw)
 	{
 		var values = raw.Doubles(TagBlackLevel);
 		var dim = raw.UInts(TagBlackLevelRepeatDim);
