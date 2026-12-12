@@ -29,10 +29,10 @@ internal static class Cr2Decoder
 		var ifds = tiff.ReadAllIfds();
 		var raw = FindRawIfd(tiff, ifds) ??
 				  throw new InvalidDataException("No lossless JPEG raw IFD in CR2");
-		var offset = (int) raw.UInt(273, 0);
-		var length = (int) raw.UInt(279, 0);
+		var offset = ( int ) raw.UInt(273, 0);
+		var length = ( int ) raw.UInt(279, 0);
 		// FindRawIfd has already checked the start of the strip
-		if ( length <= 0 || (long) offset + length > data.Length )
+		if ( length <= 0 || ( long ) offset + length > data.Length )
 		{
 			throw new InvalidDataException("CR2 raw strip outside file");
 		}
@@ -57,7 +57,7 @@ internal static class Cr2Decoder
 		var mosaic = jpeg.Samples;
 		if ( slices is { Length: 3 } && slices[0] > 0 )
 		{
-			( mosaic, jwide, jheight ) = Unslice(jpeg.Samples, slices);
+			(mosaic, jwide, jheight) = Unslice(jpeg.Samples, slices);
 		}
 
 		var maker = ReadMakerNote(tiff, ifds[0]);
@@ -74,7 +74,7 @@ internal static class Cr2Decoder
 		{
 			// Masked (optical black) pixels left of / above the active area
 			black = MeasureBlack(mosaic, jwide, l, t, r, b) ?? black;
-			( left, top, width, height ) = ( l, t, r - l + 1, b - t + 1 );
+			(left, top, width, height) = (l, t, r - l + 1, b - t + 1);
 		}
 
 		// Measuring the masked strip fails on some compacts; ColorData has the level where known
@@ -83,7 +83,7 @@ internal static class Cr2Decoder
 		if ( left != 0 || top != 0 || width != jwide || height != jheight )
 		{
 			black = MosaicCrop.ReorderBlack(black, left, top);
-			( mosaic, cfa ) = MosaicCrop.Crop(mosaic, jwide, cfa, left, top, width, height);
+			(mosaic, cfa) = MosaicCrop.Crop(mosaic, jwide, cfa, left, top, width, height);
 		}
 
 		var neutral = ReadNeutral(maker, tiff);
@@ -118,13 +118,13 @@ internal static class Cr2Decoder
 		// unsigned, so the corner cannot be negative
 		uint l = sensor[5], t = sensor[6], r = sensor[7], b = sensor[8];
 		return r < jwide && b < jheight && r > l && b > t
-			? ( (int) l, (int) t, (int) r, (int) b )
+			? (( int ) l, ( int ) t, ( int ) r, ( int ) b)
 			: null;
 	}
 
 	internal static int ReadOrientation(TiffIfd ifd0)
 	{
-		var value = (int) ifd0.UInt(274, 1);
+		var value = ( int ) ifd0.UInt(274, 1);
 		return value is >= 1 and <= 8 ? value : 1;
 	}
 
@@ -132,7 +132,7 @@ internal static class Cr2Decoder
 	{
 		foreach ( var ifd in ifds )
 		{
-			var offset = (long) ifd.UInt(273, 0);
+			var offset = ( long ) ifd.UInt(273, 0);
 			if ( offset <= 0 || !ifd.Has(279) || offset + 600 > tiff.Data.Length )
 			{
 				continue;
@@ -164,9 +164,9 @@ internal static class Cr2Decoder
 		uint[] slices)
 	{
 		// Unsigned values from the file: a cast to int would turn 0xFFFFFFFF into -1
-		var fullSlices = (long) slices[0];
-		var sliceWidth = (long) slices[1];
-		var lastWidth = (long) slices[2];
+		var fullSlices = ( long ) slices[0];
+		var sliceWidth = ( long ) slices[1];
+		var lastWidth = ( long ) slices[2];
 		var jwide = ( fullSlices * sliceWidth ) + lastWidth;
 		if ( fullSlices < 1 || fullSlices > 64 || sliceWidth <= 0 || lastWidth <= 0 ||
 			 jwide > int.MaxValue ||
@@ -176,7 +176,7 @@ internal static class Cr2Decoder
 		}
 
 		// The sensor is as wide as all slices together; its height follows from the sample count
-		var height = (int) ( samples.Length / jwide );
+		var height = ( int ) ( samples.Length / jwide );
 
 		var result = new ushort[samples.Length];
 		var fullSliceSamples = sliceWidth * height;
@@ -196,7 +196,7 @@ internal static class Cr2Decoder
 			result[( row * jwide ) + col] = samples[i];
 		}
 
-		return ( result, (int) jwide, height );
+		return (result, ( int ) jwide, height);
 	}
 
 	private static double[]? MeasureBlack(ushort[] mosaic, int width, int left, int top,
@@ -254,7 +254,7 @@ internal static class Cr2Decoder
 	/// <summary>Per channel black level (RGGB) for the layouts where its position is known</summary>
 	private static double[]? ReadColorDataBlack(TiffIfd? maker, TiffReader tiff)
 	{
-		if ( maker == null || !maker.Entries.TryGetValue(TagColorData, out var entry ) ||
+		if ( maker == null || !maker.Entries.TryGetValue(TagColorData, out var entry) ||
 			 entry.Count != 5120 )
 		{
 			return null;

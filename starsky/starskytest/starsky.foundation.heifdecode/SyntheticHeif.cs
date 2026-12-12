@@ -42,12 +42,12 @@ internal sealed class SyntheticHeif
 	public void AddItemInsideItem(uint id, string type, ulong offset, ulong length,
 		params PropRef[] properties)
 	{
-		_items.Add(new ItemSpec(id, type, [], false, 2, properties, ( offset, length )));
+		_items.Add(new ItemSpec(id, type, [], false, 2, properties, (offset, length)));
 	}
 
 	public void AddReference(string type, uint from, params uint[] to)
 	{
-		_references.Add(( type, from, to ));
+		_references.Add((type, from, to));
 	}
 
 	public byte[] Build()
@@ -61,12 +61,12 @@ internal sealed class SyntheticHeif
 		{
 			if ( item.InsideItem != null )
 			{
-				layout.Add(( item, item.InsideItem.Value.Offset, item.InsideItem.Value.Length ));
+				layout.Add((item, item.InsideItem.Value.Offset, item.InsideItem.Value.Length));
 				continue;
 			}
 
 			var target = item.Method == 1 ? idat : mdat;
-			layout.Add(( item, ( ulong ) target.Position, ( ulong ) item.Data.Length ));
+			layout.Add((item, ( ulong ) target.Position, ( ulong ) item.Data.Length));
 			target.Write(item.Data);
 		}
 
@@ -93,7 +93,7 @@ internal sealed class SyntheticHeif
 		parts.Add(FullBox("iinf", 0, 0, [U16(infe.Count), .. infe]));
 
 		var iloc = new List<byte[]> { new byte[] { 0x44, 0x00 }, U16(layout.Count) };
-		foreach ( var ( item, offset, length ) in layout )
+		foreach ( var (item, offset, length) in layout )
 		{
 			var absolute = item.Method == 0 ? offset + mdatContentStart : offset;
 			iloc.Add(Concat(U16(( int ) item.Id), U16(item.Method), U16(0), U16(1),

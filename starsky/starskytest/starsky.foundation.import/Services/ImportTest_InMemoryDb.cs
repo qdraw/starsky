@@ -42,7 +42,8 @@ public sealed class ImportTestInMemoryDb
 
 		_appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, Verbose = true
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			Verbose = true
 		};
 
 		provider.AddSingleton(_appSettings);

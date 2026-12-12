@@ -36,7 +36,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var ms = MakeStream(data);
 		var preview = new PreviewCandidate
 		{
-			Offset = 5, Length = ( uint ) smallJpeg.Length, Width = 0, Height = 0
+			Offset = 5,
+			Length = ( uint ) smallJpeg.Length,
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(ms, preview, null);
 		Assert.IsTrue(res);
@@ -52,7 +55,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var outMs = new MemoryStream();
 		var preview = new PreviewCandidate
 		{
-			Offset = 10, Length = ( uint ) smallJpeg.Length, Width = 0, Height = 0
+			Offset = 10,
+			Length = ( uint ) smallJpeg.Length,
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(ms, preview, outMs);
 		Assert.IsTrue(res);
@@ -74,7 +80,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var outMs = new MemoryStream();
 		var preview = new PreviewCandidate
 		{
-			Offset = 8, Length = ( uint ) ( smallJpeg.Length + 10 ), Width = 0, Height = 0
+			Offset = 8,
+			Length = ( uint ) ( smallJpeg.Length + 10 ),
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(ms, preview, outMs);
 		Assert.IsFalse(res);
@@ -91,7 +100,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var outMs = new MemoryStream();
 		var preview = new PreviewCandidate
 		{
-			Offset = 4, Length = ( uint ) smallJpeg.Length, Width = 0, Height = 0
+			Offset = 4,
+			Length = ( uint ) smallJpeg.Length,
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(ns, preview, outMs);
 		Assert.IsFalse(res);
@@ -125,7 +137,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var outMs = new MemoryStream();
 		var preview = new PreviewCandidate
 		{
-			Offset = 0, Length = ( uint ) smallJpeg.Length, Width = 0, Height = 0
+			Offset = 0,
+			Length = ( uint ) smallJpeg.Length,
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(ss, preview, outMs);
 		Assert.IsFalse(res);
@@ -235,7 +250,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var outMs = new MemoryStream();
 		var preview = new PreviewCandidate
 		{
-			Offset = 0, Length = ( uint ) smallJpeg.Length, Width = 0, Height = 0
+			Offset = 0,
+			Length = ( uint ) smallJpeg.Length,
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(ts, preview, outMs);
 		Assert.IsFalse(res);
@@ -251,7 +269,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var ts = new ThrowingStream(new MemoryStream(), false);
 		var preview = new PreviewCandidate
 		{
-			Offset = 0, Length = ( uint ) smallJpeg.Length, Width = 0, Height = 0
+			Offset = 0,
+			Length = ( uint ) smallJpeg.Length,
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(ms, preview, ts);
 		Assert.IsFalse(res);
@@ -269,7 +290,10 @@ public class TiffEmbeddedPreviewOutputTests
 		var outMs = new MemoryStream();
 		var preview = new PreviewCandidate
 		{
-			Offset = 0, Length = ( uint ) smallJpeg.Length, Width = 0, Height = 0
+			Offset = 0,
+			Length = ( uint ) smallJpeg.Length,
+			Width = 0,
+			Height = 0
 		};
 		var res = await ExtractPreview.ExtractPreviewToStream(zr, preview, outMs);
 		Assert.IsFalse(res);

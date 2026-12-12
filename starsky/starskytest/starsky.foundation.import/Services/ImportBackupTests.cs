@@ -39,7 +39,8 @@ public sealed class ImportBackupTests
 
 		var importBackup = new AppSettingsImportBackupModel
 		{
-			Enabled = false, StorageFolder = "/backup"
+			Enabled = false,
+			StorageFolder = "/backup"
 		};
 
 		var result = await sut.CopyStreamFromHostToBackup(importIndexItem, importBackup);
@@ -74,7 +75,7 @@ public sealed class ImportBackupTests
 
 		var importBackup = new AppSettingsImportBackupModel
 		{
-			Enabled = true, 
+			Enabled = true,
 			StorageFolder = backupFolder
 		};
 
@@ -107,7 +108,8 @@ public sealed class ImportBackupTests
 
 		var importBackup = new AppSettingsImportBackupModel
 		{
-			Enabled = true, StorageFolder = "/backup"
+			Enabled = true,
+			StorageFolder = "/backup"
 		};
 
 		var result = await sut.CopyStreamFromHostToBackup(importIndexItem, importBackup);
@@ -148,7 +150,8 @@ public sealed class ImportBackupTests
 
 		var importBackup = new AppSettingsImportBackupModel
 		{
-			Enabled = true, StorageFolder = "/backup"
+			Enabled = true,
+			StorageFolder = "/backup"
 		};
 
 		// Act
@@ -185,7 +188,8 @@ public sealed class ImportBackupTests
 
 		var importBackup = new AppSettingsImportBackupModel
 		{
-			Enabled = true, StorageFolder = "/backup"
+			Enabled = true,
+			StorageFolder = "/backup"
 		};
 
 		var result = await sut.CopyStreamFromHostToBackup(importIndexItem, importBackup);

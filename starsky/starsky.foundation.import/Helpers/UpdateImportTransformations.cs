@@ -87,7 +87,7 @@ public class UpdateImportTransformations
 		if ( dateTimeParsedFromFileName )
 		{
 			_logger.LogInformation($"[Import] DateTimeParsedFromFileName " +
-			                       $"ExifTool Sync {fileIndexItem.FilePath}");
+								   $"ExifTool Sync {fileIndexItem.FilePath}");
 			comparedNamesList = AddDateTimeParsedComparedNamesList();
 		}
 
@@ -98,7 +98,7 @@ public class UpdateImportTransformations
 		if ( colorClassTransformation >= 0 )
 		{
 			_logger.LogInformation($"[Import] ColorClassComparedNamesList " +
-			                       $"ExifTool Sync {fileIndexItem.FilePath}");
+								   $"ExifTool Sync {fileIndexItem.FilePath}");
 			comparedNamesList = AddColorClassToComparedNamesList(comparedNamesList);
 		}
 

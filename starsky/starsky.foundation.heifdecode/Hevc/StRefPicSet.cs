@@ -102,7 +102,10 @@ internal sealed class StRefPicSet
 
 		return new StRefPicSet
 		{
-			DeltaPocS0 = [.. s0], UsedS0 = [.. used0], DeltaPocS1 = [.. s1], UsedS1 = [.. used1]
+			DeltaPocS0 = [.. s0],
+			UsedS0 = [.. used0],
+			DeltaPocS1 = [.. s1],
+			UsedS1 = [.. used1]
 		};
 	}
 

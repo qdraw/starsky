@@ -30,7 +30,7 @@ namespace starsky.Controllers;
 
 [Authorize] // <- should be logged in!
 [SuppressMessage("Usage", "S5693:Make sure the content " +
-                          "length limit is safe here",
+						  "length limit is safe here",
 	Justification = "Is checked")]
 public sealed class ImportController : Controller
 {
@@ -98,7 +98,7 @@ public sealed class ImportController : Controller
 
 		// When all items are already imported
 		if ( importSettings.IndexMode &&
-		     fileIndexResultsList.TrueForAll(p => p.Status != ImportStatus.Ok) )
+			 fileIndexResultsList.TrueForAll(p => p.Status != ImportStatus.Ok) )
 		{
 			Response.StatusCode = 206;
 		}
@@ -143,8 +143,8 @@ public sealed class ImportController : Controller
 
 		// I/O function calls should not be vulnerable to path injection attacks
 		if ( !Regex.IsMatch(filename, "^[a-zA-Z0-9_\\s\\.]+$",
-			     RegexOptions.None, TimeSpan.FromMilliseconds(100)) ||
-		     !FilenamesHelper.IsValidFileName(filename) )
+				 RegexOptions.None, TimeSpan.FromMilliseconds(100)) ||
+			 !FilenamesHelper.IsValidFileName(filename) )
 		{
 			return BadRequest();
 		}

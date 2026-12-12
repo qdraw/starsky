@@ -25,23 +25,23 @@ public sealed class FujiCompressedTest
 		header[2] = lossless;
 		header[3] = type;
 		header[4] = bits;
-		header[5] = (byte) ( height >> 8 );
-		header[6] = (byte) height;
+		header[5] = ( byte ) ( height >> 8 );
+		header[6] = ( byte ) height;
 		header[7] = 0x03; // rounded width 768
 		header[8] = 0x00;
-		header[9] = (byte) ( width >> 8 );
-		header[10] = (byte) width;
+		header[9] = ( byte ) ( width >> 8 );
+		header[10] = ( byte ) width;
 		header[11] = 0x03; // block width 768
 		header[12] = 0x00;
 		header[13] = 1;
-		header[14] = (byte) ( height / 6 >> 8 );
-		header[15] = (byte) ( height / 6 );
+		header[14] = ( byte ) ( height / 6 >> 8 );
+		header[15] = ( byte ) ( height / 6 );
 
 		var table = new byte[16];
-		table[0] = (byte) ( dataLength >> 24 );
-		table[1] = (byte) ( dataLength >> 16 );
-		table[2] = (byte) ( dataLength >> 8 );
-		table[3] = (byte) dataLength;
+		table[0] = ( byte ) ( dataLength >> 24 );
+		table[1] = ( byte ) ( dataLength >> 16 );
+		table[2] = ( byte ) ( dataLength >> 8 );
+		table[3] = ( byte ) dataLength;
 
 		var data = new byte[dataLength];
 		Array.Fill(data, fill);

@@ -113,7 +113,7 @@ internal static class LoopFilter
 		var x = xc * c.Sps.SubWidthC;
 		var y = yc * c.Sps.SubHeightC;
 		if ( !edges[( ( y >> 2 ) * c.R.Width4 ) + ( x >> 2 )] || ( vertical ? xc : yc ) == 0 ||
-		     !EdgeAllowed(c, x, y, vertical, out var slice) )
+			 !EdgeAllowed(c, x, y, vertical, out var slice) )
 		{
 			return;
 		}
@@ -124,14 +124,14 @@ internal static class LoopFilter
 		var modify = new EdgeSides(!c.BypassAt(px, py), !c.BypassAt(x, y));
 		for ( var cIdx = 1; cIdx <= 2; cIdx++ )
 		{
-			DeblockChromaPlane(c, vertical, ( xc, yc ), ( cIdx, qpAverage, slice ), modify);
+			DeblockChromaPlane(c, vertical, (xc, yc), (cIdx, qpAverage, slice), modify);
 		}
 	}
 
 	private readonly record struct EdgeSides(bool ModifyP, bool ModifyQ);
 
-	private static void DeblockChromaPlane(Context c, bool vertical, ( int Xc, int Yc ) at,
-		( int CIdx, int QpAverage, SliceHeader Slice ) edge, EdgeSides modify)
+	private static void DeblockChromaPlane(Context c, bool vertical, (int Xc, int Yc) at,
+		(int CIdx, int QpAverage, SliceHeader Slice) edge, EdgeSides modify)
 	{
 		var sps = c.Sps;
 		var cw = c.Frame.Widths[1];
@@ -362,7 +362,7 @@ internal static class LoopFilter
 		{
 			for ( var x = x0; x < Math.Min(x0 + ctbW, block.Width); x++ )
 			{
-				SaoSample(c, block, mode, source, ( x, y ));
+				SaoSample(c, block, mode, source, (x, y));
 			}
 		}
 	}
@@ -384,7 +384,7 @@ internal static class LoopFilter
 	}
 
 	private static void SaoSample(Context c, SaoBlock block, SaoMode mode, ushort[] source,
-		( int X, int Y ) at)
+		(int X, int Y) at)
 	{
 		if ( c.BypassAt(at.X * block.Sw, at.Y * block.Sh) )
 		{
@@ -417,14 +417,14 @@ internal static class LoopFilter
 		var bx = x - dx;
 		var by = y - dy;
 		if ( !NeighbourUsable(c, b.Rs, ax * b.Sw, ay * b.Sh, b.Width * b.Sw, b.Height * b.Sh) ||
-		     !NeighbourUsable(c, b.Rs, bx * b.Sw, by * b.Sh, b.Width * b.Sw, b.Height * b.Sh) )
+			 !NeighbourUsable(c, b.Rs, bx * b.Sw, by * b.Sh, b.Width * b.Sw, b.Height * b.Sh) )
 		{
 			return null;
 		}
 
 		var sample = source[( y * b.Width ) + x];
 		var edge = 2 + Math.Sign(sample - source[( ay * b.Width ) + ax]) +
-		           Math.Sign(sample - source[( by * b.Width ) + bx]);
+				   Math.Sign(sample - source[( by * b.Width ) + bx]);
 		edge = edge switch { 0 => 1, 1 => 2, 2 => 0, _ => edge };
 		return edge == 0 ? 0 : b.Offsets[edge - 1];
 	}

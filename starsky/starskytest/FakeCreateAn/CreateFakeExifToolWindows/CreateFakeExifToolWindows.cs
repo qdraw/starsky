@@ -9,7 +9,7 @@ namespace starskytest.FakeCreateAn.CreateFakeExifToolWindows;
 
 public class CreateFakeExifToolWindows
 {
-	public readonly ImmutableArray<byte> Bytes = [..Array.Empty<byte>()];
+	public readonly ImmutableArray<byte> Bytes = [.. Array.Empty<byte>()];
 
 	public readonly string ExifToolPath = string.Empty;
 
@@ -25,7 +25,7 @@ public class CreateFakeExifToolWindows
 			"CreateFakeExifToolWindows", "exiftool(-k).exe");
 
 		ExifToolPath = path;
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

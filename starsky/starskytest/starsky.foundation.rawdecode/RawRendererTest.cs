@@ -16,7 +16,7 @@ public sealed class RawRendererTest
 		for ( var i = 0; i < mosaic.Length; i++ )
 		{
 			// distinct values per column so orientation changes are visible
-			mosaic[i] = fill != 0 ? fill : (ushort) ( 500 + ( ( i % width ) * 300 ) + ( ( i / width ) * 50 ) );
+			mosaic[i] = fill != 0 ? fill : ( ushort ) ( 500 + ( ( i % width ) * 300 ) + ( ( i / width ) * 50 ) );
 		}
 
 		return new RawImage

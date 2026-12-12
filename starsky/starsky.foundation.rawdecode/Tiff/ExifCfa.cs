@@ -34,7 +34,7 @@ internal static class ExifCfa
 				throw new InvalidDataException("Unknown CFA colour");
 			}
 
-			pattern[i] = (byte) values[4 + i];
+			pattern[i] = ( byte ) values[4 + i];
 		}
 
 		return pattern;

@@ -70,12 +70,12 @@ internal static class NefDecoder
 	private static readonly Dictionary<string, (int Left, int Top, int Width, int Height)> Margins =
 		new(StringComparer.OrdinalIgnoreCase)
 		{
-			["NIKON 1 S2"] = ( 0, 0, 4608, 3078 ),
-			["NIKON 1 V1"] = ( 0, 0, 3904, 2604 ),
-			["NIKON D2Hs"] = ( 6, 0, 2482, 1648 ),
-			["NIKON D3100"] = ( 0, 0, 4644, 3084 ),
-			["NIKON D50"] = ( 0, 0, 3039, 2014 ),
-			["NIKON D90"] = ( 0, 0, 4310, 2868 )
+			["NIKON 1 S2"] = (0, 0, 4608, 3078),
+			["NIKON 1 V1"] = (0, 0, 3904, 2604),
+			["NIKON D2Hs"] = (6, 0, 2482, 1648),
+			["NIKON D3100"] = (0, 0, 4644, 3084),
+			["NIKON D50"] = (0, 0, 3039, 2014),
+			["NIKON D90"] = (0, 0, 4310, 2868)
 		};
 
 	/// <summary>Bodies that do not store a black level (value in 12 bit units, as other converters use)</summary>
@@ -88,7 +88,7 @@ internal static class NefDecoder
 	///     so only a rough daylight default.
 	/// </summary>
 	private static readonly Dictionary<string, (double Red, double Blue)> FallbackGains =
-		new(StringComparer.OrdinalIgnoreCase) { ["NIKON D50"] = ( 2.1016, 1.4805 ) };
+		new(StringComparer.OrdinalIgnoreCase) { ["NIKON D50"] = (2.1016, 1.4805) };
 
 	public static bool IsNef(byte[] data)
 	{
@@ -110,14 +110,14 @@ internal static class NefDecoder
 		var tiff = new TiffReader(data);
 		var ifds = tiff.ReadAllIfds();
 		var raw = ifds.Where(i => i.UInt(262, 0) == 32803)
-						  .OrderByDescending(i => (long) i.UInt(256, 0) * i.UInt(257, 0))
+						  .OrderByDescending(i => ( long ) i.UInt(256, 0) * i.UInt(257, 0))
 						  .FirstOrDefault() ??
 					  throw new NotSupportedException("No CFA image in Nikon file");
-		var width = (int) raw.UInt(256, 0);
-		var height = (int) raw.UInt(257, 0);
+		var width = ( int ) raw.UInt(256, 0);
+		var height = ( int ) raw.UInt(257, 0);
 		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
-		var bits = (int) raw.UInt(258, 12);
+		var bits = ( int ) raw.UInt(258, 12);
 		var maker = ReadMakerNote(tiff, ifds[0]);
 		var compression = raw.UInt(259, 1);
 
@@ -130,7 +130,7 @@ internal static class NefDecoder
 				white = ( 1 << bits ) - 1;
 				break;
 			case 34713:
-				( mosaic, white ) = DecodeCompressed(tiff, raw, maker, width, height, bits);
+				(mosaic, white) = DecodeCompressed(tiff, raw, maker, width, height, bits);
 				break;
 			default:
 				throw new NotSupportedException($"Unsupported Nikon compression {compression}");
@@ -150,11 +150,11 @@ internal static class NefDecoder
 			blackValue = fallback;
 		}
 
-		if ( Margins.TryGetValue(model.Trim(), out var m ) &&
+		if ( Margins.TryGetValue(model.Trim(), out var m) &&
 			 MosaicCrop.IsSmallerWindow(m.Left, m.Top, m.Width, m.Height, width, height) )
 		{
-			( mosaic, cfa ) = MosaicCrop.Crop(mosaic, width, cfa, m.Left, m.Top, m.Width, m.Height);
-			( width, height ) = ( m.Width, m.Height );
+			(mosaic, cfa) = MosaicCrop.Crop(mosaic, width, cfa, m.Left, m.Top, m.Width, m.Height);
+			(width, height) = (m.Width, m.Height);
 		}
 
 		return new RawImage
@@ -167,27 +167,27 @@ internal static class NefDecoder
 			CfaPattern = cfa,
 			BlackLevel = [blackValue, blackValue, blackValue, blackValue],
 			WhiteLevel = white,
-			AsShotNeutral = ReadNeutral(maker) ?? ( FallbackGains.TryGetValue(model.Trim(), out var g )
+			AsShotNeutral = ReadNeutral(maker) ?? ( FallbackGains.TryGetValue(model.Trim(), out var g)
 				? [1 / g.Red, 1, 1 / g.Blue]
 				: null ),
-			Orientation = (int) Math.Clamp(ifds[0].UInt(274, 1), 1, 8)
+			Orientation = ( int ) Math.Clamp(ifds[0].UInt(274, 1), 1, 8)
 		};
 	}
 
-	private static ( ushort[] mosaic, double white ) DecodeCompressed(TiffReader tiff, TiffIfd raw,
+	private static (ushort[] mosaic, double white) DecodeCompressed(TiffReader tiff, TiffIfd raw,
 		MakerNoteData? maker, int width, int height, int bits)
 	{
-		var offset = (long) raw.UInt(273, 0);
-		var length = (long) raw.UInt(279, 0);
+		var offset = ( long ) raw.UInt(273, 0);
+		var length = ( long ) raw.UInt(279, 0);
 		if ( offset <= 0 || offset + length > tiff.Data.Length )
 		{
 			throw new InvalidDataException("Nikon strip outside file");
 		}
 
 		// Packed 12 bit rows, no entropy coding (Coolpix NRW)
-		if ( length == (long) width * height * bits / 8 && bits == 12 )
+		if ( length == ( long ) width * height * bits / 8 && bits == 12 )
 		{
-			return ( UnpackPacked12(tiff.Data, (int) offset, width, height), ( 1 << bits ) - 1 );
+			return (UnpackPacked12(tiff.Data, ( int ) offset, width, height), ( 1 << bits ) - 1);
 		}
 
 		var entry = bits is 12 or 14 ? FindLinearization(maker) : null;
@@ -197,7 +197,7 @@ internal static class NefDecoder
 				"This Nikon compression is not supported (High Efficiency / TicoRAW)");
 		}
 
-		return DecodeHuffman(new Strip(tiff.Data, (int) offset, (int) length), width, height, bits,
+		return DecodeHuffman(new Strip(tiff.Data, ( int ) offset, ( int ) length), width, height, bits,
 			maker, entry.Value);
 	}
 
@@ -208,8 +208,8 @@ internal static class NefDecoder
 			return null;
 		}
 
-		if ( maker.Entries.TryGetValue(NikonLinearization, out var entry ) ||
-			 maker.Entries.TryGetValue(NikonLinearizationOld, out entry ) )
+		if ( maker.Entries.TryGetValue(NikonLinearization, out var entry) ||
+			 maker.Entries.TryGetValue(NikonLinearizationOld, out entry) )
 		{
 			return entry;
 		}
@@ -224,8 +224,8 @@ internal static class NefDecoder
 		var p = offset;
 		for ( var i = 0; i + 1 < mosaic.Length; i += 2, p += 3 )
 		{
-			mosaic[i] = (ushort) ( ( data[p] << 4 ) | ( data[p + 1] >> 4 ) );
-			mosaic[i + 1] = (ushort) ( ( ( data[p + 1] & 0xf ) << 8 ) | data[p + 2] );
+			mosaic[i] = ( ushort ) ( ( data[p] << 4 ) | ( data[p + 1] >> 4 ) );
+			mosaic[i + 1] = ( ushort ) ( ( ( data[p + 1] & 0xf ) << 8 ) | data[p + 2] );
 		}
 
 		return mosaic;
@@ -244,7 +244,7 @@ internal static class NefDecoder
 			throw new InvalidDataException("Nikon linearization table outside file");
 		}
 
-		var (meta, ver0, ver1) = LocateCurveBlock(md, (int) entry.DataOffset);
+		var (meta, ver0, ver1) = LocateCurveBlock(md, ( int ) entry.DataOffset);
 		var vpred = ReadVPred(maker, meta);
 
 		var max = ( 1 << bits ) & 0x7fff;
@@ -338,7 +338,7 @@ internal static class NefDecoder
 			throw new NotSupportedException($"Nikon linearization version {ver0:X2}{ver1:X2}");
 		}
 
-		return ( meta, ver0, ver1 );
+		return (meta, ver0, ver1);
 	}
 
 	/// <summary>Knots every <paramref name="step" /> values, linearly interpolated</summary>
@@ -379,7 +379,7 @@ internal static class NefDecoder
 		}
 	}
 
-	private static ( ushort[] mosaic, double white ) DecodeHuffman(Strip strip, int width,
+	private static (ushort[] mosaic, double white) DecodeHuffman(Strip strip, int width,
 		int height, int bits, MakerNoteData maker, TiffEntry entry)
 	{
 		var lin = ReadLinearization(maker, entry, bits);
@@ -413,7 +413,7 @@ internal static class NefDecoder
 					hpred[col & 1] += diff;
 				}
 
-				mosaic[( row * width ) + col] = (ushort) curve[Math.Clamp((int) (short) hpred[col & 1], 0,
+				mosaic[( row * width ) + col] = ( ushort ) curve[Math.Clamp(( int ) ( short ) hpred[col & 1], 0,
 					0x3fff)];
 			}
 
@@ -424,7 +424,7 @@ internal static class NefDecoder
 		}
 
 		var white = lin.Version == 0x46 ? ( 1 << bits ) - 1 : curve[Math.Max(0, max - 1)];
-		return ( mosaic, white );
+		return (mosaic, white);
 	}
 
 	private static int ReadDifference(HuffmanTable huff, BitReader reader)
@@ -452,7 +452,7 @@ internal static class NefDecoder
 		var pattern = raw.UInts(TagCfaPattern);
 		if ( pattern is { Length: 4 } && pattern.All(v => v <= 2) )
 		{
-			return pattern.Select(v => (byte) v).ToArray();
+			return pattern.Select(v => ( byte ) v).ToArray();
 		}
 
 		return [0, 1, 1, 2];
@@ -473,12 +473,12 @@ internal static class NefDecoder
 		}
 
 		// Older bodies (D50): ColorBalance version 0100, RGGB levels at byte 72 of the payload
-		if ( maker.Entries.TryGetValue(NikonColorBalance, out var cb ) && cb.Count >= 80 &&
+		if ( maker.Entries.TryGetValue(NikonColorBalance, out var cb) && cb.Count >= 80 &&
 			 cb.DataOffset + 80 <= maker.Reader.Data.Length &&
-			 maker.Reader.Data[cb.DataOffset] == (byte) '0' &&
-			 maker.Reader.Data[cb.DataOffset + 1] == (byte) '1' &&
-			 maker.Reader.Data[cb.DataOffset + 2] == (byte) '0' &&
-			 maker.Reader.Data[cb.DataOffset + 3] == (byte) '0' )
+			 maker.Reader.Data[cb.DataOffset] == ( byte ) '0' &&
+			 maker.Reader.Data[cb.DataOffset + 1] == ( byte ) '1' &&
+			 maker.Reader.Data[cb.DataOffset + 2] == ( byte ) '0' &&
+			 maker.Reader.Data[cb.DataOffset + 3] == ( byte ) '0' )
 		{
 			double Level(int i) => maker.Reader.U16(cb.DataOffset + 72 + ( i * 2 ));
 			double r = Level(0), g = ( Level(1) + Level(2) ) / 2, b = Level(3);
@@ -507,9 +507,9 @@ internal static class NefDecoder
 			return null;
 		}
 
-		var start = (int) note.DataOffset;
+		var start = ( int ) note.DataOffset;
 		// "Nikon\0" + 2 byte version + 2 unused, then a TIFF header (type 3 notes)
-		if ( tiff.Data[start] != (byte) 'N' || tiff.Data[start + 6] != 2 )
+		if ( tiff.Data[start] != ( byte ) 'N' || tiff.Data[start + 6] != 2 )
 		{
 			return null;
 		}
@@ -550,7 +550,7 @@ internal static class NefDecoder
 		public int Peek(int n)
 		{
 			Fill();
-			return (int) ( ( _buffer >> ( _count - n ) ) & ( ( 1UL << n ) - 1 ) );
+			return ( int ) ( ( _buffer >> ( _count - n ) ) & ( ( 1UL << n ) - 1 ) );
 		}
 
 		public void Skip(int n) => _count -= n;
@@ -605,11 +605,11 @@ internal static class NefDecoder
 			{
 				for ( var i = 0; i < counts[len - 1]; i++, symbol++ )
 				{
-					var value = symbol < description.Length ? description[symbol] : (byte) 0;
+					var value = symbol < description.Length ? description[symbol] : ( byte ) 0;
 					var span = 1 << ( _maxLength - len );
 					for ( var j = 0; j < span && next < _lookup.Length; j++ )
 					{
-						_lookup[next++] = (ushort) ( ( len << 8 ) | value );
+						_lookup[next++] = ( ushort ) ( ( len << 8 ) | value );
 					}
 				}
 			}

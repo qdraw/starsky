@@ -108,7 +108,9 @@ public sealed class OverlayImageSkiaTest
 				"/out_thumb_missing.jpg",
 				new AppSettingsPublishProfiles
 				{
-					SourceMaxWidth = 100, OverlayMaxWidth = 1, Path = "/not-existing.png"
+					SourceMaxWidth = 100,
+					OverlayMaxWidth = 1,
+					Path = "/not-existing.png"
 				}));
 
 		Assert.Contains("overlayImage is missing in profile.Path", exception.Message);
@@ -141,7 +143,9 @@ public sealed class OverlayImageSkiaTest
 		await overlayImage.ResizeOverlayImageLarge("/test.jpg", "/test.jpg",
 			new AppSettingsPublishProfiles
 			{
-				SourceMaxWidth = 100, OverlayMaxWidth = 1, Path = "/test.jpg"
+				SourceMaxWidth = 100,
+				OverlayMaxWidth = 1,
+				Path = "/test.jpg"
 			});
 
 		// Should return nothing
@@ -158,7 +162,9 @@ public sealed class OverlayImageSkiaTest
 			"/test.jpg",
 			new AppSettingsPublishProfiles
 			{
-				SourceMaxWidth = 100, OverlayMaxWidth = 1, Path = "/test.jpg"
+				SourceMaxWidth = 100,
+				OverlayMaxWidth = 1,
+				Path = "/test.jpg"
 			});
 
 		// Should return nothing
@@ -174,7 +180,9 @@ public sealed class OverlayImageSkiaTest
 		await overlayImage.ResizeOverlayImageLarge("/test.jpg", "/out_large.jpg",
 			new AppSettingsPublishProfiles
 			{
-				SourceMaxWidth = 100, OverlayMaxWidth = 1, Path = "/test.jpg"
+				SourceMaxWidth = 100,
+				OverlayMaxWidth = 1,
+				Path = "/test.jpg"
 			});
 
 		Assert.IsTrue(_storage.ExistFile("/out_large.jpg"));
@@ -190,7 +198,9 @@ public sealed class OverlayImageSkiaTest
 			ThumbnailSize.Large, "/out_thumb.jpg",
 			new AppSettingsPublishProfiles
 			{
-				SourceMaxWidth = 100, OverlayMaxWidth = 1, Path = "/test.jpg"
+				SourceMaxWidth = 100,
+				OverlayMaxWidth = 1,
+				Path = "/test.jpg"
 			});
 
 		Assert.IsTrue(_storage.ExistFile("/out_thumb.jpg"));
@@ -227,7 +237,9 @@ public sealed class OverlayImageSkiaTest
 			"/out_xl.jpg",
 			new AppSettingsPublishProfiles
 			{
-				SourceMaxWidth = 2000, OverlayMaxWidth = 1, Path = "/test.jpg"
+				SourceMaxWidth = 2000,
+				OverlayMaxWidth = 1,
+				Path = "/test.jpg"
 			});
 
 		Assert.IsTrue(storage.ExistFile("/out_xl.jpg"));

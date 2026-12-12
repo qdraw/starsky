@@ -107,7 +107,7 @@ internal sealed class HevcPicture
 			default:
 				if ( sliceNals != null && header.IsSlice )
 				{
-					sliceNals.Add(( header, Rbsp.FromNal(nal) ));
+					sliceNals.Add((header, Rbsp.FromNal(nal)));
 				}
 
 				break;

@@ -15,7 +15,7 @@ internal static class SonyArw2Decoder
 	public static ushort[] Decode(byte[] data, int offset, int length, int width, int height,
 		ushort[] curve)
 	{
-		if ( (long) width * height > length || curve.Length < 4096 )
+		if ( ( long ) width * height > length || curve.Length < 4096 )
 		{
 			throw new InvalidDataException("ARW2 data too short");
 		}
@@ -51,10 +51,10 @@ internal static class SonyArw2Decoder
 	private static void UnpackGroup(byte[] data, int dp, int[] pix)
 	{
 		var word = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(dp, 4));
-		var max = (int) ( word & 0x7ff );
-		var min = (int) ( ( word >> 11 ) & 0x7ff );
-		var imax = (int) ( ( word >> 22 ) & 0x0f );
-		var imin = (int) ( ( word >> 26 ) & 0x0f );
+		var max = ( int ) ( word & 0x7ff );
+		var min = ( int ) ( ( word >> 11 ) & 0x7ff );
+		var imax = ( int ) ( ( word >> 22 ) & 0x0f );
+		var imin = ( int ) ( ( word >> 26 ) & 0x0f );
 		var sh = 0;
 		while ( sh < 4 && ( 0x80 << sh ) <= max - min )
 		{
@@ -91,20 +91,20 @@ internal static class SonyArw2Decoder
 		knots[5] = 4095;
 		for ( var c = 0; c < 4; c++ )
 		{
-			knots[c + 1] = (int) ( ( tag[c] >> 2 ) & 0x1fff );
+			knots[c + 1] = ( int ) ( ( tag[c] >> 2 ) & 0x1fff );
 		}
 
 		var curve = new ushort[0x4001];
 		for ( var i = 0; i < curve.Length; i++ )
 		{
-			curve[i] = (ushort) i;
+			curve[i] = ( ushort ) i;
 		}
 
 		for ( var i = 0; i < 5; i++ )
 		{
 			for ( var j = knots[i] + 1; j <= knots[i + 1] && j < curve.Length; j++ )
 			{
-				curve[j] = (ushort) ( curve[j - 1] + ( 1 << i ) );
+				curve[j] = ( ushort ) ( curve[j - 1] + ( 1 << i ) );
 			}
 		}
 

@@ -33,7 +33,8 @@ public sealed class SyncFolderTestInMemoryDb
 
 		_appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, Verbose = true
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			Verbose = true
 		};
 
 		provider.AddSingleton(_appSettings);

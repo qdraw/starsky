@@ -19,7 +19,7 @@ internal sealed class SyntheticTiff
 	public SyntheticTiff(ushort magic = 42, bool bigEndian = false)
 	{
 		_big = bigEndian;
-		var mark = (byte) ( bigEndian ? 'M' : 'I' );
+		var mark = ( byte ) ( bigEndian ? 'M' : 'I' );
 		_bytes.AddRange([mark, mark]);
 		_bytes.AddRange(Order(BitConverter.GetBytes(magic)));
 		_bytes.AddRange(BitConverter.GetBytes(0u));
@@ -32,7 +32,7 @@ internal sealed class SyntheticTiff
 			return littleEndian;
 		}
 
-		var copy = (byte[]) littleEndian.Clone();
+		var copy = ( byte[] ) littleEndian.Clone();
 		Array.Reverse(copy);
 		return copy;
 	}
@@ -55,7 +55,7 @@ internal sealed class SyntheticTiff
 			return e.Payload;
 		}
 
-		var result = (byte[]) e.Payload.Clone();
+		var result = ( byte[] ) e.Payload.Clone();
 		for ( var i = 0; i + size <= result.Length; i += size )
 		{
 			Array.Reverse(result, i, size);
@@ -98,13 +98,13 @@ internal sealed class SyntheticTiff
 	public int WriteIfd(List<SyntheticNef.Entry> entries, int baseOffset = 0)
 	{
 		var sorted = new List<SyntheticNef.Entry>(entries);
-		sorted.Sort(( a, b ) => a.Tag.CompareTo(b.Tag));
+		sorted.Sort((a, b) => a.Tag.CompareTo(b.Tag));
 		var ifdOffset = _bytes.Count;
 		var payloadOffset = ifdOffset + 2 + ( sorted.Count * 12 ) + 4;
 		var payloads = new List<byte>();
 		using var ms = new MemoryStream();
 		using var w = new BinaryWriter(ms);
-		w.Write(Order(BitConverter.GetBytes((ushort) sorted.Count)));
+		w.Write(Order(BitConverter.GetBytes(( ushort ) sorted.Count)));
 		foreach ( var e in sorted )
 		{
 			w.Write(Order(BitConverter.GetBytes(e.Tag)));
@@ -118,7 +118,7 @@ internal sealed class SyntheticTiff
 				continue;
 			}
 
-			w.Write(Order(BitConverter.GetBytes((uint) ( payloadOffset + payloads.Count - baseOffset ))));
+			w.Write(Order(BitConverter.GetBytes(( uint ) ( payloadOffset + payloads.Count - baseOffset ))));
 			payloads.AddRange(Swap(e));
 			if ( payloads.Count % 2 == 1 )
 			{
@@ -135,13 +135,13 @@ internal sealed class SyntheticTiff
 	public byte[] Finish(int ifd0)
 	{
 		var result = _bytes.ToArray();
-		Order(BitConverter.GetBytes((uint) ifd0)).CopyTo(result, 4);
+		Order(BitConverter.GetBytes(( uint ) ifd0)).CopyTo(result, 4);
 		return result;
 	}
 
 	/// <summary>An entry whose four byte value is an offset (or a count of one)</summary>
 	public static SyntheticNef.Entry Pointer(ushort tag, ushort type, uint count, int offset) =>
-		new(tag, type, count, BitConverter.GetBytes((uint) offset));
+		new(tag, type, count, BitConverter.GetBytes(( uint ) offset));
 
 	public static SyntheticNef.Entry Rational(ushort tag, params uint[] values)
 	{
@@ -152,7 +152,7 @@ internal sealed class SyntheticTiff
 			bytes.AddRange(BitConverter.GetBytes(1u));
 		}
 
-		return new SyntheticNef.Entry(tag, 5, (uint) values.Length, bytes.ToArray());
+		return new SyntheticNef.Entry(tag, 5, ( uint ) values.Length, bytes.ToArray());
 	}
 
 	/// <summary>Exif CFAPattern: 2x2 dimensions followed by the colour of each cell</summary>
@@ -165,7 +165,7 @@ internal sealed class SyntheticTiff
 		for ( var i = 8; i < file.Length - 12; i++ )
 		{
 			var type = file[i + 2];
-			if ( file[i] == (byte) tag && file[i + 1] == tag >> 8 && type is 3 or 4 &&
+			if ( file[i] == ( byte ) tag && file[i + 1] == tag >> 8 && type is 3 or 4 &&
 				 file[i + 3] == 0 && file[i + 4] == 1 && file[i + 5] == 0 && file[i + 6] == 0 &&
 				 file[i + 7] == 0 )
 			{
@@ -185,7 +185,7 @@ internal sealed class SyntheticTiff
 	{
 		for ( var i = file.Length - 12; i >= 8; i-- )
 		{
-			if ( file[i] == (byte) tag && file[i + 1] == tag >> 8 && file[i + 2] is >= 1 and <= 12 &&
+			if ( file[i] == ( byte ) tag && file[i + 1] == tag >> 8 && file[i + 2] is >= 1 and <= 12 &&
 				 file[i + 3] == 0 )
 			{
 				file[i] = 0xF0;

@@ -47,9 +47,9 @@ internal static class RafDecoder
 		var tags = ReadHeaderTags(data, headerOffset);
 
 		var sub = ReadRawDescription(data, cfaOffset);
-		var width = (int) sub.UInt(TagWidth, 0);
-		var height = (int) sub.UInt(TagHeight, 0);
-		var bits = (int) sub.UInt(TagBits, 0);
+		var width = ( int ) sub.UInt(TagWidth, 0);
+		var height = ( int ) sub.UInt(TagHeight, 0);
+		var bits = ( int ) sub.UInt(TagBits, 0);
 		if ( bits is not ( 12 or 14 or 16 ) )
 		{
 			throw new InvalidDataException("Implausible RAF raw dimensions");
@@ -58,7 +58,7 @@ internal static class RafDecoder
 		RawLimits.CheckImage(width, height, 1, data.Length);
 
 		var pixelOffset = cfaOffset + sub.UInt(TagDataOffset, 0);
-		var pixelSize = (long) sub.UInt(TagDataSize, 0);
+		var pixelSize = ( long ) sub.UInt(TagDataSize, 0);
 		if ( pixelOffset + pixelSize > data.Length )
 		{
 			throw new InvalidDataException("RAF pixel data outside file");
@@ -117,15 +117,15 @@ internal static class RafDecoder
 	private static ushort[] DecodePixels(byte[] data, long pixelOffset, long pixelSize, int width,
 		int height, int bits, byte[] xTrans)
 	{
-		var samples = (long) width * height;
+		var samples = ( long ) width * height;
 		if ( pixelSize == samples * 2 )
 		{
-			return ReadWords(data, (int) pixelOffset, samples);
+			return ReadWords(data, ( int ) pixelOffset, samples);
 		}
 
 		if ( bits == 12 && pixelSize == samples * 3 / 2 )
 		{
-			return ReadPacked12(data, (int) pixelOffset, samples);
+			return ReadPacked12(data, ( int ) pixelOffset, samples);
 		}
 
 		if ( !FujiCompressedDecoder.HasSignature(data, pixelOffset) )
@@ -145,8 +145,8 @@ internal static class RafDecoder
 	/// <summary>The camera's own crop (the area its JPEG covers) drops the sensor margins</summary>
 	private static RawImage CropToImage(RawImage raw, Dictionary<int, byte[]> tags)
 	{
-		if ( !tags.TryGetValue(TagCropOrigin, out var origin ) || origin.Length < 4 ||
-			 !tags.TryGetValue(TagCropSize, out var size ) || size.Length < 4 )
+		if ( !tags.TryGetValue(TagCropOrigin, out var origin) || origin.Length < 4 ||
+			 !tags.TryGetValue(TagCropSize, out var size) || size.Length < 4 )
 		{
 			return raw;
 		}
@@ -157,7 +157,7 @@ internal static class RafDecoder
 			return raw;
 		}
 
-		var ( mosaic, cfa ) = MosaicCrop.Crop(raw.Mosaic, raw.Width, raw.CfaPattern, left, top, w, h);
+		var (mosaic, cfa) = MosaicCrop.Crop(raw.Mosaic, raw.Width, raw.CfaPattern, left, top, w, h);
 		// Black is uniform here, so the per cell values stay valid after the pattern shift
 		return new RawImage
 		{
@@ -205,12 +205,12 @@ internal static class RafDecoder
 			return null;
 		}
 
-		return [(double) grb[0] / grb[1], 1, (double) grb[0] / grb[2]];
+		return [( double ) grb[0] / grb[1], 1, ( double ) grb[0] / grb[2]];
 	}
 
 	private static byte[] ReadCfa(Dictionary<int, byte[]> tags)
 	{
-		if ( tags.TryGetValue(TagXTransLayout, out var layout ) && layout.Length >= 36 )
+		if ( tags.TryGetValue(TagXTransLayout, out var layout) && layout.Length >= 36 )
 		{
 			// Stored rotated by 180 degrees relative to the pixel order of the pixel data
 			var pattern = new byte[36];
@@ -246,11 +246,11 @@ internal static class RafDecoder
 			}
 
 			var length = Math.Min(( data[jpegOffset + 4] << 8 ) | data[jpegOffset + 5],
-				data.Length - (int) start);
+				data.Length - ( int ) start);
 			var exif = new byte[Math.Max(0, length - 8)];
 			Array.Copy(data, start, exif, 0, exif.Length);
 			var ifds = new TiffReader(exif).ReadAllIfds();
-			return ifds.Count == 0 ? 1 : (int) Math.Clamp(ifds[0].UInt(274, 1), 1, 8);
+			return ifds.Count == 0 ? 1 : ( int ) Math.Clamp(ifds[0].UInt(274, 1), 1, 8);
 		}
 		catch ( Exception e ) when ( e is InvalidDataException or NotSupportedException
 										 or ArgumentException )
@@ -292,7 +292,7 @@ internal static class RafDecoder
 		var mosaic = new ushort[samples];
 		for ( var i = 0; i < mosaic.Length; i++ )
 		{
-			mosaic[i] = (ushort) ( data[offset + ( i * 2 )] | ( data[offset + ( i * 2 ) + 1] << 8 ) );
+			mosaic[i] = ( ushort ) ( data[offset + ( i * 2 )] | ( data[offset + ( i * 2 ) + 1] << 8 ) );
 		}
 
 		return mosaic;
@@ -305,15 +305,15 @@ internal static class RafDecoder
 		var p = offset;
 		for ( var i = 0; i + 1 < mosaic.Length; i += 2, p += 3 )
 		{
-			mosaic[i] = (ushort) ( data[p] | ( ( data[p + 1] & 0xf ) << 8 ) );
-			mosaic[i + 1] = (ushort) ( ( data[p + 1] >> 4 ) | ( data[p + 2] << 4 ) );
+			mosaic[i] = ( ushort ) ( data[p] | ( ( data[p + 1] & 0xf ) << 8 ) );
+			mosaic[i + 1] = ( ushort ) ( ( data[p + 1] >> 4 ) | ( data[p + 2] << 4 ) );
 		}
 
 		return mosaic;
 	}
 
 	private static uint U32(byte[] d, long o) =>
-		(uint) ( ( d[o] << 24 ) | ( d[o + 1] << 16 ) | ( d[o + 2] << 8 ) | d[o + 3] );
+		( uint ) ( ( d[o] << 24 ) | ( d[o + 1] << 16 ) | ( d[o + 2] << 8 ) | d[o + 3] );
 
 	private static int U16(byte[] d, long o) => ( d[o] << 8 ) | d[o + 1];
 }

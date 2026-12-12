@@ -78,17 +78,17 @@ internal sealed class TiffReader
 	{
 		Check(offset, 2);
 		return Little
-			? (ushort) ( _data[offset] | ( _data[offset + 1] << 8 ) )
-			: (ushort) ( ( _data[offset] << 8 ) | _data[offset + 1] );
+			? ( ushort ) ( _data[offset] | ( _data[offset + 1] << 8 ) )
+			: ( ushort ) ( ( _data[offset] << 8 ) | _data[offset + 1] );
 	}
 
 	public uint U32(long offset)
 	{
 		Check(offset, 4);
 		return Little
-			? (uint) ( _data[offset] | ( _data[offset + 1] << 8 ) | ( _data[offset + 2] << 16 ) |
+			? ( uint ) ( _data[offset] | ( _data[offset + 1] << 8 ) | ( _data[offset + 2] << 16 ) |
 					   ( _data[offset + 3] << 24 ) )
-			: (uint) ( ( _data[offset] << 24 ) | ( _data[offset + 1] << 16 ) |
+			: ( uint ) ( ( _data[offset] << 24 ) | ( _data[offset + 1] << 16 ) |
 					   ( _data[offset + 2] << 8 ) | _data[offset + 3] );
 	}
 
@@ -144,7 +144,7 @@ internal sealed class TiffReader
 		}
 
 		Check(e.DataOffset, e.Count);
-		var text = System.Text.Encoding.Latin1.GetString(_data, (int) e.DataOffset, (int) e.Count);
+		var text = System.Text.Encoding.Latin1.GetString(_data, ( int ) e.DataOffset, ( int ) e.Count);
 		var end = text.IndexOf('\0');
 		return ( end >= 0 ? text[..end] : text ).Trim();
 	}
@@ -164,7 +164,7 @@ internal sealed class TiffReader
 			var tag = U16(pos);
 			var type = U16(pos + 2);
 			var n = U32(pos + 4);
-			var size = TypeSize(type) * (long) n;
+			var size = TypeSize(type) * ( long ) n;
 			var dataOffset = size <= 4 ? pos + 8 : U32(pos + 8);
 			ifd.Entries[tag] = new TiffEntry(tag, type, n, dataOffset);
 		}
@@ -200,7 +200,7 @@ internal sealed class TiffReader
 		var result = new uint[e.Count];
 		for ( var i = 0; i < result.Length; i++ )
 		{
-			var o = e.DataOffset + ( i * (long) TypeSize(e.Type) );
+			var o = e.DataOffset + ( i * ( long ) TypeSize(e.Type) );
 			result[i] = e.Type switch
 			{
 				1 or 2 or 6 or 7 => U8(o),
@@ -222,29 +222,29 @@ internal sealed class TiffReader
 		var result = new double[e.Count];
 		for ( var i = 0; i < result.Length; i++ )
 		{
-			var o = e.DataOffset + ( i * (long) TypeSize(e.Type) );
+			var o = e.DataOffset + ( i * ( long ) TypeSize(e.Type) );
 			switch ( e.Type )
 			{
 				case 5:
 					var den = U32(o + 4);
-					result[i] = den == 0 ? 0 : U32(o) / (double) den;
+					result[i] = den == 0 ? 0 : U32(o) / ( double ) den;
 					break;
 				case 10:
-					var sden = (int) U32(o + 4);
-					result[i] = sden == 0 ? 0 : (int) U32(o) / (double) sden;
+					var sden = ( int ) U32(o + 4);
+					result[i] = sden == 0 ? 0 : ( int ) U32(o) / ( double ) sden;
 					break;
 				case 11:
-					result[i] = BitConverter.Int32BitsToSingle((int) U32(o));
+					result[i] = BitConverter.Int32BitsToSingle(( int ) U32(o));
 					break;
 				case 8:
-					result[i] = (short) U16(o);
+					result[i] = ( short ) U16(o);
 					break;
 				case 12:
 					var (first, second) = Little ? (U32(o), U32(o + 4)) : (U32(o + 4), U32(o));
-					result[i] = BitConverter.Int64BitsToDouble((long) ( ( (ulong) second << 32 ) | first ));
+					result[i] = BitConverter.Int64BitsToDouble(( long ) ( ( ( ulong ) second << 32 ) | first ));
 					break;
 				case 9:
-					result[i] = (int) U32(o);
+					result[i] = ( int ) U32(o);
 					break;
 				default:
 					result[i] = ReadUInts(e with { Count = 1, DataOffset = o })[0];

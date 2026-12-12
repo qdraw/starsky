@@ -42,7 +42,8 @@ public class LifetimeDiagnosticsServiceTests
 		var fakeDiagnosticsService = new FakeDiagnosticsService();
 		fakeDiagnosticsService.SetItem(new DiagnosticsItem
 		{
-			Key = nameof(DiagnosticsType.ApplicationStoppingLifetimeInMinutes), Value = value
+			Key = nameof(DiagnosticsType.ApplicationStoppingLifetimeInMinutes),
+			Value = value
 		});
 		var fakeLogger = new FakeIWebLogger();
 		var service = new LifetimeDiagnosticsService(fakeDiagnosticsService, fakeLogger);

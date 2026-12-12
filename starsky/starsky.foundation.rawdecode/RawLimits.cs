@@ -22,7 +22,7 @@ internal static class RawLimits
 		long dataLength)
 	{
 		if ( width <= 0 || height <= 0 || width * height > MaxPixels ||
-		     width * height * samplesPerPixel > MaxSamples )
+			 width * height * samplesPerPixel > MaxSamples )
 		{
 			throw new InvalidDataException("Implausible raw dimensions");
 		}

@@ -29,7 +29,7 @@ internal static class SyntheticRaf
 			var bytes = new List<byte>();
 			foreach ( var v in values )
 			{
-				bytes.AddRange([(byte) ( v >> 8 ), (byte) v]);
+				bytes.AddRange([( byte ) ( v >> 8 ), ( byte ) v]);
 			}
 
 			return bytes.ToArray();
@@ -62,9 +62,9 @@ internal static class SyntheticRaf
 		WriteBe(fixedHeader, 84, 0); // no preview JPEG
 		WriteBe(fixedHeader, 88, 0);
 		WriteBe(fixedHeader, 92, headerOffset);
-		WriteBe(fixedHeader, 96, (uint) header.Count);
-		WriteBe(fixedHeader, 100, (uint) cfaOffset);
-		WriteBe(fixedHeader, 104, (uint) ( MetaSize + pixels.Length ));
+		WriteBe(fixedHeader, 96, ( uint ) header.Count);
+		WriteBe(fixedHeader, 100, ( uint ) cfaOffset);
+		WriteBe(fixedHeader, 104, ( uint ) ( MetaSize + pixels.Length ));
 		ms.Write(fixedHeader);
 		ms.Write(header.ToArray());
 		ms.Write(meta);
@@ -80,10 +80,10 @@ internal static class SyntheticRaf
 
 	private static void WriteBe(byte[] target, int offset, uint value)
 	{
-		target[offset] = (byte) ( value >> 24 );
-		target[offset + 1] = (byte) ( value >> 16 );
-		target[offset + 2] = (byte) ( value >> 8 );
-		target[offset + 3] = (byte) value;
+		target[offset] = ( byte ) ( value >> 24 );
+		target[offset + 1] = ( byte ) ( value >> 16 );
+		target[offset + 2] = ( byte ) ( value >> 8 );
+		target[offset + 3] = ( byte ) value;
 	}
 
 	/// <summary>"II*" TIFF whose tag 0xf000 points at an IFD that describes the pixel block</summary>
@@ -92,17 +92,17 @@ internal static class SyntheticRaf
 	{
 		var meta = new byte[MetaSize];
 		var w = new BinaryWriter(new MemoryStream(meta));
-		w.Write((byte) 'I');
-		w.Write((byte) 'I');
-		w.Write((ushort) 42);
-		w.Write((uint) 8);
+		w.Write(( byte ) 'I');
+		w.Write(( byte ) 'I');
+		w.Write(( ushort ) 42);
+		w.Write(( uint ) 8);
 		// IFD0: one entry, tag 0xf000 of type IFD
-		w.Write((ushort) 1);
-		w.Write((ushort) 0xf000);
-		w.Write((ushort) 13);
-		w.Write((uint) 1);
-		w.Write((uint) 26);
-		w.Write((uint) 0);
+		w.Write(( ushort ) 1);
+		w.Write(( ushort ) 0xf000);
+		w.Write(( ushort ) 13);
+		w.Write(( uint ) 1);
+		w.Write(( uint ) 26);
+		w.Write(( uint ) 0);
 
 		var entries = new List<(ushort tag, ushort type, uint count, uint value)>
 		{
@@ -116,17 +116,17 @@ internal static class SyntheticRaf
 		var blobs = new List<(ushort tag, uint[] values)>();
 		if ( grb != null )
 		{
-			blobs.Add(( 0xf00d, grb ));
+			blobs.Add((0xf00d, grb));
 		}
 
 		if ( asShotGrb != null )
 		{
-			blobs.Add(( 0xf00e, asShotGrb ));
+			blobs.Add((0xf00e, asShotGrb));
 		}
 
 		var dataOffset = 26 + 2 + ( ( entries.Count + blobs.Count ) * 12 ) + 4;
-		w.Write((ushort) ( entries.Count + blobs.Count ));
-		foreach ( var ( tag, type, count, value ) in entries )
+		w.Write(( ushort ) ( entries.Count + blobs.Count ));
+		foreach ( var (tag, type, count, value) in entries )
 		{
 			w.Write(tag);
 			w.Write(type);
@@ -134,17 +134,17 @@ internal static class SyntheticRaf
 			w.Write(value);
 		}
 
-		foreach ( var ( tag, values ) in blobs )
+		foreach ( var (tag, values) in blobs )
 		{
 			w.Write(tag);
-			w.Write((ushort) 4);
-			w.Write((uint) values.Length);
-			w.Write((uint) dataOffset);
+			w.Write(( ushort ) 4);
+			w.Write(( uint ) values.Length);
+			w.Write(( uint ) dataOffset);
 			dataOffset += values.Length * 4;
 		}
 
-		w.Write((uint) 0);
-		foreach ( var ( _, values ) in blobs )
+		w.Write(( uint ) 0);
+		foreach ( var (_, values) in blobs )
 		{
 			foreach ( var v in values )
 			{
@@ -160,8 +160,8 @@ internal static class SyntheticRaf
 		var bytes = new byte[samples.Length * 2];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			bytes[i * 2] = (byte) samples[i];
-			bytes[( i * 2 ) + 1] = (byte) ( samples[i] >> 8 );
+			bytes[i * 2] = ( byte ) samples[i];
+			bytes[( i * 2 ) + 1] = ( byte ) ( samples[i] >> 8 );
 		}
 
 		return bytes;
@@ -174,9 +174,9 @@ internal static class SyntheticRaf
 		for ( var i = 0; i + 1 < samples.Length; i += 2 )
 		{
 			var p = i / 2 * 3;
-			bytes[p] = (byte) samples[i];
-			bytes[p + 1] = (byte) ( ( samples[i] >> 8 ) | ( ( samples[i + 1] & 0xf ) << 4 ) );
-			bytes[p + 2] = (byte) ( samples[i + 1] >> 4 );
+			bytes[p] = ( byte ) samples[i];
+			bytes[p + 1] = ( byte ) ( ( samples[i] >> 8 ) | ( ( samples[i + 1] & 0xf ) << 4 ) );
+			bytes[p + 2] = ( byte ) ( samples[i + 1] >> 4 );
 		}
 
 		return bytes;

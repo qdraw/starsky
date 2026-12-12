@@ -45,7 +45,7 @@ public class RawDecodeThumbnailGenerator(
 		string fileHash, ThumbnailImageFormat imageFormat, List<ThumbnailSize> thumbnailSizes)
 	{
 		if ( appSettings.RawDecodeThumbnail != true ||
-		     !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
+			 !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
 		{
 			// Empty result: a composite moves on to its next generator
 			return [];

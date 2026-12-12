@@ -17,7 +17,7 @@ internal static class ScanOrder
 	public static (int X, int Y) At(int log2Size, int scanIdx, int index)
 	{
 		var packed = Tables[log2Size][scanIdx][index];
-		return ( packed & 15, packed >> 4 );
+		return (packed & 15, packed >> 4);
 	}
 
 	public static int PositionOf(int log2Size, int scanIdx, int x, int y)

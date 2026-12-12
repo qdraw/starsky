@@ -71,8 +71,8 @@ public sealed class HeifColourAndPlanesTest
 	{
 		var canvas = new YuvImage(6, 6, true, 8, 8);
 		var tile = new YuvImage(4, 4, true, 8, 8);
-		Array.Fill(tile.Y, (ushort) 9);
-		Array.Fill(tile.Cb!, (ushort) 7);
+		Array.Fill(tile.Y, ( ushort ) 9);
+		Array.Fill(tile.Cb!, ( ushort ) 7);
 
 		canvas.Blit(tile, 4, 4);
 
@@ -86,7 +86,7 @@ public sealed class HeifColourAndPlanesTest
 	{
 		var canvas = new YuvImage(4, 4, false, 8, 8);
 		var tile = new YuvImage(4, 4, false, 8, 8);
-		Array.Fill(tile.Y, (ushort) 9);
+		Array.Fill(tile.Y, ( ushort ) 9);
 
 		canvas.Blit(tile, 4, 0);
 

@@ -165,7 +165,7 @@ internal sealed class SliceDataParser
 		var nextRs = layout.TsToRs[ts];
 		var newTile = _pps.TilesEnabled && layout.TileIdTs[ts] != layout.TileIdTs[ts - 1];
 		var newRow = _pps.EntropyCodingSyncEnabled && ( nextRs % _sps.PicWidthInCtbs == 0 ||
-		                                                 layout.TileIdTs[ts] != layout.TileIdRs(nextRs - 1) );
+														 layout.TileIdTs[ts] != layout.TileIdRs(nextRs - 1) );
 		return newTile || newRow;
 	}
 
@@ -286,7 +286,7 @@ internal sealed class SliceDataParser
 
 		var topRight = rs - width + 1;
 		return _pic.SliceAddrRsOfCtb[topRight] == _sliceAddrRs &&
-		       _pic.Layout.TileIdRs(topRight) == _currentTileId;
+			   _pic.Layout.TileIdRs(topRight) == _currentTileId;
 	}
 
 	private void StoreWppContexts(int rs)
@@ -377,13 +377,13 @@ internal sealed class SliceDataParser
 		var layout = _pic.Layout;
 		var width = _sps.PicWidthInCtbs;
 		if ( rx > 0 && rs > _sliceAddrRs && layout.TileIdRs(rs) == layout.TileIdRs(rs - 1) &&
-		     Bin(CabacContexts.SaoMergeFlag) == 1 )
+			 Bin(CabacContexts.SaoMergeFlag) == 1 )
 		{
 			return rs - 1;
 		}
 
 		if ( ry > 0 && rs - width >= _sliceAddrRs && layout.TileIdRs(rs) == layout.TileIdRs(rs - width) &&
-		     Bin(CabacContexts.SaoMergeFlag) == 1 )
+			 Bin(CabacContexts.SaoMergeFlag) == 1 )
 		{
 			return rs - width;
 		}
@@ -571,7 +571,7 @@ internal sealed class SliceDataParser
 		}
 
 		if ( !cu.PartNxN && _sps.PcmEnabled && log2Cb >= _sps.Log2MinPcmCbSize &&
-		     log2Cb <= _sps.Log2MaxPcmCbSize && _cabac.DecodeTerminate() == 1 )
+			 log2Cb <= _sps.Log2MaxPcmCbSize && _cabac.DecodeTerminate() == 1 )
 		{
 			throw new NotSupportedException("PCM coding units");
 		}
@@ -719,17 +719,17 @@ internal sealed class SliceDataParser
 
 		if ( c0 > c1 )
 		{
-			( c0, c1 ) = ( c1, c0 );
+			(c0, c1) = (c1, c0);
 		}
 
 		if ( c0 > c2 )
 		{
-			( c0, c2 ) = ( c2, c0 );
+			(c0, c2) = (c2, c0);
 		}
 
 		if ( c1 > c2 )
 		{
-			( c1, c2 ) = ( c2, c1 );
+			(c1, c2) = (c2, c1);
 		}
 
 		var mode = remMode;
@@ -768,7 +768,7 @@ internal sealed class SliceDataParser
 			var half = 1 << ( node.Log2 - 1 );
 			for ( var idx = 0; idx < 4; idx++ )
 			{
-				var child = new TuNode(node.X0 + ( ( idx & 1 ) * half ), node.Y0 + ( ( idx >> 1 ) * half),
+				var child = new TuNode(node.X0 + ( ( idx & 1 ) * half ), node.Y0 + ( ( idx >> 1 ) * half ),
 					node.X0, node.Y0, node.Log2 - 1, node.Depth + 1, idx);
 				TransformTree(cu, child, maxTrafoDepth, cbf);
 			}
@@ -785,7 +785,7 @@ internal sealed class SliceDataParser
 	{
 		var (log2, depth) = (node.Log2, node.Depth);
 		if ( log2 <= _sps.Log2MaxTbSize && log2 > _sps.Log2MinTbSize && depth < maxTrafoDepth &&
-		     !( cu.PartNxN && depth == 0 ) )
+			 !( cu.PartNxN && depth == 0 ) )
 		{
 			return Bin(CabacContexts.SplitTransformFlag + 5 - log2) == 1;
 		}
@@ -882,7 +882,7 @@ internal sealed class SliceDataParser
 		}
 
 		if ( _header.CuChromaQpOffsetEnabled && cbfChroma && !cu.TransquantBypass &&
-		     !_isCuChromaQpOffsetCoded )
+			 !_isCuChromaQpOffsetCoded )
 		{
 			ParseCuChromaQpOffset();
 		}
@@ -990,23 +990,23 @@ internal sealed class SliceDataParser
 	private ResidualBlock ResidualCoding(CuSyntax cu, int log2, int cIdx, int predModeIntra)
 	{
 		var transformSkip = _pps.TransformSkipEnabled && !cu.TransquantBypass &&
-		                    log2 <= _pps.Log2MaxTransformSkipSize &&
-		                    Bin(cIdx == 0 ? CabacContexts.TransformSkipLuma : CabacContexts.TransformSkipChroma) == 1;
+							log2 <= _pps.Log2MaxTransformSkipSize &&
+							Bin(cIdx == 0 ? CabacContexts.TransformSkipLuma : CabacContexts.TransformSkipChroma) == 1;
 		var scanIdx = ScanIdxFor(log2, cIdx, predModeIntra);
 		var st = new ResidualState(log2, cIdx, scanIdx);
 
 		var (lastX, lastY) = ParseLastPosition(log2, cIdx);
 		if ( scanIdx == ScanOrder.Vertical )
 		{
-			( lastX, lastY ) = ( lastY, lastX );
+			(lastX, lastY) = (lastY, lastX);
 		}
 
 		var sbLog2 = log2 - 2;
 		var last = new LastCoefficient(sbLog2, ScanOrder.PositionOf(sbLog2, scanIdx, lastX >> 2, lastY >> 2),
 			ScanOrder.PositionOf(2, scanIdx, lastX & 3, lastY & 3));
 		var hideAllowed = _pps.SignDataHidingEnabled && !cu.TransquantBypass &&
-		                  !( _sps.ImplicitRdpcmEnabled && transformSkip &&
-		                     predModeIntra is 10 or 26 );
+						  !( _sps.ImplicitRdpcmEnabled && transformSkip &&
+							 predModeIntra is 10 or 26 );
 		var codedSubBlock = new bool[64];
 		for ( var i = last.LastSubBlock; i >= 0; i-- )
 		{
@@ -1155,7 +1155,7 @@ internal sealed class SliceDataParser
 		}
 
 		var greater2 = firstGreater1 >= 0 &&
-		               Bin(CabacContexts.CoeffAbsLevelGreater2 + ctxSet + ( chroma ? 4 : 0 )) == 1;
+					   Bin(CabacContexts.CoeffAbsLevelGreater2 + ctxSet + ( chroma ? 4 : 0 )) == 1;
 		return new GreaterInfo(firstGreater1, greater2);
 	}
 

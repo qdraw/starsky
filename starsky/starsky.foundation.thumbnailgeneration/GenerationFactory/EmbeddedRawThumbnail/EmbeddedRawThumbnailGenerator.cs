@@ -34,7 +34,7 @@ public class EmbeddedRawThumbnailGenerator(
 		List<ThumbnailSize> thumbnailSizes)
 	{
 		if ( appSettings.EmbeddedRawThumbnail == false ||
-		     !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
+			 !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
 		{
 			// Empty result: a composite moves on to its next generator
 			return [];

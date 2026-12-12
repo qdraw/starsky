@@ -76,7 +76,7 @@ public sealed class ArwSrawTest
 				b = ( b << 1 ) | ( bits[i + k] ? 1 : 0 );
 			}
 
-			ms.WriteByte((byte) b);
+			ms.WriteByte(( byte ) b);
 			if ( b == 0xFF )
 			{
 				ms.WriteByte(0);
@@ -195,7 +195,7 @@ public sealed class ArwSrawTest
 			SyntheticNef.Short(323, 1), SyntheticNef.Long(324, (uint) offset),
 			SyntheticNef.Long(325, (uint) tile.Length)
 		]);
-		var ifd0 = tiff.WriteIfd([SyntheticNef.Ascii(271, "SONY"), SyntheticNef.Long(330, (uint) raw)]);
+		var ifd0 = tiff.WriteIfd([SyntheticNef.Ascii(271, "SONY"), SyntheticNef.Long(330, ( uint ) raw)]);
 
 		Assert.ThrowsExactly<InvalidDataException>(() => RawDecoder.Decode(tiff.Finish(ifd0)));
 	}

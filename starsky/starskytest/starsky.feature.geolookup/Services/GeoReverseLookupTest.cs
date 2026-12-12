@@ -57,7 +57,7 @@ public sealed class GeoFolderReverseLookupTest
 
 		// create a temp folder
 		if ( !new StorageHostFullPathFilesystem(new FakeIWebLogger()).ExistFolder(_appSettings
-			    .DependenciesFolder) )
+				.DependenciesFolder) )
 		{
 			new StorageHostFullPathFilesystem(new FakeIWebLogger()).CreateDirectory(_appSettings
 				.DependenciesFolder);
@@ -83,10 +83,10 @@ public sealed class GeoFolderReverseLookupTest
 		// map the state and country
 
 		const string admin1CodesAscii = "NL.07\tNorth Holland\tNorth Holland\t2749879\r\n" +
-		                                "NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
-		                                "NL.05\tLimburg\tLimburg\t2751596\r\n" +
-		                                "NL.03\tGelderland\tGelderland\t2755634\r\n" +
-		                                "AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n";
+										"NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
+										"NL.05\tLimburg\tLimburg\t2751596\r\n" +
+										"NL.03\tGelderland\tGelderland\t2755634\r\n" +
+										"AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n";
 
 		new StorageHostFullPathFilesystem(new FakeIWebLogger()).WriteStream(
 			StringToStreamHelper.StringToStream(admin1CodesAscii),
@@ -98,12 +98,16 @@ public sealed class GeoFolderReverseLookupTest
 	{
 		var cakeBakerPhoto = new FileIndexItem
 		{
-			Latitude = 51.6897055, Longitude = 5.2974817, FileName = "t.jpg"
+			Latitude = 51.6897055,
+			Longitude = 5.2974817,
+			FileName = "t.jpg"
 		};
 
 		var northSea = new FileIndexItem
 		{
-			Latitude = 56.3618575, Longitude = 3.1753435, FileName = "t.jpg"
+			Latitude = 56.3618575,
+			Longitude = 3.1753435,
+			FileName = "t.jpg"
 		};
 
 		var buenosAires = new FileIndexItem

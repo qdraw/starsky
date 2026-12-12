@@ -1,4 +1,4 @@
-﻿using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Models;
 
 namespace starsky.foundation.optimisation.Helpers;
 

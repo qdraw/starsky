@@ -16,7 +16,7 @@ namespace starskytest.starsky.foundation.native.Trash.Helpers;
 [TestClass]
 public class MacOsTrashBindingHelperTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void MacOsTrashBindingHelper_Non_SupportOs()

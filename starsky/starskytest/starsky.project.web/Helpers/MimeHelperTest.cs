@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.project.web.Helpers;
 
 namespace starskytest.starsky.project.web.Helpers;

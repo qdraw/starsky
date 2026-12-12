@@ -12,7 +12,7 @@ public class SonyLensIdConverterTest
 		var generalLens = SonyLensIdConverter.IsGenericEMountTMountOtherLens("65535");
 		Assert.IsTrue(generalLens);
 	}
-	
+
 	[TestMethod]
 	[DataRow("0", "Minolta AF 28-85mm F3.5-4.5 New")]
 	[DataRow("55", "Sony DT 18-55mm F3.5-5.6 SAM (SAL1855) or SAM II")]
@@ -22,6 +22,6 @@ public class SonyLensIdConverterTest
 	public void GetById(string id, string? expected)
 	{
 		var generalLens = SonyLensIdConverter.GetById(id);
-		Assert.AreEqual(expected,generalLens);
+		Assert.AreEqual(expected, generalLens);
 	}
 }

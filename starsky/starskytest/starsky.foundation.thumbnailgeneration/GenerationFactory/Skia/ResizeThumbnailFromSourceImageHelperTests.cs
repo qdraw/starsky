@@ -139,7 +139,7 @@ public class ResizeThumbnailFromSourceImageHelperTests
 			ThumbnailImageFormat.jpg);
 
 		Assert.AreEqual("Value does not fall within the expected range. " +
-		                "(Parameter 'resultResultPathType')", result.ErrorMessage);
+						"(Parameter 'resultResultPathType')", result.ErrorMessage);
 		Assert.IsFalse(result.Success);
 	}
 

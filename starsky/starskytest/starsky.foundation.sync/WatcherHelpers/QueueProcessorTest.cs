@@ -10,7 +10,7 @@ namespace starskytest.starsky.foundation.sync.WatcherHelpers;
 [TestClass]
 public sealed class QueueProcessorTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task QueueProcessorTest_QueueInput()

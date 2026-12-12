@@ -20,7 +20,7 @@ public sealed class RawDecoderTest
 		var samples = new ushort[Width * Height];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( ( i * 977 ) % max );
+			samples[i] = ( ushort ) ( ( i * 977 ) % max );
 		}
 
 		return samples;
@@ -71,7 +71,7 @@ public sealed class RawDecoderTest
 	public void Render_UniformGrey_StaysNeutral()
 	{
 		var samples = new ushort[Width * Height];
-		Array.Fill(samples, (ushort) 30000);
+		Array.Fill(samples, ( ushort ) 30000);
 		var raw = RawDecoder.Decode(SyntheticDng.Uncompressed16(samples, Width, Height));
 		var rgb = RawRenderer.Render(raw);
 		Assert.AreEqual(rgb.Pixels[0], rgb.Pixels[1]);
@@ -140,13 +140,22 @@ public sealed class RawDecoderTest
 		var mosaic = new ushort[] { 60000, 0, 0, 0 };
 		var raw = new RawImage
 		{
-			Width = 2, Height = 2, Mosaic = mosaic, CfaPattern = [0, 1, 1, 2],
-			BlackLevel = [0, 0, 0, 0], WhiteLevel = 65535, Orientation = 6
+			Width = 2,
+			Height = 2,
+			Mosaic = mosaic,
+			CfaPattern = [0, 1, 1, 2],
+			BlackLevel = [0, 0, 0, 0],
+			WhiteLevel = 65535,
+			Orientation = 6
 		};
 		var upright = RawRenderer.Render(new RawImage
 		{
-			Width = 2, Height = 2, Mosaic = mosaic, CfaPattern = [0, 1, 1, 2],
-			BlackLevel = [0, 0, 0, 0], WhiteLevel = 65535
+			Width = 2,
+			Height = 2,
+			Mosaic = mosaic,
+			CfaPattern = [0, 1, 1, 2],
+			BlackLevel = [0, 0, 0, 0],
+			WhiteLevel = 65535
 		});
 		var rotated = RawRenderer.Render(raw);
 		// top-left of the source ends up top-right after a 90 degree clockwise rotation
@@ -159,11 +168,16 @@ public sealed class RawDecoderTest
 	public void Render_BaselineExposure_BrightensOutput()
 	{
 		var mosaic = new ushort[Width * Height];
-		Array.Fill(mosaic, (ushort) 8000);
+		Array.Fill(mosaic, ( ushort ) 8000);
 		RawImage Make(double stops) => new()
 		{
-			Width = Width, Height = Height, Mosaic = mosaic, CfaPattern = [0, 1, 1, 2],
-			BlackLevel = [0, 0, 0, 0], WhiteLevel = 65535, BaselineExposure = stops
+			Width = Width,
+			Height = Height,
+			Mosaic = mosaic,
+			CfaPattern = [0, 1, 1, 2],
+			BlackLevel = [0, 0, 0, 0],
+			WhiteLevel = 65535,
+			BaselineExposure = stops
 		};
 		var flat = RawRenderer.Render(Make(0));
 		var bright = RawRenderer.Render(Make(1));

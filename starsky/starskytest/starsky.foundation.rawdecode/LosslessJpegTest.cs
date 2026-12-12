@@ -17,19 +17,19 @@ public sealed class LosslessJpegTest
 	private static byte[] Segment(byte marker, params byte[] body)
 	{
 		var length = body.Length + 2;
-		return [0xFF, marker, (byte) ( length >> 8 ), (byte) length, ..body];
+		return [0xFF, marker, ( byte ) ( length >> 8 ), ( byte ) length, .. body];
 	}
 
 	/// <summary>17 symbols (categories 0-16), all with a five bit code</summary>
 	private static byte[] Dht(int id = 0, int symbols = 17)
 	{
 		var counts = new byte[16];
-		counts[4] = (byte) symbols;
-		var body = new List<byte> { (byte) id };
+		counts[4] = ( byte ) symbols;
+		var body = new List<byte> { ( byte ) id };
 		body.AddRange(counts);
 		for ( var s = 0; s < symbols; s++ )
 		{
-			body.Add((byte) s);
+			body.Add(( byte ) s);
 		}
 
 		return Segment(0xC4, body.ToArray());
@@ -45,7 +45,7 @@ public sealed class LosslessJpegTest
 		};
 		for ( var c = 1; c <= components; c++ )
 		{
-			body.AddRange([(byte) c, sampling, 0]);
+			body.AddRange([( byte ) c, sampling, 0]);
 		}
 
 		return Segment(marker, body.ToArray());
@@ -53,13 +53,13 @@ public sealed class LosslessJpegTest
 
 	private static byte[] Sos(int components, int predictor, int pointTransform, int table = 0)
 	{
-		var body = new List<byte> { (byte) components };
+		var body = new List<byte> { ( byte ) components };
 		for ( var c = 1; c <= components; c++ )
 		{
-			body.AddRange([(byte) c, (byte) ( table << 4 )]);
+			body.AddRange([( byte ) c, ( byte ) ( table << 4 )]);
 		}
 
-		body.AddRange([(byte) predictor, 0, (byte) pointTransform]);
+		body.AddRange([( byte ) predictor, 0, ( byte ) pointTransform]);
 		return Segment(0xDA, body.ToArray());
 	}
 
@@ -127,7 +127,7 @@ public sealed class LosslessJpegTest
 					b = ( b << 1 ) | ( bits[i + k] ? 1 : 0 );
 				}
 
-				output.Add((byte) b);
+				output.Add(( byte ) b);
 				if ( b == 0xFF )
 				{
 					output.Add(0);
@@ -137,7 +137,7 @@ public sealed class LosslessJpegTest
 			bits.Clear();
 		}
 
-		var shifted = samples.Select(s => (ushort) ( s >> pointTransform )).ToArray();
+		var shifted = samples.Select(s => ( ushort ) ( s >> pointTransform )).ToArray();
 		var initial = 1 << ( precision - pointTransform - 1 );
 		var segmentStart = 0;
 		var restartNumber = 0;
@@ -146,7 +146,7 @@ public sealed class LosslessJpegTest
 			if ( restart > 0 && m > 0 && m % restart == 0 )
 			{
 				Flush();
-				output.AddRange([0xFF, (byte) ( 0xD0 + ( restartNumber++ & 7 ) )]);
+				output.AddRange([0xFF, ( byte ) ( 0xD0 + ( restartNumber++ & 7 ) )]);
 				segmentStart = m;
 			}
 
@@ -191,7 +191,7 @@ public sealed class LosslessJpegTest
 		var samples = new ushort[width * height * components];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) Math.Min(max, 300 + ( ( i * 37 ) % 400 ) + ( ( i / 9 ) % 5 * 20 ));
+			samples[i] = ( ushort ) Math.Min(max, 300 + ( ( i * 37 ) % 400 ) + ( ( i / 9 ) % 5 * 20 ));
 		}
 
 		return samples;
@@ -201,7 +201,7 @@ public sealed class LosslessJpegTest
 		int predictor = 1, int pointTransform = 0, int restart = 0, int width = Width,
 		int height = Height)
 	{
-		var dri = restart > 0 ? Segment(0xDD, (byte) ( restart >> 8 ), (byte) restart) : [];
+		var dri = restart > 0 ? Segment(0xDD, ( byte ) ( restart >> 8 ), ( byte ) restart) : [];
 		return Join(Soi, Dht(), Sof(precision, height, width, components), dri,
 			Sos(components, predictor, pointTransform),
 			Scan(samples, width, height, components, precision, predictor, pointTransform, restart),
@@ -232,7 +232,7 @@ public sealed class LosslessJpegTest
 	[TestMethod]
 	public void PointTransform_ShiftsTheSamplesBack()
 	{
-		var samples = Samples(1).Select(s => (ushort) ( s & ~3 )).ToArray();
+		var samples = Samples(1).Select(s => ( ushort ) ( s & ~3 )).ToArray();
 		var result = Decode(Jpeg(samples, 1, pointTransform: 2));
 		Assert.AreSequenceEqual(samples, result.Samples);
 	}
@@ -243,7 +243,7 @@ public sealed class LosslessJpegTest
 		var samples = new ushort[Width * Height];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( i % 2 == 0 ? 0 : 32768 );
+			samples[i] = ( ushort ) ( i % 2 == 0 ? 0 : 32768 );
 		}
 
 		Assert.AreSequenceEqual(samples, Decode(Jpeg(samples, 1, 16)).Samples);
@@ -353,12 +353,12 @@ public sealed class LosslessJpegTest
 		// counts claim more symbols than the segment holds
 		var counts = new byte[16];
 		counts[7] = 200;
-		var tooLong = Join(Soi, Segment(0xC4, [0, ..counts, 1, 2, 3]), Sof(12, Height, Width, 1),
+		var tooLong = Join(Soi, Segment(0xC4, [0, .. counts, 1, 2, 3]), Sof(12, Height, Width, 1),
 			Sos(1, 1, 0), new byte[16], Eoi);
 		Assert.ThrowsExactly<InvalidDataException>(() => Decode(tooLong));
 		counts[7] = 255;
 		counts[8] = 255;
-		var tooMany = Join(Soi, Segment(0xC4, [0, ..counts, ..new byte[600]]),
+		var tooMany = Join(Soi, Segment(0xC4, [0, .. counts, .. new byte[600]]),
 			Sof(12, Height, Width, 1), Sos(1, 1, 0), new byte[16], Eoi);
 		Assert.ThrowsExactly<InvalidDataException>(() => Decode(tooMany));
 	}
@@ -383,7 +383,7 @@ public sealed class LosslessJpegTest
 		// a table with one code (00000) and a stream of ones
 		var counts = new byte[16];
 		counts[4] = 1;
-		var table = Segment(0xC4, [0, ..counts, 0]);
+		var table = Segment(0xC4, [0, .. counts, 0]);
 		var jpeg = Join(Soi, table, Sof(12, Height, Width, 1), Sos(1, 1, 0),
 			[0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00], Eoi);
 		Assert.ThrowsExactly<InvalidDataException>(() => Decode(jpeg));

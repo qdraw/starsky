@@ -129,6 +129,6 @@ internal sealed class ByteReader
 	public (int Version, int Flags) FullBoxHeader()
 	{
 		var word = U32();
-		return ( ( int ) ( word >> 24 ), ( int ) ( word & 0xFFFFFF ) );
+		return (( int ) ( word >> 24 ), ( int ) ( word & 0xFFFFFF ));
 	}
 }

@@ -70,7 +70,7 @@ public class SetupLoggingTest
 			kvp.Key == SetupLogging.DeploymentEnvironmentName
 			&& kvp.Value.Equals(testEnvironment), result);
 		Assert.Contains(kvp => kvp.Key == SetupLogging.AppVersionName
-		                       && kvp.Value.Equals(appSettings.AppVersion), result);
+							   && kvp.Value.Equals(appSettings.AppVersion), result);
 		Assert.Contains(kvp =>
 			kvp.Key == SetupLogging.AppVersionBuildDateTimeName && kvp.Value.Equals(
 				appSettings.AppVersionBuildDateTime.ToString(

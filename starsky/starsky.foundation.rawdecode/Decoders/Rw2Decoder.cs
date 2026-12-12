@@ -55,8 +55,8 @@ internal static class Rw2Decoder
 
 		var tiff = new TiffReader(data, true);
 		var ifd = tiff.ReadIfdAt(tiff.U32(4));
-		var width = (int) ifd.UInt(TagWidth, 0);
-		var height = (int) ifd.UInt(TagHeight, 0);
+		var width = ( int ) ifd.UInt(TagWidth, 0);
+		var height = ( int ) ifd.UInt(TagHeight, 0);
 		if ( width < 16 || height < 16 )
 		{
 			throw new InvalidDataException("Implausible RW2 dimensions");
@@ -64,8 +64,8 @@ internal static class Rw2Decoder
 
 		RawLimits.CheckImage(width, height, 1, data.Length);
 
-		var format = (int) ifd.UInt(TagRawFormat, 0);
-		var bits = (int) Math.Clamp(ifd.UInt(TagBits, 12), 8, 16);
+		var format = ( int ) ifd.UInt(TagRawFormat, 0);
+		var bits = ( int ) Math.Clamp(ifd.UInt(TagBits, 12), 8, 16);
 		var offset = ifd.UInt(TagRawOffset, 0);
 		if ( offset == 0 )
 		{
@@ -78,19 +78,19 @@ internal static class Rw2Decoder
 		}
 
 		var size = ifd.UInt(TagStripBytes, 0);
-		if ( size == 0 || offset + (long) size > data.Length )
+		if ( size == 0 || offset + ( long ) size > data.Length )
 		{
-			size = (uint) ( data.Length - offset );
+			size = ( uint ) ( data.Length - offset );
 		}
 
 		ushort[] mosaic;
 		switch ( format )
 		{
 			case <= 4:
-				mosaic = DecodeLegacy(data, (int) offset, width, height);
+				mosaic = DecodeLegacy(data, ( int ) offset, width, height);
 				break;
 			case 6:
-				mosaic = DecodeBlocks(data, (int) offset, size, width, height, bits);
+				mosaic = DecodeBlocks(data, ( int ) offset, size, width, height, bits);
 				break;
 			default:
 				throw new NotSupportedException(
@@ -116,7 +116,7 @@ internal static class Rw2Decoder
 			BlackLevel = BlackPerCell(cfa, black),
 			WhiteLevel = ReadWhite(ifd, bits, black),
 			AsShotNeutral = ReadNeutral(ifd),
-			Orientation = (int) Math.Clamp(ifd.UInt(TagOrientation, 1), 1, 8)
+			Orientation = ( int ) Math.Clamp(ifd.UInt(TagOrientation, 1), 1, 8)
 		};
 		return CropToActive(raw, ifd, black);
 	}
@@ -159,8 +159,8 @@ internal static class Rw2Decoder
 			return false;
 		}
 
-		int top = (int) ifd.UInt(topTag, 0), left = (int) ifd.UInt(leftTag, 0);
-		int bottom = (int) ifd.UInt(bottomTag, 0), right = (int) ifd.UInt(rightTag, 0);
+		int top = ( int ) ifd.UInt(topTag, 0), left = ( int ) ifd.UInt(leftTag, 0);
+		int bottom = ( int ) ifd.UInt(bottomTag, 0), right = ( int ) ifd.UInt(rightTag, 0);
 		var w = right - left;
 		var h = bottom - top;
 		if ( !MosaicCrop.IsSmallerWindow(left, top, w, h, raw.Width, raw.Height, 16) )
@@ -168,7 +168,7 @@ internal static class Rw2Decoder
 			return false;
 		}
 
-		rect = ( left, top, w, h );
+		rect = (left, top, w, h);
 		return true;
 	}
 
@@ -257,11 +257,11 @@ internal static class Rw2Decoder
 
 				if ( i % 3 == 2 )
 				{
-					shift = 4 >> ( 3 - (int) bits.Read(2) );
+					shift = 4 >> ( 3 - ( int ) bits.Read(2) );
 				}
 
 				StepLegacy(bits, i, shift, pred, nonZero);
-				mosaic[( row * width ) + col] = (ushort) pred[col & 1];
+				mosaic[( row * width ) + col] = ( ushort ) pred[col & 1];
 			}
 		}
 
@@ -275,16 +275,16 @@ internal static class Rw2Decoder
 		var odd = i & 1;
 		if ( nonZero[odd] == 0 )
 		{
-			nonZero[odd] = (int) bits.Read(8);
+			nonZero[odd] = ( int ) bits.Read(8);
 			if ( nonZero[odd] != 0 || i > 11 )
 			{
-				pred[odd] = ( nonZero[odd] << 4 ) | (int) bits.Read(4);
+				pred[odd] = ( nonZero[odd] << 4 ) | ( int ) bits.Read(4);
 			}
 
 			return;
 		}
 
-		var delta = (int) bits.Read(8);
+		var delta = ( int ) bits.Read(8);
 		if ( delta == 0 )
 		{
 			return;
@@ -315,7 +315,7 @@ internal static class Rw2Decoder
 
 			_vpos = ( _vpos - nb ) & 0x1ffff;
 			var index = ( _vpos >> 3 ) ^ 0x3ff0;
-			return (uint) ( ( ( _buf[index] | ( _buf[index + 1] << 8 ) ) >> ( _vpos & 7 ) ) &
+			return ( uint ) ( ( ( _buf[index] | ( _buf[index + 1] << 8 ) ) >> ( _vpos & 7 ) ) &
 							~( ~0u << nb ) );
 		}
 
@@ -370,11 +370,11 @@ internal static class Rw2Decoder
 			{
 				if ( twelve )
 				{
-					ReadPage12(data, (int) position, page);
+					ReadPage12(data, ( int ) position, page);
 				}
 				else
 				{
-					ReadPage14(data, (int) position, page);
+					ReadPage14(data, ( int ) position, page);
 				}
 
 				column = DecodeBlock(page, mosaic, column, perBlock, twelve);
@@ -402,8 +402,8 @@ internal static class Rw2Decoder
 					scale = 4;
 				}
 
-				pixelBase = baseStart << (int) scale;
-				multiplier = 1u << (int) scale;
+				pixelBase = baseStart << ( int ) scale;
+				multiplier = 1u << ( int ) scale;
 			}
 
 			var parity = pix % 2;
@@ -448,7 +448,7 @@ internal static class Rw2Decoder
 	///     Values below the offset clamp to 0. A value cannot get above the range: a delta is at
 	///     most 8 bits (12 bit data) or 10 bits (14 bit) times 16 and only a few of them add up.
 	/// </summary>
-	private static ushort ToSample(uint value) => (ushort) ( value < 0xf ? 0 : value - 0xf );
+	private static ushort ToSample(uint value) => ( ushort ) ( value < 0xf ? 0 : value - 0xf );
 
 	/// <summary>The block is read back to front: byte 15 holds the first bits</summary>
 	private static void ReadPage14(byte[] d, int p, Span<uint> o)

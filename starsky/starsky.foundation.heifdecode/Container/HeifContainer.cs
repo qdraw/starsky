@@ -106,7 +106,7 @@ internal sealed class HeifContainer
 					ParseIref(child);
 					break;
 				case "idat":
-					_idat = ( child.ContentStart, child.End );
+					_idat = (child.ContentStart, child.End);
 					break;
 				case "iprp":
 					ParseIprp(child, ipco, ipmaBoxes);
@@ -505,9 +505,9 @@ internal sealed class HeifContainer
 			case "hvc1":
 			case "hev1":
 				var extents = item.Property<ImageSpatialExtents>() ??
-				              throw new InvalidDataException($"Image item {itemId} has no ispe");
+							  throw new InvalidDataException($"Image item {itemId} has no ispe");
 				var config = item.Property<HevcConfigProperty>() ??
-				             throw new InvalidDataException($"Image item {itemId} has no hvcC");
+							 throw new InvalidDataException($"Image item {itemId} has no hvcC");
 				var (w, h) = CheckSize(extents.Width, extents.Height);
 				return new CodedImageNode
 				{
@@ -531,12 +531,12 @@ internal sealed class HeifContainer
 	private static (int Width, int Height) CheckSize(ulong width, ulong height)
 	{
 		if ( width == 0 || height == 0 || width * height > ( ulong ) MaxPixels ||
-		     width > int.MaxValue || height > int.MaxValue )
+			 width > int.MaxValue || height > int.MaxValue )
 		{
 			throw new InvalidDataException($"Image size {width}x{height} is not supported");
 		}
 
-		return ( ( int ) width, ( int ) height );
+		return (( int ) width, ( int ) height);
 	}
 
 	private GridImageNode ResolveGrid(HeifItem item, List<HeifProperty> transforms,
@@ -616,9 +616,9 @@ internal sealed class HeifContainer
 	/// <summary>Auxiliary images (alpha, depth, gain map) of an image, with their auxC type</summary>
 	public IReadOnlyList<(uint Id, string AuxType)> GetAuxiliaryImages(uint masterId)
 	{
-		return GetReferencedBy("auxl", masterId).Select(id => ( id,
+		return GetReferencedBy("auxl", masterId).Select(id => (id,
 			_items.TryGetValue(id, out var item)
 				? item.Property<AuxiliaryType>()?.Type ?? string.Empty
-				: string.Empty )).ToList();
+				: string.Empty)).ToList();
 	}
 }

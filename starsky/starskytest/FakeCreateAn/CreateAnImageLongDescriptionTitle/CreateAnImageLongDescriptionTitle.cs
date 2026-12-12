@@ -10,7 +10,7 @@ namespace starskytest.FakeCreateAn.CreateAnImageLongDescriptionTitle;
 
 public class CreateAnImageLongDescriptionTitle
 {
-	public readonly ImmutableArray<byte> Bytes = [..Array.Empty<byte>()];
+	public readonly ImmutableArray<byte> Bytes = [.. Array.Empty<byte>()];
 
 	public CreateAnImageLongDescriptionTitle()
 	{
@@ -23,7 +23,7 @@ public class CreateAnImageLongDescriptionTitle
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageLongDescriptionTitle", "CreateAnImageLongDescriptionTitle.jpg");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 		ReadAndSetJson(dirName);
 	}
 

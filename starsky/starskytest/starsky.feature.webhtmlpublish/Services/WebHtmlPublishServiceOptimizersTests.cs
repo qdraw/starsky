@@ -91,7 +91,9 @@ public class WebHtmlPublishServiceOptimizersTests
 		};
 		var profile = new AppSettingsPublishProfiles
 		{
-			ContentType = TemplateContentType.Jpeg, MetaData = false, SourceMaxWidth = 1001
+			ContentType = TemplateContentType.Jpeg,
+			MetaData = false,
+			SourceMaxWidth = 1001
 		};
 
 		var storage = new FakeIStorage([], ["/test.jpg"], [CreateAnImage.Bytes.ToArray()]);

@@ -43,6 +43,6 @@ public class DropboxCloudImportRefreshToken(IHttpClientHelper httpClientHelper)
 			: 14400;
 		return string.IsNullOrEmpty(accessToken)
 			? throw new HttpRequestException("Dropbox token exchange failed")
-			: ( accessToken, expiresIn );
+			: (accessToken, expiresIn);
 	}
 }

@@ -21,15 +21,15 @@ public sealed class DngVariantsTest
 	internal static Entry Longs(ushort tag, params uint[] values)
 	{
 		var bytes = values.SelectMany(BitConverter.GetBytes).ToArray();
-		return new Entry(tag, 4, (uint) values.Length, bytes);
+		return new Entry(tag, 4, ( uint ) values.Length, bytes);
 	}
 
 	/// <summary>Written as rationals, which is how DNG stores non-integer values</summary>
 	internal static Entry Doubles(ushort tag, params double[] values)
 	{
-		var bytes = values.SelectMany(v => BitConverter.GetBytes((uint) Math.Round(v * 1_000_000))
+		var bytes = values.SelectMany(v => BitConverter.GetBytes(( uint ) Math.Round(v * 1_000_000))
 			.Concat(BitConverter.GetBytes(1_000_000u))).ToArray();
-		return new Entry(tag, 5, (uint) values.Length, bytes);
+		return new Entry(tag, 5, ( uint ) values.Length, bytes);
 	}
 
 	internal sealed record Layout(
@@ -47,8 +47,8 @@ public sealed class DngVariantsTest
 	internal static byte[] Dng(Layout l, params byte[][] blocks)
 	{
 		var tiff = new SyntheticTiff();
-		var offsets = blocks.Select(b => (uint) tiff.Append(b)).ToArray();
-		var counts = blocks.Select(b => (uint) b.Length).ToArray();
+		var offsets = blocks.Select(b => ( uint ) tiff.Append(b)).ToArray();
+		var counts = blocks.Select(b => ( uint ) b.Length).ToArray();
 		var entries = new List<Entry>
 		{
 			SyntheticNef.Long(256, (uint) l.Width),
@@ -63,21 +63,21 @@ public sealed class DngVariantsTest
 		};
 		if ( l.Tile > 0 )
 		{
-			entries.Add(SyntheticNef.Long(322, (uint) l.Tile));
-			entries.Add(SyntheticNef.Long(323, (uint) l.Tile));
+			entries.Add(SyntheticNef.Long(322, ( uint ) l.Tile));
+			entries.Add(SyntheticNef.Long(323, ( uint ) l.Tile));
 			entries.Add(Longs(324, offsets));
 			entries.Add(Longs(325, counts));
 		}
 		else
 		{
-			entries.Add(SyntheticNef.Long(278, (uint) l.Height));
+			entries.Add(SyntheticNef.Long(278, ( uint ) l.Height));
 			entries.Add(Longs(273, offsets));
 			entries.Add(Longs(279, counts));
 		}
 
 		if ( l.Predictor != 1 )
 		{
-			entries.Add(SyntheticNef.Short(317, (ushort) l.Predictor));
+			entries.Add(SyntheticNef.Short(317, ( ushort ) l.Predictor));
 		}
 
 		if ( l.Format != 1 )
@@ -94,7 +94,7 @@ public sealed class DngVariantsTest
 	}
 
 	internal static byte[] Words(IEnumerable<int> values) =>
-		values.SelectMany(v => BitConverter.GetBytes((ushort) v)).ToArray();
+		values.SelectMany(v => BitConverter.GetBytes(( ushort ) v)).ToArray();
 
 	private static byte[] Deflate(byte[] data)
 	{
@@ -123,7 +123,7 @@ public sealed class DngVariantsTest
 		Assert.IsTrue(raw.IsDemosaiced);
 		Assert.AreEqual(4, raw.Width);
 		Assert.AreEqual(3, raw.Height);
-		Assert.AreSequenceEqual(values.Select(v => (ushort) v).ToArray(), raw.Mosaic);
+		Assert.AreSequenceEqual(values.Select(v => ( ushort ) v).ToArray(), raw.Mosaic);
 		Assert.AreEqual(65535, raw.WhiteLevel);
 	}
 
@@ -166,7 +166,7 @@ public sealed class DngVariantsTest
 		var file = Dng(new Layout(width, height, 3, Compression: 8, Tile: 4, Predictor: 2),
 			blocks.ToArray());
 		var raw = RawDecoder.Decode(file);
-		Assert.AreSequenceEqual(image.Select(v => (ushort) v).ToArray(), raw.Mosaic);
+		Assert.AreSequenceEqual(image.Select(v => ( ushort ) v).ToArray(), raw.Mosaic);
 	}
 
 	[TestMethod]
@@ -221,7 +221,7 @@ public sealed class DngVariantsTest
 	[TestMethod]
 	public void Linear_LinearizationTable_MapsEveryPlane()
 	{
-		var table = Enumerable.Range(0, 16).Select(i => (ushort) ( i * 100 )).ToArray();
+		var table = Enumerable.Range(0, 16).Select(i => ( ushort ) ( i * 100 )).ToArray();
 		var extra = new List<Entry> { SyntheticNef.Short(50712, table) };
 		var raw = RawDecoder.Decode(Dng(new Layout(2, 1, 3, 16, Extra: extra), Words([1, 2, 3, 4, 5, 99])));
 		Assert.AreSequenceEqual(new ushort[] { 100, 200, 300, 400, 500, 1500 }, raw.Mosaic);
@@ -280,7 +280,7 @@ public sealed class DngVariantsTest
 		{
 			var be = bytesPerSample switch
 			{
-				2 => BitConverter.GetBytes(BitConverter.HalfToUInt16Bits((Half) values[j]))
+				2 => BitConverter.GetBytes(BitConverter.HalfToUInt16Bits(( Half ) values[j]))
 					.Reverse().ToArray(),
 				3 => Fp24(values[j]),
 				_ => BitConverter.GetBytes(values[j]).Reverse().ToArray()
@@ -305,12 +305,12 @@ public sealed class DngVariantsTest
 		var sign = bits >> 31;
 		if ( ( bits & 0x7fffffff ) == 0 )
 		{
-			return [(byte) ( sign << 7 ), 0, 0];
+			return [( byte ) ( sign << 7 ), 0, 0];
 		}
 
-		var exponent = (int) ( ( bits >> 23 ) & 0xff ) - 127 + 63;
+		var exponent = ( int ) ( ( bits >> 23 ) & 0xff ) - 127 + 63;
 		var mantissa = ( bits >> 7 ) & 0xffff;
-		return [(byte) ( ( sign << 7 ) | (uint) exponent ), (byte) ( mantissa >> 8 ), (byte) mantissa];
+		return [( byte ) ( ( sign << 7 ) | ( uint ) exponent ), ( byte ) ( mantissa >> 8 ), ( byte ) mantissa];
 	}
 
 	private static byte[] FloatBlock(float[] image, int width, int rows, int samples,
@@ -344,16 +344,16 @@ public sealed class DngVariantsTest
 	{
 		const int width = 8;
 		const int height = 4;
-		var image = Enumerable.Range(0, width * height * samples).Select(i => (float) ( 100 + ( i * 13 ) ))
+		var image = Enumerable.Range(0, width * height * samples).Select(i => ( float ) ( 100 + ( i * 13 ) ))
 			.ToArray();
 		var block = FloatBlock(image, width, height, samples, bits / 8, samples * xFactor);
 		var extra = samples == 1
 			? CfaTags()
 			: [Doubles(50717, 4000)];
-		var file = Dng(new Layout(width, height, samples, bits, (ushort) compression, samples == 1 ? 32803u : 34892u,
-			Predictor: (uint) predictor, Format: 3, Extra: extra), block);
+		var file = Dng(new Layout(width, height, samples, bits, ( ushort ) compression, samples == 1 ? 32803u : 34892u,
+			Predictor: ( uint ) predictor, Format: 3, Extra: extra), block);
 		var raw = RawDecoder.Decode(file);
-		Assert.AreSequenceEqual(image.Select(v => (ushort) v).ToArray(), raw.Mosaic);
+		Assert.AreSequenceEqual(image.Select(v => ( ushort ) v).ToArray(), raw.Mosaic);
 		Assert.AreEqual(4000, raw.WhiteLevel);
 	}
 
@@ -362,7 +362,7 @@ public sealed class DngVariantsTest
 	{
 		const int width = 6;
 		const int height = 6;
-		var image = Enumerable.Range(0, width * height).Select(i => (float) ( 200 + i )).ToArray();
+		var image = Enumerable.Range(0, width * height).Select(i => ( float ) ( 200 + i )).ToArray();
 		var blocks = new List<byte[]>();
 		foreach ( var ty in new[] { 0, 4 } )
 		{
@@ -383,7 +383,7 @@ public sealed class DngVariantsTest
 
 		var file = Dng(new Layout(width, height, 1, 16, 8, 32803, 4, 3, 3, CfaTags()),
 			blocks.ToArray());
-		Assert.AreSequenceEqual(image.Select(v => (ushort) v).ToArray(), RawDecoder.Decode(file).Mosaic);
+		Assert.AreSequenceEqual(image.Select(v => ( ushort ) v).ToArray(), RawDecoder.Decode(file).Mosaic);
 	}
 
 	[TestMethod]

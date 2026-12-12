@@ -12,7 +12,8 @@ public sealed class SyncViewModelTest
 	{
 		var syncViewModel = new SyncViewModel
 		{
-			FilePath = "/test", Status = FileIndexItem.ExifStatus.Ok
+			FilePath = "/test",
+			Status = FileIndexItem.ExifStatus.Ok
 		};
 
 		Assert.AreEqual("/test", syncViewModel.FilePath);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,7 +19,7 @@ public class JpegExtractPreviewHelperTests
 		ms.Position = 2; // Not at start
 
 		var result = await JpegExtractPreviewHelper.TryExtractFromStream(ms, null);
-		
+
 		Assert.IsFalse(result); // Should fail because it finds EOI immediately after SOI if it seeks back
 		Assert.AreEqual(4, ms.Position); // It should have read the whole stream
 	}
@@ -169,7 +169,7 @@ public class JpegExtractPreviewHelperTests
 		var result = await JpegExtractPreviewHelper.TryExtractFromStream(ms, null);
 		Assert.IsFalse(result);
 	}
-	
+
 	[TestMethod]
 	public async Task ReadSegmentPayloadAsync_PayloadSizeZero_ReturnsEmptyArray()
 	{
@@ -248,23 +248,23 @@ public class JpegExtractPreviewHelperTests
 
 		public override void Flush() => inner.Flush();
 
-		public override int Read(byte[] buffer, int offset, int count) => 
+		public override int Read(byte[] buffer, int offset, int count) =>
 			inner.Read(buffer, offset, count);
 
 		public override Task<int> ReadAsync(byte[] buffer, int offset, int count,
 			CancellationToken cancellationToken)
 			=> inner.ReadAsync(buffer, offset, count, cancellationToken);
 
-		public override ValueTask<int> ReadAsync(Memory<byte> buffer, 
+		public override ValueTask<int> ReadAsync(Memory<byte> buffer,
 			CancellationToken cancellationToken = default)
 			=> inner.ReadAsync(buffer, cancellationToken);
 
-		public override long Seek(long offset, SeekOrigin origin) => 
+		public override long Seek(long offset, SeekOrigin origin) =>
 			throw new NotSupportedException();
 
 		public override void SetLength(long value) => throw new NotSupportedException();
 
-		public override void Write(byte[] buffer, int offset, int count) => 
+		public override void Write(byte[] buffer, int offset, int count) =>
 			inner.Write(buffer, offset, count);
 	}
 }

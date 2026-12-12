@@ -80,7 +80,7 @@ public class ThumbnailGeneratorFactoryTests
 		var samples = new ushort[8 * 4];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( 2000 + ( i * 300 ) );
+			samples[i] = ( ushort ) ( 2000 + ( i * 300 ) );
 		}
 
 		var file = SyntheticRaf.Create(8, 4, 14, SyntheticRaf.Words(samples), "X70");

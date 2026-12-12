@@ -332,7 +332,10 @@ public sealed class AppSettingsTest
 		{
 			OpenTelemetry = new OpenTelemetrySettings
 			{
-				Header = null, LogsHeader = null, MetricsHeader = null, TracesHeader = null
+				Header = null,
+				LogsHeader = null,
+				MetricsHeader = null,
+				TracesHeader = null
 			}
 		};
 
@@ -569,7 +572,8 @@ public sealed class AppSettingsTest
 		// Arrange
 		var transferObject = new AppSettingsTransferObject
 		{
-			StorageFolder = $"Value1{Path.DirectorySeparatorChar}", Verbose = true
+			StorageFolder = $"Value1{Path.DirectorySeparatorChar}",
+			Verbose = true
 		};
 
 		// Act
@@ -620,7 +624,7 @@ public sealed class AppSettingsTest
 	public void DatabasePathToFilePath_WithMappings_UnixOnly(string dbPath, string expected, string scenario)
 	{
 		var storageFolder = "/data/fotobieb";
-		var mappings = scenario == "LongerKeyWinsOverShorterKey" 
+		var mappings = scenario == "LongerKeyWinsOverShorterKey"
 			? new Dictionary<string, string>
 			{
 				{ "/archive", "/data/main-archive" },

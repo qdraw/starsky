@@ -100,7 +100,7 @@ public sealed class WebSocketConnection(
 			}
 		}
 		catch ( WebSocketException wsex ) when ( wsex.WebSocketErrorCode ==
-		                                         WebSocketError.InvalidState )
+												 WebSocketError.InvalidState )
 		{
 			return WebSocketCloseStatus.NormalClosure;
 		}
@@ -122,9 +122,9 @@ public sealed class WebSocketConnection(
 			CloseStatusDescription = webSocketReceiveResult.CloseStatusDescription;
 		}
 		catch ( WebSocketException webSocketException ) when ( webSocketException
-			                                                       .WebSocketErrorCode ==
-		                                                       WebSocketError
-			                                                       .ConnectionClosedPrematurely )
+																   .WebSocketErrorCode ==
+															   WebSocketError
+																   .ConnectionClosedPrematurely )
 		{
 			logger.LogInformation(
 				"[WebSocketConnection.Receive] ConnectionClosedPrematurely (exception is catch-ed) ");

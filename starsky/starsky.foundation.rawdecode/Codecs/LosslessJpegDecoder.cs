@@ -244,7 +244,7 @@ internal static class LosslessJpegDecoder
 				ReadScanHeader(data, pos, frame);
 				return true;
 			default:
-				if ( ( marker & 0xF0 ) == 0xC0 && marker is not (0xC8 or 0xCC) )
+				if ( ( marker & 0xF0 ) == 0xC0 && marker is not ( 0xC8 or 0xCC ) )
 				{
 					throw new NotSupportedException(
 						$"JPEG process 0x{marker:X2} is not lossless (SOF3)");
@@ -278,7 +278,7 @@ internal static class LosslessJpegDecoder
 		}
 
 		// the layouts Canon uses: luma 2x1 or 2x2, both chroma components 1x1
-		if ( frame.Components != 3 || sampling[0] is not (0x21 or 0x22) || sampling[1] != 0x11 ||
+		if ( frame.Components != 3 || sampling[0] is not ( 0x21 or 0x22 ) || sampling[1] != 0x11 ||
 			 sampling[2] != 0x11 || frame.Width % 2 != 0 )
 		{
 			throw new NotSupportedException("This subsampling of lossless JPEG is not supported");
@@ -424,7 +424,7 @@ internal static class LosslessJpegDecoder
 				var diff = ReadDifference(isLuma ? _lumaTable : _chromaTable, ref br);
 				var index = ( unit * _clrs ) + c;
 				var value = Prediction(index, column, c, isLuma) + diff;
-				Samples[index] = (ushort) value;
+				Samples[index] = ( ushort ) value;
 				if ( isLuma )
 				{
 					_previousLuma = value;
@@ -502,7 +502,7 @@ internal static class LosslessJpegDecoder
 					? initial
 					: Predict(samples, idx, m - segmentStart, m % width, components, rowStride,
 						frame.Predictor);
-				samples[idx] = (ushort) ( prediction + diff );
+				samples[idx] = ( ushort ) ( prediction + diff );
 			}
 		}
 

@@ -13,7 +13,7 @@ public class KestrelContainerTest
 		Assert.IsNotNull(kestrelContainer);
 		Assert.IsNull(kestrelContainer.Endpoints);
 	}
-	
+
 	[TestMethod]
 	public void KestrelContainerTest_Default1()
 	{

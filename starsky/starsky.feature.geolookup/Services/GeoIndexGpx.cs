@@ -51,7 +51,7 @@ public class GeoIndexGpx : IGeoIndexGpx
 			metaFilesInDirectory.Count, StatusType.Total);
 
 		foreach ( var metaFileItem in metaFilesInDirectory.Select((value, index) =>
-			         new { value, index }) )
+					 new { value, index }) )
 		{
 			var dateTimeCameraUtc = ConvertTimeZone(metaFileItem.value.DateTime,
 				metaFileItem.value.FilePath!);
@@ -92,8 +92,8 @@ public class GeoIndexGpx : IGeoIndexGpx
 	{
 		return metaFilesInDirectory.Where(metaFileItem =>
 				Math.Abs(metaFileItem.Latitude) < 0.001 && Math.Abs(metaFileItem.Longitude) < 0.001
-				                                        && metaFileItem.DateTime.Year >
-				                                        2) // ignore files without a date
+														&& metaFileItem.DateTime.Year >
+														2) // ignore files without a date
 			.ToList();
 	}
 
@@ -137,10 +137,10 @@ public class GeoIndexGpx : IGeoIndexGpx
 
 		// Not supported by TimeZoneInfo convert
 		if ( valueDateTime.Kind != DateTimeKind.Unspecified ||
-		     _appSettings.CameraTimeZoneInfo == null )
+			 _appSettings.CameraTimeZoneInfo == null )
 		{
 			throw new ArgumentException($"valueDateTime DateTime-Kind '{valueDateTime.Kind}' " +
-			                            $"'{subPath}' should be Unspecified",
+										$"'{subPath}' should be Unspecified",
 				nameof(valueDateTime));
 		}
 

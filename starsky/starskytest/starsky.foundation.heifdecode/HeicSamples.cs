@@ -45,8 +45,8 @@ internal static class HeicSamples
 		var hvccIndex = heif.AddProperty(hvcc);
 		heif.AddItem(1, "hvc1", sample, true, 0, ispe, hvccIndex);
 		heif.AddItem(2, "hvc1", sample, true, 0, ispe, hvccIndex);
-		var gridIspe = heif.AddProperty(SyntheticHeif.Ispe((2 * TileWidth) - 8, TileHeight));
-		heif.AddItem(10, "grid", SyntheticHeif.Grid(1, 2, (2 * TileWidth) - 8, TileHeight), false, 1,
+		var gridIspe = heif.AddProperty(SyntheticHeif.Ispe(( 2 * TileWidth ) - 8, TileHeight));
+		heif.AddItem(10, "grid", SyntheticHeif.Grid(1, 2, ( 2 * TileWidth ) - 8, TileHeight), false, 1,
 			gridIspe);
 		heif.AddReference("dimg", 10, 1, 2);
 		return heif.Build();

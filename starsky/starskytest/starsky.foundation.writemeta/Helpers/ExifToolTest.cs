@@ -186,7 +186,7 @@ public sealed class ExifToolTest
 
 		var (beforeHash, _) =
 			await new FileHash(storage, new FakeIWebLogger()).GetHashCodeAsync(
-				"/test.jpg", 
+				"/test.jpg",
 				ExtensionRolesHelper.ImageFormat.jpg);
 
 		var sut = new ExifTool(storage, new FakeIStorage(),
@@ -240,6 +240,6 @@ public sealed class ExifToolTest
 		Assert.AreNotEqual(beforeHash, afterHash);
 	}
 
-	[SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global")] 
+	[SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global")]
 	public TestContext TestContext { get; set; }
 }

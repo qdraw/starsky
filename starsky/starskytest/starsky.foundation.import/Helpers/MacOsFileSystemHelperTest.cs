@@ -491,7 +491,7 @@ public class MacOsFileSystemHelperTest
 		if ( RuntimeInformation.IsOSPlatform(OSPlatform.OSX) )
 		{
 			Assert.IsNull(mountEx, "Expected GetFileSystemViaMountTable " +
-			                       "to succeed on macOS, but it threw: " + mountEx);
+								   "to succeed on macOS, but it threw: " + mountEx);
 			return;
 		}
 

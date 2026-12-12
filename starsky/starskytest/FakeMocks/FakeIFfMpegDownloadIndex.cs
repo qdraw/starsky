@@ -8,8 +8,8 @@ public class FakeIFfMpegDownloadIndex(FfmpegBinariesContainer? ffmpegBinariesCon
 	: IFfMpegDownloadIndex
 {
 	private readonly FfmpegBinariesContainer _ffmpegBinariesContainer = ffmpegBinariesContainer ??
-	                                                                    new FfmpegBinariesContainer(string.Empty,
-		                                                                    null, [], false);
+																		new FfmpegBinariesContainer(string.Empty,
+																			null, [], false);
 
 	public int Count { get; set; }
 

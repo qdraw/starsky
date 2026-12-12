@@ -236,7 +236,9 @@ public sealed class DownloadPhotoControllerTest
 
 		var item = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "corrupt.jpg", ParentDirectory = "/", FileHash = "hash"
+			FileName = "corrupt.jpg",
+			ParentDirectory = "/",
+			FileHash = "hash"
 		});
 
 		// Act
@@ -456,7 +458,7 @@ public sealed class DownloadPhotoControllerTest
 
 		// Logger should have recorded the missing thumbnail error message
 		Assert.IsTrue(fakeLogger.TrackedExceptions.Exists(t => t.Item2 != null &&
-		                                                       t.Item2.Contains(
-			                                                       "Thumbnail file not found after generation (marked success)")));
+															   t.Item2.Contains(
+																   "Thumbnail file not found after generation (marked success)")));
 	}
 }

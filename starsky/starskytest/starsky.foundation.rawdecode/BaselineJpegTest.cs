@@ -32,7 +32,7 @@ public sealed class BaselineJpegTest
 
 				if ( ( ( value >> i ) & 1 ) != 0 )
 				{
-					Bytes[^1] |= (byte) ( 0x80 >> _used );
+					Bytes[^1] |= ( byte ) ( 0x80 >> _used );
 				}
 
 				if ( ++_used == 8 )
@@ -52,7 +52,7 @@ public sealed class BaselineJpegTest
 		{
 			if ( _used > 0 )
 			{
-				Bytes[^1] |= (byte) ( 0xff >> _used );
+				Bytes[^1] |= ( byte ) ( 0xff >> _used );
 				if ( Bytes[^1] == 0xff )
 				{
 					Bytes.Add(0);
@@ -92,17 +92,17 @@ public sealed class BaselineJpegTest
 		var n = o.Sampling.Length;
 		var hMax = o.Sampling.Max(s => s.H);
 		var vMax = o.Sampling.Max(s => s.V);
-		var ids = o.Ids ?? Enumerable.Range(1, n).Select(i => (byte) i).ToArray();
+		var ids = o.Ids ?? Enumerable.Range(1, n).Select(i => ( byte ) i).ToArray();
 		var file = new List<byte> { 0xff, 0xd8 };
 		if ( o.Adobe >= 0 )
 		{
-			file.AddRange(Segment(0xee, [.."Adobe"u8.ToArray(), 0, 100, 0, 0, 0, 0, (byte) o.Adobe]));
+			file.AddRange(Segment(0xee, [.. "Adobe"u8.ToArray(), 0, 100, 0, 0, 0, 0, ( byte ) o.Adobe]));
 		}
 
 		file.AddRange(Segment(0xe1, [1, 2, 3]));
 		file.AddRange(Segment(0xdb, o.WideQuant
 			? [0x10, .. Enumerable.Repeat(new byte[] { 0, 1 }, 64).SelectMany(x => x)]
-			: [0, .. Enumerable.Repeat((byte) 1, 64)]));
+			: [0, .. Enumerable.Repeat(( byte ) 1, 64)]));
 		var frame = new List<byte>
 		{
 			(byte) o.Precision, (byte) ( o.Height >> 8 ), (byte) o.Height, (byte) ( o.Width >> 8 ),
@@ -110,7 +110,7 @@ public sealed class BaselineJpegTest
 		};
 		for ( var i = 0; i < n; i++ )
 		{
-			frame.AddRange([ids[i], (byte) ( ( o.Sampling[i].H << 4 ) | o.Sampling[i].V ), 0]);
+			frame.AddRange([ids[i], ( byte ) ( ( o.Sampling[i].H << 4 ) | o.Sampling[i].V ), 0]);
 		}
 
 		file.AddRange(Segment(o.Sof, frame.ToArray()));
@@ -124,10 +124,10 @@ public sealed class BaselineJpegTest
 			: Segment(0xc4, [0x10, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x00, 0xf0, 0x01, 0xf1]));
 		if ( o.Restart > 0 )
 		{
-			file.AddRange(Segment(0xdd, [(byte) ( o.Restart >> 8 ), (byte) o.Restart]));
+			file.AddRange(Segment(0xdd, [( byte ) ( o.Restart >> 8 ), ( byte ) o.Restart]));
 		}
 
-		var scan = new List<byte> { (byte) n };
+		var scan = new List<byte> { ( byte ) n };
 		for ( var i = 0; i < n; i++ )
 		{
 			scan.AddRange([ids[i], 0x00]);
@@ -153,13 +153,13 @@ public sealed class BaselineJpegTest
 				bits.Flush();
 				file.AddRange(bits.Bytes);
 				bits.Bytes.Clear();
-				file.AddRange([0xff, (byte) ( 0xd0 + ( ( ( mcu / o.Restart ) - 1 ) % 8 ) )]);
+				file.AddRange([0xff, ( byte ) ( 0xd0 + ( ( ( mcu / o.Restart ) - 1 ) % 8 ) )]);
 				Array.Clear(predictor);
 			}
 
 			for ( var c = 0; c < n; c++ )
 			{
-				var (h, v) = n == 1 ? ( 1, 1 ) : o.Sampling[c];
+				var (h, v) = n == 1 ? (1, 1) : o.Sampling[c];
 				for ( var by = 0; by < v; by++ )
 				{
 					for ( var bx = 0; bx < h; bx++ )
@@ -208,14 +208,14 @@ public sealed class BaselineJpegTest
 	{
 		var hMax = o.Sampling.Max(s => s.H);
 		var vMax = o.Sampling.Max(s => s.V);
-		var (h, v) = o.Sampling.Length == 1 ? ( 1, 1 ) : o.Sampling[c];
-		return (byte) Math.Clamp(o.Value(c, x * h / hMax / 8, y * v / vMax / 8), 0, 255);
+		var (h, v) = o.Sampling.Length == 1 ? (1, 1) : o.Sampling[c];
+		return ( byte ) Math.Clamp(o.Value(c, x * h / hMax / 8, y * v / vMax / 8), 0, 255);
 	}
 
 	[TestMethod]
 	public void Gray_OfAnyFraction_IsDecodedBlockByBlock()
 	{
-		var o = new Options(20, 13, [( 1, 1 )], Pattern);
+		var o = new Options(20, 13, [(1, 1)], Pattern);
 		var jpeg = BaselineJpegDecoder.Decode(Jpeg(o), 0, Jpeg(o).Length);
 		Assert.AreEqual(1, jpeg.Components);
 		Assert.AreEqual(20, jpeg.Width);
@@ -236,7 +236,7 @@ public sealed class BaselineJpegTest
 		for ( var k = 2; k < 9; k++ )
 		{
 			// steps between black and white give long runs of ones in the data
-			var o = new Options(8 * 20, 8, [( 1, 1 )], ( _, bx, _ ) => bx % k == 0 ? 255 : 0);
+			var o = new Options(8 * 20, 8, [(1, 1)], (_, bx, _) => bx % k == 0 ? 255 : 0);
 			var data = Jpeg(o);
 			var scanStart = Array.FindIndex(data, 2, b => b == 0xda) + 10;
 			stuffed += data.Skip(scanStart).Zip(data.Skip(scanStart + 1))
@@ -259,7 +259,7 @@ public sealed class BaselineJpegTest
 	[DataRow(4, 1, 1, 1, 1, 1)]
 	public void Colour_Subsampling_RepeatsTheChromaBlocks(int h0, int v0, int h1, int v1, int h2, int v2)
 	{
-		var o = new Options(19, 21, [( h0, v0 ), ( h1, v1 ), ( h2, v2 )], Pattern, Adobe: 0);
+		var o = new Options(19, 21, [(h0, v0), (h1, v1), (h2, v2)], Pattern, Adobe: 0);
 		var data = Jpeg(o);
 		var jpeg = BaselineJpegDecoder.Decode(data, 0, data.Length);
 		Assert.AreEqual(3, jpeg.Components);
@@ -280,10 +280,10 @@ public sealed class BaselineJpegTest
 	public void Colour_YCbCr_IsConvertedToRgb()
 	{
 		// the three cases that tell the encoding: the Adobe flag, the ids and nothing at all
-		foreach ( var (adobe, ids) in new (int, byte[]?)[] { ( 1, null ), ( -1, null ), ( 1, "RGB"u8.ToArray() ) } )
+		foreach ( var (adobe, ids) in new (int, byte[]?)[] { (1, null), (-1, null), (1, "RGB"u8.ToArray()) } )
 		{
-			var o = new Options(8, 8, [( 1, 1 ), ( 1, 1 ), ( 1, 1 )],
-				( c, _, _ ) => c switch { 0 => 100, 1 => 128, _ => 200 }, Adobe: adobe, Ids: ids);
+			var o = new Options(8, 8, [(1, 1), (1, 1), (1, 1)],
+				(c, _, _) => c switch { 0 => 100, 1 => 128, _ => 200 }, Adobe: adobe, Ids: ids);
 			var data = Jpeg(o);
 			var pixels = BaselineJpegDecoder.Decode(data, 0, data.Length).Pixels;
 			Assert.AreEqual(201, pixels[0]);
@@ -295,8 +295,8 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Colour_RgbIds_WithoutAdobeMarker_AreKept()
 	{
-		var o = new Options(8, 8, [( 1, 1 ), ( 1, 1 ), ( 1, 1 )],
-			( c, _, _ ) => c switch { 0 => 10, 1 => 20, _ => 30 }, Ids: "RGB"u8.ToArray());
+		var o = new Options(8, 8, [(1, 1), (1, 1), (1, 1)],
+			(c, _, _) => c switch { 0 => 10, 1 => 20, _ => 30 }, Ids: "RGB"u8.ToArray());
 		var data = Jpeg(o);
 		Assert.AreSequenceEqual(new byte[] { 10, 20, 30 },
 			BaselineJpegDecoder.Decode(data, 0, data.Length).Pixels.Take(3).ToArray());
@@ -305,7 +305,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Gray_Restarts_ResetThePrediction()
 	{
-		var o = new Options(80, 16, [( 1, 1 )], Pattern, Restart: 3);
+		var o = new Options(80, 16, [(1, 1)], Pattern, Restart: 3);
 		var data = Jpeg(o);
 		var jpeg = BaselineJpegDecoder.Decode(data, 0, data.Length);
 		for ( var x = 0; x < 80; x += 7 )
@@ -317,7 +317,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Gray_WithSixteenBitQuantTable_Decodes()
 	{
-		var o = new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 77, WideQuant: true);
+		var o = new Options(8, 8, [(1, 1)], (_, _, _) => 77, WideQuant: true);
 		var data = Jpeg(o);
 		Assert.AreEqual(77, BaselineJpegDecoder.Decode(data, 0, data.Length).Pixels[0]);
 	}
@@ -325,7 +325,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_SkipsFillAndStrayBytes()
 	{
-		var o = new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90);
+		var o = new Options(8, 8, [(1, 1)], (_, _, _) => 90);
 		var data = Jpeg(o);
 		// fill bytes and a stray byte between segments, and a marker that has no length
 		var padded = new byte[] { 0xff, 0xd8, 0x00, 0xff, 0xff, 0xff, 0x01 }
@@ -339,7 +339,7 @@ public sealed class BaselineJpegTest
 		// one coefficient, a block that ends without an end of block, and zero runs of 16
 		foreach ( var ac in new[] { new[] { 2, 0 }, [1, 1, 1, 2, 0], [1, 1, 1, 1], [2, 2, 2, 0] } )
 		{
-			var o = new Options(16, 8, [( 1, 1 )], ( _, bx, _ ) => 60 + ( bx * 40 ), Ac: ac);
+			var o = new Options(16, 8, [(1, 1)], (_, bx, _) => 60 + ( bx * 40 ), Ac: ac);
 			var data = Jpeg(o);
 			Assert.HasCount(256 - 128, BaselineJpegDecoder.Decode(data, 0, data.Length).Pixels);
 		}
@@ -348,7 +348,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Gray_AcRunPastTheBlock_IsRejected()
 	{
-		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90, Ac: [1, 1, 1, 3, 0]));
+		var data = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90, Ac: [1, 1, 1, 3, 0]));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(data, 0, data.Length));
 	}
 
@@ -382,7 +382,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_DataEndingOnAnFfByte_IsRejected()
 	{
-		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var data = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		var sos = Array.FindIndex(data, 2, b => b == 0xda);
 		var cut = data[..( sos + 10 )];
 		cut[^1] = 0xff;
@@ -396,14 +396,14 @@ public sealed class BaselineJpegTest
 	[DataRow(5, 2)]
 	public void Colour_SamplingOutOfRange_IsRejected(int h, int v)
 	{
-		var data = Jpeg(new Options(8, 8, [( h, v ), ( 1, 1 ), ( 1, 1 )], ( _, _, _ ) => 90));
+		var data = Jpeg(new Options(8, 8, [(h, v), (1, 1), (1, 1)], (_, _, _) => 90));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(data, 0, data.Length));
 	}
 
 	[TestMethod]
 	public void Decode_QuantTableWithAnUnknownId_IsRejected()
 	{
-		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var data = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		var dqt = Array.FindIndex(data, 2, b => b == 0xdb);
 		data[dqt + 3] = 0x04;
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(data, 0, data.Length));
@@ -412,26 +412,26 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_Errors_AreReported()
 	{
-		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var good = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(new byte[8], 0, 8));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(good, 0, 2));
 		// progressive and lossless frames
 		foreach ( var sof in new[] { 0xc2, 0xc3, 0xc9 } )
 		{
-			var other = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90, Sof: sof));
+			var other = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90, Sof: sof));
 			Assert.ThrowsExactly<NotSupportedException>(() => BaselineJpegDecoder.Decode(other, 0, other.Length));
 		}
 
-		var twelve = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90, Precision: 12));
+		var twelve = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90, Precision: 12));
 		Assert.ThrowsExactly<NotSupportedException>(() => BaselineJpegDecoder.Decode(twelve, 0, twelve.Length));
-		var two = Jpeg(new Options(8, 8, [( 1, 1 ), ( 1, 1 )], ( _, _, _ ) => 90));
+		var two = Jpeg(new Options(8, 8, [(1, 1), (1, 1)], (_, _, _) => 90));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(two, 0, two.Length));
-		var empty = Jpeg(new Options(0, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var empty = Jpeg(new Options(0, 8, [(1, 1)], (_, _, _) => 90));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(empty, 0, empty.Length));
-		var badSampling = Jpeg(new Options(8, 8, [( 5, 1 ), ( 1, 1 ), ( 1, 1 )], ( _, _, _ ) => 90));
+		var badSampling = Jpeg(new Options(8, 8, [(5, 1), (1, 1), (1, 1)], (_, _, _) => 90));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(badSampling, 0, badSampling.Length));
 		// cut off in the entropy coded data
-		var cut = Jpeg(new Options(64, 64, [( 1, 1 )], Pattern));
+		var cut = Jpeg(new Options(64, 64, [(1, 1)], Pattern));
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(cut, 0, cut.Length / 2));
 		// no scan at all, a segment longer than the data
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode([0xff, 0xd8, 0xff, 0xd9, 0, 0], 0, 6));
@@ -444,12 +444,12 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_MissingTables_AreReported()
 	{
-		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var good = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		// the table definitions are the segments with markers 0xdb and 0xc4; turn them into
 		// comments (0xfe) which the decoder skips
 		foreach ( var marker in new[] { 0xdb, 0xc4 } )
 		{
-			var broken = (byte[]) good.Clone();
+			var broken = ( byte[] ) good.Clone();
 			for ( var i = 2; i + 1 < broken.Length; i++ )
 			{
 				if ( broken[i] == 0xff && broken[i + 1] == marker )
@@ -465,9 +465,9 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_ScanOfUnknownComponent_IsRejected()
 	{
-		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
-		var broken = (byte[]) good.Clone();
-		var sos = Array.FindIndex(broken, 2, b => b == 0xda) ;
+		var good = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
+		var broken = ( byte[] ) good.Clone();
+		var sos = Array.FindIndex(broken, 2, b => b == 0xda);
 		broken[sos + 4] = 9;
 		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(broken, 0, broken.Length));
 	}
@@ -475,8 +475,8 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_ScanThatHasMoreComponentsThanTheFrame_IsRejected()
 	{
-		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
-		var broken = (byte[]) good.Clone();
+		var good = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
+		var broken = ( byte[] ) good.Clone();
 		var sos = Array.FindIndex(broken, 2, b => b == 0xda);
 		broken[sos + 3] = 2;
 		Assert.ThrowsExactly<NotSupportedException>(() => BaselineJpegDecoder.Decode(broken, 0, broken.Length));
@@ -485,8 +485,8 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_MarkerInsideTheData_IsAnError()
 	{
-		var good = Jpeg(new Options(32, 32, [( 1, 1 )], Pattern));
-		var broken = (byte[]) good.Clone();
+		var good = Jpeg(new Options(32, 32, [(1, 1)], Pattern));
+		var broken = ( byte[] ) good.Clone();
 		var sos = Array.FindIndex(broken, 2, b => b == 0xda);
 		broken[sos + 10] = 0xff;
 		broken[sos + 11] = 0xd9;
@@ -496,8 +496,8 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_BrokenHuffmanTable_IsRejected()
 	{
-		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
-		var broken = (byte[]) good.Clone();
+		var good = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
+		var broken = ( byte[] ) good.Clone();
 		var dht = Array.FindIndex(broken, 2, b => b == 0xc4);
 		// claims far more codes than the segment holds
 		broken[dht + 3] = 0x00;
@@ -508,8 +508,8 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_UndefinedCode_IsRejected()
 	{
-		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
-		var broken = (byte[]) good.Clone();
+		var good = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
+		var broken = ( byte[] ) good.Clone();
 		var sos = Array.FindIndex(broken, 2, b => b == 0xda);
 		// all ones is not a code of the DC table
 		for ( var i = sos + 7; i < broken.Length - 2; i++ )
@@ -523,14 +523,14 @@ public sealed class BaselineJpegTest
 	#region lossy DNG
 
 	private static byte[] Opcode(uint id, params double[] coefficients) =>
-		[.. BitConverter.GetBytes(id).Reverse(), 1, 3, 0, 0, 0, 0, 0, 1, ..Size(coefficients), ..Params(coefficients)];
+		[.. BitConverter.GetBytes(id).Reverse(), 1, 3, 0, 0, 0, 0, 0, 1, .. Size(coefficients), .. Params(coefficients)];
 
-	private static byte[] Size(double[] c) => BitConverter.GetBytes((uint) ( 36 + ( c.Length * 8 ) )).Reverse().ToArray();
+	private static byte[] Size(double[] c) => BitConverter.GetBytes(( uint ) ( 36 + ( c.Length * 8 ) )).Reverse().ToArray();
 
 	private static byte[] Params(double[] c)
 	{
 		var bytes = new List<byte>();
-		foreach ( var v in new uint[] { 0, 0, 8, 8, 0, 1, 1, 1, (uint) ( c.Length - 1 ) } )
+		foreach ( var v in new uint[] { 0, 0, 8, 8, 0, 1, 1, 1, ( uint ) ( c.Length - 1 ) } )
 		{
 			bytes.AddRange(BitConverter.GetBytes(v).Reverse());
 		}
@@ -544,13 +544,13 @@ public sealed class BaselineJpegTest
 	}
 
 	private static byte[] OpcodeList(params byte[][] opcodes) =>
-		[.. BitConverter.GetBytes((uint) opcodes.Length).Reverse(), .. opcodes.SelectMany(o => o)];
+		[.. BitConverter.GetBytes(( uint ) opcodes.Length).Reverse(), .. opcodes.SelectMany(o => o)];
 
 	private static byte[] LossyDng(byte[] jpeg, List<Entry>? extra = null, int samples = 3) =>
 		DngVariantsTest.Dng(new DngVariantsTest.Layout(8, 8, samples, 8, 34892, Extra: extra), jpeg);
 
 	private static byte[] ColourJpeg() =>
-		Jpeg(new Options(8, 8, [( 1, 1 ), ( 1, 1 ), ( 1, 1 )], ( c, _, _ ) => c switch { 0 => 255, 1 => 128, _ => 0 },
+		Jpeg(new Options(8, 8, [(1, 1), (1, 1), (1, 1)], (c, _, _) => c switch { 0 => 255, 1 => 128, _ => 0 },
 			Adobe: 0));
 
 	[TestMethod]
@@ -595,7 +595,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void LossyDng_JpegWithAnotherComponentCount_IsRejected()
 	{
-		var gray = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var gray = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		Assert.ThrowsExactly<InvalidDataException>(() => RawDecoder.Decode(LossyDng(gray)));
 	}
 
@@ -603,7 +603,7 @@ public sealed class BaselineJpegTest
 	public void LossyDng_Tiles_AreCopiedIntoPlace()
 	{
 		// a grey image in 8x8 tiles; the right and bottom tiles stick out of a 12x10 image
-		var tile = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 200));
+		var tile = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 200));
 		var file = DngVariantsTest.Dng(
 			new DngVariantsTest.Layout(12, 10, 1, 8, 34892, Tile: 8), tile, tile, tile, tile);
 		var raw = RawDecoder.Decode(file);
@@ -624,7 +624,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_BitsThatAreNoCode_AreRejected()
 	{
-		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var good = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		var sos = Array.FindIndex(good, 2, b => b == 0xda);
 		var headerEnd = sos + 1 + ( ( good[sos + 1] << 8 ) | good[sos + 2] );
 		var bytes = good[..headerEnd].ToList();
@@ -657,7 +657,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Gray_Restarts_SkipBytesThatDoNotBelongToTheData()
 	{
-		var o = new Options(80, 16, [( 1, 1 )], Pattern, Restart: 3);
+		var o = new Options(80, 16, [(1, 1)], Pattern, Restart: 3);
 		var data = Jpeg(o);
 		var plain = BaselineJpegDecoder.Decode(data, 0, data.Length);
 		var junk = WithJunkBeforeRestarts(data);
@@ -668,7 +668,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Gray_WithoutTheRestartMarkers_IsRejected()
 	{
-		var data = Jpeg(new Options(80, 16, [( 1, 1 )], Pattern, Restart: 3));
+		var data = Jpeg(new Options(80, 16, [(1, 1)], Pattern, Restart: 3));
 		var stripped = new List<byte>();
 		var sos = Array.FindIndex(data, 2, b => b == 0xda);
 		for ( var i = 0; i < data.Length; i++ )
@@ -691,7 +691,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_WithoutTheAcTable_IsRejected()
 	{
-		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var data = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		var first = Array.FindIndex(data, 2, b => b == 0xc4);
 		var second = Array.FindIndex(data, first + 1, b => b == 0xc4);
 		data[second] = 0xfe;
@@ -705,7 +705,7 @@ public sealed class BaselineJpegTest
 	{
 		var list = OpcodeList(Opcode(8, 0, 0.5));
 		// the first opcode starts at byte 4, its parameters 16 bytes later
-		BitConverter.GetBytes((uint) value).Reverse().ToArray().CopyTo(list, field);
+		BitConverter.GetBytes(( uint ) value).Reverse().ToArray().CopyTo(list, field);
 		var raw = RawDecoder.Decode(LossyDng(ColourJpeg(), [SyntheticNef.Undefined(51009, list)]));
 		Assert.AreEqual(65535, raw.Mosaic[0]);
 	}
@@ -727,7 +727,7 @@ public sealed class BaselineJpegTest
 	[DataRow("Axobe_0123456")]
 	public void Decode_App14ThatIsNoAdobeSegment_IsIgnored(string body)
 	{
-		var jpeg = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var jpeg = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		var data = WithSegmentAfterTheStart(jpeg, 0xee, System.Text.Encoding.ASCII.GetBytes(body));
 		Assert.AreSequenceEqual(BaselineJpegDecoder.Decode(jpeg, 0, jpeg.Length).Pixels,
 			BaselineJpegDecoder.Decode(data, 0, data.Length).Pixels);
@@ -736,7 +736,7 @@ public sealed class BaselineJpegTest
 	[TestMethod]
 	public void Decode_FrameHeaderThatIsTooShort_IsRejected()
 	{
-		var jpeg = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var jpeg = Jpeg(new Options(8, 8, [(1, 1)], (_, _, _) => 90));
 		var data = WithSegmentAfterTheStart(jpeg, 0xc0, [8, 0, 8]);
 		Assert.ThrowsExactly<NotSupportedException>(() =>
 			BaselineJpegDecoder.Decode(data, 0, data.Length));

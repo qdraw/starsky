@@ -55,9 +55,9 @@ internal static class ArwDecoder
 				return DngDecoder.Unpack(tiff, raw, width, height, 16);
 			case 7:
 				return DngDecoder.Unpack(tiff, raw, width, height, bits);
-			case 32767 when stripBytes == (long) width * height:
+			case 32767 when stripBytes == ( long ) width * height:
 				return DecodeArw2(tiff, ifd0, raw, width, height);
-			case 32767 when stripBytes == (long) width * height * 2:
+			case 32767 when stripBytes == ( long ) width * height * 2:
 				return DngDecoder.Unpack(tiff, raw, width, height, 16, 1);
 			case 32767:
 				return DecodeArw1(tiff, raw, width, height);
@@ -68,7 +68,7 @@ internal static class ArwDecoder
 
 	/// <summary>The stored image is eight rows taller than the one that is used</summary>
 	private static ushort[] DecodeArw1(TiffReader tiff, TiffIfd raw, int width, int height) =>
-		SonyArw1Decoder.Decode(tiff.Data, (int) raw.UInt(273, 0), width, height + 8, height);
+		SonyArw1Decoder.Decode(tiff.Data, ( int ) raw.UInt(273, 0), width, height + 8, height);
 
 	/// <summary>Sony stores the level in the units of the 14 bit data</summary>
 	private static double[] ReadBlack(Dictionary<ushort, ushort[]> sr2)
@@ -92,7 +92,7 @@ internal static class ArwDecoder
 	private static RawImage DecodeA100(TiffReader tiff, TiffIfd ifd0)
 	{
 		var sr2 = ReadSr2(tiff, ifd0);
-		var mosaic = SonyArw1Decoder.Decode(tiff.Data, (int) ifd0.UInt(330, 0),
+		var mosaic = SonyArw1Decoder.Decode(tiff.Data, ( int ) ifd0.UInt(330, 0),
 			A100Width, A100StoredHeight, A100StoredHeight - 1);
 		var neutral = ReadNeutral(sr2) ?? ReadA100Neutral(tiff);
 		return new RawImage
@@ -107,7 +107,7 @@ internal static class ArwDecoder
 			BlackLevel = ReadBlack(sr2),
 			WhiteLevel = 4095,
 			AsShotNeutral = neutral,
-			Orientation = (int) Math.Clamp(ifd0.UInt(274, 1), 1, 8)
+			Orientation = ( int ) Math.Clamp(ifd0.UInt(274, 1), 1, 8)
 		};
 	}
 
@@ -134,7 +134,7 @@ internal static class ArwDecoder
 				return null;
 			}
 
-			p += 8 + (int) length;
+			p += 8 + ( int ) length;
 		}
 
 		return null;
@@ -166,20 +166,20 @@ internal static class ArwDecoder
 
 		var ifds = tiff.ReadAllIfds();
 		var raw = ifds.Where(i => i.UInt(262, 0) == 32803)
-			.OrderByDescending(i => (long) i.UInt(256, 0) * i.UInt(257, 0))
+			.OrderByDescending(i => ( long ) i.UInt(256, 0) * i.UInt(257, 0))
 			.FirstOrDefault();
 		if ( raw == null )
 		{
 			return DecodeSraw(tiff, ifds);
 		}
 
-		var width = (int) raw.UInt(256, 0);
-		var height = (int) raw.UInt(257, 0);
+		var width = ( int ) raw.UInt(256, 0);
+		var height = ( int ) raw.UInt(257, 0);
 		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
-		var bits = (int) raw.UInt(258, 14);
-		var arw1 = raw.UInt(259, 1) == 32767 && raw.UInt(279, 0) != (long) width * height &&
-				   raw.UInt(279, 0) != (long) width * height * 2;
+		var bits = ( int ) raw.UInt(258, 14);
+		var arw1 = raw.UInt(259, 1) == 32767 && raw.UInt(279, 0) != ( long ) width * height &&
+				   raw.UInt(279, 0) != ( long ) width * height * 2;
 		var mosaic = Unpack(tiff, ifds[0], raw, width, height, bits);
 
 		var cfa = new byte[] { 0, 1, 1, 2 };
@@ -189,9 +189,9 @@ internal static class ArwDecoder
 
 		// LibRaw: ARW2 and uncompressed Sony data are always 14 bit, whatever BitsPerSample says
 		var bytes = raw.UInt(279, 0);
-		var arw2 = !arw1 && raw.UInt(259, 1) == 32767 && bytes == (long) width * height;
+		var arw2 = !arw1 && raw.UInt(259, 1) == 32767 && bytes == ( long ) width * height;
 		var levelBits = !arw1 && raw.UInt(259, 1) == 32767 &&
-						( bytes == (long) width * height || bytes == (long) width * height * 2 )
+						( bytes == ( long ) width * height || bytes == ( long ) width * height * 2 )
 			? 14
 			: bits;
 		if ( width > 3888 && black.All(b => b == 0) )
@@ -204,10 +204,10 @@ internal static class ArwDecoder
 		var crop = ReadCrop(raw, ifds[0], width, height);
 		if ( crop != null )
 		{
-			var ( cl, ct, cw, ch ) = crop.Value;
+			var (cl, ct, cw, ch) = crop.Value;
 			black = MosaicCrop.ReorderBlack(black, cl, ct);
-			( mosaic, cfa ) = MosaicCrop.Crop(mosaic, width, cfa, cl, ct, cw, ch);
-			( width, height ) = ( cw, ch );
+			(mosaic, cfa) = MosaicCrop.Crop(mosaic, width, cfa, cl, ct, cw, ch);
+			(width, height) = (cw, ch);
 		}
 
 		return new RawImage
@@ -224,7 +224,7 @@ internal static class ArwDecoder
 				? wl[0]
 				: ( 1 << Math.Min(levelBits, 14) ) - 1,
 			AsShotNeutral = neutral,
-			Orientation = (int) Math.Clamp(ifds[0].UInt(274, 1), 1, 8)
+			Orientation = ( int ) Math.Clamp(ifds[0].UInt(274, 1), 1, 8)
 		};
 	}
 
@@ -236,11 +236,11 @@ internal static class ArwDecoder
 	{
 		var raw = ifds.Where(i => i.UInt(262, 0) == 6 && i.UInt(277, 1) == 3 && i.UInt(259, 1) == 7 &&
 								  i.Has(324))
-					  .OrderByDescending(i => (long) i.UInt(256, 0) * i.UInt(257, 0))
+					  .OrderByDescending(i => ( long ) i.UInt(256, 0) * i.UInt(257, 0))
 					  .FirstOrDefault() ??
 				  throw new NotSupportedException("No CFA image in Sony file");
-		var width = (int) raw.UInt(256, 0);
-		var height = (int) raw.UInt(257, 0);
+		var width = ( int ) raw.UInt(256, 0);
+		var height = ( int ) raw.UInt(257, 0);
 		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
 		var mosaic = DecodeSrawTiles(tiff, raw, width, height);
@@ -259,7 +259,7 @@ internal static class ArwDecoder
 			WhiteLevel = 15360,
 			// The camera already applied the white balance to these samples
 			AsShotNeutral = null,
-			Orientation = (int) Math.Clamp(ifds[0].UInt(274, 1), 1, 8),
+			Orientation = ( int ) Math.Clamp(ifds[0].UInt(274, 1), 1, 8),
 			DefaultCrop = crop == null ? null : [crop.Value.left, crop.Value.top, crop.Value.width, crop.Value.height]
 		};
 	}
@@ -268,8 +268,8 @@ internal static class ArwDecoder
 
 	private static ushort[] DecodeSrawTiles(TiffReader tiff, TiffIfd raw, int width, int height)
 	{
-		var tileWidth = (int) raw.UInt(322, 0);
-		var tileHeight = (int) raw.UInt(323, 0);
+		var tileWidth = ( int ) raw.UInt(322, 0);
+		var tileHeight = ( int ) raw.UInt(323, 0);
 		var offsets = raw.UInts(324);
 		var counts = raw.UInts(325);
 		if ( tileWidth <= 0 || tileHeight <= 0 || offsets == null || counts == null ||
@@ -279,7 +279,7 @@ internal static class ArwDecoder
 		}
 
 		var across = ( width + tileWidth - 1 ) / tileWidth;
-		if ( (long) across * ( ( height + tileHeight - 1 ) / tileHeight ) != offsets.Length )
+		if ( ( long ) across * ( ( height + tileHeight - 1 ) / tileHeight ) != offsets.Length )
 		{
 			throw new InvalidDataException("Tile count does not match image size");
 		}
@@ -287,12 +287,12 @@ internal static class ArwDecoder
 		var result = new ushort[width * height * 3];
 		for ( var i = 0; i < offsets.Length; i++ )
 		{
-			if ( (long) offsets[i] + counts[i] > tiff.Data.Length )
+			if ( ( long ) offsets[i] + counts[i] > tiff.Data.Length )
 			{
 				throw new InvalidDataException("Block outside file");
 			}
 
-			var jpeg = LosslessJpegDecoder.Decode(tiff.Data, (int) offsets[i], (int) counts[i]);
+			var jpeg = LosslessJpegDecoder.Decode(tiff.Data, ( int ) offsets[i], ( int ) counts[i]);
 			if ( jpeg.Components != 4 || jpeg.Subsampling != 1 )
 			{
 				throw new NotSupportedException("Unexpected Sony sRAW layout");
@@ -335,7 +335,7 @@ internal static class ArwDecoder
 		}
 	}
 
-	private static ushort Clip(int value) => (ushort) Math.Clamp(value, 0, 32767);
+	private static ushort Clip(int value) => ( ushort ) Math.Clamp(value, 0, 32767);
 
 	private static double[]? NeutralFromGains(double r, double g, double b) =>
 		r <= 0 || g <= 0 || b <= 0 ? null : [g / r, 1, g / b];
@@ -349,9 +349,9 @@ internal static class ArwDecoder
 			throw new InvalidDataException("ARW2 without tone curve");
 		}
 
-		var offset = (int) raw.UInt(273, 0);
-		var length = (int) raw.UInt(279, 0);
-		if ( offset <= 0 || (long) offset + length > tiff.Data.Length )
+		var offset = ( int ) raw.UInt(273, 0);
+		var length = ( int ) raw.UInt(279, 0);
+		if ( offset <= 0 || ( long ) offset + length > tiff.Data.Length )
 		{
 			throw new InvalidDataException("ARW2 strip outside file");
 		}
@@ -360,7 +360,7 @@ internal static class ArwDecoder
 			SonyArw2Decoder.BuildCurve(curveTag));
 	}
 
-	private static ( int left, int top, int width, int height )? ReadCrop(TiffIfd raw, TiffIfd ifd0,
+	private static (int left, int top, int width, int height)? ReadCrop(TiffIfd raw, TiffIfd ifd0,
 		int width, int height)
 	{
 		var origin = raw.Doubles(50719) ?? ifd0.Doubles(50719);
@@ -370,13 +370,13 @@ internal static class ArwDecoder
 			return null;
 		}
 
-		int x = (int) origin[0], y = (int) origin[1], w = (int) size[0], h = (int) size[1];
+		int x = ( int ) origin[0], y = ( int ) origin[1], w = ( int ) size[0], h = ( int ) size[1];
 		if ( !MosaicCrop.IsSmallerWindow(x, y, w, h, width, height) )
 		{
 			return null;
 		}
 
-		return ( x, y, w, h );
+		return (x, y, w, h);
 	}
 
 	private static void ReadSr2Entries(byte[] block, uint offset, int count,
@@ -397,7 +397,7 @@ internal static class ArwDecoder
 			// Offsets inside the decrypted block are absolute file offsets
 			var at = n * 2 <= 4
 				? p + 8
-				: (long) BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(p + 8, 4)) - offset;
+				: ( long ) BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(p + 8, 4)) - offset;
 			if ( at < 0 || at + ( n * 2 ) > block.Length )
 			{
 				continue;
@@ -407,7 +407,7 @@ internal static class ArwDecoder
 			for ( var k = 0; k < n; k++ )
 			{
 				values[k] = BinaryPrimitives.ReadUInt16LittleEndian(
-					block.AsSpan((int) at + ( k * 2 ), 2));
+					block.AsSpan(( int ) at + ( k * 2 ), 2));
 			}
 
 			result[tag] = values;
@@ -445,7 +445,7 @@ internal static class ArwDecoder
 
 			var block = new byte[length];
 			Array.Copy(tiff.Data, offset, block, 0, length);
-			SonyCipher.Apply(block, 0, (int) length & ~3, key);
+			SonyCipher.Apply(block, 0, ( int ) length & ~3, key);
 
 			var count = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(0, 2));
 			if ( count is 0 or > 400 || 2 + ( count * 12 ) > block.Length )

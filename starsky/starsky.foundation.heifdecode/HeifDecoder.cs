@@ -153,7 +153,8 @@ public static class HeifDecoder
 		}
 
 		var canvas = new YuvImage(grid.Width, grid.Height, first.HasChroma, first.BitDepthLuma,
-			first.BitDepthChroma, first.ChromaSubHeight) { StreamColour = first.StreamColour };
+			first.BitDepthChroma, first.ChromaSubHeight)
+		{ StreamColour = first.StreamColour };
 		canvas.Blit(first, 0, 0);
 		try
 		{
@@ -174,7 +175,7 @@ public static class HeifDecoder
 		{
 			var tile = DecodeNode(grid.Tiles[i]);
 			if ( tile.Width != first.Width || tile.Height != first.Height || tile.HasChroma != first.HasChroma ||
-			     tile.BitDepthLuma != first.BitDepthLuma || tile.BitDepthChroma != first.BitDepthChroma )
+				 tile.BitDepthLuma != first.BitDepthLuma || tile.BitDepthChroma != first.BitDepthChroma )
 			{
 				throw new InvalidDataException("Grid tiles differ in size or format");
 			}

@@ -25,13 +25,13 @@ public static class NewImageSize
 		{
 			nPercent = nPercentH;
 			destX = Convert.ToInt16(( smallWidth -
-			                          sourceWidth * nPercent ) / 2);
+									  sourceWidth * nPercent ) / 2);
 		}
 		else
 		{
 			nPercent = nPercentW;
 			destY = Convert.ToInt16(( smallHeight -
-			                          sourceHeight * nPercent ) / 2);
+									  sourceHeight * nPercent ) / 2);
 		}
 
 		var destWidth = ( int ) ( sourceWidth * nPercent );

@@ -77,7 +77,7 @@ internal static class FujiCompressedDecoder
 		}
 
 		var sizeTable = offset + 16;
-		var tableBytes = (long) header.Blocks * 4;
+		var tableBytes = ( long ) header.Blocks * 4;
 		if ( sizeTable + tableBytes > data.Length )
 		{
 			throw new InvalidDataException("Fuji block table outside file");
@@ -88,9 +88,9 @@ internal static class FujiCompressedDecoder
 		var position = sizeTable + ( ( tableBytes + 0xf ) & ~0xfL );
 		for ( var i = 0; i < header.Blocks; i++ )
 		{
-			var o = (int) ( sizeTable + ( i * 4 ) );
-			blockSize[i] = ( (long) data[o] << 24 ) | ( (long) data[o + 1] << 16 ) |
-						   ( (long) data[o + 2] << 8 ) | data[o + 3];
+			var o = ( int ) ( sizeTable + ( i * 4 ) );
+			blockSize[i] = ( ( long ) data[o] << 24 ) | ( ( long ) data[o + 1] << 16 ) |
+						   ( ( long ) data[o + 2] << 8 ) | data[o + 3];
 			blockStart[i] = position;
 			position += blockSize[i];
 			if ( position > data.Length || position > offset + length + 16 )
@@ -100,7 +100,7 @@ internal static class FujiCompressedDecoder
 		}
 
 		RawLimits.CheckImage(header.RawWidth, header.RawHeight, 1, data.Length);
-		var mosaic = new ushort[(long) header.RawWidth * header.RawHeight];
+		var mosaic = new ushort[( long ) header.RawWidth * header.RawHeight];
 		try
 		{
 			Parallel.For(0, header.Blocks, block =>
@@ -296,7 +296,7 @@ internal static class FujiCompressedDecoder
 
 			var magnitude = Math.Abs(value);
 			var level = 1 + thresholds.Count(t => magnitude >= t);
-			return (sbyte) ( value < 0 ? -level : level );
+			return ( sbyte ) ( value < 0 ? -level : level );
 		}
 
 		private int At(int line, int pos) => ( line * _stride ) + 1 + pos;
@@ -344,7 +344,7 @@ internal static class FujiCompressedDecoder
 				value -= _totalValues;
 			}
 
-			_lines[index] = (ushort) Math.Clamp(value, 0, _maxValue);
+			_lines[index] = ( ushort ) Math.Clamp(value, 0, _maxValue);
 		}
 
 		/// <summary>Even positions are predicted from the previous lines only</summary>
@@ -405,15 +405,15 @@ internal static class FujiCompressedDecoder
 			int diffCb = Math.Abs(rc - rb), diffFb = Math.Abs(rf - rb), diffDb = Math.Abs(rd - rb);
 			if ( diffCb > diffFb && diffCb > diffDb )
 			{
-				_lines[i] = (ushort) ( ( rf + rd + ( 2 * rb ) ) >> 2 );
+				_lines[i] = ( ushort ) ( ( rf + rd + ( 2 * rb ) ) >> 2 );
 			}
 			else if ( diffDb > diffCb && diffDb > diffFb )
 			{
-				_lines[i] = (ushort) ( ( rf + rc + ( 2 * rb ) ) >> 2 );
+				_lines[i] = ( ushort ) ( ( rf + rc + ( 2 * rb ) ) >> 2 );
 			}
 			else
 			{
-				_lines[i] = (ushort) ( ( rd + rc + ( 2 * rb ) ) >> 2 );
+				_lines[i] = ( ushort ) ( ( rd + rc + ( 2 * rb ) ) >> 2 );
 			}
 		}
 
@@ -532,7 +532,7 @@ internal static class FujiCompressedDecoder
 		{
 			for ( var row = 0; row < 6; row++ )
 			{
-				var rowStart = ( (long) ( top + row ) * rawWidth ) + left;
+				var rowStart = ( ( long ) ( top + row ) * rawWidth ) + left;
 				for ( var x = 0; x < width; x++ )
 				{
 					var line = pattern[( row * 6 ) + ( x % 6 )] switch
@@ -560,7 +560,7 @@ internal static class FujiCompressedDecoder
 			Copy(6, 12);
 			Copy(13, 16);
 			Copy(14, 17);
-			foreach ( var ( first, count ) in new[] { ( R2, 3 ), ( G2, 6 ), ( B2, 3 ) } )
+			foreach ( var (first, count) in new[] { (R2, 3), (G2, 6), (B2, 3) } )
 			{
 				Array.Clear(_lines, first * _stride, count * _stride);
 				_lines[first * _stride] = _lines[( ( first - 1 ) * _stride ) + 1];

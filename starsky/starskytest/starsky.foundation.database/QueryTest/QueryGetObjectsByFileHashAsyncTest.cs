@@ -143,5 +143,5 @@ public sealed class QueryGetItemsByHash_ObjectDisposedException_Test
 		}
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

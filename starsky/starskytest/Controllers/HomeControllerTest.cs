@@ -127,7 +127,7 @@ public sealed class HomeControllerTest
 		var result = controller.Register();
 		Assert.IsNotNull(result);
 	}
-	
+
 	[TestMethod]
 	public void Register_BadRequest()
 	{
@@ -294,7 +294,7 @@ public sealed class HomeControllerTest
 		var redirectResult = ( RedirectResult ) result;
 		Assert.AreEqual($"/search?t={t}&p={p}", redirectResult.Url);
 	}
-	
+
 	[TestMethod]
 	public void Search_BadRequest()
 	{
@@ -366,7 +366,7 @@ public sealed class HomeControllerTest
 		var physicalFileResult = ( PhysicalFileResult ) result;
 		Assert.AreEqual("text/html", physicalFileResult.ContentType);
 	}
-	
+
 	[TestMethod]
 	public void Trash_BadRequest()
 	{

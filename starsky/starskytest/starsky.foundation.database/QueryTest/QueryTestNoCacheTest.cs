@@ -80,7 +80,9 @@ public sealed class QueryTestNoCacheTest
 
 		var fileIndexItem = new FileIndexItem
 		{
-			FileName = "test.jpg", ParentDirectory = "/test", FilePath = "/test/test.jpg"
+			FileName = "test.jpg",
+			ParentDirectory = "/test",
+			FilePath = "/test/test.jpg"
 		};
 
 		// Dispose the cache to simulate the error

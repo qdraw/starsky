@@ -37,7 +37,7 @@ public static class RawRenderer
 		var profile = raw.ColorMatrix == null && useCameraProfiles
 			? CameraProfiles.Find(raw.Make, raw.Model)
 			: null;
-		var matrix = profile != null ? (double[]) profile.Clone() : CameraToSrgb(raw.ColorMatrix, wb);
+		var matrix = profile != null ? ( double[] ) profile.Clone() : CameraToSrgb(raw.ColorMatrix, wb);
 		var gain = Math.Pow(2, raw.BaselineExposure);
 		for ( var i = 0; i < matrix.Length; i++ )
 		{
@@ -47,9 +47,9 @@ public static class RawRenderer
 		// A crop outside the frame (corrupt DefaultCrop tags) would index outside the image
 		var crop = raw.DefaultCrop is { Length: 4 } c &&
 				   c[2] > 0 && c[3] > 0 && c[0] >= 0 && c[1] >= 0 &&
-				   ( (long) c[0] + c[2] ) <= raw.Width && ( (long) c[1] + c[3] ) <= raw.Height
-			? ( X: c[0], Y: c[1], W: c[2], H: c[3] )
-			: ( X: 0, Y: 0, W: raw.Width, H: raw.Height );
+				   ( ( long ) c[0] + c[2] ) <= raw.Width && ( ( long ) c[1] + c[3] ) <= raw.Height
+			? (X: c[0], Y: c[1], W: c[2], H: c[3])
+			: (X: 0, Y: 0, W: raw.Width, H: raw.Height);
 		var orientation = raw.Orientation is >= 1 and <= 8 ? raw.Orientation : 1;
 		return ApplyColor(normalized, plan, raw.Width, crop, matrix, applyToneCurve, orientation);
 	}
@@ -115,7 +115,7 @@ public static class RawRenderer
 				for ( var c = 0; c < 3; c++ )
 				{
 					var v = ( raw.Mosaic[i + c] - raw.BlackLevel[c] ) / range[c] * wb[c];
-					result[i + c] = (ushort) Math.Clamp(v * 65535.0, 0, 65535);
+					result[i + c] = ( ushort ) Math.Clamp(v * 65535.0, 0, 65535);
 				}
 			}
 		});
@@ -143,7 +143,7 @@ public static class RawRenderer
 				var cell = CfaLayout.Cell(period, x, y);
 				var v = ( raw.Mosaic[( y * raw.Width ) + x] - raw.BlackLevel[cell] ) / range[cell];
 				v *= gain[cell];
-				result[( y * raw.Width ) + x] = (ushort) Math.Clamp(v * 65535.0, 0, 65535);
+				result[( y * raw.Width ) + x] = ( ushort ) Math.Clamp(v * 65535.0, 0, 65535);
 			}
 		});
 		return result;
@@ -190,14 +190,14 @@ public static class RawRenderer
 	///     at its place for the EXIF orientation (1..8), so the result is displayed upright
 	/// </summary>
 	private static RgbImage ApplyColor(ushort[] normalized, Demosaic.Plan? plan, int width,
-		( int X, int Y, int W, int H ) crop, double[] m, bool applyToneCurve, int orientation)
+		(int X, int Y, int W, int H) crop, double[] m, bool applyToneCurve, int orientation)
 	{
 		var gamma = GammaTable(applyToneCurve);
 		var swap = orientation >= 5;
 		var outWidth = swap ? crop.H : crop.W;
 		var (origin, stepX, stepY) = OrientationSteps(orientation, crop.W, crop.H, outWidth);
 		var result = new byte[crop.W * crop.H * 3];
-		Parallel.For(0, crop.H, () => new ushort[crop.W * 3], ( y, _, row ) =>
+		Parallel.For(0, crop.H, () => new ushort[crop.W * 3], (y, _, row) =>
 		{
 			RawDeadline.Check();
 			var rgb = normalized;
@@ -217,7 +217,7 @@ public static class RawRenderer
 				for ( var c = 0; c < 3; c++ )
 				{
 					var v = ( m[c * 3] * r ) + ( m[( c * 3 ) + 1] * g ) + ( m[( c * 3 ) + 2] * b );
-					result[o + c] = gamma[(int) Math.Clamp(v, 0, 65535)];
+					result[o + c] = gamma[( int ) Math.Clamp(v, 0, 65535)];
 				}
 			}
 
@@ -225,7 +225,9 @@ public static class RawRenderer
 		}, _ => { });
 		return new RgbImage
 		{
-			Width = outWidth, Height = swap ? crop.W : crop.H, Pixels = result
+			Width = outWidth,
+			Height = swap ? crop.W : crop.H,
+			Pixels = result
 		};
 	}
 
@@ -241,7 +243,7 @@ public static class RawRenderer
 			}
 
 			var s = l <= 0.0031308 ? 12.92 * l : ( 1.055 * Math.Pow(l, 1 / 2.4) ) - 0.055;
-			gamma[i] = (byte) Math.Clamp(Math.Round(s * 255), 0, 255);
+			gamma[i] = ( byte ) Math.Clamp(Math.Round(s * 255), 0, 255);
 		}
 
 		return gamma;
@@ -255,14 +257,14 @@ public static class RawRenderer
 		int height, int outWidth) =>
 		orientation switch
 		{
-			1 => ( 0, 1, outWidth ),
-			2 => ( width - 1, -1, outWidth ),
-			3 => ( ( ( height - 1 ) * outWidth ) + width - 1, -1, -outWidth ),
-			4 => ( ( height - 1 ) * outWidth, 1, -outWidth ),
-			5 => ( 0, outWidth, 1 ),
-			6 => ( height - 1, outWidth, -1 ),
-			7 => ( ( ( width - 1 ) * outWidth ) + height - 1, -outWidth, -1 ),
-			_ => ( ( width - 1 ) * outWidth, -outWidth, 1 )
+			1 => (0, 1, outWidth),
+			2 => (width - 1, -1, outWidth),
+			3 => (( ( height - 1 ) * outWidth ) + width - 1, -1, -outWidth),
+			4 => (( height - 1 ) * outWidth, 1, -outWidth),
+			5 => (0, outWidth, 1),
+			6 => (height - 1, outWidth, -1),
+			7 => (( ( width - 1 ) * outWidth ) + height - 1, -outWidth, -1),
+			_ => (( width - 1 ) * outWidth, -outWidth, 1)
 		};
 
 	private static double[] Multiply(double[] a, double[] b)

@@ -48,7 +48,7 @@ internal static class SonyArw1Decoder
 	public static ushort[] Decode(byte[] data, int offset, int rawWidth, int rawHeight, int height)
 	{
 		if ( offset <= 0 || offset >= data.Length || rawWidth <= 0 || rawHeight < 2 ||
-			 height <= 0 || height > rawHeight || (long) rawWidth * rawHeight > RawLimits.MaxPixels )
+			 height <= 0 || height > rawHeight || ( long ) rawWidth * rawHeight > RawLimits.MaxPixels )
 		{
 			throw new InvalidDataException("Implausible ARW1 layout");
 		}
@@ -66,7 +66,7 @@ internal static class SonyArw1Decoder
 				sum += reader.ReadDifference();
 				if ( row < height )
 				{
-					mosaic[( row * rawWidth ) + col] = (ushort) sum;
+					mosaic[( row * rawWidth ) + col] = ( ushort ) sum;
 				}
 			}
 
@@ -142,7 +142,7 @@ internal static class SonyArw1Decoder
 				return 0;
 			}
 
-			var diff = (int) Take(length);
+			var diff = ( int ) Take(length);
 			return ( diff & ( 1 << ( length - 1 ) ) ) == 0 ? diff - ( ( 1 << length ) - 1 ) : diff;
 		}
 	}

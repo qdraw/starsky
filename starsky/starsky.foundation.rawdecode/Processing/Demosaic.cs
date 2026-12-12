@@ -80,7 +80,7 @@ internal static class Demosaic
 				sum += mosaic[index + offset];
 			}
 
-			return (ushort) ( sum / offsets.Length );
+			return ( ushort ) ( sum / offsets.Length );
 		}
 
 		/// <summary>
@@ -118,7 +118,7 @@ internal static class Demosaic
 				var (sum, count) = Average(layout, x, y, radius, colour);
 				if ( count > 0 )
 				{
-					return (ushort) ( sum / count );
+					return ( ushort ) ( sum / count );
 				}
 			}
 
@@ -143,7 +143,7 @@ internal static class Demosaic
 				}
 			}
 
-			return ( sum, count );
+			return (sum, count);
 		}
 	}
 

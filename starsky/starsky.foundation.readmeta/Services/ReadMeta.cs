@@ -193,7 +193,7 @@ public sealed class ReadMeta : IReadMeta
 	private async Task<FileIndexItem> ReadExifAndXmpFromFileDirectAsync(string subPath)
 	{
 		if ( _iStorage.ExistFile(subPath)
-		     && ExtensionRolesHelper.IsExtensionForceGpx(subPath) )
+			 && ExtensionRolesHelper.IsExtensionForceGpx(subPath) )
 		{
 			// Get the item back with DateTime as Camera local datetime
 			return await _readMetaGpx.ReadGpxFromFileReturnAfterFirstFieldAsync(
@@ -215,9 +215,9 @@ public sealed class ReadMeta : IReadMeta
 		}
 
 		if ( xmpFileIndexItem.IsoSpeed != 0
-		     && !string.IsNullOrEmpty(xmpFileIndexItem.Make)
-		     && xmpFileIndexItem.DateTime.Year != 0
-		     && !string.IsNullOrEmpty(xmpFileIndexItem.ShutterSpeed) )
+			 && !string.IsNullOrEmpty(xmpFileIndexItem.Make)
+			 && xmpFileIndexItem.DateTime.Year != 0
+			 && !string.IsNullOrEmpty(xmpFileIndexItem.ShutterSpeed) )
 		{
 			return xmpFileIndexItem;
 		}

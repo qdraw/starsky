@@ -159,9 +159,9 @@ public sealed class HevcParameterSetTest
 	{
 		var rejected = 0;
 		foreach ( var stream in new[]
-		         {
-			         HevcTestStreams.A8BitWpp, HevcTestStreams.B10BitCrop, HevcTestStreams.FTools
-		         } )
+				 {
+					 HevcTestStreams.A8BitWpp, HevcTestStreams.B10BitCrop, HevcTestStreams.FTools
+				 } )
 		{
 			var nals = SyntheticHevc.SplitAnnexB(stream);
 			// The headers are what is parsed: damage every byte of the first 160 bytes of each NAL
@@ -202,7 +202,7 @@ public sealed class HevcParameterSetTest
 			return 0;
 		}
 		catch ( Exception exception ) when ( exception is InvalidDataException
-			                                     or NotSupportedException )
+												 or NotSupportedException )
 		{
 			return 1;
 		}
@@ -239,7 +239,9 @@ public sealed class HevcParameterSetTest
 		{
 			var sps = Sps.Parse(SyntheticHevc.Sps(new SpsOptions
 			{
-				Vui = true, MaxSubLayersMinus1 = maxSubLayers, RangeExtension = true
+				Vui = true,
+				MaxSubLayersMinus1 = maxSubLayers,
+				RangeExtension = true
 			}));
 			Assert.IsTrue(sps.Vui!.VideoFullRange, $"{maxSubLayers}");
 			Assert.AreEqual(1, sps.Vui.ColourPrimaries);
@@ -264,7 +266,9 @@ public sealed class HevcParameterSetTest
 	{
 		var sps = Sps.Parse(SyntheticHevc.Sps(new SpsOptions
 		{
-			Width = 72, Height = 40, Crop = ( 1, 2, 3, 4 )
+			Width = 72,
+			Height = 40,
+			Crop = (1, 2, 3, 4)
 		}));
 		Assert.AreEqual(2, sps.CropLeft);
 		Assert.AreEqual(4, sps.CropRight);
@@ -275,7 +279,10 @@ public sealed class HevcParameterSetTest
 
 		var gray = Sps.Parse(SyntheticHevc.Sps(new SpsOptions
 		{
-			ChromaFormat = 0, Width = 72, Height = 40, Crop = ( 1, 2, 3, 4 )
+			ChromaFormat = 0,
+			Width = 72,
+			Height = 40,
+			Crop = (1, 2, 3, 4)
 		}));
 		Assert.AreEqual(1, gray.CropLeft);
 		Assert.AreEqual(72 - 1 - 2, gray.OutputWidth);
@@ -286,7 +293,8 @@ public sealed class HevcParameterSetTest
 	{
 		var sps = Sps.Parse(SyntheticHevc.Sps(new SpsOptions
 		{
-			ScalingEnabled = true, ScalingData = true
+			ScalingEnabled = true,
+			ScalingData = true
 		}));
 		var lists = sps.ScalingList!;
 		// explicit 4x4 list: 16, 17, 18, 19, 20, then 3 (delta wraps below zero), 22...
@@ -327,7 +335,11 @@ public sealed class HevcParameterSetTest
 	{
 		var sps = Sps.Parse(SyntheticHevc.Sps(new SpsOptions
 		{
-			ShortTermSets = true, LongTerm = true, TemporalMvp = true, Pcm = true, Sao = true
+			ShortTermSets = true,
+			LongTerm = true,
+			TemporalMvp = true,
+			Pcm = true,
+			Sao = true
 		}));
 		Assert.HasCount(3, sps.ShortTermRefPicSets);
 		var set0 = sps.ShortTermRefPicSets[0];
@@ -385,7 +397,7 @@ public sealed class HevcParameterSetTest
 			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { Log2MinTb = 3 })));
 		// Crop larger than the picture
 		Assert.ThrowsExactly<InvalidDataException>(() =>
-			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { Crop = ( 40, 40, 0, 0 ) })));
+			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { Crop = (40, 40, 0, 0) })));
 		// Gigantic picture
 		Assert.ThrowsExactly<InvalidDataException>(() =>
 			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { Width = 65536, Height = 65536 })));
@@ -396,8 +408,14 @@ public sealed class HevcParameterSetTest
 	{
 		var rbsp = SyntheticHevc.Sps(new SpsOptions
 		{
-			Vui = true, MaxSubLayersMinus1 = 2, ScalingEnabled = true, ScalingData = true,
-			ShortTermSets = true, LongTerm = true, RangeExtension = true, Pcm = true
+			Vui = true,
+			MaxSubLayersMinus1 = 2,
+			ScalingEnabled = true,
+			ScalingData = true,
+			ShortTermSets = true,
+			LongTerm = true,
+			RangeExtension = true,
+			Pcm = true
 		});
 		Sps.Parse(rbsp);
 		for ( var length = 0; length < rbsp.Length - 4; length++ )
@@ -412,8 +430,13 @@ public sealed class HevcParameterSetTest
 	{
 		var pps = Pps.Parse(SyntheticHevc.Pps(new SyntheticHevc.PpsOptions
 		{
-			Dependent = true, OutputFlag = true, ExtraBits = 2, CuQpDelta = true,
-			SliceChromaOffsets = true, DeblockingControl = true, DeblockingOverride = true
+			Dependent = true,
+			OutputFlag = true,
+			ExtraBits = 2,
+			CuQpDelta = true,
+			SliceChromaOffsets = true,
+			DeblockingControl = true,
+			DeblockingOverride = true
 		}));
 		Assert.AreEqual(2, pps.PpsId);
 		Assert.AreEqual(0, pps.SpsId);
@@ -444,7 +467,9 @@ public sealed class HevcParameterSetTest
 	{
 		var uniform = Pps.Parse(SyntheticHevc.Pps(new SyntheticHevc.PpsOptions
 		{
-			Tiles = true, UniformTiles = true, EntropySync = true
+			Tiles = true,
+			UniformTiles = true,
+			EntropySync = true
 		}));
 		Assert.IsTrue(uniform.TilesEnabled);
 		Assert.IsTrue(uniform.EntropyCodingSyncEnabled);
@@ -464,8 +489,11 @@ public sealed class HevcParameterSetTest
 	{
 		var pps = Pps.Parse(SyntheticHevc.Pps(new SyntheticHevc.PpsOptions
 		{
-			ScalingData = true, RangeExtension = true, TransformSkip = true,
-			LoopFilterAcrossSlices = false, HeaderExtension = true
+			ScalingData = true,
+			RangeExtension = true,
+			TransformSkip = true,
+			LoopFilterAcrossSlices = false,
+			HeaderExtension = true
 		}));
 		Assert.IsNotNull(pps.ScalingList);
 		Assert.AreEqual(3, pps.ScalingList.Lists[0][0][5]);
@@ -487,8 +515,12 @@ public sealed class HevcParameterSetTest
 	{
 		var rbsp = SyntheticHevc.Pps(new SyntheticHevc.PpsOptions
 		{
-			Tiles = true, CuQpDelta = true, DeblockingControl = true, ScalingData = true,
-			RangeExtension = true, TransformSkip = true
+			Tiles = true,
+			CuQpDelta = true,
+			DeblockingControl = true,
+			ScalingData = true,
+			RangeExtension = true,
+			TransformSkip = true
 		});
 		Pps.Parse(rbsp);
 		for ( var length = 0; length < rbsp.Length - 4; length++ )

@@ -43,7 +43,7 @@ public class ProgramTest
 			Environment.GetEnvironmentVariable("app__ffmpegSkipDownloadOnStartup");
 		_imageOptimisationDownloadOnStartup =
 			Environment.GetEnvironmentVariable("app__ImageOptimisationDownloadOnStartup");
-		
+
 		// also see:
 		// starsky/starskytest/root/ProgramTest.cs
 		// starskytest/starskythumbnailcli/ProgramTest.cs

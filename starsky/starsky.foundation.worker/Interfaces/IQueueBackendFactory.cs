@@ -1,4 +1,4 @@
-﻿namespace starsky.foundation.worker.Interfaces;
+namespace starsky.foundation.worker.Interfaces;
 
 public interface IQueueBackendFactory
 {

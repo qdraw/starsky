@@ -30,18 +30,18 @@ internal static class SyntheticDng
 		if ( extra != null )
 		{
 			entries.AddRange(extra);
-			entries.Sort(( a, b ) => a.tag.CompareTo(b.tag));
+			entries.Sort((a, b) => a.tag.CompareTo(b.tag));
 		}
 
 		var ifdSize = 2 + ( entries.Count * 12 ) + 4;
-		var dataOffset = (uint) ( 8 + ifdSize );
+		var dataOffset = ( uint ) ( 8 + ifdSize );
 		using var ms = new MemoryStream();
 		using var w = new BinaryWriter(ms);
-		w.Write((byte) 'I');
-		w.Write((byte) 'I');
-		w.Write((ushort) 42);
-		w.Write((uint) 8);
-		w.Write((ushort) entries.Count);
+		w.Write(( byte ) 'I');
+		w.Write(( byte ) 'I');
+		w.Write(( ushort ) 42);
+		w.Write(( uint ) 8);
+		w.Write(( ushort ) entries.Count);
 		foreach ( var (tag, type, count, value) in entries )
 		{
 			w.Write(tag);
@@ -50,7 +50,7 @@ internal static class SyntheticDng
 			w.Write(tag == 273 ? dataOffset : value);
 		}
 
-		w.Write((uint) 0);
+		w.Write(( uint ) 0);
 		w.Write(stripData);
 		_ = samples;
 		return ms.ToArray();
@@ -61,8 +61,8 @@ internal static class SyntheticDng
 		var bytes = new byte[samples.Length * 2];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			bytes[i * 2] = (byte) samples[i];
-			bytes[( i * 2 ) + 1] = (byte) ( samples[i] >> 8 );
+			bytes[i * 2] = ( byte ) samples[i];
+			bytes[( i * 2 ) + 1] = ( byte ) ( samples[i] >> 8 );
 		}
 
 		return Create(samples, width, height, 16, 1, bytes, 65535);
@@ -78,11 +78,11 @@ internal static class SyntheticDng
 			var bit = 0;
 			for ( var x = 0; x < width; x++ )
 			{
-				for ( var b = 11; b >= 0; b-- , bit++ )
+				for ( var b = 11; b >= 0; b--, bit++ )
 				{
 					if ( ( ( samples[( y * width ) + x] >> b ) & 1 ) == 1 )
 					{
-						bytes[( y * rowBytes ) + ( bit >> 3 )] |= (byte) ( 0x80 >> ( bit & 7 ) );
+						bytes[( y * rowBytes ) + ( bit >> 3 )] |= ( byte ) ( 0x80 >> ( bit & 7 ) );
 					}
 				}
 			}
@@ -100,7 +100,7 @@ internal static class SyntheticDng
 		// DHT: 13 symbols (categories 0..12), all of code length 4
 		var counts = new byte[16];
 		counts[3] = 13;
-		ms.Write([0xFF, 0xC4, 0, (byte) ( 2 + 1 + 16 + 13 ), 0x00]);
+		ms.Write([0xFF, 0xC4, 0, ( byte ) ( 2 + 1 + 16 + 13 ), 0x00]);
 		ms.Write(counts);
 		for ( byte s = 0; s <= 12; s++ )
 		{
@@ -111,7 +111,7 @@ internal static class SyntheticDng
 			(byte) ( width >> 8 ), (byte) width, 1, 1, 0x11, 0]);
 		if ( restartInterval > 0 )
 		{
-			ms.Write([0xFF, 0xDD, 0, 4, (byte) ( restartInterval >> 8 ), (byte) restartInterval]);
+			ms.Write([0xFF, 0xDD, 0, 4, ( byte ) ( restartInterval >> 8 ), ( byte ) restartInterval]);
 		}
 
 		ms.Write([0xFF, 0xDA, 0, 8, 1, 1, 0x00, 1, 0, 0]);
@@ -124,7 +124,7 @@ internal static class SyntheticDng
 			if ( restartInterval > 0 && m > 0 && m % restartInterval == 0 )
 			{
 				bits.Flush();
-				ms.Write([0xFF, (byte) ( 0xD0 + ( restartNumber++ & 7 ) )]);
+				ms.Write([0xFF, ( byte ) ( 0xD0 + ( restartNumber++ & 7 ) )]);
 				segmentStart = m;
 			}
 
@@ -147,7 +147,7 @@ internal static class SyntheticDng
 				prediction = samples[m - 1];
 			}
 
-			var diff = ( (int) samples[m] - prediction ) & 0xFFFF;
+			var diff = ( ( int ) samples[m] - prediction ) & 0xFFFF;
 			if ( diff >= 32768 )
 			{
 				diff -= 65536;
@@ -171,7 +171,7 @@ internal static class SyntheticDng
 		bits.Flush();
 		ms.Write([0xFF, 0xD9]);
 		var jpeg = ms.ToArray();
-		return wrapInDng ? Create(samples, width, height, precision, 7, jpeg, (uint) ( ( 1 << precision ) - 1 )) : jpeg;
+		return wrapInDng ? Create(samples, width, height, precision, 7, jpeg, ( uint ) ( ( 1 << precision ) - 1 )) : jpeg;
 	}
 
 	private sealed class BitWriter(Stream stream)
@@ -201,7 +201,7 @@ internal static class SyntheticDng
 
 		private void Emit()
 		{
-			stream.WriteByte((byte) _acc);
+			stream.WriteByte(( byte ) _acc);
 			if ( _acc == 0xFF )
 			{
 				stream.WriteByte(0);

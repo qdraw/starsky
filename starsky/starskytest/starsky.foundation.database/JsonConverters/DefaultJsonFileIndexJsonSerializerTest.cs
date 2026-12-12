@@ -35,7 +35,7 @@ public sealed class DefaultJsonFileIndexJsonSerializerTest
 		foreach ( var prop in root.EnumerateObject() )
 		{
 			if ( string.Equals(prop.Name, "fileName", StringComparison.OrdinalIgnoreCase) ||
-			     string.Equals(prop.Name, "FileName", StringComparison.OrdinalIgnoreCase) )
+				 string.Equals(prop.Name, "FileName", StringComparison.OrdinalIgnoreCase) )
 			{
 				hasFileName = true;
 				break;

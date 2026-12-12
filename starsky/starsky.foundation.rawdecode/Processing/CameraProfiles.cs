@@ -75,7 +75,7 @@ internal static class CameraProfiles
 	};
 
 	public static byte[]? FindCfa(string make, string model) =>
-		CfaPhases.TryGetValue(Key(make, model), out var cfa) ? (byte[]) cfa.Clone() : null;
+		CfaPhases.TryGetValue(Key(make, model), out var cfa) ? ( byte[] ) cfa.Clone() : null;
 
 	/// <summary>Make and model are matched case-insensitively, ignoring spaces and punctuation</summary>
 	public static double[]? Find(string make, string model)
@@ -102,7 +102,7 @@ internal static class CameraProfiles
 		var withoutBrand = plain.StartsWith(brand, StringComparison.Ordinal)
 			? plain[brand.Length..]
 			: plain;
-		foreach ( var ( rowBrand, prefix, matrix ) in LibRawCameraProfiles.Table )
+		foreach ( var (rowBrand, prefix, matrix) in LibRawCameraProfiles.Table )
 		{
 			if ( rowBrand == brand && prefix.Length > 0 &&
 				 ( plain.StartsWith(prefix, StringComparison.Ordinal) ||

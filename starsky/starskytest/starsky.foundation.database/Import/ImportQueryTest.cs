@@ -88,7 +88,9 @@ public sealed class ImportQueryTest
 	{
 		_dbContext.ImportIndex.Add(new ImportIndexItem
 		{
-			Status = ImportStatus.Ok, FileHash = "TEST", AddToDatabase = DateTime.UtcNow
+			Status = ImportStatus.Ok,
+			FileHash = "TEST",
+			AddToDatabase = DateTime.UtcNow
 		});
 
 		var result = await _importQuery.IsHashInImportDbAsync("Not-found");
@@ -126,7 +128,8 @@ public sealed class ImportQueryTest
 	{
 		var expectedResult = new ImportIndexItem
 		{
-			AddToDatabase = DateTime.UtcNow, FileHash = "TEST8"
+			AddToDatabase = DateTime.UtcNow,
+			FileHash = "TEST8"
 		};
 		var serviceScopeFactory = CreateNewScope();
 
@@ -169,7 +172,8 @@ public sealed class ImportQueryTest
 		using var dbContext = new ApplicationDbContext(options);
 		dbContext.ImportIndex.Add(new ImportIndexItem
 		{
-			AddToDatabase = DateTime.UtcNow, FileHash = "GETALL2"
+			AddToDatabase = DateTime.UtcNow,
+			FileHash = "GETALL2"
 		});
 		dbContext.SaveChanges();
 
@@ -475,7 +479,7 @@ public sealed class ImportQueryTest
 [TestClass]
 public sealed class ImportQuery_ScopeFactoryNull_Tests
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static ApplicationDbContext CreateInMemoryContext(string name)
 	{
@@ -548,11 +552,13 @@ public sealed class ImportQuery_ScopeFactoryNull_Tests
 
 		ctx.ImportIndex.Add(new ImportIndexItem
 		{
-			FileHash = "h_old", AddToDatabase = DateTime.UtcNow.AddDays(-3)
+			FileHash = "h_old",
+			AddToDatabase = DateTime.UtcNow.AddDays(-3)
 		});
 		ctx.ImportIndex.Add(new ImportIndexItem
 		{
-			FileHash = "h_new", AddToDatabase = DateTime.UtcNow
+			FileHash = "h_new",
+			AddToDatabase = DateTime.UtcNow
 		});
 		ctx.SaveChanges();
 

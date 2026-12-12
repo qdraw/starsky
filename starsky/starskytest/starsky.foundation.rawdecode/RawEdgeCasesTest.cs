@@ -65,17 +65,17 @@ public sealed class RawEdgeCasesTest
 
 	private static global::starsky.foundation.rawdecode.Models.RawImage Tiny(
 		double[]? neutral = null, int[]? crop = null, int orientation = 1) => new()
-	{
-		Width = 4,
-		Height = 4,
-		Mosaic = Enumerable.Repeat((ushort) 8000, 16).ToArray(),
-		CfaPattern = [0, 1, 1, 2],
-		BlackLevel = [0, 0, 0, 0],
-		WhiteLevel = 16383,
-		AsShotNeutral = neutral,
-		DefaultCrop = crop,
-		Orientation = orientation
-	};
+		{
+			Width = 4,
+			Height = 4,
+			Mosaic = Enumerable.Repeat(( ushort ) 8000, 16).ToArray(),
+			CfaPattern = [0, 1, 1, 2],
+			BlackLevel = [0, 0, 0, 0],
+			WhiteLevel = 16383,
+			AsShotNeutral = neutral,
+			DefaultCrop = crop,
+			Orientation = orientation
+		};
 
 	[TestMethod]
 	public void Render_WithNanNeutral_FallsBackToNoWhiteBalance()
@@ -117,7 +117,7 @@ public sealed class RawEdgeCasesTest
 		Assert.ThrowsExactly<InvalidDataException>(() => ifd.Doubles(300));
 
 		var file = new byte[64];
-		file[0] = file[1] = (byte) 'I';
+		file[0] = file[1] = ( byte ) 'I';
 		file[2] = 42;
 		file[4] = 8;
 		file[8] = 0xD0;
@@ -130,7 +130,7 @@ public sealed class RawEdgeCasesTest
 	public void Values_OfEveryIntegerType_AreRead()
 	{
 		var ifd = Ifd(
-			new Entry(300, 8, 1, BitConverter.GetBytes((short) -2)),
+			new Entry(300, 8, 1, BitConverter.GetBytes(( short ) -2)),
 			new Entry(301, 1, 2, [7, 9]),
 			new Entry(302, 9, 1, BitConverter.GetBytes(70000)),
 			new Entry(303, 13, 1, BitConverter.GetBytes(5u)));
@@ -144,14 +144,14 @@ public sealed class RawEdgeCasesTest
 	[TestMethod]
 	public void Doubles_OfEveryNumericType_AreConverted()
 	{
-		byte[] Rational(int a, int b) => [..BitConverter.GetBytes(a), ..BitConverter.GetBytes(b)];
+		byte[] Rational(int a, int b) => [.. BitConverter.GetBytes(a), .. BitConverter.GetBytes(b)];
 		var ifd = Ifd(
 			new Entry(300, 5, 1, Rational(3, 0)),
 			new Entry(301, 5, 1, Rational(3, 2)),
 			new Entry(302, 10, 1, Rational(-3, 0)),
 			new Entry(303, 10, 1, Rational(-3, 2)),
 			new Entry(304, 11, 1, BitConverter.GetBytes(1.5f)),
-			new Entry(305, 8, 1, BitConverter.GetBytes((short) -5)),
+			new Entry(305, 8, 1, BitConverter.GetBytes(( short ) -5)),
 			new Entry(306, 9, 1, BitConverter.GetBytes(-7)),
 			new Entry(307, 1, 1, [200]));
 		Assert.AreEqual(0, ifd.Doubles(300)![0]);
@@ -213,7 +213,7 @@ public sealed class RawEdgeCasesTest
 		{
 			for ( var x = 0; x < size; x++ )
 			{
-				mosaic[( y * size ) + x] = (ushort) ( ( y & 1 ) == 0 ? ( x & 1 ) == 0 ? a : b : ( x & 1 ) == 0 ? c : d );
+				mosaic[( y * size ) + x] = ( ushort ) ( ( y & 1 ) == 0 ? ( x & 1 ) == 0 ? a : b : ( x & 1 ) == 0 ? c : d );
 			}
 		}
 
@@ -262,7 +262,7 @@ public sealed class RawEdgeCasesTest
 		var curve = new ushort[0x4001];
 		for ( var i = 0; i < curve.Length; i++ )
 		{
-			curve[i] = (ushort) i;
+			curve[i] = ( ushort ) i;
 		}
 
 		Assert.HasCount(32, SonyArw2Decoder.Decode(data, 0, 32, 32, 1, curve));
@@ -288,7 +288,7 @@ public sealed class RawEdgeCasesTest
 		header[11] = 3;
 		header[13] = 1;
 		header[15] = 1;
-		header[19] = (byte) dataLength;
+		header[19] = ( byte ) dataLength;
 		data?.CopyTo(header, 32);
 		return header;
 	}
@@ -359,9 +359,9 @@ public sealed class RawEdgeCasesTest
 		// black level lives in the note: without it the level stays zero
 		Assert.AreEqual(100, RawDecoder.Decode(NefWithNote()).BlackLevel[0]);
 		Assert.AreEqual(0, RawDecoder.Decode(NefWithNote(exifZero: true)).BlackLevel[0]);
-		Assert.AreEqual(0, RawDecoder.Decode(NefWithNote((f, i) => f[i] = (byte) 'X')).BlackLevel[0]);
+		Assert.AreEqual(0, RawDecoder.Decode(NefWithNote((f, i) => f[i] = ( byte ) 'X')).BlackLevel[0]);
 		Assert.AreEqual(0, RawDecoder.Decode(NefWithNote((f, i) => f[i + 6] = 3)).BlackLevel[0]);
-		Assert.AreEqual(0, RawDecoder.Decode(NefWithNote((f, i) => f[i + 10] = (byte) 'X')).BlackLevel[0]);
+		Assert.AreEqual(0, RawDecoder.Decode(NefWithNote((f, i) => f[i + 10] = ( byte ) 'X')).BlackLevel[0]);
 	}
 
 	#endregion
@@ -374,7 +374,7 @@ public sealed class RawEdgeCasesTest
 		var samples = new ushort[width * height];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( 1000 + i );
+			samples[i] = ( ushort ) ( 1000 + i );
 		}
 
 		return SyntheticRaf.Create(width, height, bits, SyntheticRaf.Words(samples), "X-T5", layout,
@@ -383,10 +383,10 @@ public sealed class RawEdgeCasesTest
 
 	private static void PutBe(byte[] file, int offset, uint value)
 	{
-		file[offset] = (byte) ( value >> 24 );
-		file[offset + 1] = (byte) ( value >> 16 );
-		file[offset + 2] = (byte) ( value >> 8 );
-		file[offset + 3] = (byte) value;
+		file[offset] = ( byte ) ( value >> 24 );
+		file[offset + 1] = ( byte ) ( value >> 16 );
+		file[offset + 2] = ( byte ) ( value >> 8 );
+		file[offset + 3] = ( byte ) value;
 	}
 
 	[TestMethod]
@@ -403,7 +403,7 @@ public sealed class RawEdgeCasesTest
 	{
 		var file = Raf(width == 0 ? 16 : width, height == 0 ? 8 : height, bits);
 		// overwrite the values in the description instead of the layout
-		var meta = (int) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
 		if ( width == 0 )
 		{
 			PatchMeta(file, meta, 0xf001, 0);
@@ -422,7 +422,7 @@ public sealed class RawEdgeCasesTest
 	{
 		for ( var i = meta + 28; i < meta + 200; i += 12 )
 		{
-			if ( file[i] == (byte) tag && file[i + 1] == tag >> 8 )
+			if ( file[i] == ( byte ) tag && file[i + 1] == tag >> 8 )
 			{
 				BitConverter.GetBytes(value).CopyTo(file, i + 8);
 				return;
@@ -444,7 +444,7 @@ public sealed class RawEdgeCasesTest
 	public void Raf_DescriptionWithoutRawEntry_Throws()
 	{
 		var file = Raf();
-		var meta = (int) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
 		file[meta + 10] = 0x01; // tag 0xf000 becomes 0xf001 in the first IFD
 		Assert.ThrowsExactly<InvalidDataException>(() => RafDecoder.Decode(file));
 	}
@@ -453,7 +453,7 @@ public sealed class RawEdgeCasesTest
 	public void Raf_WithoutBlackLevel_UsesZero()
 	{
 		var file = Raf();
-		var meta = (int) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
 		for ( var i = meta + 28; i < meta + 200; i += 12 )
 		{
 			if ( file[i] == 0x0a && file[i + 1] == 0xf0 )
@@ -495,13 +495,13 @@ public sealed class RawEdgeCasesTest
 		var file = Raf();
 		var jpegOffset = file.Length;
 		var length = tiffBytes.Length + 8;
-		var jpeg = new List<byte> { 0xff, 0xd8, 0xff, 0xe1, (byte) ( length >> 8 ), (byte) length };
+		var jpeg = new List<byte> { 0xff, 0xd8, 0xff, 0xe1, ( byte ) ( length >> 8 ), ( byte ) length };
 		jpeg.AddRange(Encoding.ASCII.GetBytes("Exif\0\0"));
 		jpeg.AddRange(tiffBytes);
 		jpeg.AddRange(new byte[16]);
 		Array.Resize(ref file, file.Length + jpeg.Count);
 		jpeg.CopyTo(file, jpegOffset);
-		PutBe(file, 84, (uint) jpegOffset);
+		PutBe(file, 84, ( uint ) jpegOffset);
 		return file;
 	}
 
@@ -524,7 +524,7 @@ public sealed class RawEdgeCasesTest
 	public void Raf_BlackLevelTagThatIsGone_UsesZero()
 	{
 		var file = Raf();
-		var meta = (int) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
 		for ( var i = meta + 28; i < meta + 200; i += 12 )
 		{
 			if ( file[i] == 0x0a && file[i + 1] == 0xf0 )
@@ -540,7 +540,7 @@ public sealed class RawEdgeCasesTest
 	public void Raf_HeaderTagLongerThanTheFile_EndsTheList()
 	{
 		var file = Raf(crop: [0, 0, 8, 8]);
-		var tags = (int) ( ( file[92] << 24 ) | ( file[93] << 16 ) | ( file[94] << 8 ) | file[95] );
+		var tags = ( int ) ( ( file[92] << 24 ) | ( file[93] << 16 ) | ( file[94] << 8 ) | file[95] );
 		// the first tag now claims 60000 bytes; the crop that follows it is never read
 		file[tags + 6] = 0xEA;
 		file[tags + 7] = 0x60;

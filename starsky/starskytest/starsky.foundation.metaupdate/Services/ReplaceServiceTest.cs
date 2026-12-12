@@ -68,7 +68,9 @@ public sealed class ReplaceServiceTest
 	{
 		var item1 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "only-found-in-db.jpg", ParentDirectory = "/", Tags = "test1, test"
+			FileName = "only-found-in-db.jpg",
+			ParentDirectory = "/",
+			Tags = "test1, test"
 		});
 
 		var output = await _metaReplace.Replace("/only-found-in-db.jpg",
@@ -85,7 +87,9 @@ public sealed class ReplaceServiceTest
 	{
 		var item1 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test2.jpg", ParentDirectory = "/", Tags = "test1, test"
+			FileName = "test2.jpg",
+			ParentDirectory = "/",
+			Tags = "test1, test"
 		});
 
 		var output = await _metaReplace.Replace("/test2.jpg",
@@ -213,7 +217,9 @@ public sealed class ReplaceServiceTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test.jpg", ParentDirectory = "/", Tags = TrashKeyword.TrashKeywordString
+			FileName = "test.jpg",
+			ParentDirectory = "/",
+			Tags = TrashKeyword.TrashKeywordString
 		});
 
 		var item1 = await _query.AddItemAsync(new FileIndexItem
@@ -273,12 +279,16 @@ public sealed class ReplaceServiceTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test.jpg", ParentDirectory = "/", Tags = TrashKeyword.TrashKeywordString
+			FileName = "test.jpg",
+			ParentDirectory = "/",
+			Tags = TrashKeyword.TrashKeywordString
 		});
 
 		var item1 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test.dng", ParentDirectory = "/", Tags = TrashKeyword.TrashKeywordString
+			FileName = "test.dng",
+			ParentDirectory = "/",
+			Tags = TrashKeyword.TrashKeywordString
 		});
 
 		var output = await _metaReplace.Replace("/test.jpg",
@@ -300,7 +310,9 @@ public sealed class ReplaceServiceTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test.jpg", ParentDirectory = "/", Tags = TrashKeyword.TrashKeywordString
+			FileName = "test.jpg",
+			ParentDirectory = "/",
+			Tags = TrashKeyword.TrashKeywordString
 		});
 
 		var output = _metaReplace.Replace("/test2.jpg;/test.jpg",

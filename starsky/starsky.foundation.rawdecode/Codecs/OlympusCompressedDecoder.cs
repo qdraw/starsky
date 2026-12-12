@@ -34,8 +34,8 @@ internal static class OlympusCompressedDecoder
 		Parameters p)
 	{
 		Validate(p);
-		var end = Math.Min(data.Length, offset + (long) length);
-		var pump = new BitPump(data, offset, (int) end);
+		var end = Math.Min(data.Length, offset + ( long ) length);
+		var pump = new BitPump(data, offset, ( int ) end);
 		ReadHeader(pump, p.T653);
 
 		var state = new PixelState(p, pump, width, new ushort[width * height]);
@@ -57,7 +57,7 @@ internal static class OlympusCompressedDecoder
 		ulong marker = 0;
 		for ( var i = 0; i < markerLength; i++ )
 		{
-			marker = ( marker << 8 ) | (uint) pump.NextByte();
+			marker = ( marker << 8 ) | ( uint ) pump.NextByte();
 		}
 
 		var padding1 = pump.NextByte();
@@ -134,7 +134,7 @@ internal static class OlympusCompressedDecoder
 			_context[1] = _lastPrediction;
 			north = Predict(west, north, northWest, _oneShl641);
 			_lastPrediction = code + north;
-			Mosaic[( row * _width ) + col] = (ushort) ( low640 + ( ( code + north ) << _p.T640 ) );
+			Mosaic[( row * _width ) + col] = ( ushort ) ( low640 + ( ( code + north ) << _p.T640 ) );
 		}
 
 		private int BitsToRead(int previous, int psel, int col)
@@ -179,7 +179,7 @@ internal static class OlympusCompressedDecoder
 			}
 
 			code = low643 + ( 4 * ( v + code ) );
-			vbits = ( ( code >> 1 ) & unchecked((int) 0xFFFFFFFE) ) + v + ( code >> 2 );
+			vbits = ( ( code >> 1 ) & unchecked(( int ) 0xFFFFFFFE) ) + v + ( code >> 2 );
 			return code;
 		}
 
@@ -238,7 +238,7 @@ internal static class OlympusCompressedDecoder
 
 		public int NextByte() => _pos < end ? data[_pos++] : 0;
 
-		private uint Get2() => (uint) ( ( NextByte() << 8 ) | NextByte() );
+		private uint Get2() => ( uint ) ( ( NextByte() << 8 ) | NextByte() );
 
 		private uint Get4() => ( Get2() << 16 ) | Get2();
 
@@ -275,8 +275,8 @@ internal static class OlympusCompressedDecoder
 				AddData();
 			}
 
-			var result = ( _bitStorage << (int) ( 32 - ( _bitCount & 0x1f ) ) ) >> ( 32 - n );
-			_bitCount -= (uint) n;
+			var result = ( _bitStorage << ( int ) ( 32 - ( _bitCount & 0x1f ) ) ) >> ( 32 - n );
+			_bitCount -= ( uint ) n;
 			return result;
 		}
 
@@ -286,13 +286,13 @@ internal static class OlympusCompressedDecoder
 			uint high = 0;
 			if ( wbits != 15 )
 			{
-				var i = (uint) ( 15 - wbits );
+				var i = ( uint ) ( 15 - wbits );
 				while ( vbits < i )
 				{
 					vbits = AddData();
 				}
 
-				high = ( _bitStorage << (int) ( 32 - ( vbits & 0x1f ) ) ) >> ( wbits + 17 );
+				high = ( _bitStorage << ( int ) ( 32 - ( vbits & 0x1f ) ) ) >> ( wbits + 17 );
 				vbits -= i;
 				_bitCount = vbits;
 			}
@@ -311,21 +311,21 @@ internal static class OlympusCompressedDecoder
 			}
 
 			var v = --_bitCount;
-			var highDataBit = ( _bitStorage >> (int) v ) & 1;
-			low643 = t643 != 0 ? (int) GetBits(t643) : 0;
-			low640 = t640 != 0 ? (int) GetBits(t640) : 0;
+			var highDataBit = ( _bitStorage >> ( int ) v ) & 1;
+			low643 = t643 != 0 ? ( int ) GetBits(t643) : 0;
+			low640 = t640 != 0 ? ( int ) GetBits(t640) : 0;
 
 			var vbits = _bitCount;
 			uint high = 0;
 			while ( true )
 			{
 				SkipBit(ref vbits);
-				if ( ( ( _bitStorage >> (int) vbits ) & 1 ) != 0 )
+				if ( ( ( _bitStorage >> ( int ) vbits ) & 1 ) != 0 )
 				{
 					break;
 				}
 
-				if ( (uint) t652 == ++high )
+				if ( ( uint ) t652 == ++high )
 				{
 					high = ReadEscape(wbits, ref vbits);
 					break;
@@ -340,12 +340,12 @@ internal static class OlympusCompressedDecoder
 					vbits = AddData();
 				}
 
-				low = ( _bitStorage << (int) ( 32 - ( vbits & 0x1f ) ) ) >> ( 32 - ( wbits & 0x1f ) );
-				_bitCount = vbits - (uint) wbits;
+				low = ( _bitStorage << ( int ) ( 32 - ( vbits & 0x1f ) ) ) >> ( 32 - ( wbits & 0x1f ) );
+				_bitCount = vbits - ( uint ) wbits;
 			}
 
-			glc = (int) ( low | ( high << wbits ) );
-			return glc ^ -(int) highDataBit;
+			glc = ( int ) ( low | ( high << wbits ) );
+			return glc ^ -( int ) highDataBit;
 		}
 	}
 }

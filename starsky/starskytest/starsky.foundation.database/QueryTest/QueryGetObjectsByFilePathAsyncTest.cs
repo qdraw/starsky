@@ -149,8 +149,8 @@ public sealed class QueryGetObjectsByFilePathAsyncTest
 		await _query.RemoveItemAsync(result[0]);
 
 		await _query.RemoveItemAsync(await _query.GetObjectByFilePathAsync("/single_item2a.jpg")
-		                             ?? throw new InvalidOperationException(
-			                             "Should have a result"));
+									 ?? throw new InvalidOperationException(
+										 "Should have a result"));
 	}
 
 	[TestMethod]
@@ -168,9 +168,9 @@ public sealed class QueryGetObjectsByFilePathAsyncTest
 		await _query.RemoveItemAsync(result[0]);
 
 		await _query.RemoveItemAsync(await _query.GetObjectByFilePathAsync("/single_item2a.jpg")
-		                             ?? throw new InvalidOperationException(
-			                             "[GetObjectsByFilePathAsync_singleItem_SingleItem]	" +
-			                             "Should have a result "));
+									 ?? throw new InvalidOperationException(
+										 "[GetObjectsByFilePathAsync_singleItem_SingleItem]	" +
+										 "Should have a result "));
 	}
 
 	[TestMethod]
@@ -313,7 +313,7 @@ public sealed class QueryGetObjectsByFilePathAsyncTest
 [TestClass]
 public class QueryGetObjectsByFilePathAsync_MySqlProtocolException_Test
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task
@@ -335,7 +335,8 @@ public class QueryGetObjectsByFilePathAsync_MySqlProtocolException_Test
 		var expected =
 			new FileIndexItem("/path/file.jpg")
 			{
-				FileName = "file.jpg", ParentDirectory = "/path"
+				FileName = "file.jpg",
+				ParentDirectory = "/path"
 			};
 		realContext.FileIndex.Add(expected);
 		await realContext.SaveChangesAsync(TestContext.CancellationToken);

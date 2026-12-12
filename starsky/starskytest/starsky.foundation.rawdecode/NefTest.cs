@@ -18,7 +18,7 @@ public sealed class NefTest
 			for ( var x = 0; x < width; x++ )
 			{
 				// Sharp jumps force long and short codes, negative and positive differences
-				samples[( y * width ) + x] = (ushort) ( ( ( x * 311 ) + ( y * 1237 ) + ( x * y * 17 ) ) %
+				samples[( y * width ) + x] = ( ushort ) ( ( ( x * 311 ) + ( y * 1237 ) + ( x * y * 17 ) ) %
 														4096 );
 			}
 		}

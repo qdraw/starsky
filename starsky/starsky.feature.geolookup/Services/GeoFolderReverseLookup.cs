@@ -44,7 +44,7 @@ public sealed class GeoFolderReverseLookup(
 			StatusType.Total);
 
 		foreach ( var metaFileItem in metaFilesInDirectory.Select((value, index) =>
-			         new { value, index }) )
+					 new { value, index }) )
 		{
 			var result =
 				await reverseLookup.GetLocation(metaFileItem.value.Latitude,
@@ -95,17 +95,17 @@ public sealed class GeoFolderReverseLookup(
 		// the default situation
 		return metaFilesInDirectory.Where(metaFileItem =>
 			Math.Abs(metaFileItem.Latitude) > 0.001 && Math.Abs(metaFileItem.Longitude) > 0.001
-			                                        && ( string.IsNullOrEmpty(metaFileItem
-				                                             .LocationCity)
-			                                             || string.IsNullOrEmpty(metaFileItem
-				                                             .LocationCountryCode)
-			                                             // LocationState can be empty
-			                                             || string.IsNullOrEmpty(metaFileItem
-				                                             .LocationCountry)
-			                                        )
-			                                        && ExtensionRolesHelper
-				                                        .IsExtensionExifToolSupported(
-					                                        metaFileItem.FileName)
+													&& ( string.IsNullOrEmpty(metaFileItem
+															 .LocationCity)
+														 || string.IsNullOrEmpty(metaFileItem
+															 .LocationCountryCode)
+														 // LocationState can be empty
+														 || string.IsNullOrEmpty(metaFileItem
+															 .LocationCountry)
+													)
+													&& ExtensionRolesHelper
+														.IsExtensionExifToolSupported(
+															metaFileItem.FileName)
 		).ToList();
 	}
 }

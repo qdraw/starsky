@@ -101,7 +101,9 @@ public sealed class DiskControllerTest
 		{
 			await _query.AddItemAsync(new FileIndexItem
 			{
-				FileName = "/", ParentDirectory = "/", IsDirectory = true
+				FileName = "/",
+				ParentDirectory = "/",
+				IsDirectory = true
 			});
 
 			await _query.AddItemAsync(new FileIndexItem
@@ -187,7 +189,8 @@ public sealed class DiskControllerTest
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result = await controller.Rename(_createAnImage.DbPath, "/test.jpg") as JsonResult;
 		var list = result?.Value as List<FileIndexItem>;
@@ -211,7 +214,8 @@ public sealed class DiskControllerTest
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result =
 			await controller.Rename(_createAnImage.DbPath, "/test.jpg", true, false) as
@@ -264,7 +268,8 @@ public sealed class DiskControllerTest
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result = await controller.Mkdir("/test_dir") as JsonResult;
 		var list = result?.Value as List<SyncViewModel>;
@@ -330,7 +335,8 @@ public sealed class DiskControllerTest
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result = await controller.Mkdir("/test_dir") as JsonResult;
 		var list = result?.Value as List<SyncViewModel>;
@@ -351,7 +357,8 @@ public sealed class DiskControllerTest
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		await controller.Mkdir(string.Empty);
 

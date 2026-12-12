@@ -502,7 +502,7 @@ public sealed class ThumbnailServiceTests
 		var storage = new FakeSelectorStorage(new FakeIStorage([],
 			[], [[.. CreateAnImage.Bytes]]));
 
-		var hashService = new FakeIFileHashSubPathStorage([( "/test.jpg", "hash", false )]);
+		var hashService = new FakeIFileHashSubPathStorage([("/test.jpg", "hash", false)]);
 		var sut = CreateSut(storage, hashService);
 
 		var (stream, resultModels) = await sut.GenerateThumbnail("/test.jpg",
@@ -518,7 +518,7 @@ public sealed class ThumbnailServiceTests
 		var storage = new FakeSelectorStorage(new FakeIStorage([],
 			["/test.jpg"], [[.. CreateAnImage.Bytes]]));
 
-		var hashService = new FakeIFileHashSubPathStorage([( "/test.jpg", "hash", false )]);
+		var hashService = new FakeIFileHashSubPathStorage([("/test.jpg", "hash", false)]);
 
 		var sut = CreateSut(storage, hashService);
 

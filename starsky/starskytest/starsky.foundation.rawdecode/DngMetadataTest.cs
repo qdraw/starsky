@@ -34,7 +34,7 @@ public sealed class DngMetadataTest
 			bytes.AddRange(BitConverter.GetBytes(denominator));
 		}
 
-		return new Entry(tag, type, (uint) numerators.Length, bytes.ToArray());
+		return new Entry(tag, type, ( uint ) numerators.Length, bytes.ToArray());
 	}
 
 	[TestMethod]
@@ -227,7 +227,7 @@ public sealed class DngMetadataTest
 		var bytes = DngBlocksTest.Le16(DngBlocksTest.Differences(pixels, Size, 1));
 		for ( var i = 0; i < bytes.Length; i += 2 )
 		{
-			( bytes[i], bytes[i + 1] ) = ( bytes[i + 1], bytes[i] );
+			(bytes[i], bytes[i + 1]) = (bytes[i + 1], bytes[i]);
 		}
 
 		var entries = DngBlocksTest.Common(Size, Size, 16, 8);
@@ -239,7 +239,7 @@ public sealed class DngMetadataTest
 		var swapped = DngBlocksTest.Le16(pixels);
 		for ( var i = 0; i < swapped.Length; i += 2 )
 		{
-			( swapped[i], swapped[i + 1] ) = ( swapped[i + 1], swapped[i] );
+			(swapped[i], swapped[i + 1]) = (swapped[i + 1], swapped[i]);
 		}
 
 		Assert.AreSequenceEqual(pixels,
@@ -279,7 +279,7 @@ public sealed class DngMetadataTest
 	public void CorruptHeader_IsNotDng()
 	{
 		var file = new byte[32];
-		file[0] = file[1] = (byte) 'I';
+		file[0] = file[1] = ( byte ) 'I';
 		file[2] = 42;
 		file[4] = 0xF0;
 		file[5] = 0xFF;
@@ -323,7 +323,7 @@ public sealed class DngMetadataTest
 		var quads = new ushort[8 * 8 * 4];
 		for ( var i = 0; i < quads.Length; i++ )
 		{
-			quads[i] = (ushort) ( 200 + ( ( i * 7 ) % 900 ) );
+			quads[i] = ( ushort ) ( 200 + ( ( i * 7 ) % 900 ) );
 		}
 
 		var jpeg = SonyCanonSyntheticTest.LosslessJpeg(quads, 8, 8, 4, 12);
@@ -346,7 +346,7 @@ public sealed class DngMetadataTest
 	[TestMethod]
 	public void HeaderWithoutADirectory_IsNoDng()
 	{
-		byte[] file = [(byte) 'I', (byte) 'I', 42, 0, 0, 0, 0, 0];
+		byte[] file = [( byte ) 'I', ( byte ) 'I', 42, 0, 0, 0, 0, 0];
 		Assert.IsFalse(DngDecoder.IsDng(file));
 		Assert.ThrowsExactly<NotSupportedException>(() => DngDecoder.Decode(file));
 	}

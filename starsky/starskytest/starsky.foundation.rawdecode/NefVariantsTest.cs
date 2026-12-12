@@ -41,7 +41,7 @@ public sealed class NefVariantsTest
 		{
 			for ( var i = 0; i < tree[length - 1]; i++ )
 			{
-				result.TryAdd(next < tree.Length ? tree[next++] : 0, ( length, code++ ));
+				result.TryAdd(next < tree.Length ? tree[next++] : 0, (length, code++));
 			}
 
 			code <<= 1;
@@ -56,7 +56,7 @@ public sealed class NefVariantsTest
 	{
 		var bits = new List<bool>();
 		var codes = Codes(tree);
-		var vpred = new[,] { { (int) vpredStart[0], vpredStart[1] }, { vpredStart[2], vpredStart[3] } };
+		var vpred = new[,] { { ( int ) vpredStart[0], vpredStart[1] }, { vpredStart[2], vpredStart[3] } };
 		var hpred = new int[2];
 		for ( var y = 0; y < height; y++ )
 		{
@@ -76,7 +76,7 @@ public sealed class NefVariantsTest
 					length++;
 				}
 
-				var ( codeLength, code ) = codes[length];
+				var (codeLength, code) = codes[length];
 				for ( var i = codeLength - 1; i >= 0; i-- )
 				{
 					bits.Add(( ( code >> i ) & 1 ) == 1);
@@ -105,7 +105,7 @@ public sealed class NefVariantsTest
 		{
 			if ( bits[i] )
 			{
-				bytes[i / 8] |= (byte) ( 0x80 >> ( i % 8 ) );
+				bytes[i / 8] |= ( byte ) ( 0x80 >> ( i % 8 ) );
 			}
 		}
 
@@ -119,7 +119,7 @@ public sealed class NefVariantsTest
 		{
 			for ( var x = 0; x < width; x++ )
 			{
-				samples[( y * width ) + x] = (ushort) ( offset + ( x * 3 ) + ( y * 5 ) + ( ( x ^ y ) & 3 ) );
+				samples[( y * width ) + x] = ( ushort ) ( offset + ( x * 3 ) + ( y * 5 ) + ( ( x ^ y ) & 3 ) );
 			}
 		}
 
@@ -152,7 +152,7 @@ public sealed class NefVariantsTest
 	}
 
 	private static ushort[] Knots(int count, int step) =>
-		Enumerable.Range(0, count).Select(i => (ushort) ( i * step )).ToArray();
+		Enumerable.Range(0, count).Select(i => ( ushort ) ( i * step )).ToArray();
 
 	private static byte[] Nef(int width, int height, int bits, byte[] strip, string model,
 		params Entry[] note) =>
@@ -224,7 +224,7 @@ public sealed class NefVariantsTest
 	{
 		ushort[] vpred = [1000, 1003, 1005, 1008];
 		var samples = Smooth(16, 8);
-		var table = Enumerable.Range(0, 4096).Select(i => (ushort) ( i / 2 )).ToArray();
+		var table = Enumerable.Range(0, 4096).Select(i => ( ushort ) ( i / 2 )).ToArray();
 		var file = Nef(16, 8, 12, Encode(samples, 16, 8, vpred, Lossy12), "NIKON D90",
 			Linearization(0x44, 0x30, vpred, 4096, table));
 		var raw = RawDecoder.Decode(file);
@@ -284,11 +284,11 @@ public sealed class NefVariantsTest
 	public void StripOutsideFileOrImplausibleSize_Throw()
 	{
 		var file = SyntheticNef.Create(16, 8, 12, 34713, new byte[200], "NIKON", "NIKON D90", null);
-		var outside = (byte[]) file.Clone();
+		var outside = ( byte[] ) file.Clone();
 		PatchLong(outside, 279, 0x7fffff);
 		Assert.ThrowsExactly<InvalidDataException>(() => RawDecoder.Decode(outside));
 
-		var empty = (byte[]) file.Clone();
+		var empty = ( byte[] ) file.Clone();
 		PatchLong(empty, 256, 0);
 		Assert.ThrowsExactly<InvalidDataException>(() => RawDecoder.Decode(empty));
 	}
@@ -297,7 +297,7 @@ public sealed class NefVariantsTest
 	{
 		for ( var i = 8; i < file.Length - 12; i++ )
 		{
-			if ( file[i] == (byte) tag && file[i + 1] == tag >> 8 && file[i + 2] == 4 &&
+			if ( file[i] == ( byte ) tag && file[i + 1] == tag >> 8 && file[i + 2] == 4 &&
 				 file[i + 3] == 0 && file[i + 4] == 1 && file[i + 5] == 0 )
 			{
 				BitConverter.GetBytes(value).CopyTo(file, i + 8);
@@ -338,11 +338,11 @@ public sealed class NefVariantsTest
 		Assert.AreEqual(0.25, raw.AsShotNeutral[2], 1e-9);
 
 		// zero levels, and a different version, give nothing
-		var zero = (byte[]) balance.Clone();
+		var zero = ( byte[] ) balance.Clone();
 		Array.Clear(zero, 72, 8);
 		Assert.IsNull(DecodeWithBalance(zero).AsShotNeutral);
-		var other = (byte[]) balance.Clone();
-		other[3] = (byte) '2';
+		var other = ( byte[] ) balance.Clone();
+		other[3] = ( byte ) '2';
 		Assert.IsNull(DecodeWithBalance(other).AsShotNeutral);
 		Assert.IsNull(DecodeWithBalance(new byte[20]).AsShotNeutral);
 	}
@@ -364,7 +364,7 @@ public sealed class NefVariantsTest
 		var samples = new ushort[16 * 4];
 		var file = SyntheticNef.Create(16, 4, 12, 1, SyntheticNef.Pack12(samples), "NIKON",
 			"NIKON D3",
-			[SyntheticNef.Rationals(0x0c, ( 0, 256 ), ( 384, 256 ), ( 256, 256 ), ( 256, 256 ))]);
+			[SyntheticNef.Rationals(0x0c, (0, 256), (384, 256), (256, 256), (256, 256))]);
 		Assert.IsNull(RawDecoder.Decode(file).AsShotNeutral);
 	}
 
@@ -400,7 +400,7 @@ public sealed class NefVariantsTest
 		Assert.IsFalse(NefDecoder.IsNef(noMake));
 
 		// a header that points at no directory at all
-		Assert.IsFalse(NefDecoder.IsNef([(byte) 'I', (byte) 'I', 42, 0, 0, 0, 0, 0]));
+		Assert.IsFalse(NefDecoder.IsNef([( byte ) 'I', ( byte ) 'I', 42, 0, 0, 0, 0, 0]));
 	}
 
 	[TestMethod]

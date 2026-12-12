@@ -12,7 +12,7 @@ namespace starskytest.starsky.foundation.mountwatch.MountWatcher;
 [TestClass]
 public sealed class BaseMountWatcherTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void BaseMountWatcher_Dispose_DoesNotThrow()

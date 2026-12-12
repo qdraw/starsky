@@ -52,7 +52,9 @@ public sealed class WriteMetaThumbnailServiceTest
 		var result = await service.WriteAndCropFile("test",
 			new OffsetModel
 			{
-				Count = CreateAnImage.Bytes.Length, Data = [.. CreateAnImage.Bytes], Index = 0
+				Count = CreateAnImage.Bytes.Length,
+				Data = [.. CreateAnImage.Bytes],
+				Index = 0
 			}, 6, 6,
 			ImageRotation.Rotation.Horizontal);
 

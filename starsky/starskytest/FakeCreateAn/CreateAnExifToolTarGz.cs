@@ -20,5 +20,5 @@ public static class CreateAnExifToolTarGz
 	public const string Sha256 = "31490b44bdef861a58328c5be576ba577a2f7cd15200246d20696c0fd6b33a5d";
 
 	public static readonly ImmutableArray<byte> Bytes =
-		[..Base64Helper.TryParse(ImageExifToolTarGzUnix)];
+		[.. Base64Helper.TryParse(ImageExifToolTarGzUnix)];
 }

@@ -13,7 +13,7 @@ public class RemoveTempAndParentStreamFolderHelperTest
 	public void RemoveTempAndParentStreamFolderHelper_CanNotRemoveRootOfFileSystem()
 	{
 		var appSettings = new AppSettings();
-		
+
 		var rootFolder = "/";
 		if ( appSettings.IsWindows )
 		{
@@ -22,10 +22,10 @@ public class RemoveTempAndParentStreamFolderHelperTest
 
 		var storage = new FakeIStorage([rootFolder]);
 		new RemoveTempAndParentStreamFolderHelper(storage, appSettings).RemoveTempAndParentStreamFolder(rootFolder);
-		
+
 		Assert.AreEqual(FolderOrFileModel.FolderOrFileTypeList.Folder, storage.Info(rootFolder).IsFolderOrFile);
 	}
-	
+
 	[TestMethod]
 	public void RemoveTempAndParentStreamFolderHelper_1()
 	{
@@ -33,11 +33,11 @@ public class RemoveTempAndParentStreamFolderHelperTest
 
 		var storage = new FakeIStorage(["/test", "/test/stream/"]);
 		new RemoveTempAndParentStreamFolderHelper(storage, appSettings).RemoveTempAndParentStreamFolder("/test/stream/");
-		
+
 		Assert.AreEqual(FolderOrFileModel.FolderOrFileTypeList.Deleted, storage.Info("/test/stream").IsFolderOrFile);
 		Assert.AreEqual(FolderOrFileModel.FolderOrFileTypeList.Folder, storage.Info("/test").IsFolderOrFile);
 	}
-	
+
 	[TestMethod]
 	public void RemoveTempAndParentStreamFolderHelper_1_List()
 	{
@@ -46,7 +46,7 @@ public class RemoveTempAndParentStreamFolderHelperTest
 		var storage = new FakeIStorage(["/test", "/test/stream/"]);
 		new RemoveTempAndParentStreamFolderHelper(storage, appSettings).RemoveTempAndParentStreamFolder(
 			["/test/stream/"]);
-		
+
 		Assert.AreEqual(FolderOrFileModel.FolderOrFileTypeList.Deleted, storage.Info("/test/stream").IsFolderOrFile);
 		Assert.AreEqual(FolderOrFileModel.FolderOrFileTypeList.Folder, storage.Info("/test").IsFolderOrFile);
 	}

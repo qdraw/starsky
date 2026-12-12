@@ -17,7 +17,7 @@ public sealed class SonyCanonSyntheticTest
 		var samples = new ushort[width * height];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( 700 + ( ( ( i / width * 11 ) + ( i % width * 5 ) ) % 300 ) );
+			samples[i] = ( ushort ) ( 700 + ( ( ( i / width * 11 ) + ( i % width * 5 ) ) % 300 ) );
 		}
 
 		return samples;
@@ -113,13 +113,13 @@ public sealed class SonyCanonSyntheticTest
 		var bad = mode == Sr2Mode.BadEntries ? 4 : 0;
 		var table = 2 + ( ( tags.Count + bad ) * 12 );
 		var block = new List<byte>();
-		block.AddRange(BitConverter.GetBytes((ushort) ( mode == Sr2Mode.ZeroCount ? 0 : tags.Count + bad )));
+		block.AddRange(BitConverter.GetBytes(( ushort ) ( mode == Sr2Mode.ZeroCount ? 0 : tags.Count + bad )));
 		var data = new List<byte>();
 		foreach ( var (tag, values) in tags )
 		{
 			block.AddRange(BitConverter.GetBytes(tag));
-			block.AddRange(BitConverter.GetBytes((ushort) 3));
-			block.AddRange(BitConverter.GetBytes((uint) values.Length));
+			block.AddRange(BitConverter.GetBytes(( ushort ) 3));
+			block.AddRange(BitConverter.GetBytes(( uint ) values.Length));
 			if ( values.Length * 2 <= 4 )
 			{
 				var inline = new byte[4];
@@ -128,7 +128,7 @@ public sealed class SonyCanonSyntheticTest
 				continue;
 			}
 
-			block.AddRange(BitConverter.GetBytes((uint) ( start + table + data.Count )));
+			block.AddRange(BitConverter.GetBytes(( uint ) ( start + table + data.Count )));
 			foreach ( var v in values )
 			{
 				data.AddRange(BitConverter.GetBytes(v));
@@ -325,7 +325,7 @@ public sealed class SonyCanonSyntheticTest
 		var samples = new ushort[16 * 16];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( 1000 + ( ( i * 13 ) % 800 ) );
+			samples[i] = ( ushort ) ( 1000 + ( ( i * 13 ) % 800 ) );
 		}
 
 		var jpeg = SyntheticDng.LosslessJpeg(samples, 16, 16, 12, false);
@@ -399,7 +399,7 @@ public sealed class SonyCanonSyntheticTest
 
 		private void Emit()
 		{
-			_bytes.Add((byte) _acc);
+			_bytes.Add(( byte ) _acc);
 			if ( _acc == 0xFF )
 			{
 				_bytes.Add(0);
@@ -440,13 +440,13 @@ public sealed class SonyCanonSyntheticTest
 			(byte) components]);
 		for ( var c = 1; c <= components; c++ )
 		{
-			ms.Write([(byte) c, 0x11, 0]);
+			ms.Write([( byte ) c, 0x11, 0]);
 		}
 
-		ms.Write([0xFF, 0xDA, 0, (byte) ( 6 + ( 2 * components ) ), (byte) components]);
+		ms.Write([0xFF, 0xDA, 0, ( byte ) ( 6 + ( 2 * components ) ), ( byte ) components]);
 		for ( var c = 1; c <= components; c++ )
 		{
-			ms.Write([(byte) c, 0x00]);
+			ms.Write([( byte ) c, 0x00]);
 		}
 
 		ms.Write([1, 0, 0]);
@@ -504,7 +504,7 @@ public sealed class SonyCanonSyntheticTest
 	private static byte[] Cr2(ushort[] samples, int mcuWidth, int height, CrwOptions o)
 	{
 		var tiff = new SyntheticTiff();
-		tiff.Append([(byte) 'C', (byte) 'R', 2, 0, 0, 0, 0, 0]);
+		tiff.Append([( byte ) 'C', ( byte ) 'R', 2, 0, 0, 0, 0, 0]);
 		var jpeg = o.Jpeg
 			? LosslessJpeg(samples, mcuWidth, height, o.Components, 12)
 			: new byte[64];
@@ -591,7 +591,7 @@ public sealed class SonyCanonSyntheticTest
 	{
 		var pixels = Pattern(32, 16);
 		var colour = new ushort[582];
-		( colour[25], colour[26], colour[27], colour[28] ) = ( 2000, 1000, 1000, 1500 );
+		(colour[25], colour[26], colour[27], colour[28]) = (2000, 1000, 1000, 1500);
 		var maker = new List<Entry> { new(0x4001, 3, 582, ShortBytes(colour)) };
 		var raw = Cr2Decoder.Decode(Cr2(pixels, 8, 16, new CrwOptions(4, maker)));
 		Assert.AreSequenceEqual(pixels, raw.Mosaic);
@@ -603,8 +603,8 @@ public sealed class SonyCanonSyntheticTest
 	public void Cr2_ColorDataAsBytes_ReadsBlackAndWhiteBalance()
 	{
 		var words = new ushort[2560];
-		( words[264], words[265], words[266], words[267] ) = ( 128, 129, 130, 131 );
-		( words[71], words[72], words[73], words[74] ) = ( 2000, 1024, 1024, 1500 );
+		(words[264], words[265], words[266], words[267]) = (128, 129, 130, 131);
+		(words[71], words[72], words[73], words[74]) = (2000, 1024, 1024, 1500);
 		var maker = new List<Entry> { SyntheticNef.Undefined(0x4001, ShortBytes(words)) };
 		var raw = Cr2Decoder.Decode(Cr2(Pattern(32, 16), 16, 16, new CrwOptions(Maker: maker)));
 		Assert.AreSequenceEqual(new double[] { 128, 129, 130, 131 }, raw.BlackLevel);
@@ -704,7 +704,7 @@ public sealed class SonyCanonSyntheticTest
 	public void Cr2_EosOneDMarkIIColorData_ReadsTheGainsAtIndex34()
 	{
 		var colour = new ushort[653];
-		( colour[34], colour[35], colour[36], colour[37] ) = ( 2000, 1000, 1000, 1500 );
+		(colour[34], colour[35], colour[36], colour[37]) = (2000, 1000, 1000, 1500);
 		var maker = new List<Entry> { new(0x4001, 3, 653, ShortBytes(colour)) };
 		var raw = Cr2Decoder.Decode(Cr2(Pattern(32, 16), 16, 16, new CrwOptions(Maker: maker)));
 		Assert.AreEqual(0.5, raw.AsShotNeutral![0], 1e-9);
@@ -733,8 +733,8 @@ public sealed class SonyCanonSyntheticTest
 	public void Cr2_ColorDataLayouts_ReadTheGainsAtTheirIndex(int count)
 	{
 		var colour = new ushort[count];
-		( colour[63], colour[64], colour[65], colour[66] ) = ( 2000, 1000, 1000, 1500 );
-		var maker = new List<Entry> { new(0x4001, 3, (uint) count, ShortBytes(colour)) };
+		(colour[63], colour[64], colour[65], colour[66]) = (2000, 1000, 1000, 1500);
+		var maker = new List<Entry> { new(0x4001, 3, ( uint ) count, ShortBytes(colour)) };
 		var raw = Cr2Decoder.Decode(Cr2(Pattern(32, 16), 16, 16, new CrwOptions(Maker: maker)));
 		Assert.AreEqual(0.5, raw.AsShotNeutral![0], 1e-9);
 	}
@@ -767,7 +767,7 @@ public sealed class SonyCanonSyntheticTest
 		// the curve is needed, or the strip is never looked at
 		var curve = SyntheticNef.Short(0x7010, 0, 4000, 8000, 12000);
 		var file = Arw(new byte[32 * 2],
-			new ArwOptions(32, 2, 32767, Extra: [curve], StripOffset: (uint) offset));
+			new ArwOptions(32, 2, 32767, Extra: [curve], StripOffset: ( uint ) offset));
 		Assert.ThrowsExactly<InvalidDataException>(() => ArwDecoder.Decode(file));
 	}
 
@@ -839,7 +839,7 @@ public sealed class SonyCanonSyntheticTest
 	public void Cr2_StripLengthThatDoesNotFit_Throws(long length)
 	{
 		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions());
-		SyntheticTiff.PatchValue(file, 279, (uint) length);
+		SyntheticTiff.PatchValue(file, 279, ( uint ) length);
 		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
 	}
 
@@ -855,7 +855,7 @@ public sealed class SonyCanonSyntheticTest
 	public void Cr2_StripTooCloseToTheEnd_HasNoRawIfd()
 	{
 		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions());
-		SyntheticTiff.PatchValue(file, 273, (uint) file.Length - 100);
+		SyntheticTiff.PatchValue(file, 273, ( uint ) file.Length - 100);
 		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
 	}
 
@@ -880,7 +880,7 @@ public sealed class SonyCanonSyntheticTest
 	[DataRow(1, 5, 5)]
 	public void Cr2_SliceDescriptionThatDoesNotFit_Throws(int full, int width, int last)
 	{
-		var slices = SyntheticNef.Short(0xC640, (ushort) full, (ushort) width, (ushort) last);
+		var slices = SyntheticNef.Short(0xC640, ( ushort ) full, ( ushort ) width, ( ushort ) last);
 		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions(Ifd0: [slices]));
 		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
 	}

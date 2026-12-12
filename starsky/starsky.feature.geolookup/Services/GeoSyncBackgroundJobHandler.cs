@@ -28,7 +28,7 @@ public sealed class GeoSyncBackgroundJobHandler(
 		}
 
 		var payload = JsonSerializer.Deserialize<GeoSyncBackgroundPayload>(payloadJson)
-		              ?? throw new ArgumentException("Invalid payload");
+					  ?? throw new ArgumentException("Invalid payload");
 		logger.LogInformation(
 			$"GeoSyncFolder started {payload.SubPath} {DateTime.UtcNow.ToShortTimeString()}");
 		using var scope = scopeFactory.CreateScope();

@@ -148,7 +148,7 @@ public class CreateAnGpx
 		"Pg==";
 
 	public static readonly ImmutableArray<byte> Bytes =
-		[..Base64Helper.TryParse(Base64GpxString)];
+		[.. Base64Helper.TryParse(Base64GpxString)];
 
 	public readonly string BasePath =
 		Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location) +

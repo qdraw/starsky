@@ -16,8 +16,8 @@ public sealed class HevcSliceHeaderTest
 	{
 		var parsedSps = Sps.Parse(SyntheticHevc.Sps(sps ?? new SpsOptions { Sao = true }));
 		var parsedPps = Pps.Parse(SyntheticHevc.Pps(pps ?? new SyntheticHevc.PpsOptions()));
-		return ( new Dictionary<int, Sps> { [parsedSps.SpsId] = parsedSps },
-			new Dictionary<int, Pps> { [parsedPps.PpsId] = parsedPps } );
+		return (new Dictionary<int, Sps> { [parsedSps.SpsId] = parsedSps },
+			new Dictionary<int, Pps> { [parsedPps.PpsId] = parsedPps });
 	}
 
 	private static SliceHeader Parse(byte[] rbsp, int nalType, Dictionary<int, Sps> spsById,
@@ -41,8 +41,13 @@ public sealed class HevcSliceHeaderTest
 		var (spsById, ppsById) = Sets(new SpsOptions { Sao = true },
 			new SyntheticHevc.PpsOptions
 			{
-				OutputFlag = true, ExtraBits = 3, SliceChromaOffsets = true, DeblockingControl = true,
-				DeblockingOverride = true, EntropySync = true, HeaderExtension = true,
+				OutputFlag = true,
+				ExtraBits = 3,
+				SliceChromaOffsets = true,
+				DeblockingControl = true,
+				DeblockingOverride = true,
+				EntropySync = true,
+				HeaderExtension = true,
 				RangeExtension = true
 			});
 		var w = new BitWriter();
@@ -106,7 +111,10 @@ public sealed class HevcSliceHeaderTest
 	{
 		var sps = new SpsOptions
 		{
-			ShortTermSets = true, LongTerm = true, TemporalMvp = true, Sao = true
+			ShortTermSets = true,
+			LongTerm = true,
+			TemporalMvp = true,
+			Sao = true
 		};
 		var (spsById, ppsById) = Sets(sps);
 		var w = new BitWriter();
@@ -114,7 +122,7 @@ public sealed class HevcSliceHeaderTest
 		w.Ue(2); // I slice
 		w.Bits(77, 8); // slice_pic_order_cnt_lsb (8 bits)
 		w.Flag(false); // short_term_ref_pic_set_sps_flag: set sent in the header
-		// stRpsIdx = 3 = num_short_term_ref_pic_sets: inter prediction from set 3 - 2 = 1
+					   // stRpsIdx = 3 = num_short_term_ref_pic_sets: inter prediction from set 3 - 2 = 1
 		w.Flag(true).Ue(1); // inter_ref_pic_set_prediction_flag, delta_idx_minus1
 		w.Bit(0).Ue(1); // delta_rps_sign, abs_delta_rps_minus1: deltaRps = +2
 		for ( var j = 0; j <= 3; j++ ) // set 1 has 3 delta pocs: flags 0..3
@@ -256,7 +264,9 @@ public sealed class HevcSliceHeaderTest
 	{
 		var (spsById, ppsById) = Sets(new SpsOptions { Sao = true }, new SyntheticHevc.PpsOptions
 		{
-			EntropySync = true, DeblockingControl = true, DeblockingOverride = true,
+			EntropySync = true,
+			DeblockingControl = true,
+			DeblockingOverride = true,
 			HeaderExtension = true
 		});
 		var w = new BitWriter();

@@ -117,7 +117,8 @@ public sealed class GeoControllerTest
 			["/test.jpg"]);
 
 		var controller = new GeoController(_bgTaskQueue, new FakeSelectorStorage(fakeIStorage),
-			_memoryCache) { ControllerContext = { HttpContext = new DefaultHttpContext() } };
+			_memoryCache)
+		{ ControllerContext = { HttpContext = new DefaultHttpContext() } };
 		var result = await controller.GeoSyncFolder("/not-found") as NotFoundObjectResult;
 		Assert.AreEqual(404, result?.StatusCode);
 	}
@@ -150,7 +151,8 @@ public sealed class GeoControllerTest
 		var storage = new FakeIStorage();
 
 		var controller = new GeoController(_bgTaskQueue, new FakeSelectorStorage(storage),
-			_memoryCache) { ControllerContext = { HttpContext = new DefaultHttpContext() } };
+			_memoryCache)
+		{ ControllerContext = { HttpContext = new DefaultHttpContext() } };
 
 		var statusJson = controller.Status("/StatusCheck_CachedItemExist") as JsonResult;
 		var status = statusJson!.Value as GeoCacheStatus;

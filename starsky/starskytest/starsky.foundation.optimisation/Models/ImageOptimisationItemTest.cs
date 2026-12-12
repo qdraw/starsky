@@ -12,7 +12,8 @@ public sealed class ImageOptimisationItemTest
 	{
 		var item = new ImageOptimisationItem
 		{
-			InputPath = "/input.jpg", OutputPath = "/output.jpg"
+			InputPath = "/input.jpg",
+			OutputPath = "/output.jpg"
 		};
 
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown, item.ImageFormat);
@@ -23,7 +24,8 @@ public sealed class ImageOptimisationItemTest
 	{
 		var item = new ImageOptimisationItem
 		{
-			InputPath = "/input.jpg", OutputPath = "/output.jpg"
+			InputPath = "/input.jpg",
+			OutputPath = "/output.jpg"
 		};
 
 		Assert.AreEqual("/input.jpg", item.InputPath);

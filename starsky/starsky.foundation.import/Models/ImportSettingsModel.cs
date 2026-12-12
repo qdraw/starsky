@@ -39,7 +39,7 @@ public class ImportSettingsModel
 	{
 		// the header defaults to zero, and that's not the correct default value
 		if ( !string.IsNullOrWhiteSpace(request.Headers["ColorClass"]) &&
-		     int.TryParse(request.Headers["ColorClass"], out var colorClassNumber) )
+			 int.TryParse(request.Headers["ColorClass"], out var colorClassNumber) )
 		{
 			ColorClass = colorClassNumber;
 		}
@@ -54,7 +54,7 @@ public class ImportSettingsModel
 		IndexMode = true;
 
 		if ( request.Headers["IndexMode"].ToString().Equals("false",
-			    StringComparison.CurrentCultureIgnoreCase) )
+				StringComparison.CurrentCultureIgnoreCase) )
 		{
 			IndexMode = false;
 		}

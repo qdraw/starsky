@@ -45,7 +45,9 @@ public class UnixSecurityTest
 	{
 		var psi = new ProcessStartInfo
 		{
-			FileName = "whoami", RedirectStandardOutput = true, UseShellExecute = false
+			FileName = "whoami",
+			RedirectStandardOutput = true,
+			UseShellExecute = false
 		};
 
 		using var process = Process.Start(psi);

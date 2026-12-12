@@ -21,7 +21,10 @@ public sealed class RolePermissionTest
 		// RoleId +  PermissionId
 		var rolePermission = new RolePermission
 		{
-			RoleId = 0, PermissionId = 0, Role = new Role(), Permission = new Permission()
+			RoleId = 0,
+			PermissionId = 0,
+			Role = new Role(),
+			Permission = new Permission()
 		};
 		Assert.AreEqual(0, rolePermission.RoleId);
 		Assert.AreEqual(0, rolePermission.PermissionId);

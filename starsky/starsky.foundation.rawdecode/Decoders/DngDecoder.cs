@@ -90,11 +90,11 @@ internal static class DngDecoder
 		}
 
 		var raw = PickRawIfd(ifds);
-		var width = (int) raw.UInt(TagImageWidth, 0);
-		var height = (int) raw.UInt(TagImageLength, 0);
+		var width = ( int ) raw.UInt(TagImageWidth, 0);
+		var height = ( int ) raw.UInt(TagImageLength, 0);
 		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
-		var bits = (int) raw.UInt(TagBitsPerSample, 16);
+		var bits = ( int ) raw.UInt(TagBitsPerSample, 16);
 		if ( raw.UInt(TagPhotometric, 0) == PhotometricCfa && raw.UInt(TagSamplesPerPixel, 1) != 1 )
 		{
 			throw new NotSupportedException("Only single sample per pixel CFA is supported");
@@ -149,8 +149,8 @@ internal static class DngDecoder
 
 	private static Layout ReadLinearLayout(TiffIfd raw, ushort[] mosaic, int width, int height)
 	{
-		var samples = (int) raw.UInt(TagSamplesPerPixel, 1);
-		if ( samples is not (1 or 3) )
+		var samples = ( int ) raw.UInt(TagSamplesPerPixel, 1);
+		if ( samples is not ( 1 or 3 ) )
 		{
 			throw new NotSupportedException($"Linear DNG with {samples} planes is not supported");
 		}
@@ -216,7 +216,7 @@ internal static class DngDecoder
 
 	private static double[] ApplyCalibration(double[] matrix, double[]? calibration, double[]? analog)
 	{
-		var result = (double[]) matrix.Clone();
+		var result = ( double[] ) matrix.Clone();
 		if ( calibration is { Length: 9 } && calibration.All(double.IsFinite) )
 		{
 			var product = new double[9];
@@ -262,7 +262,7 @@ internal static class DngDecoder
 		var cfa = new byte[4];
 		for ( var i = 0; i < 4; i++ )
 		{
-			cfa[i] = (byte) pattern[i];
+			cfa[i] = ( byte ) pattern[i];
 			if ( cfa[i] > 2 )
 			{
 				throw new NotSupportedException("Unsupported CFA colour");
@@ -334,12 +334,12 @@ internal static class DngDecoder
 			return null;
 		}
 
-		int top = (int) area[0], left = (int) area[1], bottom = (int) area[2],
-			right = (int) area[3];
+		int top = ( int ) area[0], left = ( int ) area[1], bottom = ( int ) area[2],
+			right = ( int ) area[3];
 		var outside = top < 0 || left < 0 || bottom > height || right > width;
 		var empty = bottom <= top || right <= left;
 		var whole = top == 0 && left == 0 && bottom == height && right == width;
-		return outside || empty || whole ? null : ( top, left, bottom, right );
+		return outside || empty || whole ? null : (top, left, bottom, right);
 	}
 
 	private static (ushort[] mosaic, int width, int height) CropLinearActiveArea(TiffIfd raw,
@@ -347,7 +347,7 @@ internal static class DngDecoder
 	{
 		if ( ActiveRectangle(raw, width, height) is not var (top, left, bottom, right) )
 		{
-			return ( mosaic, width, height );
+			return (mosaic, width, height);
 		}
 
 		var newWidth = right - left;
@@ -358,12 +358,12 @@ internal static class DngDecoder
 				newWidth * 3);
 		}
 
-		return ( cropped, newWidth, bottom - top );
+		return (cropped, newWidth, bottom - top);
 	}
 
 	private static int ReadOrientation(TiffIfd ifd0)
 	{
-		var value = (int) ifd0.UInt(TagOrientation, 1);
+		var value = ( int ) ifd0.UInt(TagOrientation, 1);
 		return value is >= 1 and <= 8 ? value : 1;
 	}
 
@@ -377,8 +377,8 @@ internal static class DngDecoder
 			return null;
 		}
 
-		int x = (int) Math.Round(origin[0]), y = (int) Math.Round(origin[1]);
-		int w = (int) Math.Round(size[0]), h = (int) Math.Round(size[1]);
+		int x = ( int ) Math.Round(origin[0]), y = ( int ) Math.Round(origin[1]);
+		int w = ( int ) Math.Round(size[0]), h = ( int ) Math.Round(size[1]);
 		return MosaicCrop.IsSmallerWindow(x, y, w, h, width, height) ? [x, y, w, h] : null;
 	}
 
@@ -412,7 +412,7 @@ internal static class DngDecoder
 				continue;
 			}
 
-			var area = (long) ifd.UInt(TagImageWidth, 0) * ifd.UInt(TagImageLength, 0);
+			var area = ( long ) ifd.UInt(TagImageWidth, 0) * ifd.UInt(TagImageLength, 0);
 			if ( area > bestArea )
 			{
 				best = ifd;
@@ -474,28 +474,28 @@ internal static class DngDecoder
 	{
 		if ( ActiveRectangle(raw, width, height) is not var (top, left, bottom, right) )
 		{
-			return ( mosaic, width, height, cfa );
+			return (mosaic, width, height, cfa);
 		}
 
 		var newWidth = right - left;
 		var newHeight = bottom - top;
-		var ( cropped, shifted ) =
+		var (cropped, shifted) =
 			MosaicCrop.Crop(mosaic, width, cfa, left, top, newWidth, newHeight);
-		return ( cropped, newWidth, newHeight, shifted );
+		return (cropped, newWidth, newHeight, shifted);
 	}
 
 	/// <param name="compressionOverride">For vendors that label plain 16 bit words with their own compression id</param>
 	internal static ushort[] Unpack(TiffReader tiff, TiffIfd raw, int width, int height, int bits,
 		uint? compressionOverride = null)
 	{
-		var samples = (int) raw.UInt(TagSamplesPerPixel, 1);
+		var samples = ( int ) raw.UInt(TagSamplesPerPixel, 1);
 		if ( samples is < 1 or > 4 )
 		{
 			throw new NotSupportedException($"{samples} samples per pixel are not supported");
 		}
 
 		var format = raw.UInt(TagSampleFormat, 1);
-		if ( format is not (1 or 3) )
+		if ( format is not ( 1 or 3 ) )
 		{
 			throw new NotSupportedException("Signed samples are not supported");
 		}
@@ -506,7 +506,7 @@ internal static class DngDecoder
 		var (blockWidth, blockHeight) = ReadBlockSize(raw, tiled, width, height);
 		var across = ( width + blockWidth - 1 ) / blockWidth;
 		var down = ( height + blockHeight - 1 ) / blockHeight;
-		if ( (long) across * down != offsets.Length )
+		if ( ( long ) across * down != offsets.Length )
 		{
 			throw new InvalidDataException("Tile or strip count does not match image size");
 		}
@@ -519,7 +519,7 @@ internal static class DngDecoder
 		var mosaic = new ushort[width * height * samples];
 		for ( var i = 0; i < offsets.Length; i++ )
 		{
-			if ( (long) offsets[i] + counts[i] > tiff.Data.Length )
+			if ( ( long ) offsets[i] + counts[i] > tiff.Data.Length )
 			{
 				throw new InvalidDataException("Block outside file");
 			}
@@ -528,7 +528,7 @@ internal static class DngDecoder
 			var y0 = i / across * blockHeight;
 			// The last strip is shorter; tiles are always stored in full
 			var storedRows = tiled ? blockHeight : Math.Min(blockHeight, height - y0);
-			var block = DecodeBlock(tiff, codec, (int) offsets[i], (int) counts[i],
+			var block = DecodeBlock(tiff, codec, ( int ) offsets[i], ( int ) counts[i],
 				new BlockSize(blockWidth * samples, blockHeight, storedRows));
 			var copyWidth = Math.Min(blockWidth, width - x0) * samples;
 			var copyHeight = Math.Min(blockHeight, height - y0);
@@ -553,22 +553,22 @@ internal static class DngDecoder
 			throw new InvalidDataException("Strip offsets and byte counts do not match");
 		}
 
-		return ( offsets, counts );
+		return (offsets, counts);
 	}
 
 	private static (int Width, int Height) ReadBlockSize(TiffIfd raw, bool tiled, int width,
 		int height)
 	{
-		var blockWidth = tiled ? (int) raw.UInt(TagTileWidth, 0) : width;
+		var blockWidth = tiled ? ( int ) raw.UInt(TagTileWidth, 0) : width;
 		var blockHeight = tiled
-			? (int) raw.UInt(TagTileLength, 0)
-			: (int) Math.Min(raw.UInt(TagRowsPerStrip, (uint) height), (uint) height);
+			? ( int ) raw.UInt(TagTileLength, 0)
+			: ( int ) Math.Min(raw.UInt(TagRowsPerStrip, ( uint ) height), ( uint ) height);
 		if ( blockWidth <= 0 || blockHeight <= 0 )
 		{
 			throw new InvalidDataException("Bad tile or strip size");
 		}
 
-		return ( blockWidth, blockHeight );
+		return (blockWidth, blockHeight);
 	}
 
 	private readonly record struct BlockSize(int Width, int Height, int StoredRows);
@@ -628,12 +628,17 @@ internal static class DngDecoder
 	/// <summary>Predictor tag value to the number of samples the differences reach back</summary>
 	private static readonly Dictionary<uint, int> IntegerPredictorStrides = new()
 	{
-		[1] = 0, [2] = 1, [34892] = 2, [34893] = 4
+		[1] = 0,
+		[2] = 1,
+		[34892] = 2,
+		[34893] = 4
 	};
 
 	private static readonly Dictionary<uint, int> FloatPredictorStrides = new()
 	{
-		[3] = 1, [34894] = 2, [34895] = 4
+		[3] = 1,
+		[34894] = 2,
+		[34895] = 4
 	};
 
 	/// <summary>
@@ -645,7 +650,7 @@ internal static class DngDecoder
 		int count, BlockSize size)
 	{
 		var bytesPerSample = codec.Bits / 8;
-		if ( codec.Bits is not (16 or 24 or 32) )
+		if ( codec.Bits is not ( 16 or 24 or 32 ) )
 		{
 			throw new NotSupportedException($"{codec.Bits}-bit floating point is not supported");
 		}
@@ -667,7 +672,7 @@ internal static class DngDecoder
 
 		var rowBytes = size.Width * bytesPerSample;
 		var available = deflated ? data.Length : count;
-		if ( (long) rowBytes * size.StoredRows > available )
+		if ( ( long ) rowBytes * size.StoredRows > available )
 		{
 			throw new InvalidDataException("Block data too short");
 		}
@@ -699,17 +704,17 @@ internal static class DngDecoder
 	{
 		if ( deflated )
 		{
-			return ( Inflate(tiff.Data, offset, count, size), 0 );
+			return (Inflate(tiff.Data, offset, count, size), 0);
 		}
 
 		return codec.Compression == 1
-			? ( tiff.Data, offset )
+			? (tiff.Data, offset)
 			: throw new NotSupportedException(
 				$"DNG compression {codec.Compression} is not supported for floating point");
 	}
 
 	private static ushort ToSample(float value, double scale) =>
-		float.IsFinite(value) ? (ushort) Math.Clamp(Math.Round(value * scale), 0, 65535) : (ushort) 0;
+		float.IsFinite(value) ? ( ushort ) Math.Clamp(Math.Round(value * scale), 0, 65535) : ( ushort ) 0;
 
 	private static void UndoFloatPredictor(byte[] data, int row, int rowBytes, int stride)
 	{
@@ -742,7 +747,7 @@ internal static class DngDecoder
 
 		return bytesPerSample switch
 		{
-			2 => (float) BitConverter.UInt16BitsToHalf((ushort) bits),
+			2 => ( float ) BitConverter.UInt16BitsToHalf(( ushort ) bits),
 			3 => Fp24ToFloat(bits),
 			_ => BitConverter.UInt32BitsToSingle(bits)
 		};
@@ -752,8 +757,8 @@ internal static class DngDecoder
 	private static float Fp24ToFloat(uint bits)
 	{
 		var sign = ( bits >> 23 ) & 1;
-		var exponent = (int) ( ( bits >> 16 ) & 0x7f );
-		var mantissa = (int) ( bits & 0xffff );
+		var exponent = ( int ) ( ( bits >> 16 ) & 0x7f );
+		var mantissa = ( int ) ( bits & 0xffff );
 		if ( exponent == 0 && mantissa == 0 )
 		{
 			return sign == 1 ? -0f : 0f;
@@ -773,7 +778,7 @@ internal static class DngDecoder
 		var value = exponent == 0
 			? mantissa / 65536.0 * Math.Pow(2, -62)
 			: ( 1 + ( mantissa / 65536.0 ) ) * Math.Pow(2, exponent - 63);
-		return (float) ( sign == 1 ? -value : value );
+		return ( float ) ( sign == 1 ? -value : value );
 	}
 
 	/// <summary>Baseline JPEG tiles hold gamma encoded 8 bit values; the curves make them linear</summary>
@@ -821,7 +826,7 @@ internal static class DngDecoder
 			{
 				var v = i / 255.0;
 				var linear = v <= 0.04045 ? v / 12.92 : Math.Pow(( v + 0.055 ) / 1.055, 2.4);
-				curves[c][i] = (ushort) Math.Round(linear * 65535);
+				curves[c][i] = ( ushort ) Math.Round(linear * 65535);
 			}
 		}
 
@@ -834,7 +839,7 @@ internal static class DngDecoder
 		var bytes = new byte[list.Length];
 		for ( var i = 0; i < bytes.Length; i++ )
 		{
-			bytes[i] = (byte) list[i];
+			bytes[i] = ( byte ) list[i];
 		}
 
 		ApplyPolynomialOpcodes(bytes, curves);
@@ -846,11 +851,11 @@ internal static class DngDecoder
 	{
 		const int mapPolynomial = 8;
 		var p = 4;
-		var count = bytes.Length < 4 ? 0 : (int) Math.Min(BinaryPrimitives.ReadUInt32BigEndian(bytes), 1024);
+		var count = bytes.Length < 4 ? 0 : ( int ) Math.Min(BinaryPrimitives.ReadUInt32BigEndian(bytes), 1024);
 		for ( var n = 0; n < count && p + 16 <= bytes.Length; n++ )
 		{
 			var id = BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(p));
-			var size = (int) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(p + 12));
+			var size = ( int ) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(p + 12));
 			var body = p + 16;
 			p = body + size;
 			if ( size < 0 || p > bytes.Length )
@@ -878,9 +883,9 @@ internal static class DngDecoder
 	private static (int Plane, int Planes, double[] Coefficients)? ReadPolynomial(byte[] bytes,
 		int body, int size)
 	{
-		var plane = (int) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(body + 16));
-		var planes = (int) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(body + 20));
-		var degree = (int) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(body + 32));
+		var plane = ( int ) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(body + 16));
+		var planes = ( int ) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(body + 20));
+		var degree = ( int ) BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(body + 32));
 		if ( plane is < 0 or > 3 || planes < 1 || degree is < 0 or > 8 ||
 			 size < 36 + ( ( degree + 1 ) * 8 ) )
 		{
@@ -894,7 +899,7 @@ internal static class DngDecoder
 				BinaryPrimitives.ReadInt64BigEndian(bytes.AsSpan(body + 36 + ( i * 8 ))));
 		}
 
-		return ( plane, planes, coefficients );
+		return (plane, planes, coefficients);
 	}
 
 	private static void ApplyPolynomial(ushort[] curve, double[] coefficients)
@@ -907,7 +912,7 @@ internal static class DngDecoder
 				total = ( total * ( i / 255.0 ) ) + coefficients[j];
 			}
 
-			curve[i] = (ushort) Math.Clamp(Math.Round(total * 65535), 0, 65535);
+			curve[i] = ( ushort ) Math.Clamp(Math.Round(total * 65535), 0, 65535);
 		}
 	}
 
@@ -939,7 +944,7 @@ internal static class DngDecoder
 		using var zlib = new ZLibStream(input, CompressionMode.Decompress);
 		using var output = new MemoryStream();
 		// Bound output so a hostile stream cannot exhaust memory
-		var limit = ( (long) size.Width * size.Height * 4 ) + 1024;
+		var limit = ( ( long ) size.Width * size.Height * 4 ) + 1024;
 		var buffer = new byte[81920];
 		int read;
 		while ( ( read = zlib.Read(buffer, 0, buffer.Length) ) > 0 )
@@ -987,7 +992,7 @@ internal static class DngDecoder
 			for ( var x = stride; x < width; x++ )
 			{
 				var p = row + ( x * 2 );
-				var v = (ushort) ( ReadWord(bytes, p, little) +
+				var v = ( ushort ) ( ReadWord(bytes, p, little) +
 								  ReadWord(bytes, p - ( stride * 2 ), little) );
 				WriteWord(bytes, p, v, little);
 			}
@@ -997,14 +1002,14 @@ internal static class DngDecoder
 	private static ushort ReadWord(byte[] bytes, int p, bool little)
 	{
 		return little
-			? (ushort) ( bytes[p] | ( bytes[p + 1] << 8 ) )
-			: (ushort) ( ( bytes[p] << 8 ) | bytes[p + 1] );
+			? ( ushort ) ( bytes[p] | ( bytes[p + 1] << 8 ) )
+			: ( ushort ) ( ( bytes[p] << 8 ) | bytes[p + 1] );
 	}
 
 	private static void WriteWord(byte[] bytes, int p, ushort v, bool little)
 	{
-		bytes[little ? p : p + 1] = (byte) v;
-		bytes[little ? p + 1 : p] = (byte) ( v >> 8 );
+		bytes[little ? p : p + 1] = ( byte ) v;
+		bytes[little ? p + 1 : p] = ( byte ) ( v >> 8 );
 	}
 
 	private static void ApplyLinearizationTable(TiffIfd raw, ushort[] mosaic)
@@ -1018,7 +1023,7 @@ internal static class DngDecoder
 		var last = table.Length - 1;
 		for ( var i = 0; i < mosaic.Length; i++ )
 		{
-			mosaic[i] = (ushort) table[Math.Min(mosaic[i], last)];
+			mosaic[i] = ( ushort ) table[Math.Min(mosaic[i], last)];
 		}
 	}
 
@@ -1032,7 +1037,7 @@ internal static class DngDecoder
 		}
 
 		var rowBytes = ( ( width * bits ) + 7 ) / 8;
-		if ( (long) rowBytes * storedRows > count )
+		if ( ( long ) rowBytes * storedRows > count )
 		{
 			throw new InvalidDataException("Block data too short");
 		}
@@ -1058,8 +1063,8 @@ internal static class DngDecoder
 				{
 					var p = rowStart + ( x * 2 );
 					result[o + x] = little
-						? (ushort) ( data[p] | ( data[p + 1] << 8 ) )
-						: (ushort) ( ( data[p] << 8 ) | data[p + 1] );
+						? ( ushort ) ( data[p] | ( data[p + 1] << 8 ) )
+						: ( ushort ) ( ( data[p] << 8 ) | data[p + 1] );
 				}
 
 				break;
@@ -1078,12 +1083,12 @@ internal static class DngDecoder
 					var v = 0;
 					for ( var b = 0; b < bits; b++, bitPos++ )
 					{
-						var bit = ( data[rowStart + (int) ( bitPos >> 3 )] >>
-									( 7 - (int) ( bitPos & 7 ) ) ) & 1;
+						var bit = ( data[rowStart + ( int ) ( bitPos >> 3 )] >>
+									( 7 - ( int ) ( bitPos & 7 ) ) ) & 1;
 						v = ( v << 1 ) | bit;
 					}
 
-					result[o + x] = (ushort) v;
+					result[o + x] = ( ushort ) v;
 				}
 
 				break;

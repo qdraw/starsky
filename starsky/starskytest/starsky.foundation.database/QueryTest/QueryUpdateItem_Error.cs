@@ -1164,5 +1164,5 @@ public sealed class QueryUpdateItemError
 		Assert.AreNotEqual(EntityState.Detached, entry.State);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

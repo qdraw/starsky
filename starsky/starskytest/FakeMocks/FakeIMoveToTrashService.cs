@@ -26,9 +26,9 @@ public class FakeIMoveToTrashService : IMoveToTrashService
 		foreach ( var inputFilePath in inputFilePaths )
 		{
 			var exifStatus = FileIndexItems
-				                 .Find(p => p.FilePath == inputFilePath)
-				                 ?.Status ??
-			                 FileIndexItem.ExifStatus.NotFoundSourceMissing;
+								 .Find(p => p.FilePath == inputFilePath)
+								 ?.Status ??
+							 FileIndexItem.ExifStatus.NotFoundSourceMissing;
 			result.Add(new FileIndexItem { FilePath = inputFilePath, Status = exifStatus });
 		}
 

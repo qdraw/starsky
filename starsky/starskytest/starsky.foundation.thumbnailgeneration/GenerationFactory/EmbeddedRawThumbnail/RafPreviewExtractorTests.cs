@@ -15,7 +15,7 @@ public class RafPreviewExtractorTests
 	private const string InputSubPath = "/raw/test.raf";
 	private const string OutputSubPath = "/tmp/output.jpg";
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static FakeSelectorStorageByType CreateSelectorStorage(byte[]? inputBytes,
 		out FakeIStorage tempStorage)

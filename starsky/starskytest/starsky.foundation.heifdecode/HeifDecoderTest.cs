@@ -17,7 +17,7 @@ public sealed class HeifDecoderTest
 	{
 		var nals = SyntheticHevc.SplitAnnexB(HevcLoopFilterStreams.All.First(s => s.Name == "F1DeblockSao").Stream());
 		var sets = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) is >= 32 and <= 34)
-			.Select(n => ( Type: ( n[0] >> 1 ) & 0x3F, Data: n )).ToArray();
+			.Select(n => (Type: ( n[0] >> 1 ) & 0x3F, Data: n)).ToArray();
 		var slices = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) < 32);
 		return (SyntheticHeif.HvcC(4, 8, 1, sets), SyntheticHevc.LengthPrefixed(slices));
 	}
@@ -151,7 +151,7 @@ public sealed class HeifDecoderTest
 
 		var single = HeifDecoder.Decode(SingleTile());
 		var grid = HeifDecoder.Decode(heif.Build());
-		Assert.AreEqual((2 * TileWidth) - 8, grid.Width);
+		Assert.AreEqual(( 2 * TileWidth ) - 8, grid.Width);
 		for ( var y = 0; y < TileHeight; y++ )
 		{
 			// the last column of a piece blends chroma across the seam, which is the point of stitching first

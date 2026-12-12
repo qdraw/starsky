@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -40,7 +40,7 @@ public class EnumerableExtensionsTest
 		// Implementation uses BufferBlock Try receive All which returns false and sets out var to null when empty
 		Assert.IsNull(results);
 	}
-	
+
 	[TestMethod]
 	[DataRow(null)]
 	[DataRow("")]

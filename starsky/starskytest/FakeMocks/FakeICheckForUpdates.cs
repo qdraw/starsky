@@ -16,6 +16,6 @@ public class FakeICheckForUpdates : ICheckForUpdates
 
 	public Task<(UpdateStatus, string?)> IsUpdateNeeded(string currentVersion = "")
 	{
-		return Task.FromResult(( Status.Key, Status.Value ));
+		return Task.FromResult((Status.Key, Status.Value));
 	}
 }

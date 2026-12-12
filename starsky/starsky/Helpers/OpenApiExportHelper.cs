@@ -99,8 +99,8 @@ public sealed class OpenApiExportHelper : BackgroundService
 		IHostApplicationLifetime applicationLifetime)
 	{
 		if ( appSettings.AddOpenApi != true ||
-		     appSettings.AddOpenApiExport != true ||
-		     appSettings.AddOpenApiExportExitAfter != true )
+			 appSettings.AddOpenApiExport != true ||
+			 appSettings.AddOpenApiExportExitAfter != true )
 		{
 			return false;
 		}

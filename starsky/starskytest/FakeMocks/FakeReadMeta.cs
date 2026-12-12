@@ -14,7 +14,8 @@ public class FakeReadMeta : IReadMeta
 	{
 		return Task.FromResult(new FileIndexItem
 		{
-			Status = FileIndexItem.ExifStatus.Ok, Tags = "test, fake read meta"
+			Status = FileIndexItem.ExifStatus.Ok,
+			Tags = "test, fake read meta"
 		});
 	}
 

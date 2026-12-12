@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -102,7 +102,9 @@ public class BatchRenameServiceTest
 
 		_parentFolder = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "/", ParentDirectory = "/", IsDirectory = true
+			FileName = "/",
+			ParentDirectory = "/",
+			IsDirectory = true
 		});
 	}
 

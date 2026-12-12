@@ -15,7 +15,7 @@ namespace starskytest.starsky.foundation.database.GeoNamesCities;
 public class GeoNamesCitiesQueryTest
 {
 	[SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global")]
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static (ApplicationDbContext, IServiceScopeFactory) CreateDbContextAndScopeFactory(
 		string dbName)
@@ -24,8 +24,8 @@ public class GeoNamesCitiesQueryTest
 		services.AddDbContext<ApplicationDbContext>(options =>
 			options.UseInMemoryDatabase(dbName));
 		var provider = services.BuildServiceProvider();
-		return ( provider.GetRequiredService<ApplicationDbContext>(),
-			provider.GetRequiredService<IServiceScopeFactory>() );
+		return (provider.GetRequiredService<ApplicationDbContext>(),
+			provider.GetRequiredService<IServiceScopeFactory>());
 	}
 
 	private static GeoNameCity SampleCity(int id, string name = "Sample")

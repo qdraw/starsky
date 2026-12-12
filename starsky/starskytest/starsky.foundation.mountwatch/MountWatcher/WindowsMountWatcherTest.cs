@@ -17,7 +17,7 @@ namespace starskytest.starsky.foundation.mountwatch.MountWatcher;
 [TestClass]
 public sealed class WindowsMountWatcherTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void WindowsMountWatcher_OnConstruction_IsNotRunning()
@@ -385,8 +385,8 @@ public sealed class WindowsMountWatcherTest
 
 		// The logger should have recorded the exception with the expected message
 		Assert.IsTrue(logger.TrackedExceptions.Exists(t => t.Item2 != null
-		                                                   && t.Item2.Contains(
-			                                                   "Windows volume event handling failed:")));
+														   && t.Item2.Contains(
+															   "Windows volume event handling failed:")));
 	}
 
 	private sealed class FakeWindowsMountWatcherSystem : IWindowsMountWatcherSystem
@@ -461,6 +461,6 @@ internal sealed class TestWindowsMountWatcher : WindowsMountWatcher
 	public override List<string> GetMountedVolumes()
 	{
 		// return a copy to avoid external mutation
-		return [.._mountedVolumes];
+		return [.. _mountedVolumes];
 	}
 }

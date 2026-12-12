@@ -233,7 +233,8 @@ public sealed class MetaUpdateServiceTest
 			"/test.gpx");
 		var updateItem = new FileIndexItem("/test.gpx")
 		{
-			Tags = "test", Status = FileIndexItem.ExifStatus.Ok
+			Tags = "test",
+			Status = FileIndexItem.ExifStatus.Ok
 		};
 
 		var query = new FakeIQuery();
@@ -380,17 +381,17 @@ public sealed class MetaUpdateServiceTest
 			thumbnailService.InputsRotate);
 
 		Assert.IsTrue(thumbnailService.InputsRotate.Exists(p => p.Item3 ==
-		                                                        ThumbnailNameHelper.GetSize(
-			                                                        ThumbnailSize.Small)));
+																ThumbnailNameHelper.GetSize(
+																	ThumbnailSize.Small)));
 		Assert.IsTrue(thumbnailService.InputsRotate.Exists(p => p.Item3 ==
-		                                                        ThumbnailNameHelper.GetSize(
-			                                                        ThumbnailSize.TinyMeta)));
+																ThumbnailNameHelper.GetSize(
+																	ThumbnailSize.TinyMeta)));
 		Assert.IsTrue(thumbnailService.InputsRotate.Exists(p => p.Item3 ==
-		                                                        ThumbnailNameHelper.GetSize(
-			                                                        ThumbnailSize.Large)));
+																ThumbnailNameHelper.GetSize(
+																	ThumbnailSize.Large)));
 		Assert.IsTrue(thumbnailService.InputsRotate.Exists(p => p.Item3 ==
-		                                                        ThumbnailNameHelper.GetSize(
-			                                                        ThumbnailSize.ExtraLarge)));
+																ThumbnailNameHelper.GetSize(
+																	ThumbnailSize.ExtraLarge)));
 	}
 
 	[TestMethod]
@@ -455,10 +456,10 @@ public sealed class MetaUpdateServiceTest
 			false, false, 0);
 
 		if ( status is FileIndexItem.ExifStatus.NotFoundNotInIndex
-		    or FileIndexItem.ExifStatus.NotFoundSourceMissing
-		    or FileIndexItem.ExifStatus.OperationNotSupported
-		    or FileIndexItem.ExifStatus.ReadOnly
-		    or FileIndexItem.ExifStatus.Unauthorized )
+			or FileIndexItem.ExifStatus.NotFoundSourceMissing
+			or FileIndexItem.ExifStatus.OperationNotSupported
+			or FileIndexItem.ExifStatus.ReadOnly
+			or FileIndexItem.ExifStatus.Unauthorized )
 		{
 			Assert.DoesNotContain(p
 				=> p.Status is FileIndexItem.ExifStatus.NotFoundNotInIndex or

@@ -29,7 +29,7 @@ public sealed class GitShaAssemblyTest
 		var assemblyBuilder =
 			AssemblyBuilder.DefineDynamicAssembly(assemblyName, AssemblyBuilderAccess.Run);
 
-		if (!includeAttribute)
+		if ( !includeAttribute )
 		{
 			return assemblyBuilder;
 		}

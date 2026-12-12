@@ -198,7 +198,7 @@ public class GeoLocationNameControllerTest
 		var fakeService =
 			new LocationNameService(geoNamesCitiesQuery, geoNameCitySeedService, null!);
 		var controller = new GeoLocationNameController(fakeService);
-		return ( controller, fakeGeoFileDownload );
+		return (controller, fakeGeoFileDownload);
 	}
 
 	[TestMethod]

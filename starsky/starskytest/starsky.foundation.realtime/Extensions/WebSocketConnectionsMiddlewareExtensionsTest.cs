@@ -51,5 +51,5 @@ public sealed class WebSocketConnectionsMiddlewareExtensionsTest
 		Assert.AreEqual("app", exception.ParamName); // Assuming the exception's ParamName is "app"
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

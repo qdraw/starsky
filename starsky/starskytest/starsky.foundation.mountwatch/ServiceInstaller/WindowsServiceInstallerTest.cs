@@ -18,10 +18,10 @@ public sealed class WindowsServiceInstallerTest
 		var sut = new WindowsServiceInstaller(logger,
 			(fileName, args) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			},
-			(_, _) => Task.FromResult(( true, string.Empty, 0 )),
+			(_, _) => Task.FromResult((true, string.Empty, 0)),
 			_ => Task.CompletedTask);
 
 		var result = await sut.InstallAsync("C:/apps/starskymountwatchercli.dll");
@@ -41,10 +41,10 @@ public sealed class WindowsServiceInstallerTest
 		var sut = new WindowsServiceInstaller(new FakeIWebLogger(),
 			(fileName, args) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			},
-			(_, _) => Task.FromResult(( true, string.Empty, 0 )),
+			(_, _) => Task.FromResult((true, string.Empty, 0)),
 			_ => Task.CompletedTask);
 
 		var result = await sut.InstallAsync("C:/apps/starskymountwatchercli.exe");
@@ -62,10 +62,10 @@ public sealed class WindowsServiceInstallerTest
 		var sut = new WindowsServiceInstaller(new FakeIWebLogger(),
 			(fileName, args) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			},
-			(_, _) => Task.FromResult(( true, string.Empty, 0 )),
+			(_, _) => Task.FromResult((true, string.Empty, 0)),
 			_ => Task.CompletedTask);
 
 		await sut.InstallAsync("C:/apps/starskymountwatchercli.exe");
@@ -82,10 +82,10 @@ public sealed class WindowsServiceInstallerTest
 		var sut = new WindowsServiceInstaller(new FakeIWebLogger(),
 			(fileName, args) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			},
-			(_, _) => Task.FromResult(( true, string.Empty, 0 )),
+			(_, _) => Task.FromResult((true, string.Empty, 0)),
 			_ => Task.CompletedTask);
 
 		await sut.InstallAsync("C:/apps/starskymountwatchercli.exe");
@@ -103,10 +103,10 @@ public sealed class WindowsServiceInstallerTest
 		var sut = new WindowsServiceInstaller(new FakeIWebLogger(),
 			(fileName, args) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			},
-			(_, _) => Task.FromResult(( true, string.Empty, 0 )),
+			(_, _) => Task.FromResult((true, string.Empty, 0)),
 			_ => Task.CompletedTask);
 
 		await sut.InstallAsync("C:/apps/starskymountwatchercli.exe");
@@ -125,11 +125,11 @@ public sealed class WindowsServiceInstallerTest
 		var sut = new WindowsServiceInstaller(new FakeIWebLogger(),
 			(fileName, args) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				invocation++;
 				return Task.FromResult(invocation > 1);
 			},
-			(_, _) => Task.FromResult(( true, string.Empty, 0 )),
+			(_, _) => Task.FromResult((true, string.Empty, 0)),
 			ms =>
 			{
 				delays.Add(ms);
@@ -153,10 +153,10 @@ public sealed class WindowsServiceInstallerTest
 		var sut = new WindowsServiceInstaller(new FakeIWebLogger(),
 			(fileName, args) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			},
-			(_, _) => Task.FromResult(( true, string.Empty, 0 )),
+			(_, _) => Task.FromResult((true, string.Empty, 0)),
 			_ => Task.CompletedTask);
 
 		var result = await sut.UninstallAsync();
@@ -189,7 +189,7 @@ public sealed class WindowsServiceInstallerTest
 		var logger = new FakeIWebLogger();
 		var sut = new WindowsServiceInstaller(logger,
 			(_, _) => Task.FromResult(false),
-			(_, _) => Task.FromResult(( false, string.Empty, 1 )),
+			(_, _) => Task.FromResult((false, string.Empty, 1)),
 			_ => Task.CompletedTask);
 
 		// Act

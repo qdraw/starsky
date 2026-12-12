@@ -19,7 +19,7 @@ public sealed class PentaxOlympusSyntheticTest
 		var samples = new ushort[width * height];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( 300 + ( ( ( i / width * 7 ) + ( i % width * 13 ) ) % 90 ) );
+			samples[i] = ( ushort ) ( 300 + ( ( ( i / width * 7 ) + ( i % width * 13 ) ) % 90 ) );
 		}
 
 		return samples;
@@ -30,7 +30,7 @@ public sealed class PentaxOlympusSyntheticTest
 		var bytes = new byte[samples.Length * 2];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			BitConverter.GetBytes((ushort) ( samples[i] << shift )).CopyTo(bytes, i * 2);
+			BitConverter.GetBytes(( ushort ) ( samples[i] << shift )).CopyTo(bytes, i * 2);
 		}
 
 		return bytes;
@@ -82,7 +82,7 @@ public sealed class PentaxOlympusSyntheticTest
 			switch ( o.Note )
 			{
 				case Note.Aoc:
-					tiff.Append([(byte) 'A', (byte) 'O', (byte) 'C', 0, (byte) 'I', (byte) 'I']);
+					tiff.Append([( byte ) 'A', ( byte ) 'O', ( byte ) 'C', 0, ( byte ) 'I', ( byte ) 'I']);
 					tiff.WriteIfd(entries);
 					break;
 				case Note.Pentax:
@@ -94,7 +94,7 @@ public sealed class PentaxOlympusSyntheticTest
 					break;
 			}
 
-			exif.Add(SyntheticTiff.Pointer(37500, 7, (uint) ( tiff.Position - start ), start));
+			exif.Add(SyntheticTiff.Pointer(37500, 7, ( uint ) ( tiff.Position - start ), start));
 		}
 
 		var ifd0 = new List<Entry>
@@ -123,7 +123,7 @@ public sealed class PentaxOlympusSyntheticTest
 		var blob = new byte[2 + 12 + ( 2 * depth ) + depth];
 		for ( var c = 0; c < depth; c++ )
 		{
-			BitConverter.GetBytes((ushort) ( ( c * 256 ) + firstCode )).CopyTo(blob, 14 + ( 2 * c ));
+			BitConverter.GetBytes(( ushort ) ( ( c * 256 ) + firstCode )).CopyTo(blob, 14 + ( 2 * c ));
 			blob[14 + ( 2 * depth ) + c] = 4;
 		}
 
@@ -178,7 +178,7 @@ public sealed class PentaxOlympusSyntheticTest
 		{
 			if ( bits[i] )
 			{
-				bytes[i / 8] |= (byte) ( 0x80 >> ( i % 8 ) );
+				bytes[i / 8] |= ( byte ) ( 0x80 >> ( i % 8 ) );
 			}
 		}
 
@@ -272,7 +272,7 @@ public sealed class PentaxOlympusSyntheticTest
 	[DataRow(16, 16, 10, "bit depth")]
 	public void Pef_ImplausibleDescription_Throws(int width, int height, int bits, string reason)
 	{
-		var file = Pef(new byte[512], new PefOptions(width, height, (ushort) bits));
+		var file = Pef(new byte[512], new PefOptions(width, height, ( ushort ) bits));
 		Assert.ThrowsExactly<InvalidDataException>(() => PefDecoder.Decode(file), reason);
 	}
 
@@ -391,7 +391,7 @@ public sealed class PentaxOlympusSyntheticTest
 			}
 
 			// a LONG typed pointer is swapped with the rest of a big endian file
-			exif.Add(SyntheticTiff.Pointer(37500, (ushort) ( o.Big ? 4 : 7 ), (uint) length, start));
+			exif.Add(SyntheticTiff.Pointer(37500, ( ushort ) ( o.Big ? 4 : 7 ), ( uint ) length, start));
 		}
 
 		var ifd0 = new List<Entry>
@@ -417,9 +417,9 @@ public sealed class PentaxOlympusSyntheticTest
 			case StripMode.Overlapping:
 				ifd0.RemoveAll(e => e.Tag is 273 or 279);
 				ifd0.Add(new Entry(273, 4, 2,
-					[..BitConverter.GetBytes((uint) stripOffset), ..BitConverter.GetBytes((uint) stripOffset)]));
+					[.. BitConverter.GetBytes(( uint ) stripOffset), .. BitConverter.GetBytes(( uint ) stripOffset)]));
 				ifd0.Add(new Entry(279, 4, 2,
-					[..BitConverter.GetBytes((uint) stream.Length), ..BitConverter.GetBytes((uint) stream.Length)]));
+					[.. BitConverter.GetBytes(( uint ) stream.Length), .. BitConverter.GetBytes(( uint ) stream.Length)]));
 				break;
 		}
 
@@ -435,9 +435,9 @@ public sealed class PentaxOlympusSyntheticTest
 	public void Orf_IsOrf_RecognisesBothByteOrders()
 	{
 		var file = new byte[32];
-		file[0] = file[1] = (byte) 'M';
-		file[2] = (byte) 'O';
-		file[3] = (byte) 'R';
+		file[0] = file[1] = ( byte ) 'M';
+		file[2] = ( byte ) 'O';
+		file[3] = ( byte ) 'R';
 		Assert.IsTrue(OrfDecoder.IsOrf(file));
 		Assert.ThrowsExactly<InvalidDataException>(() => OrfDecoder.Decode(new byte[32]));
 	}
@@ -549,7 +549,7 @@ public sealed class PentaxOlympusSyntheticTest
 		for ( var i = 3; i < length; i++ )
 		{
 			state = ( state * 1103515245 ) + 12345;
-			stream[i] = (byte) ( state >> 16 );
+			stream[i] = ( byte ) ( state >> 16 );
 		}
 
 		return stream;
@@ -557,10 +557,22 @@ public sealed class PentaxOlympusSyntheticTest
 
 	private static global::starsky.foundation.rawdecode.Codecs.OlympusCompressedDecoder.Parameters
 		OlympusParameters(int t643, int t644 = 3) => new()
-	{
-		T640 = 2, T641 = 4, T642 = 128, T643 = t643, T644 = t644, T645 = 4, T646 = 2, T647 = 2,
-		T648 = 3, T649 = 3, T650 = 4, T651 = 12, T652 = 12, T653 = 1
-	};
+		{
+			T640 = 2,
+			T641 = 4,
+			T642 = 128,
+			T643 = t643,
+			T644 = t644,
+			T645 = 4,
+			T646 = 2,
+			T647 = 2,
+			T648 = 3,
+			T649 = 3,
+			T650 = 4,
+			T651 = 12,
+			T652 = 12,
+			T653 = 1
+		};
 
 	[TestMethod]
 	[DataRow(0, 3)]
@@ -579,7 +591,8 @@ public sealed class PentaxOlympusSyntheticTest
 	{
 		var bad = new global::starsky.foundation.rawdecode.Codecs.OlympusCompressedDecoder.Parameters
 		{
-			T640 = 40, T653 = 1
+			T640 = 40,
+			T653 = 1
 		};
 		Assert.ThrowsExactly<NotSupportedException>(() =>
 			global::starsky.foundation.rawdecode.Codecs.OlympusCompressedDecoder.Decode(
@@ -596,7 +609,7 @@ public sealed class PentaxOlympusSyntheticTest
 			(ushort) p.T649];
 		for ( var i = 0; i < values.Length; i++ )
 		{
-			sub.Add(Shorts((ushort) ( 0x640 + i ), values[i]));
+			sub.Add(Shorts(( ushort ) ( 0x640 + i ), values[i]));
 		}
 
 		sub.AddRange([Shorts(0x650, (ushort) p.T650), Shorts(0x651, (ushort) p.T651),
@@ -651,7 +664,7 @@ public sealed class PentaxOlympusSyntheticTest
 		var words = Le16(pixels, 4);
 		for ( var i = 0; i < words.Length; i += 2 )
 		{
-			( words[i], words[i + 1] ) = ( words[i + 1], words[i] );
+			(words[i], words[i + 1]) = (words[i + 1], words[i]);
 		}
 
 		var raw = OrfDecoder.Decode(Orf(words, new OrfOptions(Big: true,
@@ -675,13 +688,13 @@ public sealed class PentaxOlympusSyntheticTest
 	{
 		Assert.IsFalse(OrfDecoder.IsOrf(new byte[16]));
 		var other = new byte[32];
-		other[0] = other[1] = (byte) 'I';
-		other[2] = (byte) 'R';
-		other[3] = (byte) 'X';
+		other[0] = other[1] = ( byte ) 'I';
+		other[2] = ( byte ) 'R';
+		other[3] = ( byte ) 'X';
 		Assert.IsFalse(OrfDecoder.IsOrf(other));
-		other[0] = other[1] = (byte) 'M';
-		other[2] = (byte) 'O';
-		other[3] = (byte) 'X';
+		other[0] = other[1] = ( byte ) 'M';
+		other[2] = ( byte ) 'O';
+		other[3] = ( byte ) 'X';
 		Assert.IsFalse(OrfDecoder.IsOrf(other));
 	}
 
@@ -693,9 +706,20 @@ public sealed class PentaxOlympusSyntheticTest
 		change(v);
 		return new global::starsky.foundation.rawdecode.Codecs.OlympusCompressedDecoder.Parameters
 		{
-			T640 = v[0], T641 = v[1], T642 = v[2], T643 = v[3], T644 = v[4], T645 = v[5],
-			T646 = v[6], T647 = v[7], T648 = v[8], T649 = v[9], T650 = v[10], T651 = v[11],
-			T652 = v[12], T653 = v[13]
+			T640 = v[0],
+			T641 = v[1],
+			T642 = v[2],
+			T643 = v[3],
+			T644 = v[4],
+			T645 = v[5],
+			T646 = v[6],
+			T647 = v[7],
+			T648 = v[8],
+			T649 = v[9],
+			T650 = v[10],
+			T651 = v[11],
+			T652 = v[12],
+			T653 = v[13]
 		};
 	}
 
@@ -807,7 +831,7 @@ public sealed class PentaxOlympusSyntheticTest
 	{
 		const int depth = 12;
 		var blob = new byte[2 + 12 + ( 2 * depth ) + depth];
-		blob[14 + ( 2 * depth )] = (byte) length;
+		blob[14 + ( 2 * depth )] = ( byte ) length;
 		var table = SyntheticNef.Undefined(0x220, blob);
 		Assert.ThrowsExactly<InvalidDataException>(() => PefDecoder.Decode(Pef(
 			EncodePentax(Pattern(), Size, Size), new PefOptions(NoteEntries: [table]))));

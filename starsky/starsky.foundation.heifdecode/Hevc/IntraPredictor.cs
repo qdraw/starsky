@@ -43,8 +43,8 @@ internal static class IntraPredictor
 		var left = r[0]; // left(2N-1)
 		var top = r[4 * n];
 		if ( strongSmoothing && cIdx == 0 && n == 32 &&
-		     Math.Abs(corner + top - ( 2 * r[n2 + n]) ) < ( 1 << ( bitDepth - 5 ) ) &&
-		     Math.Abs(corner + left - ( 2 * r[n2 - n]) ) < ( 1 << ( bitDepth - 5 ) ) )
+			 Math.Abs(corner + top - ( 2 * r[n2 + n] )) < ( 1 << ( bitDepth - 5 ) ) &&
+			 Math.Abs(corner + left - ( 2 * r[n2 - n] )) < ( 1 << ( bitDepth - 5 ) ) )
 		{
 			for ( var i = 0; i < 63; i++ )
 			{
@@ -97,7 +97,7 @@ internal static class IntraPredictor
 			for ( var x = 0; x < n; x++ )
 			{
 				var sum = ( ( n - 1 - x ) * r[n2 - 1 - y] ) + ( ( x + 1 ) * r[n2 + 1 + n] ) +
-				          ( ( n - 1 - y ) * r[n2 + 1 + x] ) + ( ( y + 1 ) * r[n2 - 1 - n] ) + n;
+						  ( ( n - 1 - y ) * r[n2 + 1 + x] ) + ( ( y + 1 ) * r[n2 - 1 - n] ) + n;
 				t.Plane[t.Index(x, y)] = ( ushort ) ( sum >> ( log2 + 1 ) );
 			}
 		}

@@ -216,9 +216,15 @@ public class JpegScannerUtilitiesTests
 		{
 			switch ( origin )
 			{
-				case SeekOrigin.Begin: Position = offset; break;
-				case SeekOrigin.Current: Position += offset; break;
-				case SeekOrigin.End: Position = Length + offset; break;
+				case SeekOrigin.Begin:
+					Position = offset;
+					break;
+				case SeekOrigin.Current:
+					Position += offset;
+					break;
+				case SeekOrigin.End:
+					Position = Length + offset;
+					break;
 			}
 
 			if ( Position < 0 )

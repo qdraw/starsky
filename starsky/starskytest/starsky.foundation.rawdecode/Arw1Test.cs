@@ -36,7 +36,7 @@ public sealed class Arw1Test
 
 				if ( ( ( value >> i ) & 1 ) != 0 )
 				{
-					_bytes[^1] |= (byte) ( 0x80 >> _used );
+					_bytes[^1] |= ( byte ) ( 0x80 >> _used );
 				}
 
 				_used = ( _used + 1 ) % 8;
@@ -50,13 +50,13 @@ public sealed class Arw1Test
 	private static void PutDifference(BitWriter writer, int diff)
 	{
 		var length = diff == 0 ? 0 : 32 - int.LeadingZeroCount(Math.Abs(diff));
-		var bits = diff >= 0 ? (uint) diff : (uint) ( diff + ( 1 << length ) - 1 );
+		var bits = diff >= 0 ? ( uint ) diff : ( uint ) ( diff + ( 1 << length ) - 1 );
 		var slot = 0;
 		foreach ( var code in Codes )
 		{
 			if ( code[1] == length )
 			{
-				writer.Put((uint) ( slot >> ( 15 - code[0] ) ), code[0]);
+				writer.Put(( uint ) ( slot >> ( 15 - code[0] ) ), code[0]);
 				writer.Put(bits, length);
 				return;
 			}
@@ -95,7 +95,7 @@ public sealed class Arw1Test
 		var values = new ushort[width * height];
 		for ( var i = 0; i < values.Length; i++ )
 		{
-			values[i] = (ushort) random.Next(range);
+			values[i] = ( ushort ) random.Next(range);
 		}
 
 		return values;
@@ -124,7 +124,7 @@ public sealed class Arw1Test
 	public void Decode_RepeatedValues_UseTheZeroLengthCode()
 	{
 		var stored = new ushort[8 * 4];
-		Array.Fill(stored, (ushort) 100);
+		Array.Fill(stored, ( ushort ) 100);
 		var mosaic = SonyArw1Decoder.Decode(WithHeader(Encode(stored, 8, 4)), 16, 8, 4, 4);
 		Assert.AreSequenceEqual(stored, mosaic);
 	}
@@ -136,7 +136,7 @@ public sealed class Arw1Test
 		var stored = new ushort[4 * 2];
 		for ( var i = 0; i < stored.Length; i++ )
 		{
-			stored[i] = (ushort) ( i % 2 == 0 ? 30000 : 3 );
+			stored[i] = ( ushort ) ( i % 2 == 0 ? 30000 : 3 );
 		}
 
 		var mosaic = SonyArw1Decoder.Decode(WithHeader(Encode(stored, 4, 2)), 16, 4, 2, 2);
@@ -151,7 +151,7 @@ public sealed class Arw1Test
 		writer.Put(1, 15);
 		var data = WithHeader(writer.ToArray());
 		var mosaic = SonyArw1Decoder.Decode(data, 16, 1, 2, 2);
-		Assert.AreEqual((ushort) 0x8000, mosaic[0]);
+		Assert.AreEqual(( ushort ) 0x8000, mosaic[0]);
 	}
 
 	[TestMethod]

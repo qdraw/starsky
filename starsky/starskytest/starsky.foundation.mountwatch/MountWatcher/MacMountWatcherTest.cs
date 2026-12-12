@@ -460,7 +460,7 @@ internal sealed class TestableMacMountWatcher : MacMountWatcher
 [TestClass]
 public sealed class MacMountWatcherBackupLoopTests
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task RunBackupPollingLoop_RaisesMountDetected_WhenNewMountsAppear()

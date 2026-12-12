@@ -86,7 +86,8 @@ public sealed class WebSocketConnectionsMiddleware(RequestDelegate _,
 		{
 			await Task.Delay(150, requestAborted);
 			var welcomeMessage = new ApiNotificationResponseModel<HeartbeatModel>(
-				new HeartbeatModel(null)) { Type = ApiNotificationType.Welcome };
+				new HeartbeatModel(null))
+			{ Type = ApiNotificationType.Welcome };
 			await webSocketConnection.SendAsync(JsonSerializer.Serialize(
 				welcomeMessage, DefaultJsonSerializer.CamelCaseNoEnters), requestAborted);
 		}
@@ -145,6 +146,6 @@ public sealed class WebSocketConnectionsMiddleware(RequestDelegate _,
 		}
 
 		return Uri.TryCreate(origin, UriKind.Absolute, out var originUri) &&
-		       string.Equals(originUri.Host, requestHost, StringComparison.OrdinalIgnoreCase);
+			   string.Equals(originUri.Host, requestHost, StringComparison.OrdinalIgnoreCase);
 	}
 }

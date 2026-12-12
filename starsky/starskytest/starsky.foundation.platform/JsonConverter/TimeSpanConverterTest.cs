@@ -57,11 +57,11 @@ public sealed class JsonTimeSpanConverterTests
 	{
 		var options = new JsonSerializerOptions();
 		var converter =
-			(JsonConverter<TimeSpan?>)new JsonTimeSpanConverter().CreateConverter(
+			( JsonConverter<TimeSpan?> ) new JsonTimeSpanConverter().CreateConverter(
 				typeof(TimeSpan?),
 				options);
 
-		TimeSpan? timeSpan = value is null ? null : new TimeSpan((int)value, 0, 0);
+		TimeSpan? timeSpan = value is null ? null : new TimeSpan(( int ) value, 0, 0);
 
 		using var stream = new MemoryStream();
 		using var writer = new Utf8JsonWriter(stream);

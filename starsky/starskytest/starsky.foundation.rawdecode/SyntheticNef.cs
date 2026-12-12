@@ -21,16 +21,16 @@ internal static class SyntheticNef
 	];
 
 	public static Entry Short(ushort tag, params ushort[] values) =>
-		new(tag, 3, (uint) values.Length, values.SelectBytes(v => BitConverter.GetBytes(v)));
+		new(tag, 3, ( uint ) values.Length, values.SelectBytes(v => BitConverter.GetBytes(v)));
 
 	public static Entry Long(ushort tag, uint value) =>
 		new(tag, 4, 1, BitConverter.GetBytes(value));
 
 	public static Entry Ascii(ushort tag, string value) =>
-		new(tag, 2, (uint) value.Length + 1, Encoding.ASCII.GetBytes(value + "\0"));
+		new(tag, 2, ( uint ) value.Length + 1, Encoding.ASCII.GetBytes(value + "\0"));
 
 	public static Entry Undefined(ushort tag, byte[] value) =>
-		new(tag, 7, (uint) value.Length, value);
+		new(tag, 7, ( uint ) value.Length, value);
 
 	public static Entry Rationals(ushort tag, params (uint num, uint den)[] values)
 	{
@@ -41,19 +41,19 @@ internal static class SyntheticNef
 			bytes.AddRange(BitConverter.GetBytes(den));
 		}
 
-		return new Entry(tag, 5, (uint) values.Length, bytes.ToArray());
+		return new Entry(tag, 5, ( uint ) values.Length, bytes.ToArray());
 	}
 
 	/// <summary>Writes an IFD at the start of the result; offsets count from <paramref name="baseOffset"/></summary>
 	private static byte[] BuildIfd(List<Entry> entries, int ifdOffset, int baseOffset)
 	{
-		entries.Sort(( a, b ) => a.Tag.CompareTo(b.Tag));
+		entries.Sort((a, b) => a.Tag.CompareTo(b.Tag));
 		var tableSize = 2 + ( entries.Count * 12 ) + 4;
 		using var ms = new MemoryStream();
 		using var w = new BinaryWriter(ms);
 		var payloadOffset = ifdOffset + tableSize;
 		var payloads = new List<byte>();
-		w.Write((ushort) entries.Count);
+		w.Write(( ushort ) entries.Count);
 		foreach ( var e in entries )
 		{
 			w.Write(e.Tag);
@@ -67,7 +67,7 @@ internal static class SyntheticNef
 			}
 			else
 			{
-				w.Write((uint) ( payloadOffset + payloads.Count - baseOffset ));
+				w.Write(( uint ) ( payloadOffset + payloads.Count - baseOffset ));
 				payloads.AddRange(e.Payload);
 				if ( payloads.Count % 2 == 1 )
 				{
@@ -76,7 +76,7 @@ internal static class SyntheticNef
 			}
 		}
 
-		w.Write((uint) 0);
+		w.Write(( uint ) 0);
 		w.Write(payloads.ToArray());
 		return ms.ToArray();
 	}
@@ -107,7 +107,7 @@ internal static class SyntheticNef
 
 		var ifd0Size = BuildIfd(ifd0, afterStrip, 0).Length;
 		var exifOffset = afterStrip + ifd0Size;
-		ifd0[^1] = Long(34665, (uint) exifOffset);
+		ifd0[^1] = Long(34665, ( uint ) exifOffset);
 		// the Exif entry must be sorted last, which it is (34665 > 33422)
 		var ifd0Bytes = BuildIfd(ifd0, afterStrip, 0);
 
@@ -118,7 +118,7 @@ internal static class SyntheticNef
 			var note = new List<byte>();
 			note.AddRange(Encoding.ASCII.GetBytes("Nikon\0"));
 			note.AddRange([2, 0x11, 0, 0]);
-			var innerHeader = new byte[] { (byte) 'I', (byte) 'I', 42, 0, 8, 0, 0, 0 };
+			var innerHeader = new byte[] { ( byte ) 'I', ( byte ) 'I', 42, 0, 8, 0, 0, 0 };
 			note.AddRange(innerHeader);
 			note.AddRange(BuildIfd(makerNoteEntries, 8, 0));
 			var noteEntry = Undefined(37500, note.ToArray());
@@ -132,14 +132,14 @@ internal static class SyntheticNef
 
 		using var file = new MemoryStream();
 		using var w = new BinaryWriter(file);
-		w.Write((byte) 'I');
-		w.Write((byte) 'I');
-		w.Write((ushort) 42);
-		w.Write((uint) afterStrip);
+		w.Write(( byte ) 'I');
+		w.Write(( byte ) 'I');
+		w.Write(( ushort ) 42);
+		w.Write(( uint ) afterStrip);
 		w.Write(strip);
 		if ( strip.Length % 2 == 1 )
 		{
-			w.Write((byte) 0);
+			w.Write(( byte ) 0);
 		}
 
 		w.Write(ifd0Bytes);
@@ -154,9 +154,9 @@ internal static class SyntheticNef
 		for ( var i = 0; i + 1 < samples.Length; i += 2 )
 		{
 			var p = i / 2 * 3;
-			bytes[p] = (byte) ( samples[i] >> 4 );
-			bytes[p + 1] = (byte) ( ( ( samples[i] & 0xf ) << 4 ) | ( samples[i + 1] >> 8 ) );
-			bytes[p + 2] = (byte) samples[i + 1];
+			bytes[p] = ( byte ) ( samples[i] >> 4 );
+			bytes[p + 1] = ( byte ) ( ( ( samples[i] & 0xf ) << 4 ) | ( samples[i + 1] >> 8 ) );
+			bytes[p + 2] = ( byte ) samples[i + 1];
 		}
 
 		return bytes;
@@ -197,7 +197,7 @@ internal static class SyntheticNef
 					len++;
 				}
 
-				var ( codeLen, code ) = codes[len];
+				var (codeLen, code) = codes[len];
 				for ( var b = codeLen - 1; b >= 0; b-- )
 				{
 					bits.Add(( ( code >> b ) & 1 ) == 1);
@@ -216,7 +216,7 @@ internal static class SyntheticNef
 		{
 			if ( bits[i] )
 			{
-				bytes[i >> 3] |= (byte) ( 0x80 >> ( i & 7 ) );
+				bytes[i >> 3] |= ( byte ) ( 0x80 >> ( i & 7 ) );
 			}
 		}
 
@@ -232,7 +232,7 @@ internal static class SyntheticNef
 		{
 			code <<= length - previousLength;
 			previousLength = length;
-			result[symbol] = ( length, code );
+			result[symbol] = (length, code);
 			code++;
 		}
 
@@ -259,7 +259,7 @@ internal static class SyntheticNef
 			bytes.AddRange(BitConverter.GetBytes(v));
 		}
 
-		bytes.AddRange(BitConverter.GetBytes((ushort) 0));
+		bytes.AddRange(BitConverter.GetBytes(( ushort ) 0));
 		return Undefined(0x96, bytes.ToArray());
 	}
 }

@@ -33,7 +33,7 @@ internal static class ImageTransforms
 	private static (byte[], int, int) Crop(byte[] pixels, int width, int height, int channels, CleanAperture clap)
 	{
 		if ( clap.WidthDenominator == 0 || clap.HeightDenominator == 0 || clap.HorizontalOffsetDenominator == 0 ||
-		     clap.VerticalOffsetDenominator == 0 )
+			 clap.VerticalOffsetDenominator == 0 )
 		{
 			throw new InvalidDataException("clap with a zero denominator");
 		}

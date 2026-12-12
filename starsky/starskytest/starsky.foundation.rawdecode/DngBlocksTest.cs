@@ -19,7 +19,7 @@ public sealed class DngBlocksTest
 		var samples = new ushort[width * height];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( 1000 + ( ( ( i / width * 37 ) + ( i % width * 101 ) ) % 5000 ) );
+			samples[i] = ( ushort ) ( 1000 + ( ( ( i / width * 37 ) + ( i % width * 101 ) ) % 5000 ) );
 		}
 
 		return samples;
@@ -50,12 +50,12 @@ public sealed class DngBlocksTest
 	/// <summary>Horizontal differencing over <paramref name="stride" /> samples per row</summary>
 	internal static ushort[] Differences(ushort[] samples, int width, int stride)
 	{
-		var result = (ushort[]) samples.Clone();
+		var result = ( ushort[] ) samples.Clone();
 		for ( var i = 0; i < samples.Length; i++ )
 		{
 			if ( i % width >= stride )
 			{
-				result[i] = (ushort) ( samples[i] - samples[i - stride] );
+				result[i] = ( ushort ) ( samples[i] - samples[i - stride] );
 			}
 		}
 
@@ -88,13 +88,13 @@ public sealed class DngBlocksTest
 		var counts = new List<byte>();
 		foreach ( var block in blocks )
 		{
-			offsets.AddRange(BitConverter.GetBytes((uint) tiff.Append(block)));
-			counts.AddRange(BitConverter.GetBytes((uint) block.Length));
+			offsets.AddRange(BitConverter.GetBytes(( uint ) tiff.Append(block)));
+			counts.AddRange(BitConverter.GetBytes(( uint ) block.Length));
 		}
 
-		entries.Add(new Entry((ushort) ( tiled ? 324 : 273 ), 4, (uint) blocks.Length,
+		entries.Add(new Entry(( ushort ) ( tiled ? 324 : 273 ), 4, ( uint ) blocks.Length,
 			offsets.ToArray()));
-		entries.Add(new Entry((ushort) ( tiled ? 325 : 279 ), 4, (uint) blocks.Length,
+		entries.Add(new Entry(( ushort ) ( tiled ? 325 : 279 ), 4, ( uint ) blocks.Length,
 			counts.ToArray()));
 		return tiff.Finish(tiff.WriteIfd(entries));
 	}
@@ -116,7 +116,7 @@ public sealed class DngBlocksTest
 	{
 		var pixels = Pattern();
 		var entries = Common(Size, Size, 16, 32946);
-		entries.Add(SyntheticNef.Short(317, (ushort) predictor));
+		entries.Add(SyntheticNef.Short(317, ( ushort ) predictor));
 		var file = Dng(entries, false, Compress(Le16(Differences(pixels, Size, stride))));
 		Assert.AreSequenceEqual(pixels, RawDecoder.Decode(file).Mosaic);
 	}
@@ -170,7 +170,7 @@ public sealed class DngBlocksTest
 		var eight = new byte[Size * Size];
 		for ( var i = 0; i < eight.Length; i++ )
 		{
-			eight[i] = (byte) i;
+			eight[i] = ( byte ) i;
 		}
 
 		var raw = RawDecoder.Decode(Dng(Common(Size, Size, 8, 1), false, eight));
@@ -196,13 +196,13 @@ public sealed class DngBlocksTest
 		var table = new byte[4096 * 2];
 		for ( var i = 0; i < 4096; i++ )
 		{
-			BitConverter.GetBytes((ushort) ( i / 2 )).CopyTo(table, i * 2);
+			BitConverter.GetBytes(( ushort ) ( i / 2 )).CopyTo(table, i * 2);
 		}
 
 		entries.Add(new Entry(50712, 3, 4096, table));
 		var pixels = new ushort[Size * Size];
-		Array.Fill(pixels, (ushort) 200);
-		Array.Fill(pixels, (ushort) 60000, 0, 4);
+		Array.Fill(pixels, ( ushort ) 200);
+		Array.Fill(pixels, ( ushort ) 60000, 0, 4);
 		var raw = RawDecoder.Decode(Dng(entries, false, Le16(pixels)));
 		Assert.AreEqual(100, raw.Mosaic[10]);
 		// values past the end of the table use its last entry

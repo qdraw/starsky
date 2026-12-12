@@ -24,8 +24,8 @@ public class FakeIMacCodeSign : IMacCodeSign
 	public Task<bool?> MacCodeSignAndXattrExecutable(string exeFile)
 	{
 		if ( _storage?.ExistFile(
-			    new MacCodeSign(new FakeSelectorStorage(_storage), new FakeIWebLogger())
-				    .CodeSignPath) == true )
+				new MacCodeSign(new FakeSelectorStorage(_storage), new FakeIWebLogger())
+					.CodeSignPath) == true )
 		{
 			return Task.FromResult(( bool? ) true);
 		}

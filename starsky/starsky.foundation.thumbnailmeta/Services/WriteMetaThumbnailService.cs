@@ -44,7 +44,7 @@ public sealed class WriteMetaThumbnailService : IWriteMetaThumbnailService
 		try
 		{
 			using ( var thumbnailStream =
-			       new MemoryStream(offsetData.Data, offsetData.Index, offsetData.Count) )
+				   new MemoryStream(offsetData.Data, offsetData.Index, offsetData.Count) )
 			using ( var outputStream = new MemoryStream() )
 			{
 				_metaThumbnailImageProcessor.CropResizeRotate(thumbnailStream, sourceWidth,

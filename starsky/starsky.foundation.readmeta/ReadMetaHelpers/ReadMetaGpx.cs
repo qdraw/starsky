@@ -60,7 +60,8 @@ public sealed class ReadMetaGpx
 			_logger.LogInformation($"[ReadMetaGpx] SystemXmlXmlException for {subPath}");
 			return new FileIndexItem(subPath)
 			{
-				Tags = "SystemXmlXmlException", ColorClass = ColorClassParser.Color.None
+				Tags = "SystemXmlXmlException",
+				ColorClass = ColorClassParser.Color.None
 			};
 		}
 

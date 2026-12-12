@@ -44,7 +44,7 @@ public class HeifDecodeThumbnailGenerator(
 		string fileHash, ThumbnailImageFormat imageFormat, List<ThumbnailSize> thumbnailSizes)
 	{
 		if ( appSettings.HeifDecodeThumbnail != true ||
-		     !ExtensionRolesHelper.IsExtensionImageHeic(singleSubPath) )
+			 !ExtensionRolesHelper.IsExtensionImageHeic(singleSubPath) )
 		{
 			// Empty result: a composite moves on to its next generator
 			return [];

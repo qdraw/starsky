@@ -29,7 +29,7 @@ public class RawDecodeThumbnailGeneratorTests
 		var samples = new ushort[16 * 16];
 		for ( var i = 0; i < samples.Length; i++ )
 		{
-			samples[i] = (ushort) ( 2000 + ( i * 40 ) );
+			samples[i] = ( ushort ) ( 2000 + ( i * 40 ) );
 		}
 
 		return SyntheticRaf.Create(16, 16, 14, SyntheticRaf.Words(samples), "X70");

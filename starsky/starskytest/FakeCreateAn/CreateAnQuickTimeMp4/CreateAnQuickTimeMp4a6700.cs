@@ -21,7 +21,7 @@ public class CreateAnQuickTimeMp4A6700
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnQuickTimeMp4", "C0008_head_part.mp4");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

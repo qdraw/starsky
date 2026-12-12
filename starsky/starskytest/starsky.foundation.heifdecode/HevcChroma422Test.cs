@@ -41,7 +41,7 @@ public sealed class HevcChroma422Test
 	{
 		var nals = SyntheticHevc.SplitAnnexB(HevcChroma422Streams.All.First(s => s.Name == "Lossless").Stream());
 		var sets = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) is >= 32 and <= 34)
-			.Select(n => ( Type: ( n[0] >> 1 ) & 0x3F, Data: n )).ToArray();
+			.Select(n => (Type: ( n[0] >> 1 ) & 0x3F, Data: n)).ToArray();
 		var slices = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) < 32);
 		var heif = new SyntheticHeif();
 		var ispe = heif.AddProperty(SyntheticHeif.Ispe(Width, Height));

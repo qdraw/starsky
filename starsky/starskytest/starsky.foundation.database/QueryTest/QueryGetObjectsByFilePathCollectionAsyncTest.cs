@@ -19,7 +19,7 @@ public sealed class QueryGetObjectsByFilePathCollectionAsyncTest
 			.GetRequiredService<ApplicationDbContext>(),
 		new AppSettings(), CreateNewScope(), new FakeIWebLogger(), new FakeMemoryCache());
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static IServiceScopeFactory CreateNewScope()
 	{

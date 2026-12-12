@@ -35,7 +35,7 @@ internal sealed class HevcReconstructor
 		_sps = picture.Sps;
 		_pps = picture.Pps;
 		if ( _sps.ImplicitRdpcmEnabled || _sps.ExplicitRdpcmEnabled || _sps.TransformSkipRotationEnabled ||
-		     _pps.CrossComponentPredictionEnabled )
+			 _pps.CrossComponentPredictionEnabled )
 		{
 			throw new NotSupportedException("RDPCM, transform skip rotation or cross-component prediction");
 		}

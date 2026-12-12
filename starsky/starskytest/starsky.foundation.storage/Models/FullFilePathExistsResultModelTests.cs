@@ -17,7 +17,7 @@ public class FullFilePathExistsResultModelTests
 		Assert.AreEqual(string.Empty, fullFilePath);
 		Assert.AreEqual(string.Empty, fileHashWithExtension);
 	}
-	
+
 	[TestMethod]
 	public void DeconstructTest_Values()
 	{

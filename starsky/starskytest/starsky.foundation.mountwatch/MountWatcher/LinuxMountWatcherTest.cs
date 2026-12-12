@@ -68,7 +68,8 @@ public sealed class LinuxMountWatcherTest
 		var watcher = CreateSut(null,
 			new FakeLinuxMountWatcherSystem
 			{
-				FileExistsResult = true, ThrowOnReadAllLines = true
+				FileExistsResult = true,
+				ThrowOnReadAllLines = true
 			});
 		var volumes = watcher.GetMountedVolumes();
 		Assert.IsEmpty(volumes);
@@ -110,7 +111,8 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = IntPtr.Zero
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = IntPtr.Zero
 		};
 		var watcher = CreateSut(null, system);
 
@@ -126,7 +128,9 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), FilterResult = -1
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			FilterResult = -1
 		};
 		var watcher = CreateSut(null, system);
 
@@ -157,7 +161,9 @@ public sealed class LinuxMountWatcherTest
 		var watcher = CreateSut(null,
 			new FakeLinuxMountWatcherSystem
 			{
-				UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), MonitorFd = -1
+				UdevHandle = new IntPtr(11),
+				MonitorHandle = new IntPtr(22),
+				MonitorFd = -1
 			});
 
 		Assert.IsFalse(watcher.TryRunUdevWatcher());
@@ -281,7 +287,9 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), MonitorFd = 3
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			MonitorFd = 3
 		};
 		var watcher = CreateSut(null, system);
 		system.SleepCallback = () => SetIsRunning(watcher, false);
@@ -297,7 +305,9 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), MonitorFd = 3
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			MonitorFd = 3
 		};
 		var watcher = CreateSut(null, system);
 		SetIsRunning(watcher, true);

@@ -14,7 +14,7 @@ namespace starskytest.starsky.feature.health.HealthCheck;
 [TestClass]
 public sealed class DiskStorageHealthCheckTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	[SuppressMessage("Performance",

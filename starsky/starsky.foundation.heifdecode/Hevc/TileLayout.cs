@@ -33,7 +33,7 @@ internal sealed class TileLayout
 			for ( var i = 0; i < tileX; i++ )
 			{
 				ts += ( RowBoundary[tileY + 1] - RowBoundary[tileY] ) *
-				      ( ColumnBoundary[i + 1] - ColumnBoundary[i] );
+					  ( ColumnBoundary[i + 1] - ColumnBoundary[i] );
 			}
 
 			for ( var j = 0; j < tileY; j++ )
@@ -42,7 +42,7 @@ internal sealed class TileLayout
 			}
 
 			ts += ( ( y - RowBoundary[tileY] ) * ( ColumnBoundary[tileX + 1] - ColumnBoundary[tileX] ) ) +
-			      x - ColumnBoundary[tileX];
+				  x - ColumnBoundary[tileX];
 			RsToTs[rs] = ts;
 			TsToRs[ts] = rs;
 			TileIdTs[ts] = ( tileY * Columns ) + tileX;

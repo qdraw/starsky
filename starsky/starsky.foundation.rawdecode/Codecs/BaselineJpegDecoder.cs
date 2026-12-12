@@ -29,7 +29,7 @@ internal static class BaselineJpegDecoder
 			for ( var x = 0; x < 8; x++ )
 			{
 				table[( u * 8 ) + x] =
-					(float) ( scale * Math.Cos(( ( 2 * x ) + 1) * u * Math.PI / 16) );
+					( float ) ( scale * Math.Cos(( ( 2 * x ) + 1 ) * u * Math.PI / 16) );
 			}
 		}
 
@@ -264,7 +264,7 @@ internal static class BaselineJpegDecoder
 		frame.Height = ( data[body + 1] << 8 ) | data[body + 2];
 		frame.Width = ( data[body + 3] << 8 ) | data[body + 4];
 		var count = data[body + 5];
-		if ( frame.Width == 0 || frame.Height == 0 || count is not (1 or 3) ||
+		if ( frame.Width == 0 || frame.Height == 0 || count is not ( 1 or 3 ) ||
 			 bodyEnd - body < 6 + ( count * 3 ) )
 		{
 			throw new InvalidDataException("Unsupported JPEG frame");
@@ -344,7 +344,7 @@ internal static class BaselineJpegDecoder
 			for ( var i = 0; i < 64; i++ )
 			{
 				table[ZigZag[i]] = wide
-					? (ushort) ( ( data[p + 1 + ( i * 2 )] << 8 ) | data[p + 2 + ( i * 2 )] )
+					? ( ushort ) ( ( data[p + 1 + ( i * 2 )] << 8 ) | data[p + 2 + ( i * 2 )] )
 					: data[p + 1 + i];
 			}
 
@@ -404,7 +404,7 @@ internal static class BaselineJpegDecoder
 	}
 
 	private static (int H, int V) MaxSampling(Component[] comps) =>
-		( comps.Max(c => c.H), comps.Max(c => c.V) );
+		(comps.Max(c => c.H), comps.Max(c => c.V));
 
 	private static void DecodeMcu(BitReader reader, Frame frame, int mx, int my,
 		int[] coefficients, float[] block)
@@ -498,7 +498,7 @@ internal static class BaselineJpegDecoder
 				}
 
 				c.Plane[destination + ( y * c.Stride ) + x] =
-					(byte) Math.Clamp((int) Math.Round(sum + 128), 0, 255);
+					( byte ) Math.Clamp(( int ) Math.Round(sum + 128), 0, 255);
 			}
 		}
 	}
@@ -547,9 +547,9 @@ internal static class BaselineJpegDecoder
 	private static void ToRgb(byte[] pixels, int o)
 	{
 		double y = pixels[o], cb = pixels[o + 1] - 128.0, cr = pixels[o + 2] - 128.0;
-		pixels[o] = (byte) Math.Clamp((int) Math.Round(y + ( 1.402 * cr )), 0, 255);
-		pixels[o + 1] = (byte) Math.Clamp(
-			(int) Math.Round(y - ( 0.344136 * cb ) - ( 0.714136 * cr )), 0, 255);
-		pixels[o + 2] = (byte) Math.Clamp((int) Math.Round(y + ( 1.772 * cb )), 0, 255);
+		pixels[o] = ( byte ) Math.Clamp(( int ) Math.Round(y + ( 1.402 * cr )), 0, 255);
+		pixels[o + 1] = ( byte ) Math.Clamp(
+			( int ) Math.Round(y - ( 0.344136 * cb ) - ( 0.714136 * cr )), 0, 255);
+		pixels[o + 2] = ( byte ) Math.Clamp(( int ) Math.Round(y + ( 1.772 * cb )), 0, 255);
 	}
 }

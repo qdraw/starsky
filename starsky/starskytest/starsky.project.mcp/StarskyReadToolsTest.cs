@@ -28,7 +28,9 @@ public sealed class StarskyReadToolsTest
 	{
 		return new FileIndexItem(path)
 		{
-			Tags = tags, IsDirectory = false, Status = FileIndexItem.ExifStatus.Ok
+			Tags = tags,
+			IsDirectory = false,
+			Status = FileIndexItem.ExifStatus.Ok
 		};
 	}
 

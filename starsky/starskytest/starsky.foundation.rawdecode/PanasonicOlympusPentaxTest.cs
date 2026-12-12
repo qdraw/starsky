@@ -17,11 +17,11 @@ public sealed class PanasonicOlympusPentaxTest
 		byte[] payload, int payloadOffset)
 	{
 		var file = new byte[payloadOffset + payload.Length];
-		file[0] = (byte) 'I';
-		file[1] = (byte) 'I';
+		file[0] = ( byte ) 'I';
+		file[1] = ( byte ) 'I';
 		BitConverter.GetBytes(magic).CopyTo(file, 2);
 		BitConverter.GetBytes(8u).CopyTo(file, 4);
-		BitConverter.GetBytes((ushort) entries.Count).CopyTo(file, 8);
+		BitConverter.GetBytes(( ushort ) entries.Count).CopyTo(file, 8);
 		var p = 10;
 		foreach ( var (tag, type, value) in entries )
 		{
@@ -81,7 +81,7 @@ public sealed class PanasonicOlympusPentaxTest
 		for ( var i = 0; i < bytes.Length; i++ )
 		{
 			seed = ( seed * 1664525 ) + 1013904223;
-			bytes[i] = (byte) ( seed >> 24 );
+			bytes[i] = ( byte ) ( seed >> 24 );
 		}
 
 		return bytes;
@@ -101,7 +101,7 @@ public sealed class PanasonicOlympusPentaxTest
 			entries.Add(e);
 		}
 
-		entries.Sort(( a, b ) => a.tag.CompareTo(b.tag));
+		entries.Sort((a, b) => a.tag.CompareTo(b.tag));
 		return Tiff(0x55, entries, payload, 1024);
 	}
 
@@ -129,7 +129,7 @@ public sealed class PanasonicOlympusPentaxTest
 	[DataRow(4, new byte[] { 2, 1, 1, 0 })]
 	public void Rw2_CfaTag_SelectsThePattern(int tag, byte[] expected)
 	{
-		var raw = RawDecoder.Decode(Rw2With(6, 12, 28, 16, 16 * 2 * 16, (0x09, 3, (uint) tag)));
+		var raw = RawDecoder.Decode(Rw2With(6, 12, 28, 16, 16 * 2 * 16, (0x09, 3, ( uint ) tag)));
 		Assert.AreSequenceEqual(expected, raw.CfaPattern);
 	}
 
@@ -186,7 +186,7 @@ public sealed class PanasonicOlympusPentaxTest
 	[DataRow(4, 14, 28)]
 	public void Rw2_NoisyData_ExercisesEveryPredictorBranch(int format, int bits, int width)
 	{
-		var payload = Noise( Math.Max(0x20000, width * 16), 7);
+		var payload = Noise(Math.Max(0x20000, width * 16), 7);
 		var raw = RawDecoder.Decode(Rw2Payload(format, bits, width, 16, payload));
 		Assert.AreEqual(width, raw.Width);
 		Assert.HasCount(width * 16, raw.Mosaic);
@@ -241,7 +241,7 @@ public sealed class PanasonicOlympusPentaxTest
 	public void Rw2_NominalLimit_IsLoweredToTheLinearRange(int bits, int limit, int expected)
 	{
 		var raw = RawDecoder.Decode(Rw2With(6, bits, bits == 14 ? 22 : 28, 16, 16 * 2 * 16,
-			(0x0e, 3, (uint) limit), (0x0f, 3, (uint) limit), (0x10, 3, (uint) limit)));
+			(0x0e, 3, ( uint ) limit), (0x0f, 3, ( uint ) limit), (0x10, 3, ( uint ) limit)));
 		Assert.AreEqual(expected, raw.WhiteLevel);
 	}
 
@@ -257,12 +257,12 @@ public sealed class PanasonicOlympusPentaxTest
 	public void Orf_Detection_AcceptsBothVersionsAndRejectsTiff()
 	{
 		var orf = new byte[32];
-		orf[0] = (byte) 'I';
-		orf[1] = (byte) 'I';
-		orf[2] = (byte) 'R';
-		orf[3] = (byte) 'O';
+		orf[0] = ( byte ) 'I';
+		orf[1] = ( byte ) 'I';
+		orf[2] = ( byte ) 'R';
+		orf[3] = ( byte ) 'O';
 		Assert.IsTrue(OrfDecoder.IsOrf(orf));
-		orf[3] = (byte) 'S';
+		orf[3] = ( byte ) 'S';
 		Assert.IsTrue(OrfDecoder.IsOrf(orf));
 		Assert.IsFalse(OrfDecoder.IsOrf(Rw2(6, 12, 28, 16, new byte[16])));
 	}

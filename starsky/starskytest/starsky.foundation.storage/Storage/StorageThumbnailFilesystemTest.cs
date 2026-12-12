@@ -262,7 +262,7 @@ public sealed class StorageThumbnailFilesystemTest
 
 		Assert.IsFalse(_thumbnailStorage.ExistFile(thumbnailId));
 	}
-	
+
 	[TestMethod]
 	public void Thumbnail_IsFolderEmpty()
 	{

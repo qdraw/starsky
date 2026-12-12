@@ -17,11 +17,11 @@ namespace starskytest.starsky.foundation.rawdecode;
 public sealed class RawFuzzTest
 {
 	private static ushort[] Samples(int count) =>
-		[.. new ushort[count].Select((_, i) => (ushort) ( ( i * 37 ) % 4000 ))];
+		[.. new ushort[count].Select((_, i) => ( ushort ) ( ( i * 37 ) % 4000 ))];
 
 	private static byte[] Mutate(byte[] original, Random rnd)
 	{
-		var data = (byte[]) original.Clone();
+		var data = ( byte[] ) original.Clone();
 		if ( rnd.Next(4) == 0 )
 		{
 			return data[..rnd.Next(1, data.Length)];
@@ -31,7 +31,7 @@ public sealed class RawFuzzTest
 		{
 			// half of the flips are in the headers, where sizes and offsets live
 			var pos = rnd.Next(rnd.Next(2) == 0 ? Math.Min(data.Length, 512) : data.Length);
-			data[pos] = (byte) ( rnd.Next(2) == 0 ? data[pos] ^ ( 1 << rnd.Next(8) ) : rnd.Next(256) );
+			data[pos] = ( byte ) ( rnd.Next(2) == 0 ? data[pos] ^ ( 1 << rnd.Next(8) ) : rnd.Next(256) );
 		}
 
 		return data;
@@ -70,7 +70,7 @@ public sealed class RawFuzzTest
 				catch ( Exception e )
 				{
 					failures.Add($"{name} mutation {n}: {e.GetType().Name} {e.Message}\n" +
-					                 string.Join("\n", ( e.StackTrace ?? "" ).Split('\n').Take(3)));
+									 string.Join("\n", ( e.StackTrace ?? "" ).Split('\n').Take(3)));
 				}
 			}
 		}

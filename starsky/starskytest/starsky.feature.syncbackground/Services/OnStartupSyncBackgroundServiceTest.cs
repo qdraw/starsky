@@ -23,7 +23,7 @@ namespace starskytest.starsky.feature.syncbackground.Services;
 [TestClass]
 public sealed class OnStartupSyncBackgroundServiceTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task OnStartupSyncBackgroundService_NonWebController_SkipsSync()

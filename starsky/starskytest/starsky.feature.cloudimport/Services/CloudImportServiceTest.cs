@@ -20,7 +20,7 @@ namespace starskytest.starsky.feature.cloudimport.Services;
 [TestClass]
 public class CloudImportServiceTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 
 	[TestMethod]
@@ -533,7 +533,7 @@ public class CloudImportServiceTest
 		Assert.Contains(e =>
 			e.Contains("not available") || e.Contains("not enabled"), result.Errors);
 	}
-	
+
 	[TestMethod]
 	public async Task SyncAsync_WhenCloudClientNotFound_ShouldReturnErrorResult()
 	{

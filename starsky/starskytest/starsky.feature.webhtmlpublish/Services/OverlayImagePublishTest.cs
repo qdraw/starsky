@@ -61,7 +61,7 @@ public sealed class OverlayImagePublishTest
 		foreach ( var item in profiles.EnumerateArray() )
 		{
 			if ( !item.GetProperty("ContentType").GetString()!
-				    .Equals("jpeg", StringComparison.OrdinalIgnoreCase) )
+					.Equals("jpeg", StringComparison.OrdinalIgnoreCase) )
 			{
 				continue;
 			}
@@ -75,7 +75,7 @@ public sealed class OverlayImagePublishTest
 				Folder = item.GetProperty("Folder").GetString()!,
 				Append = item.GetProperty("Append").GetString()!,
 				MetaData = !item.TryGetProperty("MetaData", out var metaData) ||
-				           metaData.ToString().Equals("true", StringComparison.OrdinalIgnoreCase)
+						   metaData.ToString().Equals("true", StringComparison.OrdinalIgnoreCase)
 			});
 		}
 
@@ -156,7 +156,7 @@ public sealed class OverlayImagePublishTest
 			Assert.AreEqual(profile.SourceMaxWidth, image.Width, name);
 			var expectedHeight =
 				( int ) Math.Round(sourceImage.Height * ( double ) profile.SourceMaxWidth /
-				                   sourceImage.Width);
+								   sourceImage.Width);
 			Assert.AreEqual(expectedHeight, image.Height, 1, name);
 		}
 	}
@@ -239,7 +239,7 @@ public sealed class OverlayImagePublishTest
 		var publishProfiles = new PublishPreflight(appSettings, consoleWrapper,
 			selectorStorage, new FakeIWebLogger()).GetPublishProfileName("_default");
 		foreach ( var profile in publishProfiles.Where(p =>
-			         p.ContentType == TemplateContentType.Jpeg) )
+					 p.ContentType == TemplateContentType.Jpeg) )
 		{
 			var generated = await service.GenerateJpeg(profile,
 				new List<FileIndexItem> { new("/test.jpg") }, "/", 1);

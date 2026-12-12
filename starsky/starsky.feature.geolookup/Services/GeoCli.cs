@@ -79,9 +79,9 @@ public sealed class GeoCli
 		}
 
 		if ( ArgsHelper.NeedHelp(args) ||
-		     ( new ArgsHelper(_appSettings).GetPathFormArgs(args, false).Length <= 1
-		       && ArgsHelper.GetSubPathFormArgs(args).Length <= 1
-		       && new ArgsHelper(_appSettings).GetRelativeValue(args) == null ) )
+			 ( new ArgsHelper(_appSettings).GetPathFormArgs(args, false).Length <= 1
+			   && ArgsHelper.GetSubPathFormArgs(args).Length <= 1
+			   && new ArgsHelper(_appSettings).GetRelativeValue(args) == null ) )
 		{
 			new ArgsHelper(_appSettings, _console).NeedHelpShowDialog();
 			return;
@@ -117,10 +117,10 @@ public sealed class GeoCli
 		_appSettings.StorageFolder = inputPath;
 
 		if ( _storage.IsFolderOrFile("/") ==
-		     FolderOrFileModel.FolderOrFileTypeList.Deleted )
+			 FolderOrFileModel.FolderOrFileTypeList.Deleted )
 		{
 			_console.WriteLine("Folder location is not found \n" +
-			                   $"Please try the `-h` command to get help \nDid search for: {inputPath}");
+							   $"Please try the `-h` command to get help \nDid search for: {inputPath}");
 			return;
 		}
 
@@ -169,7 +169,7 @@ public sealed class GeoCli
 	{
 		// update thumbs to avoid unnecessary re-generation
 		foreach ( var item in fileIndexList.GroupBy(i => i.FilePath).Select(g => g.First())
-			         .ToList() )
+					 .ToList() )
 		{
 			var fileHashService = new FileHash(_storage, _logger);
 			var newThumb =

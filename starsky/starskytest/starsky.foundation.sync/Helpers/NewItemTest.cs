@@ -33,7 +33,8 @@ public class NewItemTest
 				.PrepareUpdateFileItemAsync(
 					new FileIndexItem("/test.jpg")
 					{
-						Tags = "test, fake read meta", LastChanged = []
+						Tags = "test, fake read meta",
+						LastChanged = []
 					}, 100);
 
 		Assert.AreEqual(FileIndexItem.ExifStatus.OkAndSame, newItem.Status);

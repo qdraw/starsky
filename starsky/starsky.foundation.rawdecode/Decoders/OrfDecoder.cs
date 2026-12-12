@@ -49,8 +49,8 @@ internal static class OrfDecoder
 
 		var tiff = new TiffReader(data, true);
 		var ifd0 = tiff.ReadIfdAt(tiff.U32(4));
-		var width = (int) ifd0.UInt(256, 0);
-		var height = (int) ifd0.UInt(257, 0);
+		var width = ( int ) ifd0.UInt(256, 0);
+		var height = ( int ) ifd0.UInt(257, 0);
 		if ( width < 16 || height < 16 )
 		{
 			throw new InvalidDataException("Implausible ORF dimensions");
@@ -60,10 +60,10 @@ internal static class OrfDecoder
 
 		var note = ReadMakerNote(tiff, ifd0);
 		var processing = note.SubIfd(TagSubIfdImageProcessing);
-		var bits = (int) ( processing?.UInt(IpValidBits, 0) ?? 0 );
+		var bits = ( int ) ( processing?.UInt(IpValidBits, 0) ?? 0 );
 		if ( bits == 0 )
 		{
-			bits = (int) note.Main.UInt(MainValidBits, 12);
+			bits = ( int ) note.Main.UInt(MainValidBits, 12);
 		}
 
 		if ( bits is < 10 or > 14 )
@@ -73,7 +73,7 @@ internal static class OrfDecoder
 
 		var stream = ReadStrips(data, ifd0);
 		ushort[] mosaic;
-		if ( stream.Length == (long) width * height * 2 )
+		if ( stream.Length == ( long ) width * height * 2 )
 		{
 			mosaic = ReadWords(stream, width * height, tiff.Little, 16 - bits);
 		}
@@ -100,7 +100,7 @@ internal static class OrfDecoder
 			BlackLevel = PerCell(cfa, black),
 			WhiteLevel = ( 1 << bits ) - 1,
 			AsShotNeutral = ReadNeutral(note, processing),
-			Orientation = (int) Math.Clamp(ifd0.UInt(274, 1), 1, 8)
+			Orientation = ( int ) Math.Clamp(ifd0.UInt(274, 1), 1, 8)
 		};
 		return CropToActive(raw, processing, black);
 	}
@@ -119,7 +119,7 @@ internal static class OrfDecoder
 			throw new InvalidDataException("ORF without MakerNote");
 		}
 
-		var start = (int) entry.DataOffset;
+		var start = ( int ) entry.DataOffset;
 		var data = tiff.Data;
 		if ( data[start] == 'O' && data[start + 1] == 'L' && data[start + 2] == 'Y' &&
 			 data[start + 3] == 'M' && data[start + 4] == 'P' && data[start + 5] == 0 )
@@ -169,7 +169,7 @@ internal static class OrfDecoder
 		long total = 0;
 		for ( var i = 0; i < offsets.Length; i++ )
 		{
-			if ( offsets[i] + (long) counts[i] > data.Length )
+			if ( offsets[i] + ( long ) counts[i] > data.Length )
 			{
 				throw new InvalidDataException("ORF strip outside the file");
 			}
@@ -187,7 +187,7 @@ internal static class OrfDecoder
 		for ( var i = 0; i < offsets.Length; i++ )
 		{
 			Array.Copy(data, offsets[i], stream, position, counts[i]);
-			position += (int) counts[i];
+			position += ( int ) counts[i];
 		}
 
 		return stream;
@@ -201,7 +201,7 @@ internal static class OrfDecoder
 			var a = stream[2 * i];
 			var b = stream[( 2 * i ) + 1];
 			var word = little ? a | ( b << 8 ) : ( a << 8 ) | b;
-			result[i] = (ushort) ( word >> shift );
+			result[i] = ( ushort ) ( word >> shift );
 		}
 
 		return result;
@@ -209,7 +209,7 @@ internal static class OrfDecoder
 
 	private static OlympusCompressedDecoder.Parameters ReadCodeParameters(TiffIfd ip)
 	{
-		int V(int index) => (int) ip.UInt((ushort) ( IpFirstCodeParameter + index ), 0);
+		int V(int index) => ( int ) ip.UInt(( ushort ) ( IpFirstCodeParameter + index ), 0);
 
 		// Tag ids are 0x640-0x649 and 0x650-0x653: hexadecimal, so index 0x10 is tag 0x650
 		return new OlympusCompressedDecoder.Parameters
@@ -276,8 +276,8 @@ internal static class OrfDecoder
 			return raw;
 		}
 
-		int left = (int) processing.UInt(IpCropLeft, 0), top = (int) processing.UInt(IpCropTop, 0);
-		int w = (int) processing.UInt(IpCropWidth, 0), h = (int) processing.UInt(IpCropHeight, 0);
+		int left = ( int ) processing.UInt(IpCropLeft, 0), top = ( int ) processing.UInt(IpCropTop, 0);
+		int w = ( int ) processing.UInt(IpCropWidth, 0), h = ( int ) processing.UInt(IpCropHeight, 0);
 		if ( !MosaicCrop.IsSmallerWindow(left, top, w, h, raw.Width, raw.Height, 16) )
 		{
 			return raw;

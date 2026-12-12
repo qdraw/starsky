@@ -50,9 +50,9 @@ internal static class PefDecoder
 	{
 		var tiff = new TiffReader(data);
 		var ifd0 = tiff.ReadIfdAt(tiff.U32(4));
-		var width = (int) ifd0.UInt(256, 0);
-		var height = (int) ifd0.UInt(257, 0);
-		var bits = (int) ifd0.UInt(258, 0);
+		var width = ( int ) ifd0.UInt(256, 0);
+		var height = ( int ) ifd0.UInt(257, 0);
+		var bits = ( int ) ifd0.UInt(258, 0);
 		if ( width < 16 || height < 16 || bits is not ( 12 or 14 ) )
 		{
 			throw new InvalidDataException("Implausible PEF raw description");
@@ -67,9 +67,9 @@ internal static class PefDecoder
 			throw new InvalidDataException("PEF without raw data");
 		}
 
-		if ( length == 0 || offset + (long) length > data.Length )
+		if ( length == 0 || offset + ( long ) length > data.Length )
 		{
-			length = (uint) ( data.Length - offset );
+			length = ( uint ) ( data.Length - offset );
 		}
 
 		var note = ReadMakerNote(tiff, ifd0);
@@ -77,12 +77,12 @@ internal static class PefDecoder
 		ushort[] mosaic;
 		if ( compression == CompressionPentax )
 		{
-			mosaic = DecodeHuffman(data, (int) offset, (int) length, width, height, ReadHuffman(note));
+			mosaic = DecodeHuffman(data, ( int ) offset, ( int ) length, width, height, ReadHuffman(note));
 		}
 		else if ( compression == CompressionPackedByte && bits == 12 &&
-				  length >= (long) width * height * 3 / 2 )
+				  length >= ( long ) width * height * 3 / 2 )
 		{
-			mosaic = ReadPacked12(data, (int) offset, width, height);
+			mosaic = ReadPacked12(data, ( int ) offset, width, height);
 		}
 		else
 		{
@@ -103,7 +103,7 @@ internal static class PefDecoder
 			BlackLevel = PerCell(cfa, black),
 			WhiteLevel = ( 1 << bits ) - 1,
 			AsShotNeutral = ReadNeutral(note),
-			Orientation = (int) Math.Clamp(ifd0.UInt(274, 1), 1, 8)
+			Orientation = ( int ) Math.Clamp(ifd0.UInt(274, 1), 1, 8)
 		};
 		return CropToActive(raw, note, black);
 	}
@@ -129,7 +129,7 @@ internal static class PefDecoder
 		}
 
 		var data = tiff.Data;
-		var start = (int) entry.DataOffset;
+		var start = ( int ) entry.DataOffset;
 		if ( data[start] == 'A' && data[start + 1] == 'O' && data[start + 2] == 'C' &&
 			 data[start + 3] == 0 )
 		{
@@ -179,7 +179,7 @@ internal static class PefDecoder
 			var last = ( codes[c] + ( ( 1 << HuffmanBits ) >> lengths[c] ) - 1 ) & 4095;
 			for ( var i = codes[c]; i <= last; )
 			{
-				huff[++i] = (ushort) ( ( lengths[c] << 8 ) | c );
+				huff[++i] = ( ushort ) ( ( lengths[c] << 8 ) | c );
 			}
 		}
 
@@ -207,12 +207,12 @@ internal static class PefDecoder
 				if ( col < 2 )
 				{
 					var index = ( ( row & 1 ) * 2 ) + col;
-					vertical[index] = (ushort) ( vertical[index] + diff );
+					vertical[index] = ( ushort ) ( vertical[index] + diff );
 					horizontal[col] = vertical[index];
 				}
 				else
 				{
-					horizontal[col & 1] = (ushort) ( horizontal[col & 1] + diff );
+					horizontal[col & 1] = ( ushort ) ( horizontal[col & 1] + diff );
 				}
 
 				mosaic[( row * width ) + col] = horizontal[col & 1];
@@ -249,13 +249,13 @@ internal static class PefDecoder
 		var entry = huff[1 + bits.Peek(HuffmanBits)];
 		bits.Skip(entry >> 8);
 		// the symbol is the index of the code, at most 14, so the 16 bit escape does not occur
-		var len = (byte) entry;
+		var len = ( byte ) entry;
 		if ( len == 0 )
 		{
 			return 0;
 		}
 
-		var diff = (int) bits.Peek(len);
+		var diff = ( int ) bits.Peek(len);
 		bits.Skip(len);
 		return ( diff & ( 1 << ( len - 1 ) ) ) == 0 ? diff - ( ( 1 << len ) - 1 ) : diff;
 	}
@@ -268,10 +268,10 @@ internal static class PefDecoder
 		for ( var i = 0; i < count; i += 2 )
 		{
 			var p = offset + ( i / 2 * 3 );
-			mosaic[i] = (ushort) ( ( data[p] << 4 ) | ( data[p + 1] >> 4 ) );
+			mosaic[i] = ( ushort ) ( ( data[p] << 4 ) | ( data[p + 1] >> 4 ) );
 			if ( i + 1 < count )
 			{
-				mosaic[i + 1] = (ushort) ( ( ( data[p + 1] & 0xf ) << 8 ) | data[p + 2] );
+				mosaic[i + 1] = ( ushort ) ( ( ( data[p + 1] & 0xf ) << 8 ) | data[p + 2] );
 			}
 		}
 
@@ -320,15 +320,15 @@ internal static class PefDecoder
 	private static RawImage CropToActive(RawImage raw, PentaxNote note, double[] black)
 	{
 		int left = 0, top = 0, w = raw.Width, h = raw.Height;
-		if ( note.Main.Entries.TryGetValue(NoteCropOrigin, out var o ) && o.Count >= 2 &&
-			 note.Main.Entries.TryGetValue(NoteCropSize, out var s ) && s.Count >= 2 )
+		if ( note.Main.Entries.TryGetValue(NoteCropOrigin, out var o) && o.Count >= 2 &&
+			 note.Main.Entries.TryGetValue(NoteCropSize, out var s) && s.Count >= 2 )
 		{
 			var origin = note.Reader.ReadUInts(o);
 			var size = note.Reader.ReadUInts(s);
-			left = (int) origin[0];
-			top = (int) origin[1];
-			w = (int) size[0];
-			h = (int) size[1];
+			left = ( int ) origin[0];
+			top = ( int ) origin[1];
+			w = ( int ) size[0];
+			h = ( int ) size[1];
 		}
 		else if ( raw.Width == 6080 && raw.Model.Contains("K-3", StringComparison.Ordinal) )
 		{

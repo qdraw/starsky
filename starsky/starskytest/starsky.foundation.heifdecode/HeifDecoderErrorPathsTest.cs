@@ -17,7 +17,7 @@ public sealed class HeifDecoderErrorPathsTest
 		var nals = SyntheticHevc.SplitAnnexB(
 			HevcReconstructionStreams.All.First(s => s.Name == "R1Ctb64").Stream());
 		var sets = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) is >= 32 and <= 34)
-			.Select(n => ( Type: ( n[0] >> 1 ) & 0x3F, Data: n )).ToArray();
+			.Select(n => (Type: ( n[0] >> 1 ) & 0x3F, Data: n)).ToArray();
 		var slices = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) < 32);
 		var hvcc = SyntheticHeif.HvcC(4, 8, 1, sets);
 		var sample = SyntheticHevc.LengthPrefixed(slices);
@@ -36,7 +36,7 @@ public sealed class HeifDecoderErrorPathsTest
 		var heif = new SyntheticHeif { Primary = 10 };
 		var ispe = heif.AddProperty(SyntheticHeif.Ispe(72, 56));
 		var hvccIndex = heif.AddProperty(hvcc);
-		var otherIspe = heif.AddProperty(SyntheticHeif.Ispe((uint) otherWidth, (uint) otherHeight));
+		var otherIspe = heif.AddProperty(SyntheticHeif.Ispe(( uint ) otherWidth, ( uint ) otherHeight));
 		var otherHvccIndex = heif.AddProperty(otherHvcc);
 		heif.AddItem(1, "hvc1", sample, true, 0, ispe, hvccIndex);
 		heif.AddItem(2, "hvc1", otherSample, true, 0, otherIspe, otherHvccIndex);

@@ -121,7 +121,10 @@ public class CloudImportScheduledServiceTest
 
 		var provider = new CloudImportProviderSettings
 		{
-			Id = "test", Enabled = true, SyncFrequencyMinutes = 0, SyncFrequencyHours = 0
+			Id = "test",
+			Enabled = true,
+			SyncFrequencyMinutes = 0,
+			SyncFrequencyHours = 0
 		};
 		using var cts = new CancellationTokenSource();
 		var result = await service.RunProviderSyncSingleAsync(provider, cts.Token);
@@ -138,7 +141,9 @@ public class CloudImportScheduledServiceTest
 
 		var provider = new CloudImportProviderSettings
 		{
-			Id = "test", Enabled = true, SyncFrequencyMinutes = 1
+			Id = "test",
+			Enabled = true,
+			SyncFrequencyMinutes = 1
 		};
 		using var cts = new CancellationTokenSource();
 		await cts.CancelAsync();
@@ -156,7 +161,9 @@ public class CloudImportScheduledServiceTest
 
 		var provider = new CloudImportProviderSettings
 		{
-			Id = "test", Enabled = true, SyncFrequencyMinutes = 0.001 // ~0.06 seconds
+			Id = "test",
+			Enabled = true,
+			SyncFrequencyMinutes = 0.001 // ~0.06 seconds
 		};
 		using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
 		var result = await service.RunProviderSyncSingleAsync(provider, cts.Token);
@@ -175,7 +182,9 @@ public class CloudImportScheduledServiceTest
 
 		var provider = new CloudImportProviderSettings
 		{
-			Id = "test", Enabled = true, SyncFrequencyMinutes = 0.001
+			Id = "test",
+			Enabled = true,
+			SyncFrequencyMinutes = 0.001
 		};
 		using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>

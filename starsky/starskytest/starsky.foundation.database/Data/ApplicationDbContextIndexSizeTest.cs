@@ -53,7 +53,7 @@ public class ApplicationDbContextIndexSizeTest
 
 				// The Tags Index is truncated to fit within the index size limit
 				if ( indexSize > MaxIndexSizeBytes &&
-				     $"{tableName}.{indexName}" != "FileIndexItem.IX_FileIndexItem_Tags" )
+					 $"{tableName}.{indexName}" != "FileIndexItem.IX_FileIndexItem_Tags" )
 				{
 					oversizedIndexes.Add(
 						$"{tableName}.{indexName}: {indexSize} bytes (exceeds {MaxIndexSizeBytes})");
@@ -65,11 +65,11 @@ public class ApplicationDbContextIndexSizeTest
 		if ( oversizedIndexes.Count != 0 )
 		{
 			var message = "The following indexes exceed MariaDB's 3072 byte limit:\n" +
-			              string.Join("\n", oversizedIndexes) + "\n\n" +
-			              "All index sizes:\n" +
-			              string.Join("\n",
-				              indexSizes.OrderByDescending(x => x.Value)
-					              .Select(x => $"  {x.Key}: {x.Value} bytes"));
+						  string.Join("\n", oversizedIndexes) + "\n\n" +
+						  "All index sizes:\n" +
+						  string.Join("\n",
+							  indexSizes.OrderByDescending(x => x.Value)
+								  .Select(x => $"  {x.Key}: {x.Value} bytes"));
 
 			Assert.Fail(message);
 		}
@@ -146,7 +146,7 @@ public class ApplicationDbContextIndexSizeTest
 		const int tagsMaxLength = 1024;
 
 		var estimatedSize = parentDirMaxLength * Utf8Mb4BytesPerChar +
-		                    tagsMaxLength * Utf8Mb4BytesPerChar;
+							tagsMaxLength * Utf8Mb4BytesPerChar;
 
 		Console.WriteLine(
 			$"Estimated size of ParentDirectory + Tags composite: {estimatedSize} bytes");
@@ -214,7 +214,7 @@ public class ApplicationDbContextIndexSizeTest
 		}
 
 		if ( underlyingType == typeof(long) || underlyingType == typeof(double) ||
-		     underlyingType == typeof(DateTime) )
+			 underlyingType == typeof(DateTime) )
 		{
 			return 8;
 		}

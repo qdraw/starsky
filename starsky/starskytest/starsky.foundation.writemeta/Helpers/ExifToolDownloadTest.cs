@@ -344,7 +344,8 @@ public sealed class ExifToolDownloadTest
 
 		var appSettings = new AppSettings
 		{
-			AddOpenApiExport = true, AddOpenApiExportExitAfter = true
+			AddOpenApiExport = true,
+			AddOpenApiExportExitAfter = true
 		};
 		var logger = new FakeIWebLogger();
 		var result = await new ExifToolDownload(httpClientHelper, appSettings, logger)
@@ -387,7 +388,8 @@ public sealed class ExifToolDownloadTest
 	{
 		var appSettings = new AppSettings
 		{
-			DependenciesFolder = AppDomain.CurrentDomain.BaseDirectory, Verbose = true
+			DependenciesFolder = AppDomain.CurrentDomain.BaseDirectory,
+			Verbose = true
 		};
 		Directory.CreateDirectory(appSettings.DependenciesFolder);
 		Directory.CreateDirectory(Path.Combine(appSettings.DependenciesFolder,

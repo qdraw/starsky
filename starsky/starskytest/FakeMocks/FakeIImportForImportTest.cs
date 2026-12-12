@@ -27,13 +27,13 @@ public class FakeIImportForImportTest : IImport
 	public Task<List<ImportIndexItem>> Importer(IEnumerable<string> inputFullPathList,
 		ImportSettingsModel importSettings)
 	{
-		Calls.Add(( inputFullPathList, importSettings ));
+		Calls.Add((inputFullPathList, importSettings));
 		if ( ThrowOnImport )
 		{
 			throw new Exception("Simulated import exception");
 		}
 
 		return Task.FromResult(ImporterFunc?.Invoke(inputFullPathList, importSettings) ??
-		                       new List<ImportIndexItem>());
+							   new List<ImportIndexItem>());
 	}
 }

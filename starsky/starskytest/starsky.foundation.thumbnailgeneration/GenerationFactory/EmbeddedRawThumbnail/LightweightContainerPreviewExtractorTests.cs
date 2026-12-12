@@ -493,7 +493,7 @@ public class LightweightContainerPreviewExtractorTests
 		buf[1] = 0x49;
 		buf[2] = 0x00;
 		buf[3] = 0x00; // magic low bytes (wrong)
-		// Make sure we have 4 bytes for first IFD as well
+					   // Make sure we have 4 bytes for first IFD as well
 		var ms = new MemoryStream(buf);
 		var ok = LightweightContainerPreviewExtractor.TryParseTiffHeader(ms, out _, out _, out _);
 		Assert.IsFalse(ok);
@@ -504,7 +504,7 @@ public class LightweightContainerPreviewExtractorTests
 		buf2[1] = 0x49; // endian
 		buf2[2] = 0x2A;
 		buf2[3] = 0x00; // magic 42
-		// but insufficient bytes for firstIfdRelative (need 4)
+						// but insufficient bytes for firstIfdRelative (need 4)
 		var ms2 = new MemoryStream(buf2);
 		ok = LightweightContainerPreviewExtractor.TryParseTiffHeader(ms2, out _, out _, out _);
 		Assert.IsFalse(ok);
@@ -674,9 +674,15 @@ public class LightweightContainerPreviewExtractorTests
 		{
 			switch ( origin )
 			{
-				case SeekOrigin.Begin: Position = offset; break;
-				case SeekOrigin.Current: Position += offset; break;
-				case SeekOrigin.End: Position = data.Length + offset; break;
+				case SeekOrigin.Begin:
+					Position = offset;
+					break;
+				case SeekOrigin.Current:
+					Position += offset;
+					break;
+				case SeekOrigin.End:
+					Position = data.Length + offset;
+					break;
 			}
 
 			if ( Position < 0 )

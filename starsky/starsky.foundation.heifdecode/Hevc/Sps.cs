@@ -125,7 +125,7 @@ internal sealed class Sps
 
 		var subLayerOrderingInfoPresent = r.ReadFlag();
 		for ( var i = subLayerOrderingInfoPresent ? 0 : sps.MaxSubLayersMinus1;
-		     i <= sps.MaxSubLayersMinus1; i++ )
+			 i <= sps.MaxSubLayersMinus1; i++ )
 		{
 			r.ReadUe(); // sps_max_dec_pic_buffering_minus1
 			r.ReadUe(); // sps_max_num_reorder_pics
@@ -178,7 +178,7 @@ internal sealed class Sps
 		Width = r.ReadUe(1 << 16, "pic_width_in_luma_samples");
 		Height = r.ReadUe(1 << 16, "pic_height_in_luma_samples");
 		if ( Width == 0 || Height == 0 ||
-		     ( long ) Width * Height > MaxPixels )
+			 ( long ) Width * Height > MaxPixels )
 		{
 			throw new InvalidDataException($"Picture size {Width}x{Height} is not supported");
 		}
@@ -190,7 +190,7 @@ internal sealed class Sps
 			CropTop = r.ReadUe(Height, "conf_win_top_offset") * SubHeightC;
 			CropBottom = r.ReadUe(Height, "conf_win_bottom_offset") * SubHeightC;
 			if ( CropLeft + CropRight >= Width ||
-			     CropTop + CropBottom >= Height )
+				 CropTop + CropBottom >= Height )
 			{
 				throw new InvalidDataException("Conformance window is larger than the picture");
 			}
@@ -202,18 +202,18 @@ internal sealed class Sps
 	{
 		Log2MinCbSize = r.ReadUe(3, "log2_min_luma_coding_block_size_minus3") + 3;
 		Log2CtbSize = Log2MinCbSize +
-		                  r.ReadUe(3, "log2_diff_max_min_luma_coding_block_size");
+						  r.ReadUe(3, "log2_diff_max_min_luma_coding_block_size");
 		Log2MinTbSize = r.ReadUe(3, "log2_min_luma_transform_block_size_minus2") + 2;
 		Log2MaxTbSize = Log2MinTbSize +
-		                    r.ReadUe(3, "log2_diff_max_min_luma_transform_block_size");
+							r.ReadUe(3, "log2_diff_max_min_luma_transform_block_size");
 		if ( Log2CtbSize is < 4 or > 6 || Log2MinTbSize >= Log2MinCbSize ||
-		     Log2MaxTbSize > Math.Min(Log2CtbSize, 5) )
+			 Log2MaxTbSize > Math.Min(Log2CtbSize, 5) )
 		{
 			throw new InvalidDataException("Invalid coding or transform block sizes");
 		}
 
 		if ( Width % ( 1 << Log2MinCbSize ) != 0 ||
-		     Height % ( 1 << Log2MinCbSize ) != 0 )
+			 Height % ( 1 << Log2MinCbSize ) != 0 )
 		{
 			throw new InvalidDataException("Picture size is not a multiple of the minimum coding block");
 		}
@@ -230,11 +230,11 @@ internal sealed class Sps
 		PcmBitDepthChroma = ( int ) r.ReadBits(4) + 1;
 		Log2MinPcmCbSize = r.ReadUe(2, "log2_min_pcm_luma_coding_block_size_minus3") + 3;
 		Log2MaxPcmCbSize = Log2MinPcmCbSize +
-		                       r.ReadUe(2, "log2_diff_max_min_pcm_luma_coding_block_size");
+							   r.ReadUe(2, "log2_diff_max_min_pcm_luma_coding_block_size");
 		PcmLoopFilterDisabled = r.ReadFlag();
 		if ( PcmBitDepthLuma > BitDepthLuma ||
-		     PcmBitDepthChroma > BitDepthChroma ||
-		     Log2MaxPcmCbSize > Math.Min(Log2CtbSize, 5) )
+			 PcmBitDepthChroma > BitDepthChroma ||
+			 Log2MaxPcmCbSize > Math.Min(Log2CtbSize, 5) )
 		{
 			throw new InvalidDataException("Invalid PCM parameters");
 		}

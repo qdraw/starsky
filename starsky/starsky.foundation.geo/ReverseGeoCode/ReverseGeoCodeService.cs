@@ -76,7 +76,7 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		// for load of images that do not have a location
 		if ( _reverseGeoCode == null )
 		{
-			( _, _reverseGeoCode ) = await SetupAsync();
+			(_, _reverseGeoCode) = await SetupAsync();
 		}
 
 		// Create a point from a lat/long pair from which we want to conduct our search(es) (center)
@@ -112,8 +112,8 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		// also update: ShouldApplyReverseGeoCode
 		// State can be null
 		if ( !string.IsNullOrEmpty(status.LocationCountry) &&
-		     !string.IsNullOrEmpty(status.LocationCountryCode) &&
-		     !string.IsNullOrEmpty(status.LocationCity) )
+			 !string.IsNullOrEmpty(status.LocationCountryCode) &&
+			 !string.IsNullOrEmpty(status.LocationCity) )
 		{
 			status.ErrorReason = "Success";
 			status.IsSuccess = true;
@@ -123,7 +123,7 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		status.ErrorReason = "No location found";
 		status.IsSuccess = false;
 		_logger.LogError("[GeoReverseLookup] " +
-		                 $"No location found for {status.Latitude} {status.Longitude}");
+						 $"No location found for {status.Latitude} {status.Longitude}");
 		return status;
 	}
 
@@ -132,12 +132,12 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 	{
 		const double epsilon = 1e-6; // Define a small tolerance
 		return reverseGeoCode &&
-		       Math.Abs(fileIndexItem.Latitude) > epsilon &&
-		       Math.Abs(fileIndexItem.Longitude) > epsilon &&
-		       // State can be null
-		       !string.IsNullOrEmpty(fileIndexItem.LocationCity) &&
-		       !string.IsNullOrEmpty(fileIndexItem.LocationCountry) &&
-		       !string.IsNullOrEmpty(fileIndexItem.LocationCountryCode);
+			   Math.Abs(fileIndexItem.Latitude) > epsilon &&
+			   Math.Abs(fileIndexItem.Longitude) > epsilon &&
+			   // State can be null
+			   !string.IsNullOrEmpty(fileIndexItem.LocationCity) &&
+			   !string.IsNullOrEmpty(fileIndexItem.LocationCountry) &&
+			   !string.IsNullOrEmpty(fileIndexItem.LocationCountryCode);
 	}
 
 	private void SetLocationCountryAndCode(ExtendedGeoName nearestPlace, GeoLocationModel status)
@@ -181,6 +181,6 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 				Path.Combine(_appSettings.DependenciesFolder,
 					GeoFileDownload.CountryName + ".txt")));
 
-		return ( _admin1CodesAscii, _reverseGeoCode );
+		return (_admin1CodesAscii, _reverseGeoCode);
 	}
 }

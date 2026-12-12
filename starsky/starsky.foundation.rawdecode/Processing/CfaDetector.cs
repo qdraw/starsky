@@ -77,7 +77,7 @@ internal static class CfaDetector
 	private static byte[]? ChooseOrder(double[] m, double[] neutral)
 	{
 		var green = ( m[0] + m[3] ) / 2;
-		var ( first, second ) = ( m[1], m[2] );
+		var (first, second) = (m[1], m[2]);
 		var gainR = neutral[1] / neutral[0];
 		var gainB = neutral[1] / neutral[2];
 		if ( first <= 0 || second <= 0 || green <= 0 || gainR <= 0 || gainB <= 0 )
@@ -102,14 +102,14 @@ internal static class CfaDetector
 	/// </summary>
 	public static double DetectWhiteLevel(ushort[] mosaic, double nominal, double[] black)
 	{
-		var maxValue = mosaic.Length == 0 ? 0 : (int) mosaic.Max();
+		var maxValue = mosaic.Length == 0 ? 0 : ( int ) mosaic.Max();
 
 		if ( maxValue >= nominal || maxValue < nominal * 0.6 )
 		{
 			return nominal;
 		}
 
-		var atMax = (long) mosaic.Count(v => v >= maxValue - 2);
+		var atMax = ( long ) mosaic.Count(v => v >= maxValue - 2);
 
 		// at least 0.02% of all samples sit on the maximum: genuine clipping, not a hot pixel
 		return atMax * 5000 >= mosaic.Length && maxValue > black[0] ? maxValue : nominal;

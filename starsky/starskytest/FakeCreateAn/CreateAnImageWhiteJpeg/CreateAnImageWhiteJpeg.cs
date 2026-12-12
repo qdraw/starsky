@@ -22,7 +22,7 @@ public class CreateAnImageWhiteJpeg
 			"CreateAnImageWhiteJpeg", "white.jpg");
 
 		FullFilePath = path;
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	public string FullFilePath { get; set; } = string.Empty;

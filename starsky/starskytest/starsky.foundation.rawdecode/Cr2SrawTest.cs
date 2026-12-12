@@ -31,7 +31,7 @@ public sealed class Cr2SrawTest
 				_acc = ( _acc << 1 ) | ( ( value >> i ) & 1 );
 				if ( ++_count == 8 )
 				{
-					_bytes.Add((byte) _acc);
+					_bytes.Add(( byte ) _acc);
 					if ( _acc == 0xFF )
 					{
 						_bytes.Add(0);
@@ -54,7 +54,7 @@ public sealed class Cr2SrawTest
 		public void Marker(int marker)
 		{
 			Align();
-			_bytes.AddRange([0xFF, (byte) marker]);
+			_bytes.AddRange([0xFF, ( byte ) marker]);
 		}
 
 		public byte[] ToArray()
@@ -103,10 +103,10 @@ public sealed class Cr2SrawTest
 			(byte) ( s.FrameWidth >> 8 ), (byte) s.FrameWidth, 3, 1, (byte) sampling, 0, 2, 0x11, 0, 3, 0x11, 0]);
 		if ( s.Restart > 0 )
 		{
-			ms.Write([0xFF, 0xDD, 0, 4, (byte) ( s.Restart >> 8 ), (byte) s.Restart]);
+			ms.Write([0xFF, 0xDD, 0, 4, ( byte ) ( s.Restart >> 8 ), ( byte ) s.Restart]);
 		}
 
-		ms.Write([0xFF, 0xDA, 0, 12, 3, 1, 0x00, 2, 0x11, 3, 0x11, (byte) s.Predictor, 0, (byte) s.PointTransform]);
+		ms.Write([0xFF, 0xDA, 0, 12, 3, 1, 0x00, 2, 0x11, 3, 0x11, ( byte ) s.Predictor, 0, ( byte ) s.PointTransform]);
 
 		var bits = new Bits();
 		var first = new int[clrs];
@@ -162,7 +162,7 @@ public sealed class Cr2SrawTest
 	private static byte[] Cr2(byte[] jpeg, List<Entry>? maker = null, List<Entry>? ifd0 = null)
 	{
 		var tiff = new SyntheticTiff();
-		tiff.Append([(byte) 'C', (byte) 'R', 2, 0, 0, 0, 0, 0]);
+		tiff.Append([( byte ) 'C', ( byte ) 'R', 2, 0, 0, 0, 0, 0]);
 		var stripOffset = tiff.Append(jpeg);
 		tiff.Append(new byte[700]);
 		var entries = new List<Entry>
@@ -204,11 +204,11 @@ public sealed class Cr2SrawTest
 				var i = ( ( r * units ) + u ) * clrs;
 				for ( var c = 0; c <= sraw; c++ )
 				{
-					samples[i + c] = (ushort) luma(r, u, c);
+					samples[i + c] = ( ushort ) luma(r, u, c);
 				}
 
-				samples[i + clrs - 2] = (ushort) ( Centre + cb(r, u) );
-				samples[i + clrs - 1] = (ushort) ( Centre + cr(r, u) );
+				samples[i + clrs - 2] = ( ushort ) ( Centre + cb(r, u) );
+				samples[i + clrs - 1] = ( ushort ) ( Centre + cr(r, u) );
 			}
 		}
 
@@ -240,7 +240,7 @@ public sealed class Cr2SrawTest
 	private static byte[] FlatFile(int sraw, ushort luma, List<Entry>? maker, int units = 4, int rows = 2)
 	{
 		var height = rows * ( sraw == 1 ? 1 : 2 );
-		var samples = Units(units, rows, sraw, ( _, _, _ ) => luma, ( _, _ ) => 0, ( _, _ ) => 0);
+		var samples = Units(units, rows, sraw, (_, _, _) => luma, (_, _) => 0, (_, _) => 0);
 		return Cr2(Jpeg(samples, new Scan(units, rows, sraw, units * 2, height)), maker);
 	}
 
@@ -249,8 +249,8 @@ public sealed class Cr2SrawTest
 	[DataRow(3)]
 	public void Jpeg_SubsampledFrame_IsReadUnitByUnit(int sraw)
 	{
-		var samples = Units(5, 3, sraw, ( r, u, c ) => 3000 + ( r * 700 ) + ( u * 90 ) + ( c * 13 ),
-			( r, u ) => ( u * 11 ) - ( r * 5 ), ( r, u ) => ( r * 7 ) - ( u * 3 ));
+		var samples = Units(5, 3, sraw, (r, u, c) => 3000 + ( r * 700 ) + ( u * 90 ) + ( c * 13 ),
+			(r, u) => ( u * 11 ) - ( r * 5 ), (r, u) => ( r * 7 ) - ( u * 3 ));
 		var data = Jpeg(samples, new Scan(5, 3, sraw, 10, sraw == 1 ? 3 : 6));
 		var jpeg = LosslessJpegDecoder.Decode(data, 0, data.Length);
 		Assert.AreEqual(sraw, jpeg.Subsampling);
@@ -263,8 +263,8 @@ public sealed class Cr2SrawTest
 	[TestMethod]
 	public void Jpeg_Restarts_ResetThePredictions()
 	{
-		var samples = Units(6, 4, 1, ( r, u, c ) => 4000 + ( ( ( r * 6 ) + u ) * 40 ) + c,
-			( r, u ) => u, ( r, u ) => -u);
+		var samples = Units(6, 4, 1, (r, u, c) => 4000 + ( ( ( r * 6 ) + u ) * 40 ) + c,
+			(r, u) => u, (r, u) => -u);
 		var data = Jpeg(samples, new Scan(6, 4, 1, 12, 4, Restart: 5));
 		Assert.AreSequenceEqual(samples, LosslessJpegDecoder.Decode(data, 0, data.Length).Samples);
 	}
@@ -290,17 +290,17 @@ public sealed class Cr2SrawTest
 	[TestMethod]
 	public void Jpeg_PointTransform_ShiftsTheSamplesBack()
 	{
-		var samples = Units(2, 1, 1, ( _, u, c ) => 100 + u + c, ( _, _ ) => 0, ( _, _ ) => 0);
+		var samples = Units(2, 1, 1, (_, u, c) => 100 + u + c, (_, _) => 0, (_, _) => 0);
 		var data = Jpeg(samples, new Scan(2, 1, 1, 4, 1, PointTransform: 2));
 		var decoded = LosslessJpegDecoder.Decode(data, 0, data.Length).Samples;
-		Assert.AreSequenceEqual(samples.Select(v => (ushort) ( v << 2 )).ToArray(), decoded);
+		Assert.AreSequenceEqual(samples.Select(v => ( ushort ) ( v << 2 )).ToArray(), decoded);
 	}
 
 	[TestMethod]
 	public void Jpeg_Huge_IsRejected()
 	{
 		var data = Jpeg(new ushort[16], new Scan(2, 2, 1, 4, 2));
-		var sof = Array.IndexOf(data, (byte) 0xC3);
+		var sof = Array.IndexOf(data, ( byte ) 0xC3);
 		data[sof + 4] = 0xFF;
 		data[sof + 5] = 0xFF;
 		data[sof + 6] = 0xFF;
@@ -358,8 +358,8 @@ public sealed class Cr2SrawTest
 	public void Decode_LumaOfAll_Pixels_IsPlacedByUnitPosition()
 	{
 		// a 2x2 unit: luma 0 and 1 on the top row, 2 and 3 below it
-		var samples = Units(2, 2, 3, ( r, u, c ) => 1000 + ( ( ( r * 2 ) + u ) * 100 ) + ( c * 10 ),
-			( _, _ ) => 0, ( _, _ ) => 0);
+		var samples = Units(2, 2, 3, (r, u, c) => 1000 + ( ( ( r * 2 ) + u ) * 100 ) + ( c * 10 ),
+			(_, _) => 0, (_, _) => 0);
 		var raw = Cr2Decoder.Decode(Cr2(Jpeg(samples, new Scan(2, 2, 3, 4, 4)), Maker(0x80000190)));
 		Assert.AreEqual(4, raw.Width);
 		Assert.AreEqual(4, raw.Height);
@@ -381,9 +381,9 @@ public sealed class Cr2SrawTest
 	public void Decode_Chroma_IsInterpolatedBetweenUnits()
 	{
 		// red is luma plus Cr in the old conversion: three units of 2 pixels with Cr 100, 300, 500
-		var samples = Units(3, 1, 1, ( _, _, _ ) => 5000, ( _, _ ) => 0, ( _, u ) => 100 + ( u * 200 ));
+		var samples = Units(3, 1, 1, (_, _, _) => 5000, (_, _) => 0, (_, u) => 100 + ( u * 200 ));
 		var raw = Cr2Decoder.Decode(Cr2(Jpeg(samples, new Scan(3, 1, 1, 6, 1)), Maker(0x80000190)));
-		var red = Enumerable.Range(0, 6).Select(x => (int) raw.Mosaic[x * 3] - 4488).ToArray();
+		var red = Enumerable.Range(0, 6).Select(x => ( int ) raw.Mosaic[x * 3] - 4488).ToArray();
 		// the last column has nothing to its right and repeats the one before
 		Assert.AreSequenceEqual(HorizontalRamp, red);
 	}
@@ -391,9 +391,9 @@ public sealed class Cr2SrawTest
 	[TestMethod]
 	public void Decode_Chroma_IsInterpolatedBetweenRows()
 	{
-		var samples = Units(1, 2, 3, ( _, _, _ ) => 5000, ( _, _ ) => 0, ( r, _ ) => r == 0 ? 100 : 300);
+		var samples = Units(1, 2, 3, (_, _, _) => 5000, (_, _) => 0, (r, _) => r == 0 ? 100 : 300);
 		var raw = Cr2Decoder.Decode(Cr2(Jpeg(samples, new Scan(1, 2, 3, 2, 4)), Maker(0x80000190)));
-		var red = Enumerable.Range(0, 4).Select(y => (int) raw.Mosaic[y * 2 * 3] - 4488).ToArray();
+		var red = Enumerable.Range(0, 4).Select(y => ( int ) raw.Mosaic[y * 2 * 3] - 4488).ToArray();
 		// row 1 lies between two rows with chroma, row 3 is the last one and repeats row 2
 		Assert.AreSequenceEqual(VerticalRamp, red);
 	}
@@ -412,9 +412,9 @@ public sealed class Cr2SrawTest
 		colorData[0x51] = 400;
 		var raw = Cr2Decoder.Decode(FlatFile(1, 8000, Maker(0x80000190, colorData: colorData)));
 		var scale = 1000f / 1024f;
-		var red = (int) (ushort) ( 800 * scale );
-		var green = (int) (ushort) ( 1000 * scale );
-		var blue = (int) (ushort) ( 400 * scale );
+		var red = ( int ) ( ushort ) ( 800 * scale );
+		var green = ( int ) ( ushort ) ( 1000 * scale );
+		var blue = ( int ) ( ushort ) ( 400 * scale );
 		Assert.AreEqual(7488 * red >> 10, raw.Mosaic[0]);
 		Assert.AreEqual(7488 * green >> 10, raw.Mosaic[1]);
 		Assert.AreEqual(7488 * blue >> 10, raw.Mosaic[2]);
@@ -458,8 +458,8 @@ public sealed class Cr2SrawTest
 	{
 		// two slices of two units: the data holds the left slice of every row, then the right
 		const int sraw = 1;
-		var full = Units(4, 2, sraw, ( r, u, c ) => 2000 + ( r * 500 ) + ( u * 50 ) + c,
-			( _, _ ) => 0, ( _, _ ) => 0);
+		var full = Units(4, 2, sraw, (r, u, c) => 2000 + ( r * 500 ) + ( u * 50 ) + c,
+			(_, _) => 0, (_, _) => 0);
 		var clrs = 3 + sraw;
 		var streamed = new ushort[full.Length];
 		var at = 0;
@@ -477,7 +477,7 @@ public sealed class Cr2SrawTest
 		var jpeg = Jpeg(streamed, new Scan(2, 4, sraw, 4, 4));
 		// the slice tag is three values: slices before the last, their width in samples, the last width
 		var sliced = Cr2(jpeg, Maker(0x80000190),
-			[SyntheticNef.Short(0xC640, 1, (ushort) ( 2 * clrs ), (ushort) ( 2 * clrs ))]);
+			[SyntheticNef.Short(0xC640, 1, ( ushort ) ( 2 * clrs ), ( ushort ) ( 2 * clrs ))]);
 		var raw = Cr2Decoder.Decode(sliced);
 		Assert.AreEqual(8, raw.Width);
 		Assert.AreEqual(2, raw.Height);
@@ -514,9 +514,9 @@ public sealed class Cr2SrawTest
 	[DataRow(0xCC)]
 	public void Jpeg_MarkersThatAreNotFrameTypes_AreSkipped(int marker)
 	{
-		var samples = Units(2, 1, 1, ( _, _, _ ) => 4000, ( _, _ ) => 0, ( _, _ ) => 0);
+		var samples = Units(2, 1, 1, (_, _, _) => 4000, (_, _) => 0, (_, _) => 0);
 		var data = Jpeg(samples, new Scan(2, 1, 1, 4, 1));
-		byte[] extra = [0xFF, (byte) marker, 0, 2];
+		byte[] extra = [0xFF, ( byte ) marker, 0, 2];
 		byte[] withMarker = [.. data[..2], .. extra, .. data[2..]];
 		Assert.AreSequenceEqual(samples,
 			LosslessJpegDecoder.Decode(withMarker, 0, withMarker.Length).Samples);

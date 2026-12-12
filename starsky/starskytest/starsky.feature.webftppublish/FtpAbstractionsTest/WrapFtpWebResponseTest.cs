@@ -27,8 +27,8 @@ public sealed class WrapFtpWebResponseTest
 		// https://stackoverflow.com/a/41961247
 		var ctor =
 			typeof(FtpWebResponse).GetConstructors(BindingFlags.Instance |
-			                                       BindingFlags.NonPublic |
-			                                       BindingFlags.InvokeMethod).FirstOrDefault();
+												   BindingFlags.NonPublic |
+												   BindingFlags.InvokeMethod).FirstOrDefault();
 
 		// using reflection
 		// ReSharper disable once PossibleNullReferenceException

@@ -94,7 +94,9 @@ public class FakeIThumbnailService : IThumbnailService
 		{
 			resultModel.Add(new GenerationResultModel
 			{
-				SubPath = item, Success = true, FileHash = "test"
+				SubPath = item,
+				Success = true,
+				FileHash = "test"
 			});
 		}
 

@@ -14,7 +14,7 @@ public sealed class HeifContainerTest
 	private static readonly byte[] Pps = [0x44, 0x01, 0xC1, 0x72];
 
 	private static byte[] HvcCBox(int lengthSize = 4, int bitDepth = 8, int chroma = 1) =>
-		SyntheticHeif.HvcC(lengthSize, bitDepth, chroma, ( 32, Vps ), ( 33, Sps ), ( 34, Pps ));
+		SyntheticHeif.HvcC(lengthSize, bitDepth, chroma, (32, Vps), (33, Sps), (34, Pps));
 
 	private static SyntheticHeif SingleImage(out byte[] sample)
 	{
@@ -366,7 +366,7 @@ public sealed class HeifContainerTest
 	{
 		Assert.ThrowsExactly<InvalidDataException>(() => HeifContainer.Parse([]));
 		Assert.ThrowsExactly<InvalidDataException>(() =>
-			HeifContainer.Parse(new byte[64].Select(( _, i ) => ( byte ) ( i * 7 )).ToArray()));
+			HeifContainer.Parse(new byte[64].Select((_, i) => ( byte ) ( i * 7 )).ToArray()));
 		// ftyp without meta
 		Assert.ThrowsExactly<InvalidDataException>(() => HeifContainer.Parse(
 			SyntheticHeif.Box("ftyp", SyntheticHeif.Ascii("heic"), SyntheticHeif.U32(0))));
@@ -416,7 +416,7 @@ public sealed class HeifContainerTest
 				HeifContainer.Parse(bytes[..length]).ResolvePrimaryImage();
 			}
 			catch ( Exception exception ) when ( exception is InvalidDataException
-				                                     or NotSupportedException )
+													 or NotSupportedException )
 			{
 				rejected++; // expected for a truncated file
 			}
@@ -453,7 +453,7 @@ public sealed class HeifContainerTest
 					}
 				}
 				catch ( Exception exception ) when ( exception is InvalidDataException
-					                                     or NotSupportedException )
+														 or NotSupportedException )
 				{
 					rejected++; // expected: a corrupt byte must never surface as another exception type
 				}

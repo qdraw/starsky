@@ -14,7 +14,7 @@ public sealed class RafTest
 		var samples = new ushort[count];
 		for ( var i = 0; i < count; i++ )
 		{
-			samples[i] = (ushort) ( ( i * 977 ) % maxValue );
+			samples[i] = ( ushort ) ( ( i * 977 ) % maxValue );
 		}
 
 		return samples;
@@ -55,7 +55,7 @@ public sealed class RafTest
 		var layout = new byte[36];
 		for ( var i = 0; i < 36; i++ )
 		{
-			layout[i] = (byte) ( ( i * 7 % 36 ) % 3 );
+			layout[i] = ( byte ) ( ( i * 7 % 36 ) % 3 );
 		}
 
 		var file = SyntheticRaf.Create(size, size, 14, SyntheticRaf.Words(samples), "X-T3",
@@ -133,7 +133,7 @@ public sealed class RafTest
 			1, 2, 0, 1, 0, 2, 0, 1, 1, 2, 1, 1, 2, 1, 1, 0, 1, 1
 		};
 		var samples = new ushort[size * size];
-		Array.Fill(samples, (ushort) 8000);
+		Array.Fill(samples, ( ushort ) 8000);
 		var file = SyntheticRaf.Create(size, size, 14, SyntheticRaf.Words(samples), "X-T3", layout);
 		var image = RawRenderer.Render(RawDecoder.Decode(file));
 

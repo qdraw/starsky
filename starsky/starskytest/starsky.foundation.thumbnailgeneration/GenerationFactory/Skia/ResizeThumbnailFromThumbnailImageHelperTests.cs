@@ -134,7 +134,7 @@ public class ResizeThumbnailFromThumbnailImageHelperTests
 		Assert.IsFalse(updatedResult.Success);
 		Assert.AreEqual("Image cannot be loaded", updatedResult.ErrorMessage);
 		Assert.AreEqual($"[ResizeThumbnailFromThumbnailImageHelper] " +
-		                $"Exception H:{fileHash} M: Image cannot be loaded F: {subPathReference}",
+						$"Exception H:{fileHash} M: Image cannot be loaded F: {subPathReference}",
 			logger.TrackedExceptions.LastOrDefault().Item2?.Trim());
 	}
 }

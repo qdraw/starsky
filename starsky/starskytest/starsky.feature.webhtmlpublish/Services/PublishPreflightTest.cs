@@ -151,7 +151,8 @@ public sealed class PublishPreflightTest
 		var publishProfileName = "invalid-profile-2";
 		var publishProfile = new AppSettingsPublishProfiles
 		{
-			Path = string.Empty, ContentType = TemplateContentType.Jpeg
+			Path = string.Empty,
+			ContentType = TemplateContentType.Jpeg
 		};
 		_testAppSettings.PublishProfiles![publishProfileName] =
 			[publishProfile];
@@ -200,7 +201,8 @@ public sealed class PublishPreflightTest
 		const string publishProfileName = "non-exist-jpeg";
 		var publishProfile = new AppSettingsPublishProfiles
 		{
-			Path = "test.jpg", ContentType = TemplateContentType.Jpeg
+			Path = "test.jpg",
+			ContentType = TemplateContentType.Jpeg
 		};
 		_testAppSettings.PublishProfiles![publishProfileName] =
 			[publishProfile];

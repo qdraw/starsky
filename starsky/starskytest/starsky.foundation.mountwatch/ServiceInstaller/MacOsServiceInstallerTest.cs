@@ -68,7 +68,7 @@ public sealed class MacOsServiceInstallerTest
 		var sut = new MacOsServiceInstaller(logger, storage,
 			(fileName, args, _) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			});
 
@@ -131,7 +131,7 @@ public sealed class MacOsServiceInstallerTest
 		var sut = new MacOsServiceInstaller(logger, storage,
 			(fileName, args, _) =>
 			{
-				calls.Add(( fileName, args ));
+				calls.Add((fileName, args));
 				return Task.FromResult(true);
 			});
 

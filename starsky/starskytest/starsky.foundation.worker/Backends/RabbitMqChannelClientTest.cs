@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net.Sockets;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using RabbitMQ.Client.Exceptions;
@@ -36,8 +36,8 @@ public sealed class RabbitMqChannelClientTest
 			client.Dispose();
 		}
 		catch ( Exception exception ) when ( exception is BrokerUnreachableException
-			                                    or SocketException or TimeoutException
-			                                    or AggregateException )
+												or SocketException or TimeoutException
+												or AggregateException )
 		{
 			// Expected - no RabbitMQ server
 		}

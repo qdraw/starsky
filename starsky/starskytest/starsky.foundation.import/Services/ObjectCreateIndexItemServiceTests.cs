@@ -48,7 +48,7 @@ public class ObjectCreateIndexItemServiceTests
 		Assert.AreEqual("test city", result.FileIndexItem?.LocationCity);
 		Assert.AreEqual("test country", result.FileIndexItem?.LocationCountry);
 	}
-	
+
 	[TestMethod]
 	public async Task ShouldFailReverseGeoCode()
 	{

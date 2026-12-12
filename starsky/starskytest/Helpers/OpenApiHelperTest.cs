@@ -78,8 +78,8 @@ public sealed class OpenApiHelperTest
 		new OpenApiSetupHelper(_appSettings).Add02AppUseOpenApiAndScalar(app);
 
 		using ( var serviceScope = app.Services
-			       .GetRequiredService<IServiceScopeFactory>()
-			       .CreateScope() )
+				   .GetRequiredService<IServiceScopeFactory>()
+				   .CreateScope() )
 		{
 			var documentProvider = serviceScope.ServiceProvider
 				.GetRequiredKeyedService<IOpenApiDocumentProvider>(_appSettings.Name.ToLowerInvariant());

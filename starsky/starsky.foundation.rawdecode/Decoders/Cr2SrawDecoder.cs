@@ -35,7 +35,7 @@ internal static class Cr2SrawDecoder
 		var rows = jpeg.Height;
 		if ( slices is { Length: 3 } && slices[0] > 0 )
 		{
-			( samples, rowSamples, rows ) = Cr2Decoder.Unslice(samples, slices);
+			(samples, rowSamples, rows) = Cr2Decoder.Unslice(samples, slices);
 		}
 
 		var width = rowSamples / clrs * 2;
@@ -46,7 +46,7 @@ internal static class Cr2SrawDecoder
 		var modelId = maker?.UInt(TagModelId, 0) ?? 0;
 		var rgb = ToRgb(planes, width, height, jpeg.Subsampling, modelId,
 			ReadFirmware(maker), ReadMultipliers(maker, tiff));
-		( rgb, width, height ) = CropToSensor(rgb, width, height, maker);
+		(rgb, width, height) = CropToSensor(rgb, width, height, maker);
 
 		return new RawImage
 		{
@@ -74,18 +74,18 @@ internal static class Cr2SrawDecoder
 			 sensor[1] == 0 || sensor[2] == 0 ||
 			 ( sensor[1] == width && sensor[2] == height ) )
 		{
-			return ( rgb, width, height );
+			return (rgb, width, height);
 		}
 
-		var w = (int) sensor[1];
-		var h = (int) sensor[2];
+		var w = ( int ) sensor[1];
+		var h = ( int ) sensor[2];
 		var result = new ushort[w * h * 3];
 		for ( var y = 0; y < h; y++ )
 		{
 			Array.Copy(rgb, y * width * 3, result, y * w * 3, w * 3);
 		}
 
-		return ( result, w, h );
+		return (result, w, h);
 	}
 
 	/// <summary>Luma at every pixel, chroma only where a unit starts (even rows and columns)</summary>
@@ -199,7 +199,7 @@ internal static class Cr2SrawDecoder
 		return result;
 	}
 
-	private static ushort Clip(int value) => (ushort) Math.Clamp(value, 0, 32767);
+	private static ushort Clip(int value) => ( ushort ) Math.Clamp(value, 0, 32767);
 
 	/// <summary>"2.0.3" in the firmware string, as a number: 2000003</summary>
 	private static int ReadFirmware(TiffIfd? maker)
@@ -233,11 +233,25 @@ internal static class Cr2SrawDecoder
 
 	private static readonly Dictionary<uint, int> MultiplierIndexByCount = new()
 	{
-		[674] = 0x4e, [692] = 0x4e, [702] = 0x4e, [1227] = 0x4e, [1250] = 0x4e, [1251] = 0x4e,
-		[1337] = 0x4e, [1338] = 0x4e, [1346] = 0x4e,
-		[1273] = 0x62, [1275] = 0x62,
-		[1312] = 0x7b, [1313] = 0x7b, [1316] = 0x7b, [1506] = 0x7b,
-		[1560] = 0x80, [1592] = 0x80, [1353] = 0x80, [1602] = 0x80
+		[674] = 0x4e,
+		[692] = 0x4e,
+		[702] = 0x4e,
+		[1227] = 0x4e,
+		[1250] = 0x4e,
+		[1251] = 0x4e,
+		[1337] = 0x4e,
+		[1338] = 0x4e,
+		[1346] = 0x4e,
+		[1273] = 0x62,
+		[1275] = 0x62,
+		[1312] = 0x7b,
+		[1313] = 0x7b,
+		[1316] = 0x7b,
+		[1506] = 0x7b,
+		[1560] = 0x80,
+		[1592] = 0x80,
+		[1353] = 0x80,
+		[1602] = 0x80
 	};
 
 	/// <summary>
@@ -261,7 +275,7 @@ internal static class Cr2SrawDecoder
 		var words = Cr2Decoder.ColorDataWords(tiff, entry);
 		// recorded as red, green, green, blue
 		var values = new List<uint> { words[index], words[index + 1], words[index + 2], words[index + 3] };
-		var scale = (float) values.Max() / 1024f;
+		var scale = ( float ) values.Max() / 1024f;
 		return
 		[
 			(ushort) ( words[index] * scale ), (ushort) ( words[index + 1] * scale ),

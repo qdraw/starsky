@@ -42,7 +42,7 @@ public static class TimeApplicationRunning
 				}
 			}
 			catch ( Exception exception ) when ( exception is AggregateException
-				                                     or TaskCanceledException )
+													 or TaskCanceledException )
 			{
 				// Expected on shutdown: the database connection can already be closed
 				logger?.LogInformation(exception.GetBaseException(),

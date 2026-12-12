@@ -15,7 +15,7 @@ namespace starskytest.starsky.foundation.heifdecode;
 internal static class HevcTestStreams
 {
 	private static byte[] Hex(string hex) =>
-		Convert.FromHexString(string.Concat(hex.Split((char[]?) null, StringSplitOptions.RemoveEmptyEntries)));
+		Convert.FromHexString(string.Concat(hex.Split(( char[]? ) null, StringSplitOptions.RemoveEmptyEntries)));
 
 	/// <summary>x265 a 8bit wpp</summary>
 	public static byte[] A8BitWpp => Hex("""

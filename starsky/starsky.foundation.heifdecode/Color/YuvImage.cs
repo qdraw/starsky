@@ -90,7 +90,7 @@ internal sealed class YuvImage
 	public void Blit(YuvImage tile, int x, int y)
 	{
 		if ( tile.HasChroma != HasChroma || tile.ChromaSubHeight != ChromaSubHeight || ( x & 1 ) != 0 ||
-		     y % ChromaSubHeight != 0 )
+			 y % ChromaSubHeight != 0 )
 		{
 			throw new NotSupportedException("Grid tiles with different chroma formats or odd offsets");
 		}

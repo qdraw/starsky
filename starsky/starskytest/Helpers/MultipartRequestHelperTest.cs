@@ -48,7 +48,8 @@ public sealed class MultipartRequestHelperTest
 		var formData =
 			new ContentDispositionHeaderValue("form-data")
 			{
-				FileName = "test", FileNameStar = "1"
+				FileName = "test",
+				FileNameStar = "1"
 			};
 		Assert.AreEqual("form-data; filename=test; filename*=UTF-8''1", formData.ToString());
 		Assert.IsFalse(MultipartRequestHelper.HasFormDataContentDisposition(formData));
@@ -68,7 +69,8 @@ public sealed class MultipartRequestHelperTest
 		var formData =
 			new ContentDispositionHeaderValue("form-data")
 			{
-				FileName = "test", FileNameStar = "1"
+				FileName = "test",
+				FileNameStar = "1"
 			};
 		Assert.AreEqual("form-data; filename=test; filename*=UTF-8''1", formData.ToString());
 		Assert.IsTrue(MultipartRequestHelper.HasFileContentDisposition(formData));
