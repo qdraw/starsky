@@ -8,6 +8,13 @@ namespace starskytest.starsky.foundation.heifdecode;
 [TestClass]
 public sealed class HevcTileLayoutTest
 {
+	private static readonly int[] Identity12 = [.. Enumerable.Range(0, 12)];
+	private static readonly int[] UniformColumns = [0, 1, 2, 4];
+	private static readonly int[] UniformRows = [0, 1, 3];
+	private static readonly int[] UniformTileScan = [0, 1, 2, 3, 4, 8, 5, 9, 6, 7, 10, 11];
+	private static readonly int[] ExplicitColumns = [0, 4, 9, 12];
+	private static readonly int[] ExplicitRows = [0, 6, 8];
+
 	// 104x72 with 32x32 CTBs: 4x3 CTBs
 	private static Sps SpsOf(int width = 104, int height = 72) =>
 		Sps.Parse(SyntheticHevc.Sps(new SpsOptions { Width = width, Height = height }));
@@ -19,7 +26,7 @@ public sealed class HevcTileLayoutTest
 			Pps.Parse(SyntheticHevc.Pps(new SyntheticHevc.PpsOptions())));
 		Assert.AreEqual(1, layout.Columns);
 		Assert.HasCount(12, layout.RsToTs);
-		Assert.AreSequenceEqual(Enumerable.Range(0, 12).ToArray(), layout.RsToTs);
+		Assert.AreSequenceEqual(Identity12, layout.RsToTs);
 		Assert.IsTrue(layout.TileIdTs.All(t => t == 0));
 		Assert.AreEqual(0, layout.TileStartX(3));
 	}
@@ -30,10 +37,10 @@ public sealed class HevcTileLayoutTest
 		var layout = new TileLayout(SpsOf(),
 			Pps.Parse(SyntheticHevc.Pps(new SyntheticHevc.PpsOptions { Tiles = true, UniformTiles = true })));
 		// 3 columns of 1, 1 and 2 CTBs; 2 rows of 1 and 2 CTBs
-		Assert.AreSequenceEqual(new[] { 0, 1, 2, 4 }, layout.ColumnBoundary);
-		Assert.AreSequenceEqual(new[] { 0, 1, 3 }, layout.RowBoundary);
+		Assert.AreSequenceEqual(UniformColumns, layout.ColumnBoundary);
+		Assert.AreSequenceEqual(UniformRows, layout.RowBoundary);
 		// tile scan visits tile after tile: (0,0), (1,0), (2..3,0), then the lower row
-		Assert.AreSequenceEqual(new[] { 0, 1, 2, 3, 4, 8, 5, 9, 6, 7, 10, 11 }, layout.TsToRs);
+		Assert.AreSequenceEqual(UniformTileScan, layout.TsToRs);
 		for ( var rs = 0; rs < 12; rs++ )
 		{
 			Assert.AreEqual(rs, layout.TsToRs[layout.RsToTs[rs]]);
@@ -54,8 +61,8 @@ public sealed class HevcTileLayoutTest
 		var sps = SpsOf(32 * 12, 32 * 8);
 		var layout = new TileLayout(sps,
 			Pps.Parse(SyntheticHevc.Pps(new SyntheticHevc.PpsOptions { Tiles = true })));
-		Assert.AreSequenceEqual(new[] { 0, 4, 9, 12 }, layout.ColumnBoundary);
-		Assert.AreSequenceEqual(new[] { 0, 6, 8 }, layout.RowBoundary);
+		Assert.AreSequenceEqual(ExplicitColumns, layout.ColumnBoundary);
+		Assert.AreSequenceEqual(ExplicitRows, layout.RowBoundary);
 	}
 
 	[TestMethod]
