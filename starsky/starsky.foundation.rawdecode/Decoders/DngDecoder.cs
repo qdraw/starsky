@@ -56,6 +56,12 @@ internal static class DngDecoder
 	private const ushort TagActiveArea = 50829;
 	private const ushort TagOpcodeList2 = 51009;
 	private const uint CompressionLossyJpeg = 34892;
+	private const uint CompressionDeflate = 8;
+	// Pre-standard TIFF id of the same zlib stream; not in the DNG spec but written by some tools
+	private const uint CompressionDeflateLegacy = 32946;
+
+	private static bool IsDeflate(uint compression) =>
+		compression is CompressionDeflate or CompressionDeflateLegacy;
 	private const uint PhotometricCfa = 32803;
 	private const uint PhotometricLinearRaw = 34892;
 	private const ushort TagCalibrationIlluminant1 = 50778;
@@ -603,7 +609,7 @@ internal static class DngDecoder
 			return DecodeLossyJpegBlock(tiff, codec, offset, count, size);
 		}
 
-		if ( codec.Compression is not (8 or 32946) )
+		if ( !IsDeflate(codec.Compression) )
 		{
 			throw new NotSupportedException($"DNG compression {codec.Compression} is not supported");
 		}
@@ -644,7 +650,7 @@ internal static class DngDecoder
 			throw new NotSupportedException($"{codec.Bits}-bit floating point is not supported");
 		}
 
-		var deflated = codec.Compression is 8 or 32946;
+		var deflated = IsDeflate(codec.Compression);
 		var (data, start) = FloatSource(tiff, codec, offset, count, size, deflated);
 
 		if ( !FloatPredictorStrides.TryGetValue(codec.Predictor, out var predictorStride) )

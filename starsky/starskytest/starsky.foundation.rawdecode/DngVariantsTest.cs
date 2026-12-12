@@ -332,11 +332,15 @@ public sealed class DngVariantsTest
 	];
 
 	[TestMethod]
-	[DataRow(16, 3, 1, 1)]
-	[DataRow(24, 34894, 2, 1)]
-	[DataRow(32, 34895, 4, 1)]
-	[DataRow(16, 3, 1, 3)]
-	public void Float_Deflated_RoundTrips(int bits, int predictor, int xFactor, int samples)
+	[DataRow(16, 3, 1, 1, 8)]
+	[DataRow(24, 34894, 2, 1, 8)]
+	[DataRow(32, 34895, 4, 1, 8)]
+	[DataRow(16, 3, 1, 3, 8)]
+	// 32946 is the pre-standard TIFF id for the same deflate stream
+	[DataRow(16, 3, 1, 1, 32946)]
+	[DataRow(32, 34895, 4, 1, 32946)]
+	public void Float_Deflated_RoundTrips(int bits, int predictor, int xFactor, int samples,
+		int compression)
 	{
 		const int width = 8;
 		const int height = 4;
@@ -346,7 +350,7 @@ public sealed class DngVariantsTest
 		var extra = samples == 1
 			? CfaTags()
 			: [Doubles(50717, 4000)];
-		var file = Dng(new Layout(width, height, samples, bits, 8, samples == 1 ? 32803u : 34892u,
+		var file = Dng(new Layout(width, height, samples, bits, (ushort) compression, samples == 1 ? 32803u : 34892u,
 			Predictor: (uint) predictor, Format: 3, Extra: extra), block);
 		var raw = RawDecoder.Decode(file);
 		Assert.AreSequenceEqual(image.Select(v => (ushort) v).ToArray(), raw.Mosaic);
