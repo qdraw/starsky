@@ -11,6 +11,14 @@ namespace starskytest.starsky.foundation.heifdecode;
 ///     plus the options listed per stream. The Unfiltered and ChromaQpOffsets streams are compared
 ///     before deblocking and SAO, the others after.
 /// </summary>
+/// <remarks>
+///     Each constant below is a complete Annex B HEVC stream written as hex, two digits per byte.
+///     The start codes (<c>00 00 00 01</c>) separate the NAL units: VPS (32), SPS (33), PPS (34),
+///     prefix SEI (39) and one IDR slice (20). The readable text inside is the SEI user-data record
+///     in which x265 stores its version and encoder options; it is not picture data. The streams
+///     are inlined instead of checked-in .hevc files so the tests need no binary fixtures and no
+///     ffmpeg when they run (the MD5 values were captured from ffmpeg beforehand).
+/// </remarks>
 internal static class HevcChroma422Streams
 {
 	public static readonly (string Name, string Md5, bool Filtered, Func<byte[]> Stream)[] All =
