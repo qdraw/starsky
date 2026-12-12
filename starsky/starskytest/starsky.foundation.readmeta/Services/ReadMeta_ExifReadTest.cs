@@ -556,13 +556,13 @@ public sealed class ExifReadTest
 	public void LocationCountryCode_ListDir()
 	{
 		const string xmpData = "<?xpacket begin='﻿' id='W5M0MpCehiHzreSzNTczkc9d'?>\n" +
-		                       "<x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Image::ExifTool 12.42'>\n" +
-		                       "<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n" +
-		                       " <rdf:Description rdf:about=''\n" +
-		                       "  xmlns:Iptc4xmpCore='http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/'>\n" +
-		                       "  <Iptc4xmpCore:CountryCode>NLD</Iptc4xmpCore:CountryCode>\n" +
-		                       " </rdf:Description>\n</rdf:RDF>\n" +
-		                       "</x:xmpmeta>\n<?xpacket end='w'?>";
+							   "<x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Image::ExifTool 12.42'>\n" +
+							   "<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n" +
+							   " <rdf:Description rdf:about=''\n" +
+							   "  xmlns:Iptc4xmpCore='http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/'>\n" +
+							   "  <Iptc4xmpCore:CountryCode>NLD</Iptc4xmpCore:CountryCode>\n" +
+							   " </rdf:Description>\n</rdf:RDF>\n" +
+							   "</x:xmpmeta>\n<?xpacket end='w'?>";
 
 		var xmpMeta = XmpMetaFactory.ParseFromString(xmpData);
 
@@ -786,7 +786,8 @@ public sealed class ExifReadTest
 		var item = new ReadMetaExif(fakeStorage,
 			new AppSettings
 			{
-				VideoUseLocalTime = [], CameraTimeZone = ""
+				VideoUseLocalTime = [],
+				CameraTimeZone = ""
 			}, new FakeIWebLogger());
 
 		var dir = new QuickTimeMovieHeaderDirectory();
@@ -1104,10 +1105,10 @@ public sealed class ExifReadTest
 	public void ExifRead_QdrawImageStabilization_On()
 	{
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
-		                       "<qdraw:ImageStabilization>On</qdraw:ImageStabilization>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
+							   "<qdraw:ImageStabilization>On</qdraw:ImageStabilization>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var xmpMeta = XmpMetaFactory.ParseFromString(xmpData);
 		var container = new List<Directory>();
@@ -1125,10 +1126,10 @@ public sealed class ExifReadTest
 	public void ExifRead_QdrawImageStabilization_Off()
 	{
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
-		                       "<qdraw:ImageStabilization>Off</qdraw:ImageStabilization>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
+							   "<qdraw:ImageStabilization>Off</qdraw:ImageStabilization>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var xmpMeta = XmpMetaFactory.ParseFromString(xmpData);
 		var container = new List<Directory>();

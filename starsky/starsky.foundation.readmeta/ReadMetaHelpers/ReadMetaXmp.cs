@@ -40,7 +40,7 @@ public sealed class ReadMetaXmp
 
 		// Read content from sidecar xmp file
 		if ( !ExtensionRolesHelper.IsExtensionForceXmp(databaseItem.FilePath) ||
-		     !_iStorage.ExistFile(xmpSubPath) )
+			 !_iStorage.ExistFile(xmpSubPath) )
 		{
 			return databaseItem;
 		}
@@ -94,7 +94,7 @@ public sealed class ReadMetaXmp
 	private static string? GetNullNameSpace(IXmpPropertyInfo property, string xmpName)
 	{
 		if ( property.Path == xmpName && !string.IsNullOrEmpty(property.Value)
-		                              && string.IsNullOrEmpty(property.Namespace) )
+									  && string.IsNullOrEmpty(property.Namespace) )
 		{
 			return property.Value;
 		}
@@ -111,8 +111,8 @@ public sealed class ReadMetaXmp
 	private static string? GetContentNameSpace(IXmpPropertyInfo property, string xmpName)
 	{
 		if ( property.Path == xmpName && !string.IsNullOrEmpty(property.Value)
-		                              && !string.IsNullOrEmpty(property.Namespace) )
-			// the difference it this ^^!^^
+									  && !string.IsNullOrEmpty(property.Namespace) )
+		// the difference it this ^^!^^
 		{
 			return property.Value;
 		}
@@ -229,10 +229,10 @@ public sealed class ReadMetaXmp
 
 		// Path=dc:subject[2] Namespace= Value=keyword2
 		if ( !string.IsNullOrEmpty(property.Path) &&
-		     property.Path.Contains("dc:subject[") &&
-		     property.Path != "dc:subject[1]" &&
-		     !string.IsNullOrEmpty(property.Value) &&
-		     string.IsNullOrEmpty(property.Namespace) )
+			 property.Path.Contains("dc:subject[") &&
+			 property.Path != "dc:subject[1]" &&
+			 !string.IsNullOrEmpty(property.Value) &&
+			 string.IsNullOrEmpty(property.Namespace) )
 		{
 			var tagsStringBuilder = new StringBuilder();
 			tagsStringBuilder.Append(item.Tags);
@@ -380,9 +380,9 @@ public sealed class ReadMetaXmp
 		}
 
 		if ( property.Path == "qdraw:ImageClassificationGeneratedAt" &&
-		     DateTime.TryParse(property.Value, CultureInfo.InvariantCulture,
-			     DateTimeStyles.RoundtripKind, out var generatedAt) &&
-		     generatedAt.Year >= 2 )
+			 DateTime.TryParse(property.Value, CultureInfo.InvariantCulture,
+				 DateTimeStyles.RoundtripKind, out var generatedAt) &&
+			 generatedAt.Year >= 2 )
 		{
 			item.ImageClassificationGeneratedAt = generatedAt;
 		}

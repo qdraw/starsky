@@ -15,9 +15,9 @@ public class FakeIReverseGeoCodeService(GeoLocationModel? geoLocationModel = nul
 		}
 
 		if ( !string.IsNullOrEmpty(status.LocationState) &&
-		     !string.IsNullOrEmpty(status.LocationCountry) &&
-		     !string.IsNullOrEmpty(status.LocationCountryCode) &&
-		     !string.IsNullOrEmpty(status.LocationCity) )
+			 !string.IsNullOrEmpty(status.LocationCountry) &&
+			 !string.IsNullOrEmpty(status.LocationCountryCode) &&
+			 !string.IsNullOrEmpty(status.LocationCity) )
 		{
 			status.ErrorReason = "Success";
 			status.IsSuccess = true;

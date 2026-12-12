@@ -152,8 +152,8 @@ public static partial class SetupSentry
 		// the oldest exception is normally first, the wrapper added by the runtime last;
 		// do not rely on the order alone, skip the wrappers
 		var root = exceptions.FirstOrDefault(p =>
-			           p.Type?.EndsWith("AggregateException", StringComparison.Ordinal) != true)
-		           ?? exceptions[0];
+					   p.Type?.EndsWith("AggregateException", StringComparison.Ordinal) != true)
+				   ?? exceptions[0];
 		var unobserved = exceptions.Any(p =>
 			p.Mechanism?.Type == "UnobservedTaskException");
 
@@ -191,8 +191,8 @@ public static partial class SetupSentry
 				.TotalMinutes).ToString(CultureInfo.InvariantCulture);
 		}
 		catch ( Exception exception ) when ( exception is InvalidOperationException
-			                                     or NotSupportedException
-			                                     or System.ComponentModel.Win32Exception )
+												 or NotSupportedException
+												 or System.ComponentModel.Win32Exception )
 		{
 			return null;
 		}
@@ -258,7 +258,7 @@ public static partial class SetupSentry
 
 		// ASP.NET Core logs the url of every request, including its query string
 		if ( breadcrumb.Category?.StartsWith("Microsoft.AspNetCore",
-			    StringComparison.Ordinal) == true )
+				StringComparison.Ordinal) == true )
 		{
 			return null;
 		}

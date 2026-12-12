@@ -178,13 +178,13 @@ public sealed class StorageTemporaryFilesystem : IStorage
 	public bool CreateDirectory(string path)
 	{
 		var inputFileFullPath = _appSettings.DatabasePathToTempFolderFilePath(path);
-		
+
 		// Fail if a file exists at this path (consistent behavior across platforms)
 		if ( File.Exists(inputFileFullPath) )
 		{
 			return false;
 		}
-		
+
 		try
 		{
 			Directory.CreateDirectory(inputFileFullPath);
@@ -193,7 +193,7 @@ public sealed class StorageTemporaryFilesystem : IStorage
 		catch ( IOException exception )
 		{
 			_logger.LogError($"[CreateDirectory] IOException caught, " +
-			                 $"{path} - {inputFileFullPath}", exception);
+							 $"{path} - {inputFileFullPath}", exception);
 			return false;
 		}
 	}

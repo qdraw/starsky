@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.accountmanagement.Models.Account;
 
 namespace starskytest.ViewModels.AccountViewModels;
@@ -11,7 +11,9 @@ public sealed class LoginViewModelTest
 	{
 		var model = new LoginViewModel
 		{
-			Email = "dont@mail.us", Password = "123456", RememberMe = true
+			Email = "dont@mail.us",
+			Password = "123456",
+			RememberMe = true
 		};
 		Assert.AreEqual("123456", model.Password);
 		Assert.AreEqual("dont@mail.us", model.Email);

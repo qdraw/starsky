@@ -318,7 +318,8 @@ public sealed class MetaUpdateControllerTest
 			new FakeIUpdateBackgroundTaskQueue(NewScopeFactory()),
 			new FakeIWebLogger(), new MetaUpdateConnectionService(
 				new FakeIWebSocketConnectionsService(),
-				new FakeINotificationQuery())) { ControllerContext = context };
+				new FakeINotificationQuery()))
+		{ ControllerContext = context };
 
 		var result =
 			await controller.UpdateAsync(new FileIndexItem(), string.Empty, true) as

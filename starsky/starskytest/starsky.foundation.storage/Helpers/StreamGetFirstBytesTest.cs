@@ -99,7 +99,7 @@ public class StreamGetFirstBytesTest
 	public void GetFirstBytes_ReturnsCorrectNumberOfBytes()
 	{
 		// Test for: Sync Version
-		
+
 		// Arrange
 		var testData = new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 		var originalStream = new MemoryStream(testData);
@@ -186,5 +186,5 @@ public class StreamGetFirstBytesTest
 		Assert.AreSequenceEqual(originalContent, resultContent);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

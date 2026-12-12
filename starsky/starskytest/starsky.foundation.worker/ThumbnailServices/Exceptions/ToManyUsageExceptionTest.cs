@@ -41,8 +41,8 @@ public sealed class ToManyUsageExceptionTest
 
 		var ctor =
 			typeof(ToManyUsageException).GetConstructors(BindingFlags.Instance |
-			                                             BindingFlags.NonPublic |
-			                                             BindingFlags.InvokeMethod)
+														 BindingFlags.NonPublic |
+														 BindingFlags.InvokeMethod)
 				.FirstOrDefault();
 		if ( ctor == null )
 		{

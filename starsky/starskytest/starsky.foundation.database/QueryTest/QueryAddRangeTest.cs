@@ -22,7 +22,7 @@ namespace starskytest.starsky.foundation.database.QueryTest;
 [SuppressMessage("ReSharper", "ArrangeObjectCreationWhenTypeEvident")]
 public class QueryAddRangeTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static IServiceScopeFactory CreateNewScope()
 	{

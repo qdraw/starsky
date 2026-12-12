@@ -47,8 +47,8 @@ public sealed class MetaInfoController(IMetaInfo metaInfo) : Controller
 
 		// When all items are not found
 		if ( fileIndexResultsList.TrueForAll(p =>
-			    p.Status != FileIndexItem.ExifStatus.Ok &&
-			    p.Status != FileIndexItem.ExifStatus.Deleted) )
+				p.Status != FileIndexItem.ExifStatus.Ok &&
+				p.Status != FileIndexItem.ExifStatus.Deleted) )
 		{
 			return NotFound(fileIndexResultsList);
 		}

@@ -304,15 +304,79 @@ between 1 and 2 items
 }
 
 .list-image-box > .box-content.isDirectory-false > .img-box--tiff {
-  background-image: url("../images/baseline-file-raw-24px.svg");
+  background-image: url("../images/baseline-file-tiff-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--arw {
+  background-image: url("../images/baseline-file-arw-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--dng {
+  background-image: url("../images/baseline-file-dng-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--nef {
+  background-image: url("../images/baseline-file-nef-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--raf {
+  background-image: url("../images/baseline-file-raf-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--cr2 {
+  background-image: url("../images/baseline-file-cr2-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--cr3 {
+  background-image: url("../images/baseline-file-cr3-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--orf {
+  background-image: url("../images/baseline-file-orf-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--rw2 {
+  background-image: url("../images/baseline-file-rw2-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--pef {
+  background-image: url("../images/baseline-file-pef-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--fff {
+  background-image: url("../images/baseline-file-fff-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--x3f {
+  background-image: url("../images/baseline-file-x3f-24px.svg");
 }
 
 .list-image-box > .box-content.isDirectory-false > .img-box--mp4 {
   background-image: url("../images/baseline-file-mp4-24px.svg");
 }
 
+.list-image-box > .box-content.isDirectory-false > .img-box--mjpeg {
+  background-image: url("../images/baseline-file-mjpeg-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--mts {
+  background-image: url("../images/baseline-file-mts-24px.svg");
+}
+
 .list-image-box > .box-content.isDirectory-false > .img-box--jpg {
   background-image: url("../images/baseline-file-jpg-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--heic {
+  background-image: url("../images/baseline-file-heic-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--gif {
+  background-image: url("../images/baseline-file-gif-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--meta_json {
+  background-image: url("../images/baseline-file-meta_json-24px.svg");
 }
 
 .list-image-box > .box-content.isDirectory-false > .img-box--xmp {
@@ -327,18 +391,37 @@ between 1 and 2 items
   background-image: url("../images/baseline-file-png-24px.svg");
 }
 
-.list-image-box > .box-content.isDirectory-false > .img-box--psd,
+.list-image-box > .box-content.isDirectory-false > .img-box--psd {
+  background-image: url("../images/baseline-file-psd-24px.svg");
+}
+
 .list-image-box > .box-content.isDirectory-false > .img-box--webp {
-  background-image: url("../images/baseline-file-outline.svg");
+  background-image: url("../images/baseline-file-webp-24px.svg");
 }
 
 @media (prefers-color-scheme: dark) {
   .list-image-box > .box-content.isDirectory-false > .img-box--error,
   .list-image-box > .box-content.isDirectory-false > .img-box--gpx,
+  .list-image-box > .box-content.isDirectory-false > .img-box--meta_json,
   .list-image-box > .box-content.isDirectory-false > .img-box--tiff,
+  .list-image-box > .box-content.isDirectory-false > .img-box--arw,
+  .list-image-box > .box-content.isDirectory-false > .img-box--dng,
+  .list-image-box > .box-content.isDirectory-false > .img-box--nef,
+  .list-image-box > .box-content.isDirectory-false > .img-box--raf,
+  .list-image-box > .box-content.isDirectory-false > .img-box--cr2,
+  .list-image-box > .box-content.isDirectory-false > .img-box--cr3,
+  .list-image-box > .box-content.isDirectory-false > .img-box--orf,
+  .list-image-box > .box-content.isDirectory-false > .img-box--rw2,
+  .list-image-box > .box-content.isDirectory-false > .img-box--pef,
+  .list-image-box > .box-content.isDirectory-false > .img-box--fff,
+  .list-image-box > .box-content.isDirectory-false > .img-box--x3f,
   .list-image-box > .box-content.isDirectory-false > .img-box--mp4,
   .list-image-box > .box-content.isDirectory-false > .img-box--m4a,
   .list-image-box > .box-content.isDirectory-false > .img-box--jpg,
+  .list-image-box > .box-content.isDirectory-false > .img-box--heic,
+  .list-image-box > .box-content.isDirectory-false > .img-box--gif,
+  .list-image-box > .box-content.isDirectory-false > .img-box--mjpeg,
+  .list-image-box > .box-content.isDirectory-false > .img-box--mts,
   .list-image-box > .box-content.isDirectory-false > .img-box--bmp,
   .list-image-box > .box-content.isDirectory-false > .img-box--png,
   .list-image-box > .box-content.isDirectory-false > .img-box--webp,

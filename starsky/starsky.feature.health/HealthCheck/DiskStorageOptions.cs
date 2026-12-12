@@ -12,6 +12,6 @@ public class DiskStorageOptions
 	public void AddDrive(string driveName,
 		long minimumFreeMegabytes = 1)
 	{
-		ConfiguredDrives.Add(driveName, ( driveName, minimumFreeMegabytes ));
+		ConfiguredDrives.Add(driveName, (driveName, minimumFreeMegabytes));
 	}
 }

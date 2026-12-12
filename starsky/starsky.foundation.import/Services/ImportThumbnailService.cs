@@ -64,7 +64,7 @@ public class ImportThumbnailService : IImportThumbnailService
 			_logger.LogInformation($"[Import/Thumbnail] - {thumbToUpperCase}");
 
 			if ( ThumbnailNameHelper.GetSize(thumbToUpperCase, _appSettings.ThumbnailImageFormat) ==
-			     ThumbnailSize.Unknown )
+				 ThumbnailSize.Unknown )
 			{
 				continue;
 			}

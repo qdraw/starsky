@@ -53,18 +53,18 @@ public class DropboxSetupTest
 			new DropboxTokenResponse { RefreshToken = "refresh-token" });
 
 		const string expected = "{\n  \"app\": {  \n    \"CloudImport\" :{\n      \"providers\": [\n        " +
-		                        "{\n          \"id\": \"dropbox-import-example-id\",\n          " +
-		                        "\"enabled\": true,\n          \"provider\": \"Dropbox\",\n          " +
-		                        "\"remoteFolder\": \"/Camera Uploads\",\n          " +
-		                        "\"syncFrequencyMinutes\": 0,\n          " +
-		                        "\"syncFrequencyHours\": 0,\n          " +
-		                        "\"deleteAfterImport\": false,\n          " +
-		                        "\"extensions\": [],\n          " +
-		                        "\"credentials\": {\n            " +
-		                        "\"refreshToken\": \"refresh-token\",\n            " +
-		                        "\"appKey\": \"test\",\n            " +
-		                        "\"appSecret\": \"secret\"\n          " +
-		                        "}\n        }\n      ]\n    }\n  } \n}";
+								"{\n          \"id\": \"dropbox-import-example-id\",\n          " +
+								"\"enabled\": true,\n          \"provider\": \"Dropbox\",\n          " +
+								"\"remoteFolder\": \"/Camera Uploads\",\n          " +
+								"\"syncFrequencyMinutes\": 0,\n          " +
+								"\"syncFrequencyHours\": 0,\n          " +
+								"\"deleteAfterImport\": false,\n          " +
+								"\"extensions\": [],\n          " +
+								"\"credentials\": {\n            " +
+								"\"refreshToken\": \"refresh-token\",\n            " +
+								"\"appKey\": \"test\",\n            " +
+								"\"appSecret\": \"secret\"\n          " +
+								"}\n        }\n      ]\n    }\n  } \n}";
 
 		Assert.AreEqual(Normalize(expected), Normalize(result));
 		return;

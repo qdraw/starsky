@@ -44,7 +44,7 @@ public class FakeIVideoProcess(ISelectorStorage selectorStorage) : IVideoProcess
 		SelectorStorage.StorageServices? resultResultPathType)
 	{
 		return _temporaryStorage.ExistFile(resultResultPath) &&
-		       _temporaryStorage.FileDelete(resultResultPath);
+			   _temporaryStorage.FileDelete(resultResultPath);
 	}
 
 	public void SetSuccessResult()

@@ -79,7 +79,7 @@ public class TiffEmbeddedPreviewScanTests
 		var result = TiffEmbeddedPreviewExtractor.IsLosslessJpegAtOffset(ms, 0);
 		Assert.IsFalse(result);
 	}
-	
+
 	[TestMethod]
 	public void IsLosslessJpegAtOffset_ReturnsFalse_When_SosMarkerFoundBeforeSof()
 	{

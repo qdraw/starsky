@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -38,7 +38,7 @@ public sealed class StatusCodesHelperTest
 			.GetProperty(nameof(FileIndexItem.Tags));
 		propertyObject?.SetValue(overWriteFileIndexItem, null,
 			null); // <-- this could not happen
-		// Getter returns string.Empty
+				   // Getter returns string.Empty
 
 		var detailView = new DetailView { FileIndexItem = overWriteFileIndexItem };
 		// ReSharper disable once ExpressionIsAlwaysNull

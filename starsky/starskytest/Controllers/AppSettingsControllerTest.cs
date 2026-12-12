@@ -72,7 +72,8 @@ public sealed class AppSettingsControllerTest
 
 		var actionResult = await controller.UpdateAppSettings(new AppSettingsTransferObject
 		{
-			Verbose = true, StorageFolder = $"{Path.DirectorySeparatorChar}{testFolder}"
+			Verbose = true,
+			StorageFolder = $"{Path.DirectorySeparatorChar}{testFolder}"
 		}) as JsonResult;
 
 		var result = actionResult?.Value as AppSettings;

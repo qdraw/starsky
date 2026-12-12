@@ -117,8 +117,8 @@ public class MacOsFileSystemHelper
 		Func<string, string>? realPathResolver = null)
 	{
 		if ( attempt >= MountTableRetryCount - 1 ||
-		     !path.StartsWith("/Volumes/", StringComparison.OrdinalIgnoreCase) ||
-		     IsSystemVolumeAlias(path, realPathResolver) )
+			 !path.StartsWith("/Volumes/", StringComparison.OrdinalIgnoreCase) ||
+			 IsSystemVolumeAlias(path, realPathResolver) )
 		{
 			return false;
 		}
@@ -126,7 +126,7 @@ public class MacOsFileSystemHelper
 		// During mount races we often resolve to a parent APFS mount (e.g. / or /Volumes)
 		// before the target mount appears. Retry until target mountpoint is visible.
 		return !IsExactMountPointMatch(path, matchedMountPoint, realPathResolver) ||
-		       fileSystem.Equals("apfs", StringComparison.OrdinalIgnoreCase);
+			   fileSystem.Equals("apfs", StringComparison.OrdinalIgnoreCase);
 	}
 
 	internal static bool IsExactMountPointMatch(string path, string? matchedMountPoint,
@@ -198,14 +198,14 @@ public class MacOsFileSystemHelper
 		foreach ( var entry in mountEntries )
 		{
 			if ( string.IsNullOrWhiteSpace(entry.MountPoint) ||
-			     string.IsNullOrWhiteSpace(entry.FileSystemType) )
+				 string.IsNullOrWhiteSpace(entry.FileSystemType) )
 			{
 				continue;
 			}
 
 			var mountPoint = NormalizeForPrefix(realPathResolver(entry.MountPoint));
 			if ( !targetPath.StartsWith(mountPoint, StringComparison.Ordinal) ||
-			     mountPoint.Length <= bestMatchLength )
+				 mountPoint.Length <= bestMatchLength )
 			{
 				continue;
 			}

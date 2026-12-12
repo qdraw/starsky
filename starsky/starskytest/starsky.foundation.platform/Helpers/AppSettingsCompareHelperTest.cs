@@ -199,7 +199,8 @@ public sealed class AppSettingsCompareHelperTest
 		{
 			ImportBackup = new AppSettingsImportBackupModel
 			{
-				Enabled = false, StorageFolder = "/test-1"
+				Enabled = false,
+				StorageFolder = "/test-1"
 			}
 		};
 
@@ -207,7 +208,8 @@ public sealed class AppSettingsCompareHelperTest
 		{
 			ImportBackup = new AppSettingsImportBackupModel
 			{
-				Enabled = true, StorageFolder = "/test"
+				Enabled = true,
+				StorageFolder = "/test"
 			}
 		};
 
@@ -224,7 +226,8 @@ public sealed class AppSettingsCompareHelperTest
 		{
 			ImportBackup = new AppSettingsImportBackupModel
 			{
-				Enabled = true, StorageFolder = "/test"
+				Enabled = true,
+				StorageFolder = "/test"
 			}
 		};
 

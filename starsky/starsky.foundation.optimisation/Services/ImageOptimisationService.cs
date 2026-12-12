@@ -51,7 +51,7 @@ public class ImageOptimisationService : IImageOptimisationService
 		{
 			var targets = images
 				.Where(image => optimizer.ImageFormats.Count == 0 ||
-				                optimizer.ImageFormats.Contains(image.ImageFormat))
+								optimizer.ImageFormats.Contains(image.ImageFormat))
 				.Where(p => _hostFileSystemStorage.ExistFile(p.OutputPath))
 				.ToList();
 			if ( targets.Count == 0 )

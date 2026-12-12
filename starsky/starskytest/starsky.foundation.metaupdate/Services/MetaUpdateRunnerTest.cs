@@ -17,7 +17,7 @@ public sealed class MetaUpdateRunnerTest
 		var connection = new FakeIMetaUpdateConnectionService();
 		var runner = new MetaUpdateRunner(new FakeMetaPreflight(), new FakeIMetaUpdateService(),
 			queue, new FakeIWebLogger(), connection);
-		return ( runner, queue, connection );
+		return (runner, queue, connection);
 	}
 
 	[TestMethod]
@@ -57,7 +57,8 @@ public sealed class MetaUpdateRunnerTest
 		var result = await runner.UpdateAsync(
 			new FileIndexItem("/a.jpg")
 			{
-				Tags = "x", Status = FileIndexItem.ExifStatus.NotFoundNotInIndex
+				Tags = "x",
+				Status = FileIndexItem.ExifStatus.NotFoundNotInIndex
 			}, ["/a.jpg"], false, true, 0);
 
 		Assert.IsTrue(result.AllNotFound);

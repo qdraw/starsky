@@ -49,7 +49,7 @@ public class CheckForUpdates : ICheckForUpdates
 	{
 		if ( _appSettings == null || _appSettings.CheckForUpdates == false )
 		{
-			return ( UpdateStatus.Disabled, string.Empty );
+			return (UpdateStatus.Disabled, string.Empty);
 		}
 
 		currentVersion = string.IsNullOrWhiteSpace(currentVersion)
@@ -63,7 +63,7 @@ public class CheckForUpdates : ICheckForUpdates
 		}
 
 		if ( _cache.TryGetValue(QueryCheckForUpdatesCacheName,
-			    out var cacheResult) && cacheResult != null )
+				out var cacheResult) && cacheResult != null )
 		{
 			return Parse(( List<ReleaseModel> ) cacheResult, currentVersion);
 		}
@@ -83,7 +83,7 @@ public class CheckForUpdates : ICheckForUpdates
 		var (key, value) = await _httpClientHelper.ReadString(GithubStarskyReleaseApi);
 		if ( !key )
 		{
-			( key, value ) = await _httpClientHelper.ReadString(GithubStarskyReleaseMirrorApi);
+			(key, value) = await _httpClientHelper.ReadString(GithubStarskyReleaseMirrorApi);
 		}
 
 		return !key
@@ -109,9 +109,9 @@ public class CheckForUpdates : ICheckForUpdates
 			.FirstOrDefault(p => p is { Draft: false, PreRelease: false })?.TagName;
 
 		if ( string.IsNullOrWhiteSpace(tagName) ||
-		     !tagName.StartsWith('v') )
+			 !tagName.StartsWith('v') )
 		{
-			return ( UpdateStatus.NoReleasesFound, string.Empty );
+			return (UpdateStatus.NoReleasesFound, string.Empty);
 		}
 
 		try
@@ -123,11 +123,11 @@ public class CheckForUpdates : ICheckForUpdates
 			var status = isNewer
 				? UpdateStatus.NeedToUpdate
 				: UpdateStatus.CurrentVersionIsLatest;
-			return ( status, latestVersion.ToString() );
+			return (status, latestVersion.ToString());
 		}
 		catch ( ArgumentException )
 		{
-			return ( UpdateStatus.InputNotValid, string.Empty );
+			return (UpdateStatus.InputNotValid, string.Empty);
 		}
 	}
 }

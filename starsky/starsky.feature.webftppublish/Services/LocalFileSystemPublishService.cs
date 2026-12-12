@@ -65,8 +65,8 @@ public class LocalFileSystemPublishService(
 			foreach ( var setting in settings )
 			{
 				if ( !CopyToLocalFileSystem(setting,
-					    resultModel.FullFileFolderPath, slug,
-					    copyContent) )
+						resultModel.FullFileFolderPath, slug,
+						copyContent) )
 				{
 					return new PublishServiceResultModel(false);
 				}

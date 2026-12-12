@@ -85,7 +85,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Small, _imageFormat)) )
+				ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Small, _imageFormat)) )
 		{
 			var stream =
 				_thumbnailStorage.ReadStream(
@@ -96,7 +96,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.TinyMeta, _imageFormat)) )
+				ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.TinyMeta, _imageFormat)) )
 		{
 			var stream =
 				_thumbnailStorage.ReadStream(
@@ -107,7 +107,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( !_thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Large, _imageFormat)) )
+				ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Large, _imageFormat)) )
 		{
 			_smallThumbnailBgService.CreateJob(HttpContext.User.Identity?.IsAuthenticated, f);
 			SetExpiresResponseHeadersToZero();
@@ -294,7 +294,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
+				ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
 		{
 			return ReturnThumbnailResult(f, json, preferredSize);
 		}
@@ -317,7 +317,7 @@ public sealed class ThumbnailController : Controller
 			// the path fallback is only for logged-in users; the endpoint is anonymous,
 			// so otherwise any indexed path could be requested through an unknown hash
 			if ( !isAuthenticated || string.IsNullOrEmpty(filePath) ||
-			     await _query.GetObjectByFilePathAsync(filePath) == null )
+				 await _query.GetObjectByFilePathAsync(filePath) == null )
 			{
 				SetExpiresResponseHeadersToZero();
 				return NotFound("not in index");
@@ -329,7 +329,7 @@ public sealed class ThumbnailController : Controller
 		if ( !_iStorage.ExistFile(sourcePath) )
 		{
 			return NotFound("There is no thumbnail image " + f + " and no source image " +
-			                sourcePath);
+							sourcePath);
 		}
 
 		if ( !isSingleItem )
@@ -427,7 +427,7 @@ public sealed class ThumbnailController : Controller
 		const ThumbnailSize altSize = ThumbnailSize.Large;
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
+				ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
 		{
 			return ReturnThumbnailResult(f, false, preferredSize);
 		}

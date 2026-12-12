@@ -169,7 +169,8 @@ public sealed class ExifToolHostStorageServiceTest
 
 		var appSettings = new AppSettings
 		{
-			ExifToolPath = Path.Combine(outputPath, "exiftool.exe"), Verbose = true
+			ExifToolPath = Path.Combine(outputPath, "exiftool.exe"),
+			Verbose = true
 		};
 
 		var fakeStorage = new FakeIStorage(["/"],

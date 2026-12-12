@@ -159,7 +159,9 @@ public class WindowsShellTrashBindingHelperTest
 	{
 		var values = new WindowsShellTrashBindingHelper.SHQUERYRBINFO
 		{
-			cbSize = 20, i64Size = 2, i64NumItems = 3
+			cbSize = 20,
+			i64Size = 2,
+			i64NumItems = 3
 		};
 
 		Assert.AreEqual(20, values.cbSize);

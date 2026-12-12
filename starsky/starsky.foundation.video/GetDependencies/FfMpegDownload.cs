@@ -42,7 +42,7 @@ public class FfMpegDownload : IFfMpegDownload
 	{
 		var result = new List<FfmpegDownloadStatus>();
 		foreach ( var architecture in
-		         DotnetRuntimeNames.GetArchitecturesNoGenericAndFallback(architectures) )
+				 DotnetRuntimeNames.GetArchitecturesNoGenericAndFallback(architectures) )
 		{
 			result.Add(await DownloadFfMpeg(architecture));
 		}
@@ -53,7 +53,7 @@ public class FfMpegDownload : IFfMpegDownload
 	public async Task<FfmpegDownloadStatus> DownloadFfMpeg(string? architecture = null)
 	{
 		if ( _appSettings.FfmpegSkipDownloadOnStartup == true
-		     || _appSettings is { AddOpenApiExport: true, AddOpenApiExportExitAfter: true } )
+			 || _appSettings is { AddOpenApiExport: true, AddOpenApiExportExitAfter: true } )
 		{
 			var name = _appSettings.FfmpegSkipDownloadOnStartup == true
 				? "FFMpegSkipDownloadOnStartup"
@@ -93,7 +93,7 @@ public class FfMpegDownload : IFfMpegDownload
 		var downloadStatus =
 			await _downloadBinaries.Download(binaryIndexBaseUrls, architecture);
 		if ( downloadStatus != FfmpegDownloadStatus.Ok &&
-		     downloadStatus != FfmpegDownloadStatus.OkAlreadyExists )
+			 downloadStatus != FfmpegDownloadStatus.OkAlreadyExists )
 		{
 			_logger.LogError($"[FfMpegDownload] Binaries downloading failed {downloadStatus}");
 			return downloadStatus;
@@ -116,7 +116,7 @@ public class FfMpegDownload : IFfMpegDownload
 	{
 		var path = _ffmpegExePath.GetExePath(CurrentArchitecture.GetCurrentRuntimeIdentifier());
 		if ( _appSettings.FfmpegPath != null &&
-		     _hostFileSystemStorage.ExistFile(_appSettings.FfmpegPath) )
+			 _hostFileSystemStorage.ExistFile(_appSettings.FfmpegPath) )
 		{
 			return _appSettings.FfmpegPath;
 		}
@@ -139,10 +139,10 @@ public class FfMpegDownload : IFfMpegDownload
 	private void CreateDirectoryDependenciesFolderIfNotExists(string currentArchitecture)
 	{
 		foreach ( var path in new List<string>
-		         {
-			         _appSettings.DependenciesFolder,
-			         _ffmpegExePath.GetExeParentFolder(currentArchitecture)
-		         } )
+				 {
+					 _appSettings.DependenciesFolder,
+					 _ffmpegExePath.GetExeParentFolder(currentArchitecture)
+				 } )
 		{
 			if ( _hostFileSystemStorage.ExistFolder(path) )
 			{
@@ -150,7 +150,7 @@ public class FfMpegDownload : IFfMpegDownload
 			}
 
 			_logger.LogInformation("[FfMpegDownload] Create Directory: " +
-			                       path);
+								   path);
 			_hostFileSystemStorage.CreateDirectory(path);
 		}
 	}

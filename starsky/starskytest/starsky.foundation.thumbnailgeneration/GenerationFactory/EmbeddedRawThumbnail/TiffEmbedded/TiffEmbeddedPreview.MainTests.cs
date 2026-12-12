@@ -18,7 +18,10 @@ public class TiffEmbeddedPreviewCoverageTests
 		using var ms = new MemoryStream(new byte[100]);
 		var context = new ParseTraversalContext
 		{
-			Previews = [], Visited = [], ReferenceInfo = "test", RawFlavor = RawFlavor.Unknown
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test",
+			RawFlavor = RawFlavor.Unknown
 		};
 
 		TiffEmbeddedPreviewExtractor.ParseNextIfd(ms, true, context, 0, true);
@@ -32,7 +35,10 @@ public class TiffEmbeddedPreviewCoverageTests
 		using var ms = new MemoryStream(new byte[100]);
 		var context = new ParseTraversalContext
 		{
-			Previews = [], Visited = [], ReferenceInfo = "test", RawFlavor = RawFlavor.Unknown
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test",
+			RawFlavor = RawFlavor.Unknown
 		};
 		var emptyList = new List<uint>();
 
@@ -247,7 +253,10 @@ public class TiffEmbeddedPreviewCoverageTests
 		// Arrange
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 		var data = new byte[20];
 		data[8] = 0x11; // 10001 entries (> 10000)
@@ -268,7 +277,10 @@ public class TiffEmbeddedPreviewCoverageTests
 		// Arrange
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 		using var ms = new MemoryStream(new byte[2]); // Too short for 4-byte offset
 
@@ -285,7 +297,10 @@ public class TiffEmbeddedPreviewCoverageTests
 		// Arrange
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 		var data = new byte[] { 0x08, 0x00, 0x00, 0x00 };
 		using var ms = new MemoryStream(data);

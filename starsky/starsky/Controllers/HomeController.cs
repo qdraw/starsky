@@ -78,7 +78,7 @@ public sealed class HomeController : Controller
 		// Added filter to prevent redirects based on tainted, user-controlled data
 		// unescaped: ^[a-zA-Z0-9_\-+"'/=:,\.>< ]+$
 		if ( !Regex.IsMatch(t, "^[a-zA-Z0-9_\\-+\"'/=:,\\.>< ]+$",
-			    RegexOptions.None, TimeSpan.FromMilliseconds(100)) )
+				RegexOptions.None, TimeSpan.FromMilliseconds(100)) )
 		{
 			return BadRequest("`t` is not allowed");
 		}
@@ -125,7 +125,7 @@ public sealed class HomeController : Controller
 		// Added filter to prevent redirects based on tainted, user-controlled data
 		// unescaped: ^[a-zA-Z0-9_\-+"'/=:>< ]+$
 		if ( !Regex.IsMatch(t, "^[a-zA-Z0-9_\\-+\"'/=:>< ]+$",
-			    RegexOptions.None, TimeSpan.FromMilliseconds(100)) )
+				RegexOptions.None, TimeSpan.FromMilliseconds(100)) )
 		{
 			return BadRequest("`t` is not allowed");
 		}

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.import.Models;
 
@@ -40,7 +40,7 @@ public sealed class ImportSettingsModelTest
 		model = new ImportSettingsModel(context.Request);
 		Assert.IsTrue(model.IndexMode);
 	}
-	
+
 	[TestMethod]
 	public void ImportSettingsModel_ImportOrigin_Test()
 	{

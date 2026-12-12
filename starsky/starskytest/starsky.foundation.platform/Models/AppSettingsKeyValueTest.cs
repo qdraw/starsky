@@ -16,8 +16,8 @@ public class AppSettingsKeyValueTest
 		};
 
 		var (key, value) = model;
-		
-		Assert.AreEqual("1",key);
-		Assert.AreEqual("2",value);
+
+		Assert.AreEqual("1", key);
+		Assert.AreEqual("2", value);
 	}
 }

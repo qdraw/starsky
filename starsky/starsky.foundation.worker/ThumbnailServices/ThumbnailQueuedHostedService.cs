@@ -35,7 +35,7 @@ public sealed class ThumbnailQueuedHostedService : BackgroundService
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
 		if ( _appSettings.ApplicationType is not AppSettings.StarskyAppType.WebController
-		     and not AppSettings.StarskyAppType.Thumbnail )
+			 and not AppSettings.StarskyAppType.Thumbnail )
 		{
 			return;
 		}

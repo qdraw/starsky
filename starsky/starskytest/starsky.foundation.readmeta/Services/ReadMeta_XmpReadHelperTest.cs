@@ -271,13 +271,13 @@ public sealed class XmpReadHelperTest
 	public async Task XmpGetSidecarFile_LocationCountryCode()
 	{
 		const string xmpData = "<?xpacket begin=' ' id='W5M0MpCehiHzreSzNTczkc9d'?>\n" +
-		                       "<x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Image::ExifTool 12.42'>\n" +
-		                       "<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n" +
-		                       " <rdf:Description rdf:about=''\n" +
-		                       "  xmlns:Iptc4xmpCore='http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/'>\n" +
-		                       "  <Iptc4xmpCore:CountryCode>NLD</Iptc4xmpCore:CountryCode>\n" +
-		                       " </rdf:Description>\n</rdf:RDF>\n" +
-		                       "</x:xmpmeta>\n<?xpacket end='w'?>";
+							   "<x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Image::ExifTool 12.42'>\n" +
+							   "<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n" +
+							   " <rdf:Description rdf:about=''\n" +
+							   "  xmlns:Iptc4xmpCore='http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/'>\n" +
+							   "  <Iptc4xmpCore:CountryCode>NLD</Iptc4xmpCore:CountryCode>\n" +
+							   " </rdf:Description>\n</rdf:RDF>\n" +
+							   "</x:xmpmeta>\n<?xpacket end='w'?>";
 
 		var xmpByteArray = Encoding.UTF8.GetBytes(xmpData);
 
@@ -296,10 +296,10 @@ public sealed class XmpReadHelperTest
 	{
 		// Covers GpsAltitudeRef: gpsAltitudeRef == "1" -> altitude is multiplied by -1
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:exif='http://ns.adobe.com/exif/1.0/' " +
-		                       "exif:GPSAltitude='190/10' exif:GPSAltitudeRef='1'>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:exif='http://ns.adobe.com/exif/1.0/' " +
+							   "exif:GPSAltitude='190/10' exif:GPSAltitudeRef='1'>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -312,10 +312,10 @@ public sealed class XmpReadHelperTest
 	{
 		// Covers GpsAltitudeRef: gpsAltitude without '/' -> early return, LocationAltitude stays default
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:exif='http://ns.adobe.com/exif/1.0/' " +
-		                       "exif:GPSAltitude='19' exif:GPSAltitudeRef='0'>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:exif='http://ns.adobe.com/exif/1.0/' " +
+							   "exif:GPSAltitude='19' exif:GPSAltitudeRef='0'>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -328,10 +328,10 @@ public sealed class XmpReadHelperTest
 	{
 		// Covers SetCombinedDateTime: DateTimeOriginal fails to parse -> dateTime.Year < 3, item.DateTime not set
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:exif='http://ns.adobe.com/exif/1.0/' " +
-		                       "exif:DateTimeOriginal='not-a-date'>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:exif='http://ns.adobe.com/exif/1.0/' " +
+							   "exif:DateTimeOriginal='not-a-date'>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -344,10 +344,10 @@ public sealed class XmpReadHelperTest
 	{
 		// Covers AddCommaSeparatedUnique: value already present in the HashSet -> no duplicate entry
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
-		                       "<rdf:li>cat</rdf:li><rdf:li>cat</rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
+							   "<rdf:li>cat</rdf:li><rdf:li>cat</rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -361,10 +361,10 @@ public sealed class XmpReadHelperTest
 		// Tests AddCommaSeparatedUnique: when next is empty the current value is preserved
 		// qdraw:SuggestedTags bag items contain whitespace-only values -> early return path
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
-		                       "<rdf:li>cat</rdf:li><rdf:li>   </rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
+							   "<rdf:li>cat</rdf:li><rdf:li>   </rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -379,10 +379,10 @@ public sealed class XmpReadHelperTest
 		// Tests AddCommaSeparatedUnique: current=null, next empty -> returns string.Empty
 		// An ai bag with only whitespace items and no prior value produces empty SuggestedTags
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
-		                       "<rdf:li>   </rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
+							   "<rdf:li>   </rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -396,10 +396,10 @@ public sealed class XmpReadHelperTest
 		// Tests AddCommaSeparatedUnique: bag present but provides no valid items
 		// RejectedTags starts empty and stays empty when all bag items are whitespace
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:RejectedTags><rdf:Bag>" +
-		                       "<rdf:li></rdf:li></rdf:Bag></qdraw:RejectedTags>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:RejectedTags><rdf:Bag>" +
+							   "<rdf:li></rdf:li></rdf:Bag></qdraw:RejectedTags>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -411,13 +411,13 @@ public sealed class XmpReadHelperTest
 	public void XmpReadHelperTest_GetData_AiMetadata()
 	{
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
-		                       "<rdf:li>cat</rdf:li><rdf:li>park</rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
-		                       "<qdraw:RejectedTags><rdf:Bag><rdf:li>car</rdf:li></rdf:Bag></qdraw:RejectedTags>" +
-		                       "<qdraw:ImageClassificationModel>vit-base-1</qdraw:ImageClassificationModel>" +
-		                       "<qdraw:ImageClassificationGeneratedAt>2026-04-21T10:20:30Z</qdraw:ImageClassificationGeneratedAt>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'><qdraw:SuggestedTags><rdf:Bag>" +
+							   "<rdf:li>cat</rdf:li><rdf:li>park</rdf:li></rdf:Bag></qdraw:SuggestedTags>" +
+							   "<qdraw:RejectedTags><rdf:Bag><rdf:li>car</rdf:li></rdf:Bag></qdraw:RejectedTags>" +
+							   "<qdraw:ImageClassificationModel>vit-base-1</qdraw:ImageClassificationModel>" +
+							   "<qdraw:ImageClassificationGeneratedAt>2026-04-21T10:20:30Z</qdraw:ImageClassificationGeneratedAt>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -438,10 +438,10 @@ public sealed class XmpReadHelperTest
 		int expectedYear, bool shouldSetGeneratedAt)
 	{
 		var xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		              "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		              "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
-		              $"<qdraw:ImageClassificationGeneratedAt>{generatedAtValue}</qdraw:ImageClassificationGeneratedAt>" +
-		              "</rdf:Description></rdf:RDF></x:xmpmeta>";
+					  "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+					  "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
+					  $"<qdraw:ImageClassificationGeneratedAt>{generatedAtValue}</qdraw:ImageClassificationGeneratedAt>" +
+					  "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -459,10 +459,10 @@ public sealed class XmpReadHelperTest
 	public void XmpReadHelperTest_GetData_QdrawImageStabilizationOn()
 	{
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
-		                       "<qdraw:ImageStabilization>On</qdraw:ImageStabilization>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
+							   "<qdraw:ImageStabilization>On</qdraw:ImageStabilization>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -474,10 +474,10 @@ public sealed class XmpReadHelperTest
 	public void XmpReadHelperTest_GetData_QdrawImageStabilizationOff()
 	{
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
-		                       "<qdraw:ImageStabilization>Off</qdraw:ImageStabilization>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
+							   "<qdraw:ImageStabilization>Off</qdraw:ImageStabilization>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);
@@ -489,10 +489,10 @@ public sealed class XmpReadHelperTest
 	public void XmpReadHelperTest_GetData_QdrawImageStabilizationUnknown()
 	{
 		const string xmpData = "<x:xmpmeta xmlns:x='adobe:ns:meta/'><rdf:RDF " +
-		                       "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
-		                       "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
-		                       "<qdraw:ImageStabilization>SomeUnknownValue</qdraw:ImageStabilization>" +
-		                       "</rdf:Description></rdf:RDF></x:xmpmeta>";
+							   "xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'><rdf:Description " +
+							   "rdf:about='' xmlns:qdraw='https://qdraw.nl/ns/qdraw/1.0/'>" +
+							   "<qdraw:ImageStabilization>SomeUnknownValue</qdraw:ImageStabilization>" +
+							   "</rdf:Description></rdf:RDF></x:xmpmeta>";
 
 		var data =
 			new ReadMetaXmp(new FakeIStorage(), new FakeIWebLogger()).GetDataFromString(xmpData);

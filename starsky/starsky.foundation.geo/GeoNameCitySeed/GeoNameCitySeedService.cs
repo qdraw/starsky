@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using Microsoft.Extensions.Caching.Memory;
 using starsky.foundation.database.GeoNamesCities.Interfaces;
 using starsky.foundation.database.Interfaces;
@@ -42,7 +42,7 @@ public class GeoNameCitySeedService(
 		var batch = new List<GeoNameCity>(50);
 		var seenIds = new HashSet<int>();
 		await foreach ( var line in _hostStorage.ReadLinesAsync(GeoCountryNamesPath(),
-			               CancellationToken.None) )
+						   CancellationToken.None) )
 		{
 			var city = await ParseCityAsync(line);
 			if ( !seenIds.Add(city.GeonameId) )
@@ -88,7 +88,7 @@ public class GeoNameCitySeedService(
 		// true is skip import
 		const string cacheKey = "GeoNameCitySeedService.Setup";
 		if ( memoryCache?.TryGetValue(cacheKey, out bool cached)
-		    != null && cached )
+			!= null && cached )
 		{
 			return true;
 		}
@@ -116,7 +116,7 @@ public class GeoNameCitySeedService(
 	{
 		var firstLine = string.Empty;
 		await foreach ( var line in _hostStorage.ReadLinesAsync(GeoCountryNamesPath(),
-			               CancellationToken.None) )
+						   CancellationToken.None) )
 		{
 			if ( string.IsNullOrEmpty(line) )
 			{
@@ -155,7 +155,7 @@ public class GeoNameCitySeedService(
 		}
 
 		await foreach ( var line in _hostStorage.ReadLinesAsync(GeoAdmin1CodesAsciiNamesPath(),
-			               CancellationToken.None) )
+						   CancellationToken.None) )
 		{
 			if ( string.IsNullOrWhiteSpace(line) )
 			{

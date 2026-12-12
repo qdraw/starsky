@@ -22,7 +22,7 @@ namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory.E
 [TestClass]
 public class JpegExifPreviewExtractorTests
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static byte[] BuildJpegWithApp1(byte[] app1Payload)
 	{

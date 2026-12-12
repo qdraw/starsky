@@ -51,7 +51,7 @@ public class FfMpegDownloadBinaries(
 		}
 
 		if ( !new CheckSha256Helper(_hostFileSystemStorage).CheckSha256(zipFullFilePath,
-			    [binaryIndex.Sha256]) )
+				[binaryIndex.Sha256]) )
 		{
 			logger.LogError("[FfMpegDownloadBinaries] Sha256 check failed");
 			return FfmpegDownloadStatus.DownloadBinariesFailedSha256Check;

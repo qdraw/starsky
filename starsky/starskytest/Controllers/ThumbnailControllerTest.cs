@@ -193,7 +193,7 @@ public sealed class ThumbnailControllerTest
 				new FakeINativePreviewThumbnailGenerator(),
 				new EmbeddedRawThumbnailGenerator(selectorStorage,
 					new FakeEmbeddedRawThumbnailService(selectorStorage),
-					new FakeIWebLogger())));
+					new FakeIWebLogger(), new AppSettings())));
 	}
 
 	[TestMethod]

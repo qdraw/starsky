@@ -64,8 +64,8 @@ public sealed class TestConnectionTest
 				// private MySqlException(SerializationInfo info, StreamingContext context)
 				var ctor =
 					typeof(MySqlException).GetConstructors(BindingFlags.Instance |
-					                                       BindingFlags.NonPublic |
-					                                       BindingFlags.InvokeMethod)
+														   BindingFlags.NonPublic |
+														   BindingFlags.InvokeMethod)
 						.FirstOrDefault();
 				var instance =
 					( MySqlException ) ctor!.Invoke([

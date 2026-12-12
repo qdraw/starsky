@@ -127,7 +127,9 @@ public sealed class RenameServiceTest
 
 		_fileInExist = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "file.jpg", ParentDirectory = "/exist", IsDirectory = false
+			FileName = "file.jpg",
+			ParentDirectory = "/exist",
+			IsDirectory = false
 		});
 
 		_folder1Exist = await _query.AddItemAsync(new FileIndexItem
@@ -140,7 +142,9 @@ public sealed class RenameServiceTest
 
 		_parentFolder = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "/", ParentDirectory = "/", IsDirectory = true
+			FileName = "/",
+			ParentDirectory = "/",
+			IsDirectory = true
 		});
 	}
 

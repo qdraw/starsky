@@ -1,4 +1,4 @@
-﻿using starsky.foundation.database.Models;
+using starsky.foundation.database.Models;
 using starsky.foundation.geo.LocationNameSearch.Models;
 
 namespace starsky.foundation.geo.LocationNameSearch.Interfaces;

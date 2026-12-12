@@ -41,8 +41,8 @@ public sealed class EventQueueOverflowExceptionTest
 
 		var ctor =
 			typeof(EventQueueOverflowException).GetConstructors(BindingFlags.Instance |
-			                                                    BindingFlags.NonPublic |
-			                                                    BindingFlags.InvokeMethod)
+																BindingFlags.NonPublic |
+																BindingFlags.InvokeMethod)
 				.FirstOrDefault() ?? throw new NullReferenceException();
 
 		var instance =

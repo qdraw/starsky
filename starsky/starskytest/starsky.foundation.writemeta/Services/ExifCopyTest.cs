@@ -31,7 +31,7 @@ public sealed class ExifCopyTest
 		var sut = new ExifCopy(storage, storage, fakeExifTool, fakeReadMeta,
 			new FakeIThumbnailQuery(),
 			new FakeIWebLogger(), _appSettings);
-		return ( sut, storage );
+		return (sut, storage);
 	}
 
 	[TestMethod]
@@ -70,7 +70,7 @@ public sealed class ExifCopyTest
 		var result =
 			await StreamToStringHelper.StreamToStringAsync(storage.ReadStream("/test.xmp"));
 		Assert.AreEqual("<x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Starsky'>\n" +
-		                "<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n</rdf:RDF>\n</x:xmpmeta>",
+						"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n</rdf:RDF>\n</x:xmpmeta>",
 			result);
 	}
 
@@ -88,7 +88,7 @@ public sealed class ExifCopyTest
 		var result =
 			await StreamToStringHelper.StreamToStringAsync(storage.ReadStream("/test.xmp"));
 		Assert.AreEqual("<x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Starsky'>\n" +
-		                "<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n</rdf:RDF>\n</x:xmpmeta>",
+						"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n</rdf:RDF>\n</x:xmpmeta>",
 			result);
 	}
 
@@ -110,7 +110,7 @@ public sealed class ExifCopyTest
 		var result =
 			await StreamToStringHelper.StreamToStringAsync(storage.ReadStream("/test.xmp"));
 		Assert.AreEqual("<x:xmpmeta xmlns:x='adobe:ns:meta/' x:xmptk='Starsky'>\n" +
-		                "<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n</rdf:RDF>\n</x:xmpmeta>",
+						"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>\n</rdf:RDF>\n</x:xmpmeta>",
 			result);
 	}
 

@@ -194,5 +194,5 @@ public sealed class ContentSecurityPolicyMiddlewareTest
 		Assert.Contains("require-trusted-types-for", csp);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

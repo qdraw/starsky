@@ -86,7 +86,9 @@ public sealed class OpenApiExportHelperTest
 	{
 		var appSettings = new AppSettings
 		{
-			AddOpenApi = true, AddOpenApiExport = true, AddOpenApiExportExitAfter = true
+			AddOpenApi = true,
+			AddOpenApiExport = true,
+			AddOpenApiExportExitAfter = true
 		};
 		var export = new OpenApiExportHelper(null!, new FakeIWebLogger());
 		var appLifeTime = new FakeIApplicationLifetime();
@@ -100,7 +102,9 @@ public sealed class OpenApiExportHelperTest
 	{
 		var appSettings = new AppSettings
 		{
-			AddOpenApi = true, AddOpenApiExport = false, AddOpenApiExportExitAfter = false
+			AddOpenApi = true,
+			AddOpenApiExport = false,
+			AddOpenApiExportExitAfter = false
 		};
 		var export = new OpenApiExportHelper(null!, new FakeIWebLogger());
 		var appLifeTime = new FakeIApplicationLifetime();

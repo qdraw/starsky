@@ -272,10 +272,10 @@ public class CloudImportService(
 			result.Errors.Add(error);
 			result.EndTime = DateTime.UtcNow;
 			UpdateLastSyncResult(providerId, result);
-			return ( [], result );
+			return ([], result);
 		}
 
-		return ( cloudFiles, null );
+		return (cloudFiles, null);
 	}
 
 	internal static List<CloudFile> FilterExtensions(List<CloudFile> cloudFiles,
@@ -345,7 +345,7 @@ public class CloudImportService(
 		// Check if already processed (idempotency)
 		var fileKey = $"{file.Path}_{file.Hash}_{file.Size}";
 		if ( _processedFiles.TryGetValue(fileKey, out var processedDate) &&
-		     DateTime.UtcNow - processedDate < TimeSpan.FromHours(24) )
+			 DateTime.UtcNow - processedDate < TimeSpan.FromHours(24) )
 		{
 			logger.LogInformation($"Skipping already processed file: {file.Name}");
 			result.FilesSkipped++;

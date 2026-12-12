@@ -101,7 +101,7 @@ public sealed class ThumbnailServiceTests
 			new FakeINativePreviewThumbnailGenerator(),
 			new EmbeddedRawThumbnailGenerator(selectorStorage,
 				service,
-				new FakeIWebLogger()));
+				new FakeIWebLogger(), new AppSettings()));
 
 		return new ThumbnailService(selectorStorage,
 			new FakeIWebLogger(), _appSettings,
@@ -502,7 +502,7 @@ public sealed class ThumbnailServiceTests
 		var storage = new FakeSelectorStorage(new FakeIStorage([],
 			[], [[.. CreateAnImage.Bytes]]));
 
-		var hashService = new FakeIFileHashSubPathStorage([( "/test.jpg", "hash", false )]);
+		var hashService = new FakeIFileHashSubPathStorage([("/test.jpg", "hash", false)]);
 		var sut = CreateSut(storage, hashService);
 
 		var (stream, resultModels) = await sut.GenerateThumbnail("/test.jpg",
@@ -518,7 +518,7 @@ public sealed class ThumbnailServiceTests
 		var storage = new FakeSelectorStorage(new FakeIStorage([],
 			["/test.jpg"], [[.. CreateAnImage.Bytes]]));
 
-		var hashService = new FakeIFileHashSubPathStorage([( "/test.jpg", "hash", false )]);
+		var hashService = new FakeIFileHashSubPathStorage([("/test.jpg", "hash", false)]);
 
 		var sut = CreateSut(storage, hashService);
 

@@ -320,7 +320,7 @@ public sealed class ServiceInstallerTest
 		await service.StopAsync();
 
 		if ( RuntimeInformation.IsOSPlatform(platform)
-		     && RuntimeInformation.IsOSPlatform(OSPlatform.OSX) )
+			 && RuntimeInformation.IsOSPlatform(OSPlatform.OSX) )
 		{
 			Assert.IsTrue(isStarted);
 		}
@@ -376,8 +376,8 @@ public sealed class ServiceInstallerTest
 		var isStopped = await service.StopAsync();
 
 		if ( RuntimeInformation.IsOSPlatform(platform) && (
-			    RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ||
-			    RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ) )
+				RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ||
+				RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ) )
 		{
 			Assert.IsTrue(isStopped);
 		}
@@ -420,7 +420,7 @@ public sealed class ServiceInstallerTest
 		public Task<(bool installed, bool running)> StatusAsync()
 		{
 			// For tests, assume installed but not running by default
-			return Task.FromResult(( true, false ));
+			return Task.FromResult((true, false));
 		}
 	}
 }

@@ -65,10 +65,10 @@ public class PublishCli
 		}
 
 		if ( _hostFileSystemStorage.IsFolderOrFile(inputFullPath) !=
-		     FolderOrFileModel.FolderOrFileTypeList.Folder )
+			 FolderOrFileModel.FolderOrFileTypeList.Folder )
 		{
 			_console.WriteLine("Please add a valid folder: " + inputFullPath + ". " +
-			                   "This folder is not found");
+							   "This folder is not found");
 			return;
 		}
 
@@ -76,7 +76,7 @@ public class PublishCli
 		if ( _hostFileSystemStorage.ExistFile(settingsFullFilePath) )
 		{
 			_console.WriteLine($"You have already run this program for this folder remove the " +
-			                   $"_settings.json first and try it again");
+							   $"_settings.json first and try it again");
 			return;
 		}
 

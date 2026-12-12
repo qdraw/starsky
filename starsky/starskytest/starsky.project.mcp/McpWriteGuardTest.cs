@@ -64,7 +64,8 @@ public sealed class McpWriteGuardTest
 	{
 		var (guard, _) = Create(new AppSettings
 		{
-			McpAllowWrite = true, ReadOnlyFolders = ["/readonly"]
+			McpAllowWrite = true,
+			ReadOnlyFolders = ["/readonly"]
 		});
 
 		var result = guard.Gate("tool", ["/readonly/a.jpg"], "", null);
@@ -222,7 +223,8 @@ public sealed class McpWriteGuardTest
 	{
 		var (guard, _) = Create(new AppSettings
 		{
-			McpAllowWrite = true, ReadOnlyFolders = ["/readonly"]
+			McpAllowWrite = true,
+			ReadOnlyFolders = ["/readonly"]
 		});
 
 		Assert.AreEqual("/new/a.jpg", guard.ValidateTarget("new/a.jpg/"));

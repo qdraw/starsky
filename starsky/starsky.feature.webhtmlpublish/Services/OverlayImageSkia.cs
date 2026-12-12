@@ -22,7 +22,7 @@ public class OverlayImageSkia(ISelectorStorage selectorStorage, AppSettings appS
 		using ( var sourceImage = SkiaImageHelper.Resize(oriented, profile.SourceMaxWidth, 0) )
 		using ( var overlayOriginal = SkiaImageHelper.Decode(overlayImageStream) )
 		using ( var overlayImage =
-		       SkiaImageHelper.Resize(overlayOriginal, profile.OverlayMaxWidth, 0) )
+			   SkiaImageHelper.Resize(overlayOriginal, profile.OverlayMaxWidth, 0) )
 		using ( var outputStream = new MemoryStream() )
 		{
 			var xPoint = sourceImage.Width - overlayImage.Width;

@@ -30,7 +30,8 @@ namespace starsky.feature.webftppublish.FtpAbstractions.Helpers
 			if ( _response == null )
 			{
 				return;
-			} ( ( IDisposable ) _response ).Dispose();
+			}
+			( ( IDisposable ) _response ).Dispose();
 			_response = null;
 		}
 

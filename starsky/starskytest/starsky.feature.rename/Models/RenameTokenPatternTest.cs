@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.feature.rename.Models;
@@ -52,7 +52,8 @@ public class RenameTokenPatternTest
 		var tokenPattern = new RenameTokenPattern(pattern);
 		var fileIndexItem = new FileIndexItem
 		{
-			FileName = "test", DateTime = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Local)
+			FileName = "test",
+			DateTime = new DateTime(2022, 1, 1, 0, 0, 0, DateTimeKind.Local)
 		};
 
 		// Act & Assert

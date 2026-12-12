@@ -206,6 +206,17 @@ and the desktop app other locations are used, see the matching getting-started p
     data used to seed the demo
 66. `McpEnabled` _(default false)_, `McpAllowWrite` _(default false)_ and `McpMaxItemsPerCall`
     _(default 25)_ - see [MCP for AI agents](/docs/features/mcp)
+67. `RawDecodeThumbnail` - Make thumbnails of RAW files by decoding the sensor data (managed code,
+    no embedded preview). Slower; unsupported formats fall back to the embedded preview
+    _(default true)_
+68. `NativePreviewThumbnail` - Use the operating system preview (macOS) as a source for thumbnails;
+    set to false to skip it _(default true)_
+69. `EmbeddedRawThumbnail` - Use the preview embedded in RAW files as a source for thumbnails;
+    set to false to skip it _(default true)_
+70. `HeifDecodeThumbnail` - Make thumbnails of HEIC files with the built-in managed decoder when the
+    operating system preview fails (e.g. Linux and Docker). Slower than a native decoder; HEIC
+    files with inter-coded frames, overlays or more than 10 bits fall back to no thumbnail
+    _(default true)_
 
 ### Appsettings.json example
 

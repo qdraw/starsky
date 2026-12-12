@@ -95,7 +95,8 @@ public sealed class SetupDatabaseTypesTest
 		var console = new FakeIWebLogger();
 		var appSettings = new AppSettings
 		{
-			Verbose = true, DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
+			Verbose = true,
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
 		};
 		var services = new ServiceCollection();
 

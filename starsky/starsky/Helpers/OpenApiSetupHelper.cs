@@ -35,7 +35,8 @@ public sealed class OpenApiSetupHelper(AppSettings appSettings)
 					new Dictionary<string, IOpenApiSecurityScheme>();
 				document.Components.SecuritySchemes["basic"] = new OpenApiSecurityScheme
 				{
-					Type = SecuritySchemeType.Http, Scheme = "basic"
+					Type = SecuritySchemeType.Http,
+					Scheme = "basic"
 				};
 				document.Security ??= [];
 				document.Security.Add(new OpenApiSecurityRequirement
@@ -83,7 +84,7 @@ public sealed class OpenApiSetupHelper(AppSettings appSettings)
 				// goes to the same place
 				endpoints.MapGet("/swagger/{**path}", (HttpContext context, string? path) =>
 					Results.Redirect($"{context.Request.PathBase}/scalar/{path}"));
-				
+
 				endpoints.MapScalarApiReference(options =>
 				{
 					options.WithTitle(appSettings.Name);
@@ -110,9 +111,9 @@ public sealed class OpenApiSetupHelper(AppSettings appSettings)
 
 				var controllerRouted = controller.Selectors.Any(s => s.AttributeRouteModel != null);
 				foreach ( var action in controller.Actions.Where(a =>
-					         !a.ApiExplorer.IsVisible.HasValue &&
-					         ( controllerRouted ||
-					           a.Selectors.Any(s => s.AttributeRouteModel != null) )) )
+							 !a.ApiExplorer.IsVisible.HasValue &&
+							 ( controllerRouted ||
+							   a.Selectors.Any(s => s.AttributeRouteModel != null) )) )
 				{
 					action.ApiExplorer.IsVisible = true;
 				}

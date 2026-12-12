@@ -16,7 +16,7 @@ namespace starskytest.starsky.feature.thumbnail.Services;
 [TestClass]
 public class CleanThumbnailHostedServiceTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static (CleanThumbnailHostedService HostedService,
 		FakeIThumbnailCleaner ThumbnailCleaner,

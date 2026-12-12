@@ -24,7 +24,7 @@ public class FakeHttpMessageHandler : HttpMessageHandler
 		{
 			throw _exception;
 		}
-		
+
 		LastRequestMessage.Add(request);
 
 		if ( request.RequestUri?.Host == "download.geonames.org" )

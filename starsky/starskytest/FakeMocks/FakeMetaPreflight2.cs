@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using starsky.foundation.database.Models;
 using starsky.foundation.metaupdate.Interfaces;
@@ -15,6 +15,6 @@ public class FakeMetaPreflight2 : IMetaPreflight
 		List<string> inputFilePaths, bool append,
 		bool collections, int rotateClock)
 	{
-		return Task.FromResult(( FileIndexResultsList, ChangedFileIndexItemName ));
+		return Task.FromResult((FileIndexResultsList, ChangedFileIndexItemName));
 	}
 }

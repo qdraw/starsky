@@ -41,7 +41,7 @@ public static class FindMdat
 			var posHeader = fs.Position;
 
 			if ( !TryReadAtomHeader(fs, fileLen, posHeader, out var atomType, out var atomSize,
-				    out var headerSize, out var dataOffset) )
+					out var headerSize, out var dataOffset) )
 			{
 				return null;
 			}
@@ -206,8 +206,8 @@ public static class FindMdat
 		}
 
 		digest ??= [];
-		return ( Convert.ToHexStringLower(digest),
-			Base32NoPadding(digest) );
+		return (Convert.ToHexStringLower(digest),
+			Base32NoPadding(digest));
 	}
 
 	private static uint ReadUInt32BigEndian(Span<byte> b)
@@ -218,8 +218,8 @@ public static class FindMdat
 	private static ulong ReadUInt64BigEndian(Span<byte> b)
 	{
 		return ( ( ulong ) b[0] << 56 ) | ( ( ulong ) b[1] << 48 ) | ( ( ulong ) b[2] << 40 ) |
-		       ( ( ulong ) b[3] << 32 ) |
-		       ( ( ulong ) b[4] << 24 ) | ( ( ulong ) b[5] << 16 ) | ( ( ulong ) b[6] << 8 ) | b[7];
+			   ( ( ulong ) b[3] << 32 ) |
+			   ( ( ulong ) b[4] << 24 ) | ( ( ulong ) b[5] << 16 ) | ( ( ulong ) b[6] << 8 ) | b[7];
 	}
 
 	private static string Base32NoPadding(byte[] data)

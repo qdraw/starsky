@@ -8,7 +8,7 @@ namespace starskytest.FakeMocks;
 public class FakeIGeoBackgroundTask : IGeoBackgroundTask
 {
 	public int Count { get; set; } = 0;
-	
+
 	public Task<List<FileIndexItem>> GeoBackgroundTaskAsync(string f = "/", bool index = true,
 		bool overwriteLocationNames = false)
 	{

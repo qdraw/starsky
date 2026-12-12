@@ -105,9 +105,9 @@ public static class Program
 		}
 
 		if ( !MountWatcherCli.NeedInstall(args) &&
-		     !MountWatcherCli.NeedUninstall(args) &&
-		     !MountWatcherCli.NeedStatus(args) &&
-		     !ArgsHelper.NeedHelp(args) )
+			 !MountWatcherCli.NeedUninstall(args) &&
+			 !MountWatcherCli.NeedStatus(args) &&
+			 !ArgsHelper.NeedHelp(args) )
 		{
 			await host.RunAsync();
 		}

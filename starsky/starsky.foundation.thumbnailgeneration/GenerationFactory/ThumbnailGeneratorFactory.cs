@@ -1,6 +1,7 @@
 using starsky.foundation.injection;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
+using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
@@ -18,13 +19,18 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory;
 /// <param name="videoProcess">video</param>
 /// <param name="nativePreviewThumbnailGenerator">native</param>
 /// <param name="embeddedRawThumbnailGenerator">embedded</param>
+/// <param name="appSettings">
+///     RawDecodeThumbnail turns on decoding of the sensor data, HeifDecodeThumbnail the managed HEIC
+///     decoder (optional)
+/// </param>
 [Service(typeof(IThumbnailGeneratorFactory), InjectionLifetime = InjectionLifetime.Scoped)]
 public class ThumbnailGeneratorFactory(
 	ISelectorStorage selectorStorage,
 	IWebLogger logger,
 	IVideoProcess videoProcess,
 	INativePreviewThumbnailGenerator nativePreviewThumbnailGenerator,
-	IEmbeddedRawThumbnailGenerator embeddedRawThumbnailGenerator) : IThumbnailGeneratorFactory
+	IEmbeddedRawThumbnailGenerator embeddedRawThumbnailGenerator,
+	AppSettings? appSettings = null) : IThumbnailGeneratorFactory
 {
 	private readonly ImageProviderFactory _imageProviderFactory = new(selectorStorage, logger);
 
@@ -42,9 +48,12 @@ public class ThumbnailGeneratorFactory(
 
 		if ( ExtensionRolesHelper.IsExtensionImageHeic(filePath) )
 		{
+			// The operating system decoder is faster and color managed; the managed one is the fallback
 			return new CompositeThumbnailGenerator(
 			[
-				nativePreviewThumbnailGenerator
+				nativePreviewThumbnailGenerator,
+				new HeifDecodeThumbnailGenerator(selectorStorage, logger,
+					appSettings ?? new AppSettings())
 			], logger);
 		}
 
@@ -65,9 +74,13 @@ public class ThumbnailGeneratorFactory(
 
 		if ( ExtensionRolesHelper.IsExtensionRawThumbnailSupported(filePath) )
 		{
+			// Cheap previews first; decoding the sensor data is the last resort
 			return new CompositeThumbnailGenerator(
 			[
-				embeddedRawThumbnailGenerator
+				embeddedRawThumbnailGenerator,
+				nativePreviewThumbnailGenerator,
+				new RawDecodeThumbnailGenerator(selectorStorage, logger,
+					appSettings ?? new AppSettings())
 			], logger);
 		}
 

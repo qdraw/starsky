@@ -23,7 +23,8 @@ public sealed class GeoIndexGpxTest
 		var createAnGpx = new CreateAnGpx();
 		_appSettings = new AppSettings
 		{
-			StorageFolder = createAnGpx.BasePath, CameraTimeZone = "Europe/Minsk"
+			StorageFolder = createAnGpx.BasePath,
+			CameraTimeZone = "Europe/Minsk"
 		};
 
 		_metaFilesDirectory =

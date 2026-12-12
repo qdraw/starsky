@@ -449,7 +449,7 @@ public sealed class VersionHelpersTest
 		{
 			for ( var j = i + 1; j < versions.Count; j++ )
 			{
-				yield return ( versions[i], versions[j] );
+				yield return (versions[i], versions[j]);
 			}
 		}
 	}

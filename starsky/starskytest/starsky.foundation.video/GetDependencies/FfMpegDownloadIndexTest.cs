@@ -83,10 +83,10 @@ public class FfMpegDownloadIndexTest
 		var sut = new FfMpegDownloadIndex(
 			new FakeIHttpClientHelper(new FakeIStorage(),
 				new Dictionary<string, KeyValuePair<bool, string>>()), new FakeIWebLogger());
-		
+
 		// Act
 		var result = await sut.DownloadIndex();
-		
+
 		// Assert
 		Assert.IsNull(result.Data);
 		Assert.IsFalse(result.Success);

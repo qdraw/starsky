@@ -73,7 +73,8 @@ public sealed class MetaTimeCorrectBackgroundJobHandlerTest
 
 		var payload = new MetaTimeCorrectBackgroundPayload
 		{
-			RequestType = "unknown", RequestJson = "{}"
+			RequestType = "unknown",
+			RequestJson = "{}"
 		};
 		var payloadJson = JsonSerializer.Serialize(payload);
 
@@ -105,7 +106,8 @@ public sealed class MetaTimeCorrectBackgroundJobHandlerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		var payload = new MetaTimeCorrectBackgroundPayload

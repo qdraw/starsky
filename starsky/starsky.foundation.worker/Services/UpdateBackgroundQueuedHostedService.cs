@@ -16,7 +16,7 @@ namespace starsky.foundation.worker.Services;
 [Service(typeof(IHostedService),
 	InjectionLifetime = InjectionLifetime.Singleton)]
 [SuppressMessage("Usage", "S927: Rename parameter 'stoppingToken' " +
-                          "to 'cancellationToken' to match the base class declaration",
+						  "to 'cancellationToken' to match the base class declaration",
 	Justification = "Is checked")]
 public sealed class UpdateBackgroundQueuedHostedService(
 	IUpdateBackgroundTaskQueue taskQueue,

@@ -26,7 +26,7 @@ public class UpdateAppSettingsByPathTests
 
 		// Arrange
 		var testFolderPath = Path.DirectorySeparatorChar + "test-update-appSettings-by-path" +
-		                     Path.DirectorySeparatorChar;
+							 Path.DirectorySeparatorChar;
 
 		var storage = new FakeIStorage(["/", testFolderPath]);
 		var selectorStorage = new FakeSelectorStorage(storage);
@@ -35,7 +35,8 @@ public class UpdateAppSettingsByPathTests
 			new UpdateAppSettingsByPath(new AppSettings(), selectorStorage, diskWatcher);
 		var appSettingTransferObject = new AppSettingsTransferObject
 		{
-			StorageFolder = testFolderPath, Verbose = true
+			StorageFolder = testFolderPath,
+			Verbose = true
 		};
 
 		// Act
@@ -58,7 +59,7 @@ public class UpdateAppSettingsByPathTests
 		Environment.SetEnvironmentVariable("app__storageFolder", string.Empty);
 
 		var testFolderPath = Path.DirectorySeparatorChar + "test-update-appSettings-by-path" +
-		                     Path.DirectorySeparatorChar;
+							 Path.DirectorySeparatorChar;
 
 		var storage = new FakeIStorage(["/", testFolderPath]);
 		var selectorStorage = new FakeSelectorStorage(storage);
@@ -68,7 +69,8 @@ public class UpdateAppSettingsByPathTests
 			new UpdateAppSettingsByPath(appSettings, selectorStorage, diskWatcher);
 		var appSettingTransferObject = new AppSettingsTransferObject
 		{
-			StorageFolder = testFolderPath, Verbose = true
+			StorageFolder = testFolderPath,
+			Verbose = true
 		};
 
 		// Act
@@ -157,7 +159,7 @@ public class UpdateAppSettingsByPathTests
 
 		// Arrange
 		var testFolderPath = Path.DirectorySeparatorChar + "test-update-appSettings-by-path" +
-		                     Path.DirectorySeparatorChar;
+							 Path.DirectorySeparatorChar;
 
 		var storage = new FakeIStorage(["/", testFolderPath]);
 		var appSettings = new AppSettings();

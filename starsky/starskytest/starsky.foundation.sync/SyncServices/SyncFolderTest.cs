@@ -29,10 +29,11 @@ public sealed class SyncFolderTest
 	{
 		_appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, SyncIgnore = ["/.git"]
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			SyncIgnore = ["/.git"]
 		};
 
-		( _query, _ ) = CreateNewExampleData();
+		(_query, _) = CreateNewExampleData();
 	}
 
 	[SuppressMessage("ReSharper",
@@ -1154,9 +1155,9 @@ public sealed class SyncFolderTest
 
 		// Assert: All folders should be present
 		foreach ( var folderName in new[]
-		         {
-			         "/parallel_folder1", "/parallel_folder2", "/parallel_folder3"
-		         } )
+				 {
+					 "/parallel_folder1", "/parallel_folder2", "/parallel_folder3"
+				 } )
 		{
 			var folder = await _query.GetObjectByFilePathAsync(folderName);
 			Assert.IsNotNull(folder, $"{folderName} should exist");
@@ -1518,7 +1519,8 @@ public sealed class SyncFolderTest
 
 		var appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, SyncIgnore = ["/.git"]
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			SyncIgnore = ["/.git"]
 		};
 		var syncFolder = new SyncFolder(appSettings, query, new FakeSelectorStorage(storage),
 			new ConsoleWrapper(), new FakeIWebLogger(),
@@ -1559,7 +1561,8 @@ public sealed class SyncFolderTest
 			new List<DateTime> { DateTime.Now, DateTime.Now.AddDays(-1) });
 		var appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, SyncIgnore = ["/.git"]
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			SyncIgnore = ["/.git"]
 		};
 		var query = new FakeIQuery([new FileIndexItem("/") { IsDirectory = true }]);
 		var syncFolder = new SyncFolder(appSettings, query,
@@ -1588,7 +1591,8 @@ public sealed class SyncFolderTest
 			new List<DateTime> { DateTime.Now, DateTime.Now.AddDays(-1) });
 		var appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, SyncIgnore = ["/.git"]
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			SyncIgnore = ["/.git"]
 		};
 		var query = new FakeIQuery([
 			new FileIndexItem("/") { IsDirectory = true },
@@ -1630,7 +1634,8 @@ public sealed class SyncFolderTest
 			[DateTime.Now, DateTime.Now]);
 		var appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, SyncIgnore = ["/.git"]
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			SyncIgnore = ["/.git"]
 		};
 		var syncFolder = new SyncFolder(appSettings, query, new FakeSelectorStorage(storage),
 			new ConsoleWrapper(), new FakeIWebLogger(),
@@ -1697,7 +1702,8 @@ public sealed class SyncFolderTest
 			new List<DateTime> { DateTime.Now, DateTime.Now });
 		var appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, SyncIgnore = ["/.git"]
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			SyncIgnore = ["/.git"]
 		};
 		var syncFolder = new SyncFolder(appSettings, query,
 			new FakeSelectorStorage(storage),

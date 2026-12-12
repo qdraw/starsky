@@ -22,11 +22,11 @@ public class FakeIMetaExifThumbnailService : IMetaExifThumbnailService
 		{
 			if ( singleSubPathsAndHash.Item1.Contains("fail") )
 			{
-				result.Add(( false, true, singleSubPathsAndHash.Item1, null ));
+				result.Add((false, true, singleSubPathsAndHash.Item1, null));
 				continue;
 			}
 
-			result.Add(( true, true, singleSubPathsAndHash.Item1, null ));
+			result.Add((true, true, singleSubPathsAndHash.Item1, null));
 		}
 
 		return Task.FromResult(result.AsEnumerable());
@@ -34,14 +34,14 @@ public class FakeIMetaExifThumbnailService : IMetaExifThumbnailService
 
 	public Task<List<(bool, bool, string, string?)>> AddMetaThumbnail(string subPath)
 	{
-		Input.Add(( subPath, null ));
-		var result = new List<(bool, bool, string, string?)> { ( true, true, subPath, null ) };
+		Input.Add((subPath, null));
+		var result = new List<(bool, bool, string, string?)> { (true, true, subPath, null) };
 		return Task.FromResult(result);
 	}
 
 	public Task<(bool, bool, string, string?)> AddMetaThumbnail(string subPath, string fileHash)
 	{
-		Input.Add(( subPath, fileHash ));
-		return Task.FromResult(( true, true, subPath, "" ))!;
+		Input.Add((subPath, fileHash));
+		return Task.FromResult((true, true, subPath, ""))!;
 	}
 }

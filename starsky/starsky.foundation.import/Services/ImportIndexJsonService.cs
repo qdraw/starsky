@@ -107,7 +107,7 @@ public sealed class ImportIndexJsonService(
 	{
 		using var jsonDocument = JsonDocument.Parse(json);
 		if ( !jsonDocument.RootElement.TryGetProperty("structure", out _) ||
-		     !jsonDocument.RootElement.TryGetProperty("items", out _) )
+			 !jsonDocument.RootElement.TryGetProperty("items", out _) )
 		{
 			throw new InvalidDataException(
 				"ImportIndex json should contain both 'structure' and 'items' sections");

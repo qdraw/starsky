@@ -107,7 +107,7 @@ public class CloudImportControllerTest
 	[TestMethod]
 	public void GetProviderStatus_ReturnsProviderStatus_NotFound()
 	{
-		
+
 		var fakeService = new FakeCloudImportService
 		{
 			IsSyncInProgress = false,
@@ -117,7 +117,7 @@ public class CloudImportControllerTest
 			}
 		};
 		var controller = new CloudImportController(fakeService, new AppSettings());
-		
+
 		var result = controller.GetProviderStatus("not-found") as NotFoundObjectResult;
 		Assert.IsNotNull(result);
 		Assert.AreEqual(404, result.StatusCode);

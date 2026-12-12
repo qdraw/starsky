@@ -50,7 +50,8 @@ public sealed class CheckIfAccountExistMiddlewareTest : DatabaseTest
 
 		var httpContext = new DefaultHttpContext
 		{
-			Request = { Path = "/api/index" }, RequestServices = _serviceProvider
+			Request = { Path = "/api/index" },
+			RequestServices = _serviceProvider
 		};
 
 		services.AddSingleton<IHttpContextAccessor>(

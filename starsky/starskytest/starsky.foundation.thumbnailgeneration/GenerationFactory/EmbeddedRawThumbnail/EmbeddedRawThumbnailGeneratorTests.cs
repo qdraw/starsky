@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Interfaces;
+using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail;
@@ -29,7 +30,20 @@ public class EmbeddedRawThumbnailGeneratorTests
 			new FakeEmbeddedRawThumbnailService(new FakeSelectorStorage());
 		_generator = new EmbeddedRawThumbnailGenerator(_selectorStorage,
 			_embeddedRawThumbnailService,
-			_logger);
+			_logger, new AppSettings());
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_SettingFalse_ReturnsEmptyAndSkips()
+	{
+		var generator = new EmbeddedRawThumbnailGenerator(_selectorStorage,
+			_embeddedRawThumbnailService, _logger,
+			new AppSettings { EmbeddedRawThumbnail = false });
+
+		var results = await generator.GenerateThumbnail("/test.dng", "hash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]);
+
+		Assert.IsEmpty(results);
 	}
 
 	[TestMethod]
@@ -92,7 +106,7 @@ public class EmbeddedRawThumbnailGeneratorTests
 			[], tryExtractStatus);
 		var logger = new FakeIWebLogger();
 
-		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger);
+		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger, new AppSettings());
 
 		var results = ( await generator.GenerateThumbnail(
 			"/test/image.dng",
@@ -119,7 +133,7 @@ public class EmbeddedRawThumbnailGeneratorTests
 			[], true, new Exception("EXCEPTION"));
 		var logger = new FakeIWebLogger();
 
-		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger);
+		var generator = new EmbeddedRawThumbnailGenerator(selectorStorage, mockService, logger, new AppSettings());
 
 		var results = ( await generator.GenerateThumbnail(
 			"/test/image.dng",

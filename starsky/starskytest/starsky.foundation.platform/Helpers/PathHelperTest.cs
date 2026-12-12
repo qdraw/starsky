@@ -233,7 +233,7 @@ public class PathHelperTests
 			$"C:{Path.DirectorySeparatorChar}path{Path.DirectorySeparatorChar}" +
 			$"to{Path.DirectorySeparatorChar}directory";
 		var expectedPath = $"C:{Path.DirectorySeparatorChar}path{Path.DirectorySeparatorChar}" +
-		                   $"to{Path.DirectorySeparatorChar}directory{Path.DirectorySeparatorChar}";
+						   $"to{Path.DirectorySeparatorChar}directory{Path.DirectorySeparatorChar}";
 
 		// Act
 		var actualPath = PathHelper.AddBackslash(thumbnailTempFolder);

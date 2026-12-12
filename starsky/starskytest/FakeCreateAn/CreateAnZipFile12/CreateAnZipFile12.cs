@@ -18,7 +18,7 @@ public static class CreateAnZipFile12
 		+ "VVQFAAPsljVkdXgLAAEE6AMAAAToAwAAUEsFBgAAAAACAAIAngAAAKYAAAAAAA==";
 
 	public static readonly ImmutableArray<byte> Bytes =
-		[..Base64Helper.TryParse(Base64CreateAnZipFile12String)];
+		[.. Base64Helper.TryParse(Base64CreateAnZipFile12String)];
 
 	public static readonly ImmutableDictionary<string, string> Content =
 		new Dictionary<string, string>

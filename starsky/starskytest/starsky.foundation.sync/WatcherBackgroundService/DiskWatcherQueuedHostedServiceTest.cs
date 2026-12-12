@@ -35,8 +35,8 @@ public sealed class DiskWatcherQueuedHostedServiceTest
 
 		// "StartAsync" is protected, so we need to use reflection
 		var dynMethod = service.GetType().GetMethod("ExecuteAsync",
-			                BindingFlags.NonPublic | BindingFlags.Instance) ??
-		                throw new Exception("missing ExecuteAsync");
+							BindingFlags.NonPublic | BindingFlags.Instance) ??
+						throw new Exception("missing ExecuteAsync");
 
 		dynMethod.Invoke(service, [token]);
 
@@ -58,8 +58,8 @@ public sealed class DiskWatcherQueuedHostedServiceTest
 			scopeFactory);
 
 		var dynMethod = service.GetType().GetMethod("ExecuteAsync",
-			                BindingFlags.NonPublic | BindingFlags.Instance) ??
-		                throw new Exception("missing ExecuteAsync");
+							BindingFlags.NonPublic | BindingFlags.Instance) ??
+						throw new Exception("missing ExecuteAsync");
 
 		dynMethod.Invoke(service, [CancellationToken.None]);
 

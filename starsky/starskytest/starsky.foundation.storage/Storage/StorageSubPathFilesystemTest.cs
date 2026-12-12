@@ -306,7 +306,7 @@ public sealed class StorageSubPathFilesystemTest
 			// Act
 			var result = new List<string>();
 			await foreach ( var line in storage.ReadLinesAsync(
-				               Path.GetFileName(tempFile), CancellationToken.None) )
+							   Path.GetFileName(tempFile), CancellationToken.None) )
 			{
 				result.Add(line);
 			}

@@ -13,7 +13,7 @@ public class FakeIUpdateAppSettingsByPath : IUpdateAppSettingsByPath
 	{
 		_updateAppSettingsStatusModel = updateAppSettingsStatusModel;
 	}
-	
+
 	public Task<UpdateAppSettingsStatusModel> UpdateAppSettingsAsync(AppSettingsTransferObject appSettingTransferObject)
 	{
 		if ( _updateAppSettingsStatusModel == null )
@@ -24,7 +24,7 @@ public class FakeIUpdateAppSettingsByPath : IUpdateAppSettingsByPath
 				StatusCode = 200
 			});
 		}
-		
+
 		return Task.FromResult(_updateAppSettingsStatusModel);
 	}
 }

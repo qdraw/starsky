@@ -37,6 +37,8 @@
         "app__UseLocalDesktop": "true",
         "app__accountRolesByEmailRegisterOverwrite__demo@qdraw.nl": "Administrator",
         "app__ThumbnailGenerationIntervalInMinutes": "15",
+        "app__NativePreviewThumbnail": "true",
+        "app__EmbeddedRawThumbnail": "true",
         "___app__OpenTelemetry__TracesEndpoint": "http://localhost:4318/v1/traces",
         "___app__OpenTelemetry__MetricsEndpoint": "http://localhost:4318/v1/metrics",
         "___app__OpenTelemetry__LogsEndpoint": "http://localhost:4318/v1/logs",

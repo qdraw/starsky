@@ -73,7 +73,9 @@ public sealed class AccountController(
 
 		var model = new UserIdentifierStatusModel
 		{
-			Name = currentUser.Name, Id = currentUser.Id, Created = currentUser.Created
+			Name = currentUser.Name,
+			Id = currentUser.Id,
+			Created = currentUser.Created
 		};
 
 		var credentials = userManager.GetCredentialsByUserId(currentUser.Id);
@@ -234,7 +236,7 @@ public sealed class AccountController(
 		}
 
 		if ( !ModelState.IsValid ||
-		     model.ChangedPassword != model.ChangedConfirmPassword )
+			 model.ChangedPassword != model.ChangedConfirmPassword )
 		{
 			return BadRequest(ModelError);
 		}
@@ -311,7 +313,7 @@ public sealed class AccountController(
 		}
 
 		return appSettings.IsAccountRegisterOpen != true &&
-		       ( await userManager.AllUsersAsync() ).Users.Count != 0;
+			   ( await userManager.AllUsersAsync() ).Users.Count != 0;
 	}
 
 	/// <summary>
@@ -334,7 +336,7 @@ public sealed class AccountController(
 		}
 
 		if ( !await IsAccountRegisterClosed(
-			    User.Identity?.IsAuthenticated == true) )
+				User.Identity?.IsAuthenticated == true) )
 		{
 			return Json("RegisterStatus open");
 		}

@@ -9,7 +9,7 @@ public class FakeIMetaUpdateStatusThumbnailService : IMetaUpdateStatusThumbnailS
 {
 	[SuppressMessage("Performance", "CA1822:Mark members as static")]
 	public Task UpdateStatusThumbnail(List<(bool, bool, string, string?)> statusResultsWithSubPaths)
-	{ 
+	{
 		return Task.CompletedTask;
 	}
 }

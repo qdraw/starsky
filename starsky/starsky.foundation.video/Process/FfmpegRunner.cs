@@ -32,14 +32,14 @@ public class FfmpegRunner(string ffMpegPath, IWebLogger logger)
 
 			memoryStream.Seek(0, SeekOrigin.Begin);
 
-			return ( memoryStream, result.Success );
+			return (memoryStream, result.Success);
 		}
 		catch ( Win32Exception exception )
 		{
 			throw new ArgumentException("Error when trying to start the ffmpeg process.  " +
-			                            "Please make sure ffmpeg is installed, and its path is properly " +
-			                            "specified in the options. - " +
-			                            $" {ffMpegPath} {argumentsWithPipeEnd}", exception);
+										"Please make sure ffmpeg is installed, and its path is properly " +
+										"specified in the options. - " +
+										$" {ffMpegPath} {argumentsWithPipeEnd}", exception);
 		}
 	}
 
@@ -51,13 +51,13 @@ public class FfmpegRunner(string ffMpegPath, IWebLogger logger)
 			var error = await command.StandardError.ReadToEndAsync();
 
 			logger.LogError($"[FfmpegRunProcessAsync] {result.Success} ~ ffmpeg " +
-			                $"{argumentsWithPipeEnd} " +
-			                $"run with result: \n {error}  ~ ");
+							$"{argumentsWithPipeEnd} " +
+							$"run with result: \n {error}  ~ ");
 			return;
 		}
 
 		logger.LogInformation($"[FfmpegRunProcessAsync] {result.Success} ~ ffmpeg " +
-		                      $"{argumentsWithPipeEnd} " +
-		                      $"run with result: {result.Success}  ~ ");
+							  $"{argumentsWithPipeEnd} " +
+							  $"run with result: {result.Success}  ~ ");
 	}
 }

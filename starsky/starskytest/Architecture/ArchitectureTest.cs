@@ -78,17 +78,17 @@ public partial class TheSolutionShould
 			}
 
 			if ( project.Key.Contains(Project, StringComparison.OrdinalIgnoreCase) &&
-			     project.Key != MainProjectWeb && project.Key != MainProject )
+				 project.Key != MainProjectWeb && project.Key != MainProject )
 			{
 				GetInvalidReferences(project, [Project], invalidProjectReferences);
 				continue;
 			}
 
 			if ( project.Key.Contains(ProjectCli, StringComparison.OrdinalIgnoreCase) ||
-			     project.Key.Contains(TestProjectSuffix,
-				     StringComparison.OrdinalIgnoreCase) || project.Key == BuildProject ||
-			     project.Key == DocsProject || project.Key == MainProjectWeb ||
-			     project.Key == MainProject )
+				 project.Key.Contains(TestProjectSuffix,
+					 StringComparison.OrdinalIgnoreCase) || project.Key == BuildProject ||
+				 project.Key == DocsProject || project.Key == MainProjectWeb ||
+				 project.Key == MainProject )
 			{
 				continue;
 			}
@@ -189,10 +189,10 @@ public partial class TheSolutionShould
 	{
 		return invalidLayers
 			.Any(x => ProjectReferencesInvalidLayer(referencedProjectName, x) &&
-			          !ReferencedProjectIsFromDedicatedTestProject(projectName,
-				          referencedProjectName) &&
-			          !ReferencedProjectIsPartOfSubFeature(projectName,
-				          referencedProjectName));
+					  !ReferencedProjectIsFromDedicatedTestProject(projectName,
+						  referencedProjectName) &&
+					  !ReferencedProjectIsPartOfSubFeature(projectName,
+						  referencedProjectName));
 	}
 
 	private static bool ProjectReferencesInvalidLayer(string referencedProject,
@@ -215,7 +215,7 @@ public partial class TheSolutionShould
 		// we should allow these to be valid.
 		// E.g. MySolution.Feature.FeatureName.Api references MySolution.Feature.FeatureName.Model
 		if ( projectName.Split('.').Length <= 3 ||
-		     referencedProject.Split('.').Length <= 3 )
+			 referencedProject.Split('.').Length <= 3 )
 		{
 			// Not a sub-feature
 			return false;

@@ -40,7 +40,7 @@ public sealed class QueryCountTest
 		var services = new ServiceCollection();
 		services.AddDbContext<ApplicationDbContext>(options =>
 			options.UseInMemoryDatabase(nameof(QueryGetObjectsByFilePathAsyncTest) +
-			                            "ShouldGive1Result_Predicate"));
+										"ShouldGive1Result_Predicate"));
 		var serviceProvider = services.BuildServiceProvider();
 
 		var query = new Query(serviceProvider.GetRequiredService<ApplicationDbContext>(),

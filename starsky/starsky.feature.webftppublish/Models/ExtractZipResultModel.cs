@@ -1,4 +1,4 @@
-﻿namespace starsky.feature.webftppublish.Models;
+namespace starsky.feature.webftppublish.Models;
 
 public class ExtractZipResultModel
 {

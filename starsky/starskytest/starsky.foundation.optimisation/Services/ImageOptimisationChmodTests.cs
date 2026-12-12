@@ -136,7 +136,8 @@ public class ImageOptimisationChmodTests
 
 		var sut = new ImageOptimisationChmod(new FakeSelectorStorage(new FakeIStorage([],
 				[path])),
-			new FakeIWebLogger()) { CmdPath = path };
+			new FakeIWebLogger())
+		{ CmdPath = path };
 
 		var result = await sut.Chmod(path);
 		Assert.IsTrue(result);

@@ -114,7 +114,7 @@ public class OpenApplicationNativeServiceTest
 
 		// Linux and FreeBSD are not supported
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.Linux ||
-		     OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
+			 OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
 		{
 			Assert.IsNull(result);
 			return;
@@ -130,7 +130,7 @@ public class OpenApplicationNativeServiceTest
 
 		// Linux and FreeBSD are not supported
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.Linux ||
-		     OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
+			 OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
 		{
 			Assert.IsNull(result);
 			return;
@@ -254,7 +254,7 @@ public class OpenApplicationNativeServiceTest
 
 		// Linux and FreeBSD are not supported
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.Linux ||
-		     OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
+			 OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
 		{
 			Assert.IsFalse(result);
 			return;
@@ -301,5 +301,5 @@ public class OpenApplicationNativeServiceTest
 		Assert.IsFalse(result);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

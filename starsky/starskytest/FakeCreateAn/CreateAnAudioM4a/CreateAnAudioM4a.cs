@@ -21,7 +21,7 @@ public class CreateAnAudioM4a
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnAudioM4a", "voice_memo.m4a");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

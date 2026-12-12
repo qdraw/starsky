@@ -21,7 +21,7 @@ public class CreateAnImageWithThumbnail
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageWithThumbnail", "poppy.jpg");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

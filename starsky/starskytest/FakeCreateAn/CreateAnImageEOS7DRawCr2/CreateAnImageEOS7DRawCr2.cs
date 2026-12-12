@@ -1,4 +1,4 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
 using System.IO;
 using System.Reflection;
 using starsky.foundation.storage.Storage;
@@ -23,7 +23,7 @@ public class CreateAnImageEOS7DRawCr2
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageEOS7DRawCr2", "Canon - EOS 7D - sRAW2 (sRAW) (3_2).CR2");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

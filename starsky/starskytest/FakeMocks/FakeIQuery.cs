@@ -132,7 +132,8 @@ public class FakeIQuery : IQuery
 
 		return new DetailView
 		{
-			FileIndexItem = fileIndexItem, IsDirectory = fileIndexItem.IsDirectory == true
+			FileIndexItem = fileIndexItem,
+			IsDirectory = fileIndexItem.IsDirectory == true
 		};
 	}
 
@@ -249,7 +250,8 @@ public class FakeIQuery : IQuery
 			{
 				result.Add(new FileIndexItem
 				{
-					FileHash = fileHash, Status = FileIndexItem.ExifStatus.NotFoundNotInIndex
+					FileHash = fileHash,
+					Status = FileIndexItem.ExifStatus.NotFoundNotInIndex
 				});
 			}
 		}
@@ -448,9 +450,9 @@ public class FakeIQuery : IQuery
 		recursivePrefix = string.IsNullOrEmpty(recursivePrefix) ? "/" : $"{recursivePrefix}/";
 
 		var result = snapshot.Where(p => p.FilePath != null &&
-				(recursivePrefix == "/"
+				( recursivePrefix == "/"
 					? p.FilePath != "/" && p.FilePath.StartsWith(recursivePrefix)
-					: p.FilePath.StartsWith(recursivePrefix)))
+					: p.FilePath.StartsWith(recursivePrefix) ))
 			.OrderBy(r => r.FileName).ToList();
 		foreach ( var item in result )
 		{

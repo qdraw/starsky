@@ -545,8 +545,8 @@ public static class CreateAnQuickTimeMp4
 		"AAUAAAAoZGF0YQAAAAEAAAAAMjAyMC0wNC0wNFQxMTowNDo0NiswMjAw";
 
 	public static readonly ImmutableArray<byte> Bytes =
-		[..Base64Helper.TryParse(Base64QuickTimeMp4String)];
+		[.. Base64Helper.TryParse(Base64QuickTimeMp4String)];
 
 	public static readonly ImmutableArray<byte> BytesWithLocation =
-		[..Base64Helper.TryParse(Base64QuickTimeMp4StringWithLocation)];
+		[.. Base64Helper.TryParse(Base64QuickTimeMp4StringWithLocation)];
 }

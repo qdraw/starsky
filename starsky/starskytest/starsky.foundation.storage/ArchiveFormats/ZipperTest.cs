@@ -76,7 +76,7 @@ public sealed class ZipperTest
 		Assert.IsTrue(result);
 
 		var outputFile = testOutputFolder + Path.DirectorySeparatorChar +
-		                 CreateAnZipFileMacOs.Content[0];
+						 CreateAnZipFileMacOs.Content[0];
 
 		Console.WriteLine("Output file:");
 		Console.WriteLine(outputFile);
@@ -99,7 +99,7 @@ public sealed class ZipperTest
 			Path.Combine(new CreateAnImage().BasePath, "test-folder-zip-folders");
 		var inputZipPath = testOutputFolder + ".zip";
 		var hostService = new StorageHostFullPathFilesystem(new FakeIWebLogger());
-		hostService.WriteStream(new MemoryStream([..zipped]), inputZipPath);
+		hostService.WriteStream(new MemoryStream([.. zipped]), inputZipPath);
 		hostService.CreateDirectory(testOutputFolder);
 
 		// Act

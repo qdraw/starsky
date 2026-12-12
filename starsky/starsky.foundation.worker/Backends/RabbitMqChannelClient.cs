@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using RabbitMQ.Client;
 using starsky.foundation.platform.Models;
@@ -62,7 +62,8 @@ internal sealed class RabbitMqChannelClient : IRabbitMqChannelClient
 
 		return new RabbitMqGetResult
 		{
-			DeliveryTag = result.DeliveryTag, Body = result.Body.ToArray()
+			DeliveryTag = result.DeliveryTag,
+			Body = result.Body.ToArray()
 		};
 	}
 

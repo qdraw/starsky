@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.readmeta.Helpers;
 
 namespace starskytest.starsky.foundation.readmeta.Helpers;

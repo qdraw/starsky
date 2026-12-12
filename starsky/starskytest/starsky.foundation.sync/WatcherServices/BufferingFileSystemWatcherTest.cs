@@ -615,7 +615,7 @@ public sealed class BufferingFileSystemWatcherTest
 
 		// Optionally, check that the message is not altered
 		Assert.IsNotNull(message);
-		
+
 		return;
 
 		void Test()
@@ -659,8 +659,8 @@ public sealed class BufferingFileSystemWatcherTest
 
 		// Optionally, check that the message is not altered
 		Assert.IsNotNull(message);
-		
-				
+
+
 		return;
 
 		void Test()
@@ -670,7 +670,7 @@ public sealed class BufferingFileSystemWatcherTest
 			// Cleanup
 			wrapper.EnableRaisingEvents = false;
 			wrapper.Dispose();
-			watcher.Dispose();	
+			watcher.Dispose();
 		}
 	}
 
@@ -701,7 +701,7 @@ public sealed class BufferingFileSystemWatcherTest
 
 		// Optionally, check that the message was not altered
 		Assert.IsNotNull(message);
-		
+
 		return;
 
 		void Test()

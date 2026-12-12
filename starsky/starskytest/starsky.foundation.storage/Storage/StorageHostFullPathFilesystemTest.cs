@@ -18,7 +18,7 @@ namespace starskytest.starsky.foundation.storage.Storage;
 [TestClass]
 public sealed class StorageHostFullPathFilesystemTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	[Timeout(30000, CooperativeCancellation = true)] // 30 second timeout to prevent hanging
@@ -548,7 +548,7 @@ public sealed class StorageHostFullPathFilesystemTest
 		await Assert.ThrowsExactlyAsync<FileNotFoundException>(async () =>
 		{
 			await foreach ( var _ in storage.ReadLinesAsync("/path/does/not/exist.txt",
-				               CancellationToken.None) )
+							   CancellationToken.None) )
 			{
 				// should not reach here
 			}

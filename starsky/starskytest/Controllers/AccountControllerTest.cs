@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -251,7 +251,10 @@ public sealed class AccountControllerTest
 
 		var registerViewModel = new RegisterViewModel
 		{
-			Email = "test", ConfirmPassword = "1", Password = "2", Name = "NoUsersActive"
+			Email = "test",
+			ConfirmPassword = "1",
+			Password = "2",
+			Name = "NoUsersActive"
 		};
 
 		var actionResult = await controller.Register(registerViewModel) as JsonResult;
@@ -271,7 +274,10 @@ public sealed class AccountControllerTest
 
 		var registerViewModel = new RegisterViewModel
 		{
-			Email = "test", ConfirmPassword = "1", Password = "2", Name = "Forbid"
+			Email = "test",
+			ConfirmPassword = "1",
+			Password = "2",
+			Name = "Forbid"
 		};
 
 		var actionResult = await controller.Register(registerViewModel) as JsonResult;
@@ -425,7 +431,10 @@ public sealed class AccountControllerTest
 
 		var registerViewModel = new RegisterViewModel
 		{
-			Email = "test", ConfirmPassword = "1", Password = "2", Name = "blockedByDefault"
+			Email = "test",
+			ConfirmPassword = "1",
+			Password = "2",
+			Name = "blockedByDefault"
 		};
 
 		var actionResult = await controller.Register(registerViewModel) as JsonResult;
@@ -612,7 +621,10 @@ public sealed class AccountControllerTest
 
 		var newAccount = new RegisterViewModel
 		{
-			Password = "test", ConfirmPassword = "test", Email = userId, Name = userId
+			Password = "test",
+			ConfirmPassword = "test",
+			Email = userId,
+			Name = userId
 		};
 
 		// Arrange > new account

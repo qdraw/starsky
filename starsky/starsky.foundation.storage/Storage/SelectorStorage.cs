@@ -26,7 +26,7 @@ public sealed class SelectorStorage : ISelectorStorage
 		///     Use only to import from
 		/// </summary>
 		HostFilesystem,
-		
+
 		/// <summary>
 		/// Temporary storage 
 		/// </summary>
@@ -52,7 +52,7 @@ public sealed class SelectorStorage : ISelectorStorage
 			StorageServices.Thumbnail => _services.First(o =>
 				o is StorageThumbnailFilesystem),
 			StorageServices.Temporary => _services.First(o =>
-				o is StorageTemporaryFilesystem),			
+				o is StorageTemporaryFilesystem),
 			_ => throw new ArgumentOutOfRangeException(
 				nameof(storageServices), storageServices, null)
 		};

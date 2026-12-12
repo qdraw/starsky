@@ -360,9 +360,9 @@ public sealed class SyncSingleFileTest
 		var fakeQuery = new FakeIQuery([item]);
 
 		var sync = new SyncSingleFile(new AppSettings
-			{
-				SyncAlwaysUpdateLastEditedTime = false // <-- ignore due this setting
-			}, fakeQuery,
+		{
+			SyncAlwaysUpdateLastEditedTime = false // <-- ignore due this setting
+		}, fakeQuery,
 			_iStorageFake, null, new FakeIWebLogger());
 
 		var result = ( await sync.SingleFile("/test.jpg") ).FirstOrDefault();
@@ -423,7 +423,8 @@ public sealed class SyncSingleFileTest
 
 		var item = new FileIndexItem("/test.jpg")
 		{
-			FileHash = fileHash, LastEdited = _lastEditedDateTime
+			FileHash = fileHash,
+			LastEdited = _lastEditedDateTime
 		};
 		var fakeQuery = new FakeIQuery([item]);
 
@@ -583,9 +584,9 @@ public sealed class SyncSingleFileTest
 		var fakeQuery = new FakeIQuery([item]);
 
 		var sync = new SyncSingleFile(new AppSettings
-			{
-				SyncAlwaysUpdateLastEditedTime = false // <-- ignore due this setting
-			}, fakeQuery,
+		{
+			SyncAlwaysUpdateLastEditedTime = false // <-- ignore due this setting
+		}, fakeQuery,
 			_iStorageFake, null!, new FakeIWebLogger());
 
 		var result = ( await sync.SingleFile(filePath,

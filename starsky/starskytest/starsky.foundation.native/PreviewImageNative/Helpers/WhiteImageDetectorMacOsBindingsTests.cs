@@ -65,7 +65,7 @@ public class WhiteImageDetectorMacOsBindingsTests
 		Assert.ThrowsExactly<DllNotFoundException>(() =>
 			WhiteImageDetectorMacOsBindings.IsImageWhite("anything"));
 	}
-	
+
 	[TestMethod]
 	public void IsPixelDataWhite_AllWhitePixels_ReturnsTrue()
 	{
@@ -119,7 +119,7 @@ public class WhiteImageDetectorMacOsBindingsTests
 	private static bool IsMacOs()
 	{
 		return Environment.OSVersion.Platform == PlatformID.MacOSX ||
-		       ( Environment.OSVersion.Platform == PlatformID.Unix &&
-		         Directory.Exists("/System/Library/Frameworks") );
+			   ( Environment.OSVersion.Platform == PlatformID.Unix &&
+				 Directory.Exists("/System/Library/Frameworks") );
 	}
 }

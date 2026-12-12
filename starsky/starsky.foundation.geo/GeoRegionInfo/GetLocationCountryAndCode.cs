@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using starsky.foundation.platform.Interfaces;
 
 namespace starsky.foundation.geo.GeoRegionInfo;

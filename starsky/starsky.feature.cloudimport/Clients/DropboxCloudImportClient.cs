@@ -88,7 +88,7 @@ public class DropboxCloudImportClient(
 		try
 		{
 			var localPath = Path.Combine(localFolder, file.Name);
-			
+
 			using var response = await _client!.DownloadAsync(file.Path);
 			var content = await response.GetContentAsByteArrayAsync();
 
@@ -146,7 +146,7 @@ public class DropboxCloudImportClient(
 	{
 		// Only refresh if no token or expired
 		if ( _client != null && _accessTokenExpiry.HasValue &&
-		     _accessTokenExpiry > DateTimeOffset.UtcNow.AddMinutes(1) )
+			 _accessTokenExpiry > DateTimeOffset.UtcNow.AddMinutes(1) )
 		{
 			return false;
 		}

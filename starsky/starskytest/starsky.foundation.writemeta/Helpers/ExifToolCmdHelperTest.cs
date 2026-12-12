@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -410,7 +410,7 @@ public sealed class ExifToolCmdHelperTest
 				true);
 
 		Assert.AreEqual(" -Software=\"Test\" -CreatorTool=\"Test\" " +
-		                "-HistorySoftwareAgent=\"Test\" -HistoryParameters=\"\" -PMVersion=\"\" ",
+						"-HistorySoftwareAgent=\"Test\" -HistoryParameters=\"\" -PMVersion=\"\" ",
 			result);
 	}
 
@@ -429,7 +429,7 @@ public sealed class ExifToolCmdHelperTest
 				false);
 
 		Assert.AreEqual(" -Software=\"Starsky\" -CreatorTool=\"Starsky\" " +
-		                "-HistorySoftwareAgent=\"Starsky\" -HistoryParameters=\"\" -PMVersion=\"\" ",
+						"-HistorySoftwareAgent=\"Starsky\" -HistoryParameters=\"\" -PMVersion=\"\" ",
 			result);
 	}
 

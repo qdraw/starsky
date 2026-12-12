@@ -43,7 +43,7 @@ public class ImageIoMacOsBindingsTests
 	private static bool IsMacOs()
 	{
 		return Environment.OSVersion.Platform == PlatformID.MacOSX ||
-		       ( Environment.OSVersion.Platform == PlatformID.Unix &&
-		         Directory.Exists("/System/Library/Frameworks") );
+			   ( Environment.OSVersion.Platform == PlatformID.Unix &&
+				 Directory.Exists("/System/Library/Frameworks") );
 	}
 }

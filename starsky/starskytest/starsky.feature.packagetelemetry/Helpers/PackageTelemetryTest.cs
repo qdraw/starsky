@@ -247,7 +247,8 @@ public sealed class PackageTelemetryTest
 		});
 		var appSettings = new AppSettings
 		{
-			EnablePackageTelemetry = true, EnablePackageTelemetryDebug = true
+			EnablePackageTelemetry = true,
+			EnablePackageTelemetryDebug = true
 		};
 		var httpClientHelper =
 			new HttpClientHelper(httpProvider, _nullServiceScopeFactory, new FakeIWebLogger());
@@ -360,12 +361,12 @@ public sealed class PackageTelemetryTest
 
 		// Act
 		var result = propValue.GetType() == typeof(List<string>) ||
-		             propValue.GetType() ==
-		             typeof(Dictionary<string, List<AppSettingsPublishProfiles>>) ||
-		             propValue.GetType() == typeof(List<CameraMakeModel>) ||
-		             propValue.GetType() == typeof(AppSettingsImportTransformationModel) ||
-		             propValue.GetType() == typeof(AppSettingsStructureModel) ||
-		             propValue.GetType() == typeof(List<AppSettingsDefaultEditorApplication>);
+					 propValue.GetType() ==
+					 typeof(Dictionary<string, List<AppSettingsPublishProfiles>>) ||
+					 propValue.GetType() == typeof(List<CameraMakeModel>) ||
+					 propValue.GetType() == typeof(AppSettingsImportTransformationModel) ||
+					 propValue.GetType() == typeof(AppSettingsStructureModel) ||
+					 propValue.GetType() == typeof(List<AppSettingsDefaultEditorApplication>);
 
 		// check for Json
 		var isJsonSerializable = false;

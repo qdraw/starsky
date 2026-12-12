@@ -74,7 +74,7 @@ public sealed class PermissionAttributeTest
 		permissionAttribute.OnAuthorization(authorizationFilterContext);
 
 		var existHeader = authorizationFilterContext.HttpContext.Response.Headers["x-permission"] ==
-		                  "true";
+						  "true";
 		Assert.IsTrue(existHeader);
 	}
 }

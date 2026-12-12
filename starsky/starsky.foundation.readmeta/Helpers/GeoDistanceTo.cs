@@ -25,8 +25,8 @@ public static class GeoDistanceTo
 		var dlat = Radians(latitudeTo - latitudeFrom);
 
 		var a = Math.Sin(dlat / 2) * Math.Sin(dlat / 2) +
-		        Math.Cos(Radians(latitudeFrom)) * Math.Cos(Radians(latitudeTo)) *
-		        ( Math.Sin(dlon / 2) * Math.Sin(dlon / 2) );
+				Math.Cos(Radians(latitudeFrom)) * Math.Cos(Radians(latitudeTo)) *
+				( Math.Sin(dlon / 2) * Math.Sin(dlon / 2) );
 		var angle = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
 		return angle * Radius;
 	}

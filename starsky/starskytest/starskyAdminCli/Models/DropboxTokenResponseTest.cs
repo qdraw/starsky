@@ -11,7 +11,10 @@ public class DropboxTokenResponseTest
 	{
 		var token = new DropboxTokenResponse
 		{
-			AccessToken = "123", ExpiresIn = 123, RefreshToken = "456", TokenType = "789"
+			AccessToken = "123",
+			ExpiresIn = 123,
+			RefreshToken = "456",
+			TokenType = "789"
 		};
 		Assert.AreEqual("123", token.AccessToken);
 		Assert.AreEqual(123, token.ExpiresIn);

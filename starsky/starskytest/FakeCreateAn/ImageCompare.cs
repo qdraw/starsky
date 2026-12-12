@@ -41,7 +41,7 @@ public static class ImageCompare
 				var pa = a.GetPixel(x, y);
 				var pb = b.GetPixel(x, y);
 				sum += Math.Abs(pa.Red - pb.Red) + Math.Abs(pa.Green - pb.Green) +
-				       Math.Abs(pa.Blue - pb.Blue);
+					   Math.Abs(pa.Blue - pb.Blue);
 				count += 3;
 			}
 		}

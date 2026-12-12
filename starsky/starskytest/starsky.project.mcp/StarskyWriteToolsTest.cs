@@ -59,7 +59,7 @@ public sealed class StarskyWriteToolsTest
 		AppSettings? appSettings = null)
 	{
 		var setup = CreateSetup(appSettings);
-		return ( setup.Tools, setup.Logger );
+		return (setup.Tools, setup.Logger);
 	}
 
 	[TestMethod]

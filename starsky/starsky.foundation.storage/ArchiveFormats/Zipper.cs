@@ -62,7 +62,7 @@ public sealed class Zipper : IZipper
 		}
 
 		return entry.Length >= _ratioMinBytes &&
-		       entry.Length > entry.CompressedLength * _maxCompressionRatio;
+			   entry.Length > entry.CompressedLength * _maxCompressionRatio;
 	}
 
 	/// <summary>
@@ -80,7 +80,7 @@ public sealed class Zipper : IZipper
 		{
 			written += read;
 			if ( written > maxBytes || ( written >= _ratioMinBytes &&
-			                             written > compressedLength * _maxCompressionRatio ) )
+										 written > compressedLength * _maxCompressionRatio ) )
 			{
 				return false;
 			}
@@ -222,7 +222,7 @@ public sealed class Zipper : IZipper
 			foreach ( var entry in archive.Entries )
 			{
 				if ( !TryExtractEntry(entry, storeZipFolderFullPath, zipInputFullPath,
-					    ref totalBytes) )
+						ref totalBytes) )
 				{
 					return false;
 				}
@@ -316,9 +316,9 @@ public sealed class Zipper : IZipper
 
 		// ZIP files start with 'PK\x03\x04'
 		return fileBytes[0] == 0x50 &&
-		       fileBytes[1] == 0x4B &&
-		       fileBytes[2] == 0x03 &&
-		       fileBytes[3] == 0x04;
+			   fileBytes[1] == 0x4B &&
+			   fileBytes[2] == 0x03 &&
+			   fileBytes[3] == 0x04;
 	}
 
 

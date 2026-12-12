@@ -26,7 +26,7 @@ public class QuicklookMacOsTests
 	{
 		var logger = new FakeIWebLogger();
 		var quicklook = new QuicklookMacOs(logger);
-		return ( quicklook, logger );
+		return (quicklook, logger);
 	}
 
 	[TestMethod]

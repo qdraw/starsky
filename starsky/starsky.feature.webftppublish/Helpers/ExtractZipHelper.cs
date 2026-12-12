@@ -67,7 +67,9 @@ public class ExtractZipHelper(IStorage storage, IWebLogger logger)
 		storage.FolderDelete(parentFolderTempPath);
 		return new ExtractZipResultModel
 		{
-			FullFileFolderPath = parentDirectoryOrZipFile, IsError = true, IsFromZipFile = true
+			FullFileFolderPath = parentDirectoryOrZipFile,
+			IsError = true,
+			IsFromZipFile = true
 		};
 	}
 }

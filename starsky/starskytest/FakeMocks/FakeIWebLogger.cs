@@ -38,7 +38,7 @@ public class FakeIWebLogger : IWebLogger
 
 		lock ( _lock )
 		{
-			TrackedDebug.Add(( null, message ));
+			TrackedDebug.Add((null, message));
 		}
 	}
 
@@ -46,7 +46,7 @@ public class FakeIWebLogger : IWebLogger
 	{
 		lock ( _lock )
 		{
-			TrackedInformation.Add(( null!, message! ));
+			TrackedInformation.Add((null!, message!));
 		}
 
 		try
@@ -63,7 +63,7 @@ public class FakeIWebLogger : IWebLogger
 	{
 		lock ( _lock )
 		{
-			TrackedInformation.Add(( exception, message ));
+			TrackedInformation.Add((exception, message));
 		}
 
 		var exceptionMessage = exception.Message.Replace("{", "{}").Replace("}", "{}");
@@ -74,7 +74,7 @@ public class FakeIWebLogger : IWebLogger
 	{
 		lock ( _lock )
 		{
-			TrackedExceptions.Add(( null, message! ));
+			TrackedExceptions.Add((null, message!));
 		}
 
 		try
@@ -91,7 +91,7 @@ public class FakeIWebLogger : IWebLogger
 	{
 		lock ( _lock )
 		{
-			TrackedExceptions.Add(( exception, message ));
+			TrackedExceptions.Add((exception, message));
 		}
 
 		Console.WriteLine(exception.Message + message, args);
@@ -101,7 +101,7 @@ public class FakeIWebLogger : IWebLogger
 	{
 		lock ( _lock )
 		{
-			TrackedWarnings.Add(( exception, message ));
+			TrackedWarnings.Add((exception, message));
 		}
 
 		try

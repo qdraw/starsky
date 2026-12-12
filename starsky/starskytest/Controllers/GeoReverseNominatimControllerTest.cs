@@ -63,8 +63,8 @@ public class GeoReverseNominatimControllerTest
 	{
 		var fakeService = new FakeINominatimProxyService { ThrowException = true };
 		var controller = new GeoReverseNominatimController(fakeService);
-		
-		await Assert.ThrowsExactlyAsync<Exception>(async () => 
+
+		await Assert.ThrowsExactlyAsync<Exception>(async () =>
 			await controller.GeoReverseLookup(1, 2));
 	}
 }

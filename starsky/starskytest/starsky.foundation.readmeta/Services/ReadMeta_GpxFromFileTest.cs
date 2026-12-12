@@ -131,14 +131,14 @@ public sealed class ReadGpxFromFileTest
 	{
 		// TrailTrackr/Komoot style: gpxtpx: is used but never declared
 		const string gpx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
-		                   "<gpx version=\"1.1\" creator=\"TrailTrackr\" " +
-		                   "xmlns=\"http://www.topografix.com/GPX/1/1\">" +
-		                   "<trk><name>Wandeling</name><trkseg>" +
-		                   "<trkpt lat=\"51.921321\" lon=\"4.469364\"><ele>-0.8</ele>" +
-		                   "<time>2026-11-09T12:27:22Z</time><extensions>" +
-		                   "<gpxtpx:TrackPointExtension><gpxtpx:speed>0.888</gpxtpx:speed>" +
-		                   "</gpxtpx:TrackPointExtension></extensions></trkpt>" +
-		                   "</trkseg></trk></gpx>";
+						   "<gpx version=\"1.1\" creator=\"TrailTrackr\" " +
+						   "xmlns=\"http://www.topografix.com/GPX/1/1\">" +
+						   "<trk><name>Wandeling</name><trkseg>" +
+						   "<trkpt lat=\"51.921321\" lon=\"4.469364\"><ele>-0.8</ele>" +
+						   "<time>2026-11-09T12:27:22Z</time><extensions>" +
+						   "<gpxtpx:TrackPointExtension><gpxtpx:speed>0.888</gpxtpx:speed>" +
+						   "</gpxtpx:TrackPointExtension></extensions></trkpt>" +
+						   "</trkseg></trk></gpx>";
 
 		var result = await new ReadMetaGpx(new FakeIWebLogger())
 			.ReadGpxFileAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(gpx)));
@@ -154,8 +154,8 @@ public sealed class ReadGpxFromFileTest
 	public void ParseXml_XXETest()
 	{
 		var xxeExample = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
-		                 "<!DOCTYPE foo [ <!ENTITY xxe SYSTEM \"file:///etc/passwd\"> ]>" +
-		                 "<stockCheck><productId>&xxe;</productId></stockCheck>";
+						 "<!DOCTYPE foo [ <!ENTITY xxe SYSTEM \"file:///etc/passwd\"> ]>" +
+						 "<stockCheck><productId>&xxe;</productId></stockCheck>";
 
 		var returnItem = ReadMetaGpx.ParseXml(xxeExample);
 

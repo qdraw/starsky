@@ -23,5 +23,5 @@ public sealed class DateAssemblyHealthCheckTest
 		Assert.AreEqual(HealthStatus.Healthy, result.Status);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

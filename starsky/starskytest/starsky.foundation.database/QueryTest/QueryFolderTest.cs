@@ -19,7 +19,7 @@ public sealed class QueryFolderTest
 {
 	private IMemoryCache? _memoryCache;
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private IServiceScopeFactory CreateNewScope()
 	{
@@ -91,7 +91,7 @@ public sealed class QueryFolderTest
 
 		// remove all items
 		foreach ( var allSingleItem in await dbContext.FileIndex.ToListAsync(TestContext
-			         .CancellationTokenSource.Token) )
+					 .CancellationTokenSource.Token) )
 		{
 			dbContext.FileIndex.Remove(allSingleItem);
 		}

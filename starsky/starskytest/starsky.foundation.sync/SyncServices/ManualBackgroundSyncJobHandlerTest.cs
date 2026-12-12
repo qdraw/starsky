@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -28,11 +28,11 @@ public sealed class ManualBackgroundSyncJobHandlerTest
 	{
 		var service = new FakeIManualBackgroundSyncService(new Dictionary<string, FileIndexItem.ExifStatus>());
 		var handler = new ManualBackgroundSyncJobHandler(service);
-		
-		await Assert.ThrowsExactlyAsync<ArgumentException>(async () => 
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(async () =>
 			await handler.ExecuteAsync(null, CancellationToken.None));
-			
-		await Assert.ThrowsExactlyAsync<ArgumentException>(async () => 
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(async () =>
 			await handler.ExecuteAsync("  ", CancellationToken.None));
 	}
 
@@ -41,8 +41,8 @@ public sealed class ManualBackgroundSyncJobHandlerTest
 	{
 		var service = new FakeIManualBackgroundSyncService(new Dictionary<string, FileIndexItem.ExifStatus>());
 		var handler = new ManualBackgroundSyncJobHandler(service);
-		
-		await Assert.ThrowsExactlyAsync<JsonException>(async () => 
+
+		await Assert.ThrowsExactlyAsync<JsonException>(async () =>
 			await handler.ExecuteAsync("{ invalid }", CancellationToken.None));
 	}
 
@@ -52,8 +52,8 @@ public sealed class ManualBackgroundSyncJobHandlerTest
 		var service = new FakeIManualBackgroundSyncService(new Dictionary<string, FileIndexItem.ExifStatus>());
 		var handler = new ManualBackgroundSyncJobHandler(service);
 		var payload = JsonSerializer.Serialize(new ManualBackgroundSyncPayload { SubPath = "/" });
-		
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => 
+
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
 			await handler.ExecuteAsync(payload, CancellationToken.None));
 	}
 
@@ -63,26 +63,26 @@ public sealed class ManualBackgroundSyncJobHandlerTest
 		var synchronize = new FakeISynchronize();
 		var query = new FakeIQuery();
 		var socketUpdateService = new SocketSyncUpdateService(
-			new FakeIWebSocketConnectionsService(), 
-			new FakeINotificationQuery(), 
+			new FakeIWebSocketConnectionsService(),
+			new FakeINotificationQuery(),
 			new FakeIWebLogger());
-		
+
 		var services = new ServiceCollection();
 		services.AddMemoryCache();
 		var serviceProvider = services.BuildServiceProvider();
 		var cache = serviceProvider.GetRequiredService<IMemoryCache>();
-		
+
 		var logger = new FakeIWebLogger();
 		var bgTaskQueue = new FakeIUpdateBackgroundTaskQueue();
-		
+
 		var concreteService = new ManualBackgroundSyncService(
 			synchronize, query, socketUpdateService, cache, logger, bgTaskQueue);
-		
+
 		var handler = new ManualBackgroundSyncJobHandler(concreteService);
 		var payload = JsonSerializer.Serialize(new ManualBackgroundSyncPayload { SubPath = "/test" });
-		
+
 		await handler.ExecuteAsync(payload, CancellationToken.None);
-		
+
 		Assert.AreEqual("/test", synchronize.Inputs[0].Item1);
 	}
 }

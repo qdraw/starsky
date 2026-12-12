@@ -26,8 +26,8 @@ using Directory = MetadataExtractor.Directory;
 namespace starsky.foundation.readmeta.ReadMetaHelpers;
 
 [SuppressMessage("Usage", "S3966: Resource '_iStorage.ReadStream' has " +
-                          "already been disposed explicitly or through a using statement implicitly. " +
-                          "Remove the redundant disposal.")]
+						  "already been disposed explicitly or through a using statement implicitly. " +
+						  "Remove the redundant disposal.")]
 public sealed class ReadMetaExif
 {
 	private readonly AppSettings? _appSettings;
@@ -150,9 +150,9 @@ public sealed class ReadMetaExif
 
 		var generatedAt = GetXmpData(xmpDirectory, "qdraw:ImageClassificationGeneratedAt");
 		if ( !string.IsNullOrWhiteSpace(generatedAt) &&
-		     DateTime.TryParse(generatedAt, CultureInfo.InvariantCulture,
-			     DateTimeStyles.RoundtripKind, out var parsedGeneratedAt) &&
-		     parsedGeneratedAt.Year >= 2 )
+			 DateTime.TryParse(generatedAt, CultureInfo.InvariantCulture,
+				 DateTimeStyles.RoundtripKind, out var parsedGeneratedAt) &&
+			 parsedGeneratedAt.Year >= 2 )
 		{
 			item.ImageClassificationGeneratedAt = parsedGeneratedAt;
 		}
@@ -196,7 +196,7 @@ public sealed class ReadMetaExif
 		// Colour Class => ratings
 		var colorClassString = GetColorClassString(allExifItems);
 		if ( !string.IsNullOrEmpty(
-			    colorClassString) ) // null = is not the right tag or empty tag
+				colorClassString) ) // null = is not the right tag or empty tag
 		{
 			item.ColorClass = ColorClassParser.GetColorClass(colorClassString);
 		}
@@ -290,7 +290,7 @@ public sealed class ReadMetaExif
 		var locationCountry = GetLocationPlaces(allExifItems,
 			"Country/Primary Location Name", "photoshop:Country");
 		if ( !string.IsNullOrEmpty(
-			    locationCountry) ) // null = is not the right tag or empty tag
+				locationCountry) ) // null = is not the right tag or empty tag
 		{
 			item.LocationCountry = locationCountry;
 		}
@@ -587,13 +587,13 @@ public sealed class ReadMetaExif
 
 			// for xmp notes
 			if ( exifItem is not XmpDirectory xmpDirectory ||
-			     xmpDirectory.XmpMeta == null )
+				 xmpDirectory.XmpMeta == null )
 			{
 				continue;
 			}
 
 			foreach ( var property in xmpDirectory.XmpMeta.Properties.Where(p =>
-				         !string.IsNullOrEmpty(p.Path)) )
+						 !string.IsNullOrEmpty(p.Path)) )
 			{
 				_logger.LogDebug(
 					$"{exifItem.Name},{property.Namespace},{property.Path},{property.Value}");
@@ -615,8 +615,8 @@ public sealed class ReadMetaExif
 
 		var tagsList = new HashSet<string>();
 		foreach ( var property in xmpDirectory.XmpMeta.Properties.Where(p =>
-			         !string.IsNullOrEmpty(p.Value)
-			         && p.Path.StartsWith("dc:subject[")) )
+					 !string.IsNullOrEmpty(p.Value)
+					 && p.Path.StartsWith("dc:subject[")) )
 		{
 			tagsList.Add(property.Value);
 		}
@@ -635,8 +635,8 @@ public sealed class ReadMetaExif
 		var result =
 			( from property in xmpDirectory.XmpMeta.Properties.Where(p =>
 					!string.IsNullOrEmpty(p.Value))
-				where property.Path == propertyPath
-				select property.Value ).FirstOrDefault();
+			  where property.Path == propertyPath
+			  select property.Value ).FirstOrDefault();
 		result ??= string.Empty;
 		return result;
 	}
@@ -650,9 +650,9 @@ public sealed class ReadMetaExif
 
 		var values = new HashSet<string>();
 		foreach ( var property in xmpDirectory.XmpMeta.Properties.Where(p =>
-			         !string.IsNullOrWhiteSpace(p.Value) &&
-			         !string.IsNullOrWhiteSpace(p.Path) &&
-			         p.Path.StartsWith(propertyPathPrefix, StringComparison.Ordinal)) )
+					 !string.IsNullOrWhiteSpace(p.Value) &&
+					 !string.IsNullOrWhiteSpace(p.Path) &&
+					 p.Path.StartsWith(propertyPathPrefix, StringComparison.Ordinal)) )
 		{
 			values.Add(property.Value);
 		}
@@ -913,7 +913,7 @@ public sealed class ReadMetaExif
 			}
 
 			var latitudeLocal = exifItemTag.FirstOrDefault(p => p.DirectoryName == "GPS"
-			                                                    && p.Name == "GPS Latitude")
+																&& p.Name == "GPS Latitude")
 				?.Description;
 
 			if ( latitudeLocal != null )
@@ -995,7 +995,7 @@ public sealed class ReadMetaExif
 			}
 
 			var altitudeLocal = exifItemTags.FirstOrDefault(p => p.DirectoryName == "GPS"
-			                                                     && p.Name == "GPS Altitude")
+																 && p.Name == "GPS Altitude")
 				?.Description;
 
 			if ( altitudeLocal != null )
@@ -1045,7 +1045,7 @@ public sealed class ReadMetaExif
 			}
 
 			foreach ( var property in xmpDirectory.XmpMeta.Properties.Where(p =>
-				         !string.IsNullOrEmpty(p.Value)) )
+						 !string.IsNullOrEmpty(p.Value)) )
 			{
 				switch ( property.Path )
 				{
@@ -1196,12 +1196,12 @@ public sealed class ReadMetaExif
 	{
 		var ratingCountsJpeg =
 			exifItem.Tags.Count(p => p.DirectoryName == dirName
-			                         && p.Name.Contains(typeName) && p.Description != "0");
+									 && p.Name.Contains(typeName) && p.Description != "0");
 		if ( ratingCountsJpeg >= 1 )
 		{
 			var widthTag = exifItem.Tags
 				.FirstOrDefault(p => p.DirectoryName == dirName
-				                     && p.Name.Contains(typeName) && p.Description != "0")
+									 && p.Name.Contains(typeName) && p.Description != "0")
 				?.Description;
 			widthTag = widthTag?.Replace(" pixels", string.Empty);
 			if ( int.TryParse(widthTag, out var widthInt) )
@@ -1339,7 +1339,7 @@ public sealed class ReadMetaExif
 
 		var exposureTimeXmp = GetXmpData(xmpDirectory, "exif:ExposureTime");
 		if ( string.IsNullOrEmpty(shutterSpeedString) &&
-		     !string.IsNullOrEmpty(exposureTimeXmp) && exposureTimeXmp.Length <= 20 )
+			 !string.IsNullOrEmpty(exposureTimeXmp) && exposureTimeXmp.Length <= 20 )
 		{
 			return exposureTimeXmp;
 		}

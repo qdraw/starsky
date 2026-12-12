@@ -71,7 +71,8 @@ public sealed class OffsetDataMetaExifThumbnail(ISelectorStorage selectorStorage
 				$"[ParseOffsetData] thumbnailLength : {thumbnailLength} {maxIssue35Offset + 1}");
 			return new OffsetModel
 			{
-				Success = false, Reason = $"{FilenamesHelper.GetFileName(subPath)} offsetLength"
+				Success = false,
+				Reason = $"{FilenamesHelper.GetFileName(subPath)} offsetLength"
 			};
 		}
 
@@ -105,7 +106,7 @@ public sealed class OffsetDataMetaExifThumbnail(ISelectorStorage selectorStorage
 				allExifItems.Find(p =>
 					p.Name == "Exif Thumbnail") as ExifThumbnailDirectory;
 
-			return ( allExifItems, exifThumbnailDir );
+			return (allExifItems, exifThumbnailDir);
 		}
 	}
 
@@ -115,7 +116,7 @@ public sealed class OffsetDataMetaExifThumbnail(ISelectorStorage selectorStorage
 	{
 		if ( exifThumbnailDir == null || allExifItems == null )
 		{
-			return ( null, 0, 0, ImageRotation.Rotation.DoNotChange );
+			return (null, 0, 0, ImageRotation.Rotation.DoNotChange);
 		}
 
 		var jpegTags = allExifItems.OfType<JpegDirectory>().FirstOrDefault()?.Tags;
@@ -160,6 +161,6 @@ public sealed class OffsetDataMetaExifThumbnail(ISelectorStorage selectorStorage
 				$"[ParseMetaThumbnail] ${reference} has no height or width {width}x{height} ");
 		}
 
-		return ( exifThumbnailDir, width, height, rotation );
+		return (exifThumbnailDir, width, height, rotation);
 	}
 }

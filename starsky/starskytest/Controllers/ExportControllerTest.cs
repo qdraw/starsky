@@ -298,7 +298,9 @@ public sealed class ExportControllerTest
 
 		var item = new FileIndexItem
 		{
-			ParentDirectory = "/", FileHash = null, Status = FileIndexItem.ExifStatus.Ok
+			ParentDirectory = "/",
+			FileHash = null,
+			Status = FileIndexItem.ExifStatus.Ok
 		};
 
 		await _query.AddItemAsync(item);
@@ -407,7 +409,9 @@ public sealed class ExportControllerTest
 
 		await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "file.jpg", ParentDirectory = "/test", FileHash = "thumb"
+			FileName = "file.jpg",
+			ParentDirectory = "/test",
+			FileHash = "thumb"
 		});
 
 		var fileNames = await export.FilePathToFileNameAsync(filePaths, true);
@@ -465,7 +469,8 @@ public sealed class ExportControllerTest
 		var httpContext = new DefaultHttpContext();
 		var exportController =
 			new ExportController(_bgTaskQueue, new FakeSelectorStorage(fakeStorage),
-				fakeExportService) { ControllerContext = { HttpContext = httpContext } };
+				fakeExportService)
+			{ ControllerContext = { HttpContext = httpContext } };
 
 		// Act
 		var result = exportController.Status(f);

@@ -206,26 +206,26 @@ public sealed class ExtensionRolesHelperTest
 
 	[TestMethod]
 	[DataRow("47 40 11 10 00 42 F0 25 00 01 C1 00 00 FF 01 FF 00 01 FC 80 14 " +
-	         "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
+			 "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
 		ExtensionRolesHelper.ImageFormat.mts,
 		DisplayName = "Valid MTS Pattern 1")]
 	[DataRow("00 00 00 00 47 40 00 10 00 00 B0 11 00 00 C1 00 00 00 00 E0 1F " +
-	         "00 01 E1 00 23 5A AB 82 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
+			 "00 01 E1 00 23 5A AB 82 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
 		ExtensionRolesHelper.ImageFormat.mts,
 		DisplayName = "Valid MTS Pattern 2")]
 	[DataRow("47 40 11 10 00 42 F0 25 00 01 C1 00 00",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "To short for MTS")]
 	[DataRow("47 5F FF 10 00 42 F0 25 00 01 C1 00 00 FF 01 FF 00 01 FC 80 14 " +
-	         "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
+			 "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "Invalid PID (0x1FFF)")]
 	[DataRow("47 40 11 00 00 42 F0 25 00 01 C1 00 00 FF 01 FF 00 01 FC 80 14 " +
-	         "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
+			 "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "Adaptation field control = 0 (invalid)")]
 	[DataRow("00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 " +
-	         "14 15 16 17 18 19 1A 1B 1C 1D 1E 1F 20 21 22 23 24 25 26 27 28 29 2A 2B",
+			 "14 15 16 17 18 19 1A 1B 1C 1D 1E 1F 20 21 22 23 24 25 26 27 28 29 2A 2B",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "No sync byte at offset 0 or 4")]
 	[DataRow("47 40 11",
@@ -608,9 +608,9 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_gpx_LongXmlHeader_Test()
 	{
 		var bmBytes =
-			("\uFEFF<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\" ?>\r\n" +
+			( "\uFEFF<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\" ?>\r\n" +
 			 "<!-- exported by a tracker app, with a long comment before the root tag -->\r\n" +
-			 "<gpx creator=\"x\">")
+			 "<gpx creator=\"x\">" )
 			.Select(c => ( byte ) c).Where(c => c < 128).ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(bmBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.gpx, fileType);

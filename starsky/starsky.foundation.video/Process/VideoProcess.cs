@@ -80,11 +80,11 @@ public sealed class VideoProcess : IVideoProcess
 	{
 		var downloadStatus = await _ffMpegDownload.DownloadFfMpeg();
 		if ( downloadStatus != FfmpegDownloadStatus.Ok &&
-		     downloadStatus != FfmpegDownloadStatus.OkAlreadyExists )
+			 downloadStatus != FfmpegDownloadStatus.OkAlreadyExists )
 		{
 			_logger.LogDebug("[VideoProcess] FFMpeg download failed");
-			return ( new VideoResult(false, null,
-				null, "FFMpeg download failed"), Stream.Null );
+			return (new VideoResult(false, null,
+				null, "FFMpeg download failed"), Stream.Null);
 		}
 
 		var (stream, success) = await RunProcessAsync(subPath, beforeFileHash,
@@ -92,14 +92,14 @@ public sealed class VideoProcess : IVideoProcess
 			outputFormat);
 		if ( success )
 		{
-			return ( new VideoResult(success, subPath), stream );
+			return (new VideoResult(success, subPath), stream);
 		}
 
 		_logger.LogError(
 			$"[VideoProcess] ({subPath}) Thumbnail generation Failed");
 		return (
 			new VideoResult(false, subPath, SelectorStorage.StorageServices.SubPath,
-				"Generation failed"), Stream.Null );
+				"Generation failed"), Stream.Null);
 	}
 
 	private async Task<(Stream, bool)> RunProcessAsync(string subPath, string beforeFileHash,

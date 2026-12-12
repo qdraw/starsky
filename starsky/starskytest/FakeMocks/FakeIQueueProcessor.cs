@@ -11,7 +11,8 @@ public class FakeIQueueProcessor : IQueueProcessor
 {
 	[SuppressMessage("ReSharper", "ArrangeObjectCreationWhenTypeEvident")]
 	public List<Tuple<string, string?, WatcherChangeTypes>>
-		Data { get; set; } = new List<Tuple<string, string?, WatcherChangeTypes>>();
+		Data
+	{ get; set; } = new List<Tuple<string, string?, WatcherChangeTypes>>();
 
 	public Task QueueJob(string filepath, string? toPath,
 		WatcherChangeTypes changeTypes)

@@ -201,7 +201,7 @@ public class QueryAddRangeTestError
 		Assert.IsTrue(hasLogMessage);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }
 
 internal sealed class SqliteExceptionDbContext(DbContextOptions options)

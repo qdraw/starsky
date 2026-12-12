@@ -16,7 +16,7 @@ public sealed class QueryInvokeCloneTest
 	private static IServiceScopeFactory CreateNewScope()
 	{
 		var services = new ServiceCollection();
-		services.AddDbContext<ApplicationDbContext>(options => 
+		services.AddDbContext<ApplicationDbContext>(options =>
 			options.UseInMemoryDatabase(nameof(QueryInvokeCloneTest)));
 		var serviceProvider = services.BuildServiceProvider();
 		return serviceProvider.GetRequiredService<IServiceScopeFactory>();
@@ -27,10 +27,10 @@ public sealed class QueryInvokeCloneTest
 	{
 		var dbContext = CreateNewScope().CreateScope()
 			.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-		var query = new Query(null!,  
-			new AppSettings(), CreateNewScope(), new FakeIWebLogger(),new FakeMemoryCache()).Clone(dbContext);
-			
-		Assert.IsNull((await query.GetSubPathsByHashAsync("4444")).FirstOrDefault());
+		var query = new Query(null!,
+			new AppSettings(), CreateNewScope(), new FakeIWebLogger(), new FakeMemoryCache()).Clone(dbContext);
+
+		Assert.IsNull(( await query.GetSubPathsByHashAsync("4444") ).FirstOrDefault());
 	}
 
 	[TestMethod]
@@ -38,10 +38,10 @@ public sealed class QueryInvokeCloneTest
 	{
 		var dbContext = CreateNewScope().CreateScope()
 			.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-		var query = new Query(null!, 
+		var query = new Query(null!,
 			new AppSettings(), CreateNewScope(), new FakeIWebLogger(), new FakeMemoryCache());
 		query.Invoke(dbContext);
-			
-		Assert.IsNull((await query.GetSubPathsByHashAsync("4444")).FirstOrDefault());
+
+		Assert.IsNull(( await query.GetSubPathsByHashAsync("4444") ).FirstOrDefault());
 	}
 }

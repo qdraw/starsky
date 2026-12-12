@@ -53,8 +53,8 @@ public sealed class ExportManifestTest
 				storage.ReadStream(expectedPath)) ).Replace("\r\n", "\n");
 
 		const string expectedOutput = $"{{\n  \"Name\": \"Test\",\n  " +
-		                              $"\"Copy\": {{}},\n  \"Slug\": \"test\",\n" +
-		                              $"  \"Export\": \"";
+									  $"\"Copy\": {{}},\n  \"Slug\": \"test\",\n" +
+									  $"  \"Export\": \"";
 
 		// expectedOutput without date and version to avoid flaky tests
 		Assert.Contains(expectedOutput, output);

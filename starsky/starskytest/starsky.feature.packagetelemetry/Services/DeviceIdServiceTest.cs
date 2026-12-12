@@ -182,7 +182,8 @@ public class DeviceIdServiceTest
 
 					new() { Key = SettingsType.DeviceId.ToString(), Value = "fallBackFromDatabase" }
 				]
-			}) { IoReg = "ls" };
+			})
+		{ IoReg = "ls" };
 		var id = await deviceService.DeviceId(OSPlatform.OSX);
 		Assert.AreEqual("fallBackFromDatabase", id);
 	}
@@ -295,7 +296,8 @@ public class DeviceIdServiceTest
 		var storage = new FakeIStorage(["/"]);
 		var storageSelector = new FakeSelectorStorage(storage);
 		var deviceService = new DeviceIdService(storageSelector,
-			new FakeISettingsService()) { IoReg = "ls" };
+			new FakeISettingsService())
+		{ IoReg = "ls" };
 		var id = await deviceService.DeviceIdOsX();
 		Assert.AreEqual(string.Empty, id);
 	}
