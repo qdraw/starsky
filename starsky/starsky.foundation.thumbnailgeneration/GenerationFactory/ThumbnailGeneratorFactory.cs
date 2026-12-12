@@ -48,11 +48,12 @@ public class ThumbnailGeneratorFactory(
 
 		if ( ExtensionRolesHelper.IsExtensionImageHeic(filePath) )
 		{
-			// The operating system decoder is faster and colour managed; the managed one is the fallback
+			// The operating system decoder is faster and color managed; the managed one is the fallback
 			return new CompositeThumbnailGenerator(
 			[
 				nativePreviewThumbnailGenerator,
-				new HeifDecodeThumbnailGenerator(selectorStorage, logger, appSettings ?? new AppSettings())
+				new HeifDecodeThumbnailGenerator(selectorStorage, logger,
+					appSettings ?? new AppSettings())
 			], logger);
 		}
 
