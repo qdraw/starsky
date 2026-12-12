@@ -57,21 +57,15 @@ internal static class Cr2Decoder
 		var top = 0;
 		var width = jwide;
 		var height = jheight;
-		double[] black = new double[4];
+		var black = new double[4];
 		var cfa = new byte[] { 0, 1, 1, 2 };
 
-		if ( sensor is { Length: > 8 } && sensor[1] == jwide && sensor[2] == jheight )
+		var area = ActiveArea(sensor, jwide, jheight);
+		if ( area is var (l, t, r, b) )
 		{
-			var l = (int) sensor[5];
-			var t = (int) sensor[6];
-			var r = (int) sensor[7];
-			var b = (int) sensor[8];
-			if ( l >= 0 && t >= 0 && r < jwide && b < jheight && r > l && b > t )
-			{
-				// Masked (optical black) pixels left of / above the active area
-				black = MeasureBlack(mosaic, jwide, l, t, r, b) ?? black;
-				( left, top, width, height ) = ( l, t, r - l + 1, b - t + 1 );
-			}
+			// Masked (optical black) pixels left of / above the active area
+			black = MeasureBlack(mosaic, jwide, l, t, r, b) ?? black;
+			( left, top, width, height ) = ( l, t, r - l + 1, b - t + 1 );
 		}
 
 		// Measuring the masked strip fails on some compacts; ColorData has the level where known
@@ -79,17 +73,7 @@ internal static class Cr2Decoder
 
 		if ( left != 0 || top != 0 || width != jwide || height != jheight )
 		{
-			// Black level cell order must follow the cropped pattern
-			var cropBlack = new double[4];
-			for ( var rr = 0; rr < 2; rr++ )
-			{
-				for ( var cc = 0; cc < 2; cc++ )
-				{
-					cropBlack[( rr * 2 ) + cc] = black[( ( ( top + rr ) & 1 ) * 2 ) + ( ( left + cc ) & 1 )];
-				}
-			}
-
-			black = cropBlack;
+			black = MosaicCrop.ReorderBlack(black, left, top);
 			( mosaic, cfa ) = MosaicCrop.Crop(mosaic, jwide, cfa, left, top, width, height);
 		}
 
@@ -114,6 +98,23 @@ internal static class Cr2Decoder
 			AsShotNeutral = neutral,
 			Orientation = ReadOrientation(ifds[0])
 		};
+	}
+
+	/// <summary>Left, top, right, bottom (inclusive) of the active area when the SensorInfo fits the image</summary>
+	private static (int l, int t, int r, int b)? ActiveArea(uint[]? sensor, int jwide, int jheight)
+	{
+		if ( sensor is not { Length: > 8 } || sensor[1] != jwide || sensor[2] != jheight )
+		{
+			return null;
+		}
+
+		var l = (int) sensor[5];
+		var t = (int) sensor[6];
+		var r = (int) sensor[7];
+		var b = (int) sensor[8];
+		return l >= 0 && t >= 0 && r < jwide && b < jheight && r > l && b > t
+			? ( l, t, r, b )
+			: null;
 	}
 
 	private static int ReadOrientation(TiffIfd ifd0)

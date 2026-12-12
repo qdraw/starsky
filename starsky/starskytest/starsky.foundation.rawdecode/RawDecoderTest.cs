@@ -10,6 +10,8 @@ namespace starskytest.starsky.foundation.rawdecode;
 [TestClass]
 public sealed class RawDecoderTest
 {
+	private static readonly int[] ExpectedCrop = [2, 1, 4, 3];
+
 	private const int Width = 8;
 	private const int Height = 6;
 
@@ -123,7 +125,7 @@ public sealed class RawDecoderTest
 		var raw = RawDecoder.Decode(dng);
 		Assert.AreEqual(6, raw.Orientation);
 		Assert.IsNotNull(raw.DefaultCrop);
-		Assert.AreSequenceEqual(new[] { 2, 1, 4, 3 }, raw.DefaultCrop);
+		Assert.AreSequenceEqual(ExpectedCrop, raw.DefaultCrop);
 
 		// crop 4x3 then rotate 90 degrees: 3x4
 		var rgb = RawRenderer.Render(raw);

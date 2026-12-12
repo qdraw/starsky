@@ -239,9 +239,9 @@ internal static class Rw2Decoder
 	{
 		var mosaic = new ushort[width * height];
 		var bits = new LegacyBitReader(data, offset);
-		var sh = 0;
+		var shift = 0;
 		Span<int> pred = stackalloc int[2];
-		Span<int> nonz = stackalloc int[2];
+		Span<int> nonZero = stackalloc int[2];
 		for ( var row = 0; row < height; row++ )
 		{
 			for ( var col = 0; col < width; col++ )
@@ -250,43 +250,51 @@ internal static class Rw2Decoder
 				if ( i == 0 )
 				{
 					pred.Clear();
-					nonz.Clear();
+					nonZero.Clear();
 				}
 
 				if ( i % 3 == 2 )
 				{
-					sh = 4 >> ( 3 - (int) bits.Read(2) );
+					shift = 4 >> ( 3 - (int) bits.Read(2) );
 				}
 
-				var odd = i & 1;
-				if ( nonz[odd] != 0 )
-				{
-					var j = (int) bits.Read(8);
-					if ( j != 0 )
-					{
-						pred[odd] -= 0x80 << sh;
-						if ( pred[odd] < 0 || sh == 4 )
-						{
-							pred[odd] &= ( 1 << sh ) - 1;
-						}
-
-						pred[odd] += j << sh;
-					}
-				}
-				else
-				{
-					nonz[odd] = (int) bits.Read(8);
-					if ( nonz[odd] != 0 || i > 11 )
-					{
-						pred[odd] = ( nonz[odd] << 4 ) | (int) bits.Read(4);
-					}
-				}
-
+				StepLegacy(bits, i, shift, pred, nonZero);
 				mosaic[( row * width ) + col] = (ushort) pred[col & 1];
 			}
 		}
 
 		return mosaic;
+	}
+
+	/// <summary>Updates the predictor of the pixel's parity from the next bits of the stream</summary>
+	private static void StepLegacy(LegacyBitReader bits, int i, int shift, Span<int> pred,
+		Span<int> nonZero)
+	{
+		var odd = i & 1;
+		if ( nonZero[odd] == 0 )
+		{
+			nonZero[odd] = (int) bits.Read(8);
+			if ( nonZero[odd] != 0 || i > 11 )
+			{
+				pred[odd] = ( nonZero[odd] << 4 ) | (int) bits.Read(4);
+			}
+
+			return;
+		}
+
+		var delta = (int) bits.Read(8);
+		if ( delta == 0 )
+		{
+			return;
+		}
+
+		pred[odd] -= 0x80 << shift;
+		if ( pred[odd] < 0 || shift == 4 )
+		{
+			pred[odd] &= ( 1 << shift ) - 1;
+		}
+
+		pred[odd] += delta << shift;
 	}
 
 	private sealed class LegacyBitReader(byte[] data, int start)
@@ -393,44 +401,54 @@ internal static class Rw2Decoder
 				multiplier = 1u << (int) scale;
 			}
 
-			var value = page[next++];
 			var parity = pix % 2;
-			if ( oddEven[parity] != 0 )
-			{
-				value *= multiplier;
-				if ( pixelBase < baseLimit && nonZero[parity] > pixelBase )
-				{
-					value += nonZero[parity] - pixelBase;
-				}
-
-				nonZero[parity] = value;
-			}
-			else
-			{
-				oddEven[parity] = value;
-				if ( value != 0 )
-				{
-					nonZero[parity] = value;
-				}
-				else
-				{
-					value = nonZero[parity];
-				}
-			}
-
-			var shifted = value - 0xf;
-			if ( shifted <= compare )
-			{
-				output[column++] = (ushort) ( shifted & compare );
-			}
-			else
-			{
-				// Values below the offset clamp to 0, everything above clamps to the maximum
-				output[column++] = (ushort) ( value < 0xf ? 0 : mask );
-			}
+			var value = oddEven[parity] != 0
+				? Accumulate(page[next++], multiplier, pixelBase < baseLimit, pixelBase,
+					ref nonZero[parity])
+				: FirstOfParity(page[next++], ref oddEven[parity], ref nonZero[parity]);
+			output[column++] = ToSample(value, compare, mask);
 		}
 
 		return column;
+	}
+
+	/// <summary>Later values of a parity are deltas on top of the last non-zero one</summary>
+	private static uint Accumulate(uint value, uint multiplier, bool basePlausible, uint pixelBase,
+		ref uint nonZero)
+	{
+		value *= multiplier;
+		if ( basePlausible && nonZero > pixelBase )
+		{
+			value += nonZero - pixelBase;
+		}
+
+		nonZero = value;
+		return value;
+	}
+
+	/// <summary>A zero first value repeats the last non-zero one</summary>
+	private static uint FirstOfParity(uint value, ref uint oddEven, ref uint nonZero)
+	{
+		oddEven = value;
+		if ( value != 0 )
+		{
+			nonZero = value;
+			return value;
+		}
+
+		return nonZero;
+	}
+
+	/// <summary>Values below the offset clamp to 0, everything above the range to the maximum</summary>
+	private static ushort ToSample(uint value, uint compare, uint mask)
+	{
+		var shifted = value - 0xf;
+		if ( shifted <= compare )
+		{
+			return (ushort) ( shifted & compare );
+		}
+
+		return (ushort) ( value < 0xf ? 0 : mask );
 	}
 
 	/// <summary>The block is read back to front: byte 15 holds the first bits</summary>

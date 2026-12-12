@@ -41,7 +41,7 @@ internal static class LosslessJpegDecoder
 			_maxCode[17] = int.MaxValue;
 		}
 
-		public int Decode(ref BitReader br)
+		public int ReadSymbol(ref BitReader br)
 		{
 			var code = br.Bit();
 			var l = 1;
@@ -153,6 +153,20 @@ internal static class LosslessJpegDecoder
 		}
 	}
 
+	/// <summary>Everything the frame and scan headers say about how to decode the samples</summary>
+	private sealed class Frame
+	{
+		public HuffmanTable?[] Tables { get; } = new HuffmanTable?[4];
+		public int[] TableSelect { get; } = new int[4];
+		public int Precision { get; set; }
+		public int Height { get; set; }
+		public int Width { get; set; }
+		public int Components { get; set; }
+		public int RestartInterval { get; set; }
+		public int Predictor { get; set; }
+		public int PointTransform { get; set; }
+	}
+
 	public static Result Decode(byte[] data, int offset, int length)
 	{
 		var end = offset + length;
@@ -162,26 +176,17 @@ internal static class LosslessJpegDecoder
 			throw new InvalidDataException("Not a JPEG stream");
 		}
 
-		var tables = new HuffmanTable?[4];
-		int precision = 0, height = 0, width = 0, components = 0, restartInterval = 0;
-		var tableSelect = new int[4];
+		var frame = new Frame();
 		var pos = offset + 2;
-
 		while ( pos + 4 <= end )
 		{
-			if ( data[pos] != 0xFF )
+			if ( data[pos] != 0xFF || data[pos + 1] == 0xFF )
 			{
 				pos++;
 				continue;
 			}
 
 			var marker = data[pos + 1];
-			if ( marker == 0xFF )
-			{
-				pos++;
-				continue;
-			}
-
 			pos += 2;
 			if ( marker is 0xD8 or 0x01 or >= 0xD0 and <= 0xD7 )
 			{
@@ -193,77 +198,92 @@ internal static class LosslessJpegDecoder
 				break;
 			}
 
-			var segLength = ( data[pos] << 8 ) | data[pos + 1];
-			var segEnd = pos + segLength;
-			if ( segLength < 2 || segEnd > end )
+			var segEnd = pos + ( ( data[pos] << 8 ) | data[pos + 1] );
+			if ( segEnd < pos + 2 || segEnd > end )
 			{
 				throw new InvalidDataException("Bad JPEG segment length");
 			}
 
-			switch ( marker )
+			if ( ReadSegment(marker, data, pos, segEnd, frame) )
 			{
-				case 0xC4:
-					ReadHuffmanTables(data, pos + 2, segEnd, tables);
-					break;
-				case 0xC3:
-					precision = data[pos + 2];
-					height = ( data[pos + 3] << 8 ) | data[pos + 4];
-					width = ( data[pos + 5] << 8 ) | data[pos + 6];
-					components = data[pos + 7];
-					if ( components is < 1 or > 4 || precision is < 2 or > 16 ||
-						 width == 0 || height == 0 )
-					{
-						throw new InvalidDataException("Unsupported lossless JPEG frame");
-					}
-
-					for ( var i = 0; i < components; i++ )
-					{
-						if ( data[pos + 9 + ( i * 3 )] != 0x11 )
-						{
-							throw new NotSupportedException(
-								"Subsampled (YCbCr) lossless JPEG is not supported");
-						}
-					}
-
-					break;
-				case 0xDD:
-					restartInterval = ( data[pos + 2] << 8 ) | data[pos + 3];
-					break;
-				case 0xDA:
-					if ( components == 0 )
-					{
-						throw new InvalidDataException("SOS before SOF");
-					}
-
-					var ns = data[pos + 2];
-					if ( ns != components )
-					{
-						throw new NotSupportedException("Non-interleaved lossless JPEG");
-					}
-
-					for ( var i = 0; i < ns; i++ )
-					{
-						tableSelect[i] = data[pos + 4 + ( i * 2 )] >> 4;
-					}
-
-					var predictor = data[pos + 3 + ( ns * 2 )];
-					var pointTransform = data[pos + 5 + ( ns * 2 )] & 0x0F;
-					return DecodeScan(data, segEnd, end, tables, tableSelect, width, height,
-						components, precision, predictor, pointTransform, restartInterval);
-				default:
-					if ( marker is >= 0xC0 and <= 0xCF && marker is not (0xC4 or 0xC8 or 0xCC) )
-					{
-						throw new NotSupportedException(
-							$"JPEG process 0x{marker:X2} is not lossless (SOF3)");
-					}
-
-					break;
+				return DecodeScan(data, segEnd, end, frame);
 			}
 
 			pos = segEnd;
 		}
 
 		throw new InvalidDataException("No scan found in JPEG");
+	}
+
+	/// <summary>Applies one header segment; true when it was the scan header (start of data)</summary>
+	private static bool ReadSegment(byte marker, byte[] data, int pos, int segEnd, Frame frame)
+	{
+		switch ( marker )
+		{
+			case 0xC4:
+				ReadHuffmanTables(data, pos + 2, segEnd, frame.Tables);
+				return false;
+			case 0xC3:
+				ReadFrameHeader(data, pos, frame);
+				return false;
+			case 0xDD:
+				frame.RestartInterval = ( data[pos + 2] << 8 ) | data[pos + 3];
+				return false;
+			case 0xDA:
+				ReadScanHeader(data, pos, frame);
+				return true;
+			default:
+				if ( marker is >= 0xC0 and <= 0xCF && marker is not (0xC4 or 0xC8 or 0xCC) )
+				{
+					throw new NotSupportedException(
+						$"JPEG process 0x{marker:X2} is not lossless (SOF3)");
+				}
+
+				return false;
+		}
+	}
+
+	private static void ReadFrameHeader(byte[] data, int pos, Frame frame)
+	{
+		frame.Precision = data[pos + 2];
+		frame.Height = ( data[pos + 3] << 8 ) | data[pos + 4];
+		frame.Width = ( data[pos + 5] << 8 ) | data[pos + 6];
+		frame.Components = data[pos + 7];
+		if ( frame.Components is < 1 or > 4 || frame.Precision is < 2 or > 16 ||
+			 frame.Width == 0 || frame.Height == 0 )
+		{
+			throw new InvalidDataException("Unsupported lossless JPEG frame");
+		}
+
+		for ( var i = 0; i < frame.Components; i++ )
+		{
+			if ( data[pos + 9 + ( i * 3 )] != 0x11 )
+			{
+				throw new NotSupportedException("Subsampled (YCbCr) lossless JPEG is not supported");
+			}
+		}
+	}
+
+	private static void ReadScanHeader(byte[] data, int pos, Frame frame)
+	{
+		if ( frame.Components == 0 )
+		{
+			throw new InvalidDataException("SOS before SOF");
+		}
+
+		var ns = data[pos + 2];
+		if ( ns != frame.Components )
+		{
+			throw new NotSupportedException("Non-interleaved lossless JPEG");
+		}
+
+		for ( var i = 0; i < ns; i++ )
+		{
+			frame.TableSelect[i] = data[pos + 4 + ( i * 2 )] >> 4;
+		}
+
+		frame.Predictor = data[pos + 3 + ( ns * 2 )];
+		frame.PointTransform = data[pos + 5 + ( ns * 2 )] & 0x0F;
 	}
 
 	private static void ReadHuffmanTables(byte[] data, int pos, int end, HuffmanTable?[] tables)
@@ -294,97 +314,101 @@ internal static class LosslessJpegDecoder
 		}
 	}
 
-	private static Result DecodeScan(byte[] data, int start, int end, HuffmanTable?[] tables,
-		int[] tableSelect, int width, int height, int components, int precision, int predictor,
-		int pointTransform, int restartInterval)
+	private static Result DecodeScan(byte[] data, int start, int end, Frame frame)
 	{
-		checked
+		var width = frame.Width;
+		var components = frame.Components;
+		if ( (long) width * frame.Height * components > 1L << 30 )
 		{
-			if ( (long) width * height * components > 1L << 30 )
-			{
-				throw new InvalidDataException("Implausible JPEG dimensions");
-			}
+			throw new InvalidDataException("Implausible JPEG dimensions");
 		}
 
-		var samples = new ushort[width * height * components];
+		var samples = new ushort[width * frame.Height * components];
 		var br = new BitReader(data, start, end);
 		var rowStride = width * components;
-		var initial = 1 << ( precision - pointTransform - 1 );
+		var initial = 1 << ( frame.Precision - frame.PointTransform - 1 );
 		var segmentStart = 0;
-		var total = width * height;
+		var total = width * frame.Height;
 
 		for ( var m = 0; m < total; m++ )
 		{
-			if ( restartInterval > 0 && m > 0 && m % restartInterval == 0 )
+			if ( frame.RestartInterval > 0 && m > 0 && m % frame.RestartInterval == 0 )
 			{
 				br.Restart();
 				segmentStart = m;
 			}
 
-			var x = m % width;
 			for ( var c = 0; c < components; c++ )
 			{
-				var table = tables[tableSelect[c]] ??
+				var table = frame.Tables[frame.TableSelect[c]] ??
 							throw new InvalidDataException("Missing Huffman table");
-				var s = table.Decode(ref br);
-				int diff;
-				if ( s == 0 )
-				{
-					diff = 0;
-				}
-				else if ( s == 16 )
-				{
-					diff = 32768;
-				}
-				else
-				{
-					var v = br.Bits(s);
-					diff = v < 1 << ( s - 1 ) ? v - ( 1 << s ) + 1 : v;
-				}
-
+				var diff = ReadDifference(table, ref br);
 				var idx = ( m * components ) + c;
-				int prediction;
-				if ( m == segmentStart )
-				{
-					prediction = initial;
-				}
-				else if ( m - segmentStart < width )
-				{
-					prediction = samples[idx - components];
-				}
-				else if ( x == 0 )
-				{
-					prediction = samples[idx - rowStride];
-				}
-				else
-				{
-					int ra = samples[idx - components];
-					int rb = samples[idx - rowStride];
-					int rc = samples[idx - rowStride - components];
-					prediction = predictor switch
-					{
-						2 => rb,
-						3 => rc,
-						4 => ra + rb - rc,
-						5 => ra + ( ( rb - rc ) >> 1 ),
-						6 => rb + ( ( ra - rc ) >> 1 ),
-						7 => ( ra + rb ) >> 1,
-						_ => ra
-					};
-				}
-
+				var prediction = m == segmentStart
+					? initial
+					: Predict(samples, idx, m - segmentStart, m % width, components, rowStride,
+						width, frame.Predictor);
 				samples[idx] = (ushort) ( prediction + diff );
 			}
 		}
 
-		if ( pointTransform > 0 )
+		if ( frame.PointTransform > 0 )
 		{
 			for ( var i = 0; i < samples.Length; i++ )
 			{
-				samples[i] <<= pointTransform;
+				samples[i] <<= frame.PointTransform;
 			}
 		}
 
-		return new Result(width, height, components, precision, samples);
+		return new Result(width, frame.Height, components, frame.Precision, samples);
+	}
+
+	private static int ReadDifference(HuffmanTable table, ref BitReader br)
+	{
+		var s = table.ReadSymbol(ref br);
+		if ( s == 0 )
+		{
+			return 0;
+		}
+
+		if ( s == 16 )
+		{
+			return 32768;
+		}
+
+		var v = br.Bits(s);
+		return v < 1 << ( s - 1 ) ? v - ( 1 << s ) + 1 : v;
+	}
+
+	/// <summary>
+	///     The first row of a segment predicts from the left, the first column from above, the
+	///     rest with the scan's predictor over the left (a), above (b) and above-left (c) samples.
+	/// </summary>
+	private static int Predict(ushort[] samples, int idx, int sinceSegmentStart, int x,
+		int components, int rowStride, int width, int predictor)
+	{
+		if ( sinceSegmentStart < width )
+		{
+			return samples[idx - components];
+		}
+
+		if ( x == 0 )
+		{
+			return samples[idx - rowStride];
+		}
+
+		int ra = samples[idx - components];
+		int rb = samples[idx - rowStride];
+		int rc = samples[idx - rowStride - components];
+		return predictor switch
+		{
+			2 => rb,
+			3 => rc,
+			4 => ra + rb - rc,
+			5 => ra + ( ( rb - rc ) >> 1 ),
+			6 => rb + ( ( ra - rc ) >> 1 ),
+			7 => ( ra + rb ) >> 1,
+			_ => ra
+		};
 	}
 }

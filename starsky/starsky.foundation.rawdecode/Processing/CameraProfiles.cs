@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace starsky.foundation.rawdecode.Processing;
 
@@ -77,9 +78,15 @@ internal static class CameraProfiles
 		CfaPhases.TryGetValue(Key(make, model), out var cfa) ? (byte[]) cfa.Clone() : null;
 
 	/// <summary>Make and model are matched case-insensitively, ignoring spaces and punctuation</summary>
-	public static double[]? Find(string make, string model) =>
-		Profiles.TryGetValue(Key(make, model), out var matrix) ? matrix :
-		Profiles.TryGetValue(Key(make, "*"), out var brand) ? brand : null;
+	public static double[]? Find(string make, string model)
+	{
+		if ( Profiles.TryGetValue(Key(make, model), out var matrix) )
+		{
+			return matrix;
+		}
+
+		return Profiles.TryGetValue(Key(make, "*"), out var brand) ? brand : null;
+	}
 
 	private static readonly string[] BrandNoise =
 		["corporation", "imagingcorp", "imaging", "company", "ltd", "corp"];
@@ -88,16 +95,8 @@ internal static class CameraProfiles
 	{
 		static string Clean(string value)
 		{
-			var chars = new List<char>();
-			foreach ( var c in value )
-			{
-				if ( char.IsLetterOrDigit(c) )
-				{
-					chars.Add(char.ToLowerInvariant(c));
-				}
-			}
-
-			return new string(chars.ToArray());
+			return new string(value.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)
+				.ToArray());
 		}
 
 		// "NIKON CORPORATION", "OLYMPUS IMAGING CORP." and "Panasonic" are brands, the rest is noise

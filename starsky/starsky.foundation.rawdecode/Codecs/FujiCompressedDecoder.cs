@@ -271,51 +271,26 @@ internal static class FujiCompressedDecoder
 				q3 = q2;
 			}
 
+			int[] thresholds = [q1, q2, q3];
 			var table = new sbyte[( 2 * maxValue ) + 1];
 			for ( var v = -maxValue; v <= maxValue; v++ )
 			{
-				sbyte q;
-				if ( v <= -q3 )
-				{
-					q = -4;
-				}
-				else if ( v <= -q2 )
-				{
-					q = -3;
-				}
-				else if ( v <= -q1 )
-				{
-					q = -2;
-				}
-				else if ( v < 0 )
-				{
-					q = -1;
-				}
-				else if ( v <= 0 )
-				{
-					q = 0;
-				}
-				else if ( v < q1 )
-				{
-					q = 1;
-				}
-				else if ( v < q2 )
-				{
-					q = 2;
-				}
-				else if ( v < q3 )
-				{
-					q = 3;
-				}
-				else
-				{
-					q = 4;
-				}
-
-				table[v + maxValue] = q;
+				table[v + maxValue] = Quantize(v, thresholds);
 			}
 
 			return table;
+		}
+
+		private static sbyte Quantize(int value, int[] thresholds)
+		{
+			if ( value == 0 )
+			{
+				return 0;
+			}
+
+			var magnitude = Math.Abs(value);
+			var level = 1 + thresholds.Count(t => magnitude >= t);
+			return (sbyte) ( value < 0 ? -level : level );
 		}
 
 		private int At(int line, int pos) => ( line * _stride ) + 1 + pos;
@@ -323,10 +298,12 @@ internal static class FujiCompressedDecoder
 		private static int BitDiff(int value1, int value2)
 		{
 			var bits = 0;
-			if ( value2 < value1 )
+			while ( value2 < value1 && bits <= 14 )
 			{
-				while ( bits <= 14 && ( value2 << ++bits ) < value1 )
+				bits++;
+				if ( ( value2 << bits ) >= value1 )
 				{
+					break;
 				}
 			}
 
@@ -462,197 +439,99 @@ internal static class FujiCompressedDecoder
 		private void ExtendGreen() => Extend(G2, G7);
 		private void ExtendBlue() => Extend(B2, B4);
 
-		public void DecodeGroup()
+		/// <summary>
+		///     One pass walks the even and odd positions of two lines together; the even step
+		///     is specific to each pass while the odd step always codes both lines.
+		/// </summary>
+		private void RunPass(int first, int second, int set, Action<int> even)
 		{
-			// The order of the calls mirrors the order of the bit stream, which interleaves
-			// the colours of consecutive rows.
 			var w = _lineWidth;
-
-			// 1: R2 interpolated / G2 coded
+			int e = 0, o = 1;
+			while ( e < w || o < w )
 			{
-				int rE = 0, rO = 1, gE = 0, gO = 1;
-				while ( gE < w || gO < w )
+				if ( e < w )
 				{
-					if ( gE < w )
-					{
-						InterpEven(R2, rE);
-						rE += 2;
-						SampleEven(G2, gE, _evenA[0]);
-						gE += 2;
-					}
+					even(e);
+					e += 2;
+				}
 
-					if ( gE > 8 )
-					{
-						SampleOdd(R2, rO, _oddA[0]);
-						rO += 2;
-						SampleOdd(G2, gO, _oddA[0]);
-						gO += 2;
-					}
+				if ( e > 8 )
+				{
+					SampleOdd(first, o, _oddA[set]);
+					SampleOdd(second, o, _oddA[set]);
+					o += 2;
 				}
 			}
+		}
 
+		private void SampleOrInterp(int line, int pos, int set, bool interpolate)
+		{
+			if ( interpolate )
+			{
+				InterpEven(line, pos);
+			}
+			else
+			{
+				SampleEven(line, pos, _evenA[set]);
+			}
+		}
+
+		public void DecodeGroup()
+		{
+			// The order of the passes mirrors the order of the bit stream, which interleaves
+			// the colours of consecutive rows.
+
+			// 1: R2 interpolated / G2 coded
+			RunPass(R2, G2, 0, e =>
+			{
+				InterpEven(R2, e);
+				SampleEven(G2, e, _evenA[0]);
+			});
 			ExtendRed();
 			ExtendGreen();
 
 			// 2: G3 coded / B2 interpolated
+			RunPass(G3, B2, 1, e =>
 			{
-				int bE = 0, bO = 1, gE = 0, gO = 1;
-				while ( gE < w || gO < w )
-				{
-					if ( gE < w )
-					{
-						SampleEven(G3, gE, _evenA[1]);
-						gE += 2;
-						InterpEven(B2, bE);
-						bE += 2;
-					}
-
-					if ( gE > 8 )
-					{
-						SampleOdd(G3, gO, _oddA[1]);
-						gO += 2;
-						SampleOdd(B2, bO, _oddA[1]);
-						bO += 2;
-					}
-				}
-			}
-
+				SampleEven(G3, e, _evenA[1]);
+				InterpEven(B2, e);
+			});
 			ExtendGreen();
 			ExtendBlue();
 
 			// 3: R3 partly coded / G4 interpolated
+			RunPass(R3, G4, 2, e =>
 			{
-				int rE = 0, rO = 1, gE = 0, gO = 1;
-				while ( gE < w || gO < w )
-				{
-					if ( gE < w )
-					{
-						if ( ( rE & 3 ) != 0 )
-						{
-							SampleEven(R3, rE, _evenA[2]);
-						}
-						else
-						{
-							InterpEven(R3, rE);
-						}
-
-						rE += 2;
-						InterpEven(G4, gE);
-						gE += 2;
-					}
-
-					if ( gE > 8 )
-					{
-						SampleOdd(R3, rO, _oddA[2]);
-						rO += 2;
-						SampleOdd(G4, gO, _oddA[2]);
-						gO += 2;
-					}
-				}
-			}
-
+				SampleOrInterp(R3, e, 2, ( e & 3 ) == 0);
+				InterpEven(G4, e);
+			});
 			ExtendRed();
 			ExtendGreen();
 
 			// 4: G5 coded / B3 partly coded
+			RunPass(G5, B3, 0, e =>
 			{
-				int bE = 0, bO = 1, gE = 0, gO = 1;
-				while ( gE < w || gO < w )
-				{
-					if ( gE < w )
-					{
-						SampleEven(G5, gE, _evenA[0]);
-						gE += 2;
-						if ( ( bE & 3 ) == 2 )
-						{
-							InterpEven(B3, bE);
-						}
-						else
-						{
-							SampleEven(B3, bE, _evenA[0]);
-						}
-
-						bE += 2;
-					}
-
-					if ( gE > 8 )
-					{
-						SampleOdd(G5, gO, _oddA[0]);
-						gO += 2;
-						SampleOdd(B3, bO, _oddA[0]);
-						bO += 2;
-					}
-				}
-			}
-
+				SampleEven(G5, e, _evenA[0]);
+				SampleOrInterp(B3, e, 0, ( e & 3 ) == 2);
+			});
 			ExtendGreen();
 			ExtendBlue();
 
 			// 5: R4 partly coded / G6 coded
+			RunPass(R4, G6, 1, e =>
 			{
-				int rE = 0, rO = 1, gE = 0, gO = 1;
-				while ( gE < w || gO < w )
-				{
-					if ( gE < w )
-					{
-						if ( ( rE & 3 ) == 2 )
-						{
-							InterpEven(R4, rE);
-						}
-						else
-						{
-							SampleEven(R4, rE, _evenA[1]);
-						}
-
-						rE += 2;
-						SampleEven(G6, gE, _evenA[1]);
-						gE += 2;
-					}
-
-					if ( gE > 8 )
-					{
-						SampleOdd(R4, rO, _oddA[1]);
-						rO += 2;
-						SampleOdd(G6, gO, _oddA[1]);
-						gO += 2;
-					}
-				}
-			}
-
+				SampleOrInterp(R4, e, 1, ( e & 3 ) == 2);
+				SampleEven(G6, e, _evenA[1]);
+			});
 			ExtendRed();
 			ExtendGreen();
 
 			// 6: G7 interpolated / B4 partly coded
+			RunPass(G7, B4, 2, e =>
 			{
-				int bE = 0, bO = 1, gE = 0, gO = 1;
-				while ( gE < w || gO < w )
-				{
-					if ( gE < w )
-					{
-						InterpEven(G7, gE);
-						gE += 2;
-						if ( ( bE & 3 ) != 0 )
-						{
-							SampleEven(B4, bE, _evenA[2]);
-						}
-						else
-						{
-							InterpEven(B4, bE);
-						}
-
-						bE += 2;
-					}
-
-					if ( gE > 8 )
-					{
-						SampleOdd(G7, gO, _oddA[2]);
-						gO += 2;
-						SampleOdd(B4, bO, _oddA[2]);
-						bO += 2;
-					}
-				}
-			}
-
+				InterpEven(G7, e);
+				SampleOrInterp(B4, e, 2, ( e & 3 ) == 0);
+			});
 			ExtendGreen();
 			ExtendBlue();
 		}

@@ -32,12 +32,10 @@ public static class RawDecoder
 	/// <exception cref="System.IO.InvalidDataException">File is corrupt or truncated</exception>
 	public static RawImage Decode(byte[] data)
 	{
-		foreach ( var decoder in Decoders )
+		var match = Array.Find(Decoders, d => d.CanDecode(data));
+		if ( match != null )
 		{
-			if ( decoder.CanDecode(data) )
-			{
-				return decoder.Decode(data);
-			}
+			return match.Decode(data);
 		}
 
 		throw new NotSupportedException("Unsupported RAW format");

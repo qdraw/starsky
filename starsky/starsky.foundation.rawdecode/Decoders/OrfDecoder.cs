@@ -31,7 +31,6 @@ internal static class OrfDecoder
 	private const ushort IpCropWidth = 0x0614;
 	private const ushort IpCropHeight = 0x0615;
 	private const ushort IpFirstCodeParameter = 0x0640;
-	private const int CodeParameterCount = 0x14;
 
 	public static bool IsOrf(byte[] data) =>
 		data.Length > 16 && ( ( data[0] == 'I' && data[1] == 'I' && data[2] == 'R' &&
@@ -258,18 +257,9 @@ internal static class OrfDecoder
 	/// <summary>Red and blue gain relative to green, in units of 1/256</summary>
 	private static double[]? ReadNeutral(OlympusNote note, TiffIfd? processing)
 	{
-		double red = 0, blue = 0;
 		var wb = processing?.UInts(IpWhiteBalance);
-		if ( wb is { Length: >= 2 } )
-		{
-			red = wb[0];
-			blue = wb[1];
-		}
-		else
-		{
-			red = note.Main.UInt(MainRedBalance, 0);
-			blue = note.Main.UInt(MainBlueBalance, 0);
-		}
+		double red = wb is { Length: >= 2 } ? wb[0] : note.Main.UInt(MainRedBalance, 0);
+		double blue = wb is { Length: >= 2 } ? wb[1] : note.Main.UInt(MainBlueBalance, 0);
 
 		return red > 0 && blue > 0 ? [256 / red, 1, 256 / blue] : null;
 	}

@@ -265,7 +265,6 @@ internal static class DngDecoder
 			throw new NotSupportedException("Floating point or signed samples are not supported");
 		}
 
-		var compression = raw.UInt(TagCompression, 1);
 		var tiled = raw.Has(TagTileWidth) && raw.Has(TagTileOffsets);
 		var offsets = ( tiled ? raw.UInts(TagTileOffsets) : raw.UInts(TagStripOffsets) ) ??
 					  throw new InvalidDataException("No strip or tile offsets");
@@ -276,15 +275,7 @@ internal static class DngDecoder
 			throw new InvalidDataException("Strip offsets and byte counts do not match");
 		}
 
-		var blockWidth = tiled ? (int) raw.UInt(TagTileWidth, 0) : width;
-		var blockHeight = tiled
-			? (int) raw.UInt(TagTileLength, 0)
-			: (int) Math.Min(raw.UInt(TagRowsPerStrip, (uint) height), (uint) height);
-		if ( blockWidth <= 0 || blockHeight <= 0 )
-		{
-			throw new InvalidDataException("Bad tile or strip size");
-		}
-
+		var (blockWidth, blockHeight) = ReadBlockSize(raw, tiled, width, height);
 		var across = ( width + blockWidth - 1 ) / blockWidth;
 		var down = ( height + blockHeight - 1 ) / blockHeight;
 		if ( (long) across * down != offsets.Length )
@@ -292,13 +283,11 @@ internal static class DngDecoder
 			throw new InvalidDataException("Tile or strip count does not match image size");
 		}
 
+		var codec = new BlockCodec(raw.UInt(TagCompression, 1), raw.UInt(TagPredictor, 1), bits);
 		var mosaic = new ushort[width * height];
-		var predictor = raw.UInt(TagPredictor, 1);
 		for ( var i = 0; i < offsets.Length; i++ )
 		{
-			var offset = (long) offsets[i];
-			var count = (long) counts[i];
-			if ( offset + count > tiff.Data.Length )
+			if ( (long) offsets[i] + counts[i] > tiff.Data.Length )
 			{
 				throw new InvalidDataException("Block outside file");
 			}
@@ -307,8 +296,8 @@ internal static class DngDecoder
 			var y0 = i / across * blockHeight;
 			// The last strip is shorter; tiles are always stored in full
 			var storedRows = tiled ? blockHeight : Math.Min(blockHeight, height - y0);
-			var block = DecodeBlock(tiff, compression, (int) offset, (int) count, blockWidth,
-				blockHeight, storedRows, bits, predictor);
+			var block = DecodeBlock(tiff, codec, (int) offsets[i], (int) counts[i],
+				new BlockSize(blockWidth, blockHeight, storedRows));
 			var copyWidth = Math.Min(blockWidth, width - x0);
 			var copyHeight = Math.Min(blockHeight, height - y0);
 			for ( var y = 0; y < copyHeight; y++ )
@@ -320,75 +309,105 @@ internal static class DngDecoder
 		return mosaic;
 	}
 
-	private static ushort[] DecodeBlock(TiffReader tiff, uint compression, int offset, int count,
-		int blockWidth, int blockHeight, int storedRows, int bits, uint predictor)
+	private static (int Width, int Height) ReadBlockSize(TiffIfd raw, bool tiled, int width,
+		int height)
 	{
-		var predictorStride = predictor switch
+		var blockWidth = tiled ? (int) raw.UInt(TagTileWidth, 0) : width;
+		var blockHeight = tiled
+			? (int) raw.UInt(TagTileLength, 0)
+			: (int) Math.Min(raw.UInt(TagRowsPerStrip, (uint) height), (uint) height);
+		if ( blockWidth <= 0 || blockHeight <= 0 )
+		{
+			throw new InvalidDataException("Bad tile or strip size");
+		}
+
+		return ( blockWidth, blockHeight );
+	}
+
+	private readonly record struct BlockSize(int Width, int Height, int StoredRows);
+
+	private readonly record struct BlockCodec(uint Compression, uint Predictor, int Bits);
+
+	private static ushort[] DecodeBlock(TiffReader tiff, BlockCodec codec, int offset, int count,
+		BlockSize size)
+	{
+		var predictorStride = codec.Predictor switch
 		{
 			1 => 0,
 			2 => 1,
 			34892 => 2,
 			34893 => 4,
-			_ => throw new NotSupportedException($"DNG predictor {predictor} is not supported")
+			_ => throw new NotSupportedException(
+				$"DNG predictor {codec.Predictor} is not supported")
 		};
-		if ( predictorStride > 0 && bits != 16 )
+		if ( predictorStride > 0 && codec.Bits != 16 )
 		{
 			throw new NotSupportedException("Horizontal predictor is only supported for 16-bit");
 		}
 
-		switch ( compression )
+		switch ( codec.Compression )
 		{
 			case 1:
-				return ReadPacked(tiff.Data, offset, count, bits, blockWidth, blockHeight,
-					storedRows, tiff.Little);
+				return ReadPacked(tiff.Data, offset, count, codec.Bits, size.Width, size.Height,
+					size.StoredRows, tiff.Little);
 			case 7:
-				var jpeg = LosslessJpegDecoder.Decode(tiff.Data, offset, count);
-				if ( jpeg.Components == 4 && jpeg.FrameWidth * 2 == blockWidth &&
-					 jpeg.Height * 2 == blockHeight )
-				{
-					return InterleaveQuads(jpeg, blockWidth);
-				}
-
-				var rowSamples = jpeg.FrameWidth * jpeg.Components;
-				var block = new ushort[blockWidth * blockHeight];
-				for ( var y = 0; y < Math.Min(jpeg.Height, blockHeight); y++ )
-				{
-					Array.Copy(jpeg.Samples, y * rowSamples, block, y * blockWidth,
-						Math.Min(rowSamples, blockWidth));
-				}
-
-				return block;
+				return DecodeLosslessJpegBlock(tiff, offset, count, size);
 			case 8:
 			case 32946:
-				using ( var input = new MemoryStream(tiff.Data, offset, count) )
-				using ( var zlib = new ZLibStream(input, CompressionMode.Decompress) )
-				using ( var output = new MemoryStream() )
+				var bytes = Inflate(tiff.Data, offset, count, size);
+				if ( predictorStride > 0 )
 				{
-					// Bound output so a hostile stream cannot exhaust memory
-					var limit = ( (long) blockWidth * blockHeight * 4 ) + 1024;
-					var buffer = new byte[81920];
-					int read;
-					while ( ( read = zlib.Read(buffer, 0, buffer.Length) ) > 0 )
-					{
-						output.Write(buffer, 0, read);
-						if ( output.Length > limit )
-						{
-							throw new InvalidDataException("Deflate output too large");
-						}
-					}
-
-					var bytes = output.ToArray();
-					if ( predictorStride > 0 )
-					{
-						ApplyHorizontalPredictor16(bytes, blockWidth, predictorStride, tiff.Little);
-					}
-
-					return ReadPacked(bytes, 0, bytes.Length, bits, blockWidth, blockHeight,
-						storedRows, tiff.Little);
+					ApplyHorizontalPredictor16(bytes, size.Width, predictorStride, tiff.Little);
 				}
+
+				return ReadPacked(bytes, 0, bytes.Length, codec.Bits, size.Width, size.Height,
+					size.StoredRows, tiff.Little);
 			default:
-				throw new NotSupportedException($"DNG compression {compression} is not supported");
+				throw new NotSupportedException(
+					$"DNG compression {codec.Compression} is not supported");
 		}
+	}
+
+	private static ushort[] DecodeLosslessJpegBlock(TiffReader tiff, int offset, int count,
+		BlockSize size)
+	{
+		var jpeg = LosslessJpegDecoder.Decode(tiff.Data, offset, count);
+		if ( jpeg.Components == 4 && jpeg.FrameWidth * 2 == size.Width &&
+			 jpeg.Height * 2 == size.Height )
+		{
+			return InterleaveQuads(jpeg, size.Width);
+		}
+
+		var rowSamples = jpeg.FrameWidth * jpeg.Components;
+		var block = new ushort[size.Width * size.Height];
+		for ( var y = 0; y < Math.Min(jpeg.Height, size.Height); y++ )
+		{
+			Array.Copy(jpeg.Samples, y * rowSamples, block, y * size.Width,
+				Math.Min(rowSamples, size.Width));
+		}
+
+		return block;
+	}
+
+	private static byte[] Inflate(byte[] data, int offset, int count, BlockSize size)
+	{
+		using var input = new MemoryStream(data, offset, count);
+		using var zlib = new ZLibStream(input, CompressionMode.Decompress);
+		using var output = new MemoryStream();
+		// Bound output so a hostile stream cannot exhaust memory
+		var limit = ( (long) size.Width * size.Height * 4 ) + 1024;
+		var buffer = new byte[81920];
+		int read;
+		while ( ( read = zlib.Read(buffer, 0, buffer.Length) ) > 0 )
+		{
+			output.Write(buffer, 0, read);
+			if ( output.Length > limit )
+			{
+				throw new InvalidDataException("Deflate output too large");
+			}
+		}
+
+		return output.ToArray();
 	}
 
 	/// <summary>
@@ -420,32 +439,27 @@ internal static class DngDecoder
 		var rowBytes = width * 2;
 		for ( var row = 0; row + rowBytes <= bytes.Length; row += rowBytes )
 		{
-			for ( var x = 0; x < width; x++ )
+			for ( var x = stride; x < width; x++ )
 			{
 				var p = row + ( x * 2 );
-				var v = little
-					? (ushort) ( bytes[p] | ( bytes[p + 1] << 8 ) )
-					: (ushort) ( ( bytes[p] << 8 ) | bytes[p + 1] );
-				if ( x >= stride )
-				{
-					var q = p - ( stride * 2 );
-					v += little
-						? (ushort) ( bytes[q] | ( bytes[q + 1] << 8 ) )
-						: (ushort) ( ( bytes[q] << 8 ) | bytes[q + 1] );
-				}
-
-				if ( little )
-				{
-					bytes[p] = (byte) v;
-					bytes[p + 1] = (byte) ( v >> 8 );
-				}
-				else
-				{
-					bytes[p] = (byte) ( v >> 8 );
-					bytes[p + 1] = (byte) v;
-				}
+				var v = (ushort) ( ReadWord(bytes, p, little) +
+								  ReadWord(bytes, p - ( stride * 2 ), little) );
+				WriteWord(bytes, p, v, little);
 			}
 		}
+	}
+
+	private static ushort ReadWord(byte[] bytes, int p, bool little)
+	{
+		return little
+			? (ushort) ( bytes[p] | ( bytes[p + 1] << 8 ) )
+			: (ushort) ( ( bytes[p] << 8 ) | bytes[p + 1] );
+	}
+
+	private static void WriteWord(byte[] bytes, int p, ushort v, bool little)
+	{
+		bytes[little ? p : p + 1] = (byte) v;
+		bytes[little ? p + 1 : p] = (byte) ( v >> 8 );
 	}
 
 	private static void ApplyLinearizationTable(TiffIfd raw, ushort[] mosaic)
@@ -481,9 +495,18 @@ internal static class DngDecoder
 		for ( var y = 0; y < storedRows; y++ )
 		{
 			var rowStart = offset + ( y * rowBytes );
-			var o = y * width;
-			if ( bits == 16 )
-			{
+			UnpackRow(data, rowStart, result, y * width, width, bits, little);
+		}
+
+		return result;
+	}
+
+	private static void UnpackRow(byte[] data, int rowStart, ushort[] result, int o, int width,
+		int bits, bool little)
+	{
+		switch ( bits )
+		{
+			case 16:
 				for ( var x = 0; x < width; x++ )
 				{
 					var p = rowStart + ( x * 2 );
@@ -491,16 +514,16 @@ internal static class DngDecoder
 						? (ushort) ( data[p] | ( data[p + 1] << 8 ) )
 						: (ushort) ( ( data[p] << 8 ) | data[p + 1] );
 				}
-			}
-			else if ( bits == 8 )
-			{
+
+				break;
+			case 8:
 				for ( var x = 0; x < width; x++ )
 				{
 					result[o + x] = data[rowStart + x];
 				}
-			}
-			else
-			{
+
+				break;
+			default:
 				// MSB-first bit packing, rows start on a byte boundary
 				var bitPos = 0L;
 				for ( var x = 0; x < width; x++ )
@@ -508,15 +531,15 @@ internal static class DngDecoder
 					var v = 0;
 					for ( var b = 0; b < bits; b++, bitPos++ )
 					{
-						var bit = ( data[rowStart + (int) ( bitPos >> 3 )] >> ( 7 - (int) ( bitPos & 7 ) ) ) & 1;
+						var bit = ( data[rowStart + (int) ( bitPos >> 3 )] >>
+									( 7 - (int) ( bitPos & 7 ) ) ) & 1;
 						v = ( v << 1 ) | bit;
 					}
 
 					result[o + x] = (ushort) v;
 				}
-			}
-		}
 
-		return result;
+				break;
+		}
 	}
 }

@@ -36,103 +36,151 @@ internal static class OlympusCompressedDecoder
 		Validate(p);
 		var end = Math.Min(data.Length, offset + (long) length);
 		var pump = new BitPump(data, offset, (int) end);
+		ReadHeader(pump, p.T653);
 
-		// A short marker: 'T653' bytes with value 1 followed by two zero bytes
-		ulong marker = 0;
-		for ( var i = 0; i < p.T653; i++ )
-		{
-			marker = ( marker << 8 ) | (uint) pump.NextByte();
-		}
-
-		if ( marker != 1 || ( pump.NextByte() | pump.NextByte() ) != 0 )
-		{
-			throw new InvalidDataException("Olympus compressed stream has no valid header");
-		}
-
-		var mosaic = new ushort[width * height];
-		var bitCounts = new int[65536];
-		for ( int i = 0, n = 1; i < 16; i++ )
-		{
-			for ( var j = 0; j < 1 << i; j++ )
-			{
-				bitCounts[n++] = i + 1;
-			}
-		}
-
-		var maxBits = Math.Max(1, p.T652);
-		var oneShl641 = 1 << p.T641;
-		var oneShl645 = 1 << ( p.T645 & 0x1f );
-		Span<int> context = stackalloc int[4];
-		int lastPrediction = 0, previousCode = 0, glc = 0, gcode = 0;
+		var state = new PixelState(p, pump, width, new ushort[width * height]);
 		for ( var row = 0; row < height; row++ )
 		{
 			for ( var col = 0; col < width; col++ )
 			{
-				var p0 = gcode;
-				gcode = glc;
-				var psel = col > 1 && oneShl645 >= p0 ? context[3] + 1 : 0;
-				context[3] = context[2];
-				context[2] = psel;
-				int wbits;
-				if ( col > 1 )
-				{
-					var highBitCount = bitCounts[p0 & 0xffff];
-					var t1 = psel >= p.T646 ? p.T648 : p.T650;
-					var t2 = psel >= p.T646 ? p.T647 : p.T649;
-					wbits = t2 + Math.Max(highBitCount - t1, -1) + 1;
-				}
-				else
-				{
-					wbits = p.T649;
-				}
-
-				if ( wbits > p.T651 )
-				{
-					wbits = p.T651;
-				}
-
-				if ( wbits is >= 16 or < 0 )
-				{
-					throw new InvalidDataException("Corrupt Olympus compressed stream");
-				}
-
-				var code = pump.ReadCode(wbits, p.T640, p.T643, maxBits, out glc, out var low640,
-					out var low643);
-				int vbits;
-				if ( p.T643 != 0 )
-				{
-					var v = col < 2 ? 0 : previousCode;
-					if ( p.T643 == 1 )
-					{
-						code = low643 + ( 2 * ( v + code ) );
-						vbits = v + ( code >> 1 );
-					}
-					else
-					{
-						code = low643 + ( 4 * ( v + code ) );
-						vbits = ( ( code >> 1 ) & unchecked((int) 0xFFFFFFFE) ) + v + ( code >> 2 );
-					}
-				}
-				else
-				{
-					vbits = 0;
-				}
-
-				previousCode = context[0];
-				context[0] = p.T644 == 15 ? 0 : vbits >> p.T644;
-				var west = col < 2 ? p.T642 : context[1];
-				var north = row < 2 ? p.T642 : mosaic[( ( row - 2 ) * width ) + col] >> p.T640;
-				var northWest = row < 2 || col < 2
-					? p.T642
-					: mosaic[( ( row - 2 ) * width ) + col - 2] >> p.T640;
-				context[1] = lastPrediction;
-				north = Predict(west, north, northWest, oneShl641);
-				lastPrediction = code + north;
-				mosaic[( row * width ) + col] = (ushort) ( low640 + ( ( code + north ) << p.T640 ) );
+				state.DecodePixel(row, col);
 			}
 		}
 
-		return mosaic;
+		return state.Mosaic;
+	}
+
+	/// <summary>A short marker: 'T653' bytes with value 1 followed by two zero bytes</summary>
+	private static void ReadHeader(BitPump pump, int markerLength)
+	{
+		ulong marker = 0;
+		for ( var i = 0; i < markerLength; i++ )
+		{
+			marker = ( marker << 8 ) | (uint) pump.NextByte();
+		}
+
+		var padding1 = pump.NextByte();
+		var padding2 = pump.NextByte();
+		if ( marker != 1 || ( padding1 | padding2 ) != 0 )
+		{
+			throw new InvalidDataException("Olympus compressed stream has no valid header");
+		}
+	}
+
+	/// <summary>Predictor state that runs from pixel to pixel</summary>
+	private sealed class PixelState
+	{
+		private readonly int[] _bitCounts = BuildBitCounts();
+		private readonly int[] _context = new int[4];
+		private readonly int _maxBits;
+		private readonly int _oneShl641;
+		private readonly int _oneShl645;
+		private readonly Parameters _p;
+		private readonly BitPump _pump;
+		private readonly int _width;
+		private int _gcode;
+		private int _glc;
+		private int _lastPrediction;
+		private int _previousCode;
+
+		public PixelState(Parameters p, BitPump pump, int width, ushort[] mosaic)
+		{
+			_p = p;
+			_pump = pump;
+			_width = width;
+			Mosaic = mosaic;
+			_maxBits = Math.Max(1, p.T652);
+			_oneShl641 = 1 << p.T641;
+			_oneShl645 = 1 << ( p.T645 & 0x1f );
+		}
+
+		public ushort[] Mosaic { get; }
+
+		private static int[] BuildBitCounts()
+		{
+			var counts = new int[65536];
+			for ( int i = 0, n = 1; i < 16; i++ )
+			{
+				for ( var j = 0; j < 1 << i; j++ )
+				{
+					counts[n++] = i + 1;
+				}
+			}
+
+			return counts;
+		}
+
+		public void DecodePixel(int row, int col)
+		{
+			var previous = _gcode;
+			_gcode = _glc;
+			var psel = col > 1 && _oneShl645 >= previous ? _context[3] + 1 : 0;
+			_context[3] = _context[2];
+			_context[2] = psel;
+			var wbits = BitsToRead(previous, psel, col);
+
+			var code = _pump.ReadCode(wbits, _p.T640, _p.T643, _maxBits, out _glc, out var low640,
+				out var low643);
+			code = ExpandCode(code, low643, col, out var vbits);
+
+			_previousCode = _context[0];
+			_context[0] = _p.T644 == 15 ? 0 : vbits >> _p.T644;
+			var west = col < 2 ? _p.T642 : _context[1];
+			var north = row < 2 ? _p.T642 : Mosaic[( ( row - 2 ) * _width ) + col] >> _p.T640;
+			var northWest = row < 2 || col < 2
+				? _p.T642
+				: Mosaic[( ( row - 2 ) * _width ) + col - 2] >> _p.T640;
+			_context[1] = _lastPrediction;
+			north = Predict(west, north, northWest, _oneShl641);
+			_lastPrediction = code + north;
+			Mosaic[( row * _width ) + col] = (ushort) ( low640 + ( ( code + north ) << _p.T640 ) );
+		}
+
+		private int BitsToRead(int previous, int psel, int col)
+		{
+			int wbits;
+			if ( col > 1 )
+			{
+				var highBitCount = _bitCounts[previous & 0xffff];
+				var t1 = psel >= _p.T646 ? _p.T648 : _p.T650;
+				var t2 = psel >= _p.T646 ? _p.T647 : _p.T649;
+				wbits = t2 + Math.Max(highBitCount - t1, -1) + 1;
+			}
+			else
+			{
+				wbits = _p.T649;
+			}
+
+			wbits = Math.Min(wbits, _p.T651);
+			if ( wbits is >= 16 or < 0 )
+			{
+				throw new InvalidDataException("Corrupt Olympus compressed stream");
+			}
+
+			return wbits;
+		}
+
+		/// <summary>Merges the low bits and adds the running prediction of the code</summary>
+		private int ExpandCode(int code, int low643, int col, out int vbits)
+		{
+			if ( _p.T643 == 0 )
+			{
+				vbits = 0;
+				return code;
+			}
+
+			var v = col < 2 ? 0 : _previousCode;
+			if ( _p.T643 == 1 )
+			{
+				code = low643 + ( 2 * ( v + code ) );
+				vbits = v + ( code >> 1 );
+				return code;
+			}
+
+			code = low643 + ( 4 * ( v + code ) );
+			vbits = ( ( code >> 1 ) & unchecked((int) 0xFFFFFFFE) ) + v + ( code >> 2 );
+			return code;
+		}
 	}
 
 	private static int Predict(int west, int north, int northWest, int limit)
@@ -231,6 +279,27 @@ internal static class OlympusCompressedDecoder
 			return result;
 		}
 
+		/// <summary>After a long run of zero bits the high part is stored verbatim</summary>
+		private uint ReadEscape(int wbits, ref uint vbits)
+		{
+			uint high = 0;
+			if ( wbits != 15 )
+			{
+				var i = (uint) ( 15 - wbits );
+				while ( vbits < i )
+				{
+					vbits = AddData();
+				}
+
+				high = ( _bitStorage << (int) ( 32 - ( vbits & 0x1f ) ) ) >> ( wbits + 17 );
+				vbits -= i;
+				_bitCount = vbits;
+			}
+
+			SkipBit(ref vbits);
+			return high;
+		}
+
 		/// <summary>Reads one prefix coded value; <paramref name="glc" /> is the unsigned magnitude</summary>
 		public int ReadCode(int wbits, int t640, int t643, int t652, out int glc, out int low640,
 			out int low643)
@@ -257,21 +326,7 @@ internal static class OlympusCompressedDecoder
 
 				if ( (uint) t652 == ++high )
 				{
-					high = 0;
-					if ( wbits != 15 )
-					{
-						var i = (uint) ( 15 - wbits );
-						while ( vbits < i )
-						{
-							vbits = AddData();
-						}
-
-						high = ( _bitStorage << (int) ( 32 - ( vbits & 0x1f ) ) ) >> ( wbits + 17 );
-						vbits -= i;
-						_bitCount = vbits;
-					}
-
-					SkipBit(ref vbits);
+					high = ReadEscape(wbits, ref vbits);
 					break;
 				}
 			}

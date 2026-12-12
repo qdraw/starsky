@@ -2,6 +2,21 @@ namespace starsky.foundation.rawdecode.Processing;
 
 internal static class MosaicCrop
 {
+	/// <summary>Black level per cell of a 2x2 pattern, reordered to follow a crop at left, top</summary>
+	public static double[] ReorderBlack(double[] black, int left, int top)
+	{
+		var result = new double[4];
+		for ( var r = 0; r < 2; r++ )
+		{
+			for ( var c = 0; c < 2; c++ )
+			{
+				result[( r * 2 ) + c] = black[( ( ( top + r ) & 1 ) * 2 ) + ( ( left + c ) & 1 )];
+			}
+		}
+
+		return result;
+	}
+
 	/// <summary>
 	///     Copies a rectangle out of a mosaic and shifts the repeating CFA pattern so it still
 	///     describes the new top-left pixel.

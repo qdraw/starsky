@@ -40,7 +40,7 @@ public sealed class RawFormatsTest
 
 		var data = (byte[]) original.Clone();
 		SonyCipher.Apply(data, 0, data.Length, 0x44332211);
-		CollectionAssert.AreNotEqual(original, data);
+		Assert.AreNotSequenceEqual(original, data);
 		SonyCipher.Apply(data, 0, data.Length, 0x44332211);
 		Assert.AreSequenceEqual(original, data);
 	}

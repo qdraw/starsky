@@ -26,42 +26,9 @@ internal static class SonyArw2Decoder
 		{
 			var dp = offset + ( row * width );
 			var col = 0;
-			for ( ; col < width - 30; dp += 16 )
+			while ( col < width - 30 )
 			{
-				var word = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(dp, 4));
-				var max = (int) ( word & 0x7ff );
-				var min = (int) ( ( word >> 11 ) & 0x7ff );
-				var imax = (int) ( ( word >> 22 ) & 0x0f );
-				var imin = (int) ( ( word >> 26 ) & 0x0f );
-				var sh = 0;
-				while ( sh < 4 && ( 0x80 << sh ) <= max - min )
-				{
-					sh++;
-				}
-
-				var bit = 30;
-				for ( var i = 0; i < 16; i++ )
-				{
-					if ( i == imax )
-					{
-						pix[i] = max;
-					}
-					else if ( i == imin )
-					{
-						pix[i] = min;
-					}
-					else
-					{
-						var at = dp + ( bit >> 3 );
-						var value = at + 2 <= data.Length
-							? BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at, 2))
-							: 0;
-						pix[i] = Math.Min(( ( ( value >> ( bit & 7 ) ) & 0x7f ) << sh ) + min,
-							0x7ff);
-						bit += 7;
-					}
-				}
-
+				UnpackGroup(data, dp, pix);
 				for ( var i = 0; i < 16; i++, col += 2 )
 				{
 					// Curve output is already in 14 bit units (black level 512), unlike dcraw's 12 bit scaling
@@ -69,10 +36,48 @@ internal static class SonyArw2Decoder
 				}
 
 				col -= ( col & 1 ) != 0 ? 1 : 31;
+				dp += 16;
 			}
 		}
 
 		return result;
+	}
+
+	/// <summary>16 samples: the maximum and minimum with their positions, the rest as 7 bit deltas</summary>
+	private static void UnpackGroup(byte[] data, int dp, int[] pix)
+	{
+		var word = BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(dp, 4));
+		var max = (int) ( word & 0x7ff );
+		var min = (int) ( ( word >> 11 ) & 0x7ff );
+		var imax = (int) ( ( word >> 22 ) & 0x0f );
+		var imin = (int) ( ( word >> 26 ) & 0x0f );
+		var sh = 0;
+		while ( sh < 4 && ( 0x80 << sh ) <= max - min )
+		{
+			sh++;
+		}
+
+		var bit = 30;
+		for ( var i = 0; i < 16; i++ )
+		{
+			if ( i == imax )
+			{
+				pix[i] = max;
+			}
+			else if ( i == imin )
+			{
+				pix[i] = min;
+			}
+			else
+			{
+				var at = dp + ( bit >> 3 );
+				var value = at + 2 <= data.Length
+					? BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(at, 2))
+					: 0;
+				pix[i] = Math.Min(( ( ( value >> ( bit & 7 ) ) & 0x7f ) << sh ) + min, 0x7ff);
+				bit += 7;
+			}
+		}
 	}
 
 	/// <summary>Builds the 4096 entry curve from the four SonyCurve values (tag 0x7010)</summary>

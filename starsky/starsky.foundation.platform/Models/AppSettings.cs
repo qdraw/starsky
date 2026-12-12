@@ -786,6 +786,14 @@ public sealed class AppSettings
 	public double CpuUsageMaxPercentage { get; set; } = 75;
 
 	/// <summary>
+	///     Decode the sensor data of RAW files (managed code, no embedded preview) to make
+	///     thumbnails. Slower than reading the embedded preview, which stays the fallback for
+	///     formats that cannot be decoded. Off by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? RawDecodeThumbnail { get; set; } = false;
+
+	/// <summary>
 	///     Background Task to run when the CPU is not busy
 	/// </summary>
 	[PackageTelemetry]

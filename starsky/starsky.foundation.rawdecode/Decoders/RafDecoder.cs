@@ -18,7 +18,6 @@ internal static class RafDecoder
 {
 	private const string Magic = "FUJIFILMCCD-RAW ";
 	private const int HeaderSize = 108;
-	private const ushort TagFullSize = 0x100;
 	private const ushort TagCropOrigin = 0x110;
 	private const ushort TagCropSize = 0x111;
 	private const ushort TagXTransLayout = 0x131;
@@ -45,26 +44,7 @@ internal static class RafDecoder
 		var model = Encoding.ASCII.GetString(data, 28, 32).TrimEnd('\0', ' ');
 		var tags = ReadHeaderTags(data, headerOffset);
 
-		// The block with the pixels starts with a little endian TIFF of its own that describes them
-		const int metaSize = 2048;
-		if ( cfaOffset <= 0 || cfaOffset + metaSize > data.Length ||
-			 data[cfaOffset] != 'I' || data[cfaOffset + 1] != 'I' )
-		{
-			throw new NotSupportedException(
-				"This Fujifilm file (Super CCD, e.g. FinePix) is not supported");
-		}
-
-		var meta = new byte[metaSize];
-		Array.Copy(data, cfaOffset, meta, 0, metaSize);
-		var reader = new TiffReader(meta);
-		var top = reader.ReadIfdAt(reader.U32(4));
-		if ( !top.Entries.TryGetValue(TagRafData, out var subEntry) )
-		{
-			throw new InvalidDataException("RAF without raw data description");
-		}
-
-		// The entry has type IFD, so read its offset by hand
-		var sub = reader.ReadIfdAt(reader.U32(subEntry.DataOffset));
+		var sub = ReadRawDescription(data, cfaOffset);
 		var width = (int) sub.UInt(TagWidth, 0);
 		var height = (int) sub.UInt(TagHeight, 0);
 		var bits = (int) sub.UInt(TagBits, 0);
@@ -81,31 +61,7 @@ internal static class RafDecoder
 			throw new InvalidDataException("RAF pixel data outside file");
 		}
 
-		var samples = (long) width * height;
-		ushort[] mosaic;
-		if ( pixelSize == samples * 2 )
-		{
-			mosaic = ReadWords(data, (int) pixelOffset, samples);
-		}
-		else if ( bits == 12 && pixelSize == samples * 3 / 2 )
-		{
-			mosaic = ReadPacked12(data, (int) pixelOffset, samples);
-		}
-		else if ( FujiCompressedDecoder.HasSignature(data, pixelOffset) )
-		{
-			var compressed = FujiCompressedDecoder.ReadHeader(data, pixelOffset);
-			if ( compressed.RawWidth != width || compressed.RawHeight != height )
-			{
-				throw new InvalidDataException("Fuji compressed size does not match the header");
-			}
-
-			mosaic = FujiCompressedDecoder.Decode(data, pixelOffset, pixelSize, compressed,
-				ReadCfa(tags));
-		}
-		else
-		{
-			throw new NotSupportedException("Unknown Fujifilm RAF pixel format");
-		}
+		var mosaic = DecodePixels(data, pixelOffset, pixelSize, width, height, bits, ReadCfa(tags));
 
 		var cfa = ReadCfa(tags);
 		var period = CfaLayout.Period(cfa);
@@ -124,6 +80,61 @@ internal static class RafDecoder
 			Orientation = ReadOrientation(data, jpegOffset)
 		};
 		return CropToImage(raw, tags);
+	}
+
+	/// <summary>
+	///     The block with the pixels starts with a little endian TIFF of its own that describes
+	///     them (sub-IFD of the entry 0xf000).
+	/// </summary>
+	private static TiffIfd ReadRawDescription(byte[] data, long cfaOffset)
+	{
+		const int metaSize = 2048;
+		if ( cfaOffset <= 0 || cfaOffset + metaSize > data.Length ||
+			 data[cfaOffset] != 'I' || data[cfaOffset + 1] != 'I' )
+		{
+			throw new NotSupportedException(
+				"This Fujifilm file (Super CCD, e.g. FinePix) is not supported");
+		}
+
+		var meta = new byte[metaSize];
+		Array.Copy(data, cfaOffset, meta, 0, metaSize);
+		var reader = new TiffReader(meta);
+		var top = reader.ReadIfdAt(reader.U32(4));
+		if ( !top.Entries.TryGetValue(TagRafData, out var subEntry) )
+		{
+			throw new InvalidDataException("RAF without raw data description");
+		}
+
+		// The entry has type IFD, so read its offset by hand
+		return reader.ReadIfdAt(reader.U32(subEntry.DataOffset));
+	}
+
+	private static ushort[] DecodePixels(byte[] data, long pixelOffset, long pixelSize, int width,
+		int height, int bits, byte[] xTrans)
+	{
+		var samples = (long) width * height;
+		if ( pixelSize == samples * 2 )
+		{
+			return ReadWords(data, (int) pixelOffset, samples);
+		}
+
+		if ( bits == 12 && pixelSize == samples * 3 / 2 )
+		{
+			return ReadPacked12(data, (int) pixelOffset, samples);
+		}
+
+		if ( !FujiCompressedDecoder.HasSignature(data, pixelOffset) )
+		{
+			throw new NotSupportedException("Unknown Fujifilm RAF pixel format");
+		}
+
+		var compressed = FujiCompressedDecoder.ReadHeader(data, pixelOffset);
+		if ( compressed.RawWidth != width || compressed.RawHeight != height )
+		{
+			throw new InvalidDataException("Fuji compressed size does not match the header");
+		}
+
+		return FujiCompressedDecoder.Decode(data, pixelOffset, pixelSize, compressed, xTrans);
 	}
 
 	/// <summary>The camera's own crop (the area its JPEG covers) drops the sensor margins</summary>

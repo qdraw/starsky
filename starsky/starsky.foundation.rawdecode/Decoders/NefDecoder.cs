@@ -21,7 +21,6 @@ internal static class NefDecoder
 	private const ushort NikonColorBalance = 0x0097;
 	private const ushort NikonBlackLevel = 0x003d;
 	private const ushort NikonLinearization = 0x0096;
-	private const ushort NikonCurveAlt = 0x008c;
 
 	/// <summary>
 	///     Huffman tables: 16 code counts (lengths 1..16) followed by the symbols. A symbol
@@ -199,8 +198,8 @@ internal static class NefDecoder
 				"This Nikon compression is not supported (High Efficiency / TicoRAW)");
 		}
 
-		return DecodeHuffman(tiff.Data, (int) offset, (int) length, width, height, bits, maker,
-			entry);
+		return DecodeHuffman(new Strip(tiff.Data, (int) offset, (int) length), width, height, bits,
+			maker, entry);
 	}
 
 	/// <summary>Two samples in three bytes, high bits first</summary>
@@ -217,8 +216,12 @@ internal static class NefDecoder
 		return mosaic;
 	}
 
-	private static ( ushort[] mosaic, double white ) DecodeHuffman(byte[] data, int offset,
-		int length, int width, int height, int bits, MakerNoteData maker, TiffEntry entry)
+	private readonly record struct Strip(byte[] Data, int Offset, int Length);
+
+	/// <summary>The curve that maps the decoded values to linear ones, and where its use changes</summary>
+	private sealed record Linearization(int[] Curve, int Max, int Split, int Version, int[,] VPred);
+
+	private static Linearization ReadLinearization(MakerNoteData maker, TiffEntry entry, int bits)
 	{
 		var md = maker.Reader.Data;
 		var meta = (int) entry.DataOffset;
@@ -251,38 +254,11 @@ internal static class NefDecoder
 		var split = 0;
 		if ( ver0 == 0x44 && ( ver1 is 0x20 or 0x40 ) && step > 0 )
 		{
-			if ( meta + 12 + ( csize * 2 ) > md.Length || meta + 564 > md.Length )
-			{
-				throw new InvalidDataException("Nikon curve outside file");
-			}
-
-			for ( var i = 0; i < csize; i++ )
-			{
-				curve[i * step] = maker.Reader.U16(meta + 12 + ( i * 2 ));
-			}
-
-			for ( var i = 0; i < max; i++ )
-			{
-				var lo = i - ( i % step );
-				var hi = Math.Min(lo + step, curve.Length - 1);
-				curve[i] = ( ( curve[lo] * ( step - ( i % step ) ) ) + ( curve[hi] * ( i % step ) ) ) /
-						   step;
-			}
-
-			split = maker.Reader.U16(meta + 562);
+			split = ReadInterpolatedCurve(maker, meta, csize, step, max, curve);
 		}
 		else if ( ver0 != 0x46 && csize <= 0x4001 )
 		{
-			if ( meta + 12 + ( csize * 2 ) > md.Length )
-			{
-				throw new InvalidDataException("Nikon curve outside file");
-			}
-
-			for ( var i = 0; i < csize; i++ )
-			{
-				curve[i] = maker.Reader.U16(meta + 12 + ( i * 2 ));
-			}
-
+			ReadPlainCurve(maker, meta, csize, curve);
 			max = csize;
 		}
 
@@ -291,37 +267,71 @@ internal static class NefDecoder
 			max--;
 		}
 
-		var tree = ( ver0 == 0x46 ? 2 : 0 ) + ( bits == 14 ? 3 : 0 );
+		return new Linearization(curve, max, split, ver0, vpred);
+	}
+
+	/// <summary>Knots every <paramref name="step" /> values, linearly interpolated; returns the split row</summary>
+	private static int ReadInterpolatedCurve(MakerNoteData maker, int meta, int csize, int step,
+		int max, int[] curve)
+	{
+		var md = maker.Reader.Data;
+		if ( meta + 12 + ( csize * 2 ) > md.Length || meta + 564 > md.Length )
+		{
+			throw new InvalidDataException("Nikon curve outside file");
+		}
+
+		for ( var i = 0; i < csize; i++ )
+		{
+			curve[i * step] = maker.Reader.U16(meta + 12 + ( i * 2 ));
+		}
+
+		for ( var i = 0; i < max; i++ )
+		{
+			var lo = i - ( i % step );
+			var hi = Math.Min(lo + step, curve.Length - 1);
+			curve[i] = ( ( curve[lo] * ( step - ( i % step ) ) ) + ( curve[hi] * ( i % step ) ) ) /
+					   step;
+		}
+
+		return maker.Reader.U16(meta + 562);
+	}
+
+	private static void ReadPlainCurve(MakerNoteData maker, int meta, int csize, int[] curve)
+	{
+		if ( meta + 12 + ( csize * 2 ) > maker.Reader.Data.Length )
+		{
+			throw new InvalidDataException("Nikon curve outside file");
+		}
+
+		for ( var i = 0; i < csize; i++ )
+		{
+			curve[i] = maker.Reader.U16(meta + 12 + ( i * 2 ));
+		}
+	}
+
+	private static ( ushort[] mosaic, double white ) DecodeHuffman(Strip strip, int width,
+		int height, int bits, MakerNoteData maker, TiffEntry entry)
+	{
+		var lin = ReadLinearization(maker, entry, bits);
+		var curve = lin.Curve;
+		var max = lin.Max;
+		var vpred = lin.VPred;
+		var tree = ( lin.Version == 0x46 ? 2 : 0 ) + ( bits == 14 ? 3 : 0 );
 		var huff = new HuffmanTable(Trees[tree]);
-		var reader = new BitReader(data, offset, length);
+		var reader = new BitReader(strip.Data, strip.Offset, strip.Length);
 		var mosaic = new ushort[width * height];
 		var hpred = new int[2];
-		var min = 0;
 		for ( var row = 0; row < height; row++ )
 		{
-			if ( split != 0 && row == split )
+			if ( lin.Split != 0 && row == lin.Split )
 			{
 				huff = new HuffmanTable(Trees[tree + 1]);
-				min = 16;
-				max += min << 1;
+				max += 32;
 			}
 
 			for ( var col = 0; col < width; col++ )
 			{
-				var sym = huff.Decode(reader);
-				var len = sym & 15;
-				var shl = sym >> 4;
-				var diff = 0;
-				if ( len > 0 )
-				{
-					var extra = len - shl > 0 ? reader.Bits(len - shl) : 0;
-					diff = ( ( ( extra << 1 ) + 1 ) << shl ) >> 1;
-					if ( ( diff & ( 1 << ( len - 1 ) ) ) == 0 )
-					{
-						diff -= ( 1 << len ) - ( shl == 0 ? 1 : 0 );
-					}
-				}
-
+				var diff = ReadDifference(huff, reader);
 				if ( col < 2 )
 				{
 					vpred[row & 1, col] = ( vpred[row & 1, col] + diff ) & 0xffff;
@@ -342,8 +352,28 @@ internal static class NefDecoder
 			}
 		}
 
-		var white = ver0 == 0x46 ? ( 1 << bits ) - 1 : curve[Math.Max(0, max - 1)];
+		var white = lin.Version == 0x46 ? ( 1 << bits ) - 1 : curve[Math.Max(0, max - 1)];
 		return ( mosaic, white );
+	}
+
+	private static int ReadDifference(HuffmanTable huff, BitReader reader)
+	{
+		var sym = huff.ReadSymbol(reader);
+		var len = sym & 15;
+		var shl = sym >> 4;
+		if ( len == 0 )
+		{
+			return 0;
+		}
+
+		var extra = len - shl > 0 ? reader.Bits(len - shl) : 0;
+		var diff = ( ( ( extra << 1 ) + 1 ) << shl ) >> 1;
+		if ( ( diff & ( 1 << ( len - 1 ) ) ) == 0 )
+		{
+			diff -= ( 1 << len ) - ( shl == 0 ? 1 : 0 );
+		}
+
+		return diff;
 	}
 
 	private static byte[] ReadCfa(TiffIfd raw)
@@ -513,7 +543,7 @@ internal static class NefDecoder
 			}
 		}
 
-		public int Decode(BitReader reader)
+		public int ReadSymbol(BitReader reader)
 		{
 			var entry = _lookup[reader.Peek(_maxLength)];
 			var len = entry >> 8;

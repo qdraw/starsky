@@ -1,7 +1,12 @@
+using System;
+
 namespace starsky.foundation.rawdecode.Processing;
 
 internal static class Demosaic
 {
+	/// <summary>Largest window (as a radius) searched for a missing colour</summary>
+	private const int MaxRadius = 3;
+
 	/// <summary>
 	///     Bilinear interpolation: every missing channel is the mean of the nearest neighbours of
 	///     that colour. Bayer always has each colour within the 3x3 window; X-Trans sometimes needs a
@@ -9,36 +14,20 @@ internal static class Demosaic
 	/// </summary>
 	public static ushort[] Bilinear(ushort[] mosaic, int width, int height, byte[] cfa)
 	{
-		var period = CfaLayout.Period(cfa);
+		var layout = new Layout(mosaic, width, height, cfa, CfaLayout.Period(cfa));
 		var rgb = new ushort[width * height * 3];
-		var sum = new int[3];
-		var n = new int[3];
 		for ( var y = 0; y < height; y++ )
 		{
 			for ( var x = 0; x < width; x++ )
 			{
-				var own = cfa[CfaLayout.Cell(period, x, y)];
+				var own = cfa[CfaLayout.Cell(layout.Period, x, y)];
 				var o = ( ( y * width ) + x ) * 3;
 				rgb[o + own] = mosaic[( y * width ) + x];
 				for ( var c = 0; c < 3; c++ )
 				{
-					if ( c == own )
+					if ( c != own )
 					{
-						continue;
-					}
-
-					for ( var radius = 1; radius <= 3; radius++ )
-					{
-						Average(mosaic, width, height, cfa, period, x, y, radius, c, sum, n);
-						if ( n[c] > 0 )
-						{
-							break;
-						}
-					}
-
-					if ( n[c] > 0 )
-					{
-						rgb[o + c] = (ushort) ( sum[c] / n[c] );
+						rgb[o + c] = Interpolate(layout, x, y, c);
 					}
 				}
 			}
@@ -47,23 +36,42 @@ internal static class Demosaic
 		return rgb;
 	}
 
-	private static void Average(ushort[] mosaic, int width, int height, byte[] cfa, int period,
-		int x, int y, int radius, int colour, int[] sum, int[] n)
+	/// <summary>Grows the window until it contains the colour; 0 when it never does</summary>
+	private static ushort Interpolate(Layout layout, int x, int y, int colour)
 	{
-		sum[colour] = 0;
-		n[colour] = 0;
-		for ( var yy = System.Math.Max(0, y - radius); yy <= System.Math.Min(height - 1, y + radius);
-			 yy++ )
+		for ( var radius = 1; radius <= MaxRadius; radius++ )
 		{
-			for ( var xx = System.Math.Max(0, x - radius);
-				 xx <= System.Math.Min(width - 1, x + radius); xx++ )
+			var (sum, count) = Average(layout, x, y, radius, colour);
+			if ( count > 0 )
 			{
-				if ( cfa[CfaLayout.Cell(period, xx, yy)] == colour )
+				return (ushort) ( sum / count );
+			}
+		}
+
+		return 0;
+	}
+
+	private static (int sum, int count) Average(Layout layout, int x, int y, int radius, int colour)
+	{
+		var sum = 0;
+		var count = 0;
+		var yEnd = Math.Min(layout.Height - 1, y + radius);
+		var xEnd = Math.Min(layout.Width - 1, x + radius);
+		for ( var yy = Math.Max(0, y - radius); yy <= yEnd; yy++ )
+		{
+			for ( var xx = Math.Max(0, x - radius); xx <= xEnd; xx++ )
+			{
+				if ( layout.Cfa[CfaLayout.Cell(layout.Period, xx, yy)] == colour )
 				{
-					sum[colour] += mosaic[( yy * width ) + xx];
-					n[colour]++;
+					sum += layout.Mosaic[( yy * layout.Width ) + xx];
+					count++;
 				}
 			}
 		}
+
+		return ( sum, count );
 	}
+
+	private readonly record struct Layout(ushort[] Mosaic, int Width, int Height, byte[] Cfa,
+		int Period);
 }

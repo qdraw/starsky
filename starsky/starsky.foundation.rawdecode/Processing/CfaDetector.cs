@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace starsky.foundation.rawdecode.Processing;
 
@@ -22,6 +23,18 @@ internal static class CfaDetector
 			return null;
 		}
 
+		var m = CellMeans(mosaic, width, height, black);
+		if ( m == null || !GreenOnFirstDiagonal(m) )
+		{
+			return null;
+		}
+
+		return ChooseOrder(m, neutral);
+	}
+
+	/// <summary>Mean black-subtracted value of the four cells of the 2x2 pattern, sampled sparsely</summary>
+	private static double[]? CellMeans(ushort[] mosaic, int width, int height, double[] black)
+	{
 		var sum = new double[4];
 		var count = 0L;
 		for ( var y = 0; y + 1 < height; y += 6 )
@@ -38,43 +51,31 @@ internal static class CfaDetector
 			}
 		}
 
-		if ( count == 0 )
-		{
-			return null;
-		}
+		return count == 0 ? null : sum.Select(v => v / count).ToArray();
+	}
 
-		var m = new double[4];
-		for ( var i = 0; i < 4; i++ )
-		{
-			m[i] = sum[i] / count;
-		}
-
+	/// <summary>
+	///     Green sits on the diagonal whose two cells match each other and that is clearly brighter.
+	///     Only the case where it is on cells 0 and 3 (GRBG / GBRG) changes the caller's RGGB
+	///     assumption; the usual diagonal, or no clear evidence, keeps it.
+	/// </summary>
+	private static bool GreenOnFirstDiagonal(double[] m)
+	{
 		double diagA = ( m[0] + m[3] ) / 2, diagB = ( m[1] + m[2] ) / 2;
 		var asymA = Math.Abs(m[0] - m[3]) / Math.Max(1, m[0] + m[3]);
 		var asymB = Math.Abs(m[1] - m[2]) / Math.Max(1, m[1] + m[2]);
-
-		// green is on the diagonal whose two cells match each other and that is clearly brighter
-		bool greenOnB;
 		if ( diagB > diagA * 1.05 && asymB < 0.08 )
 		{
-			greenOnB = true;
-		}
-		else if ( diagA > diagB * 1.2 && asymA < 0.06 )
-		{
-			greenOnB = false;
-		}
-		else
-		{
-			return null;
+			return false;
 		}
 
-		if ( greenOnB )
-		{
-			// green on the usual diagonal: keep the caller's assumption, red/blue cannot be judged
-			return null;
-		}
+		return diagA > diagB * 1.2 && asymA < 0.06;
+	}
 
-		var green = diagA;
+	/// <summary>Red and blue are told apart by which assignment makes the white balance neutral</summary>
+	private static byte[]? ChooseOrder(double[] m, double[] neutral)
+	{
+		var green = ( m[0] + m[3] ) / 2;
 		var ( first, second ) = ( m[1], m[2] );
 		var gainR = neutral[1] / neutral[0];
 		var gainB = neutral[1] / neutral[2];
@@ -100,28 +101,14 @@ internal static class CfaDetector
 	/// </summary>
 	public static double DetectWhiteLevel(ushort[] mosaic, double nominal, double[] black)
 	{
-		var maxValue = 0;
-		foreach ( var v in mosaic )
-		{
-			if ( v > maxValue )
-			{
-				maxValue = v;
-			}
-		}
+		var maxValue = mosaic.Length == 0 ? 0 : (int) mosaic.Max();
 
 		if ( maxValue >= nominal || maxValue < nominal * 0.6 )
 		{
 			return nominal;
 		}
 
-		var atMax = 0L;
-		foreach ( var v in mosaic )
-		{
-			if ( v >= maxValue - 2 )
-			{
-				atMax++;
-			}
-		}
+		var atMax = (long) mosaic.Count(v => v >= maxValue - 2);
 
 		// at least 0.02% of all samples sit on the maximum: genuine clipping, not a hot pixel
 		return atMax * 5000 >= mosaic.Length && maxValue > black[0] ? maxValue : nominal;

@@ -206,6 +206,9 @@ and the desktop app other locations are used, see the matching getting-started p
     data used to seed the demo
 66. `McpEnabled` _(default false)_, `McpAllowWrite` _(default false)_ and `McpMaxItemsPerCall`
     _(default 25)_ - see [MCP for AI agents](/docs/features/mcp)
+67. `RawDecodeThumbnail` - Make thumbnails of RAW files by decoding the sensor data (managed code,
+    no embedded preview). Slower; unsupported formats fall back to the embedded preview
+    _(default false)_
 
 ### Appsettings.json example
 

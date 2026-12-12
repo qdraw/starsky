@@ -41,6 +41,57 @@ internal static class ArwDecoder
 		}
 	}
 
+	private static ushort[] Unpack(TiffReader tiff, TiffIfd ifd0, TiffIfd raw, int width,
+		int height, int bits)
+	{
+		var stripBytes = raw.UInt(279, 0);
+		switch ( raw.UInt(259, 1) )
+		{
+			case 1:
+				// Sony stores 14 bit data in 16 bit little endian words
+				return DngDecoder.Unpack(tiff, raw, width, height, 16);
+			case 7:
+				return DngDecoder.Unpack(tiff, raw, width, height, bits);
+			case 32767 when stripBytes == (long) width * height:
+				return DecodeArw2(tiff, ifd0, raw, width, height);
+			case 32767 when stripBytes == (long) width * height * 2:
+				return DngDecoder.Unpack(tiff, raw, width, height, 16);
+			default:
+				throw new NotSupportedException(
+					"This Sony ARW variant (ARW1: A100, A300, A330, A350) is not supported");
+		}
+	}
+
+	/// <summary>Sony stores the level in the units of the 14 bit data</summary>
+	private static double[] ReadBlack(Dictionary<ushort, ushort[]> sr2)
+	{
+		var black = new double[4];
+		if ( sr2.TryGetValue(Sr2BlackLevel, out var bl) && bl.Length >= 4 )
+		{
+			for ( var i = 0; i < 4; i++ )
+			{
+				black[i] = bl[i];
+			}
+		}
+
+		return black;
+	}
+
+	private static double[]? ReadNeutral(Dictionary<ushort, ushort[]> sr2)
+	{
+		if ( sr2.TryGetValue(Sr2WbRggb, out var wb) && wb.Length >= 4 )
+		{
+			return NeutralFromGains(wb[0], ( wb[1] + wb[2] ) / 2.0, wb[3]);
+		}
+
+		if ( sr2.TryGetValue(Sr2WbGrbg, out var wb2) && wb2.Length >= 4 )
+		{
+			return NeutralFromGains(wb2[1], ( wb2[0] + wb2[3] ) / 2.0, wb2[2]);
+		}
+
+		return null;
+	}
+
 	public static RawImage Decode(byte[] data)
 	{
 		var tiff = new TiffReader(data);
@@ -56,66 +107,19 @@ internal static class ArwDecoder
 			throw new InvalidDataException("Implausible raw dimensions");
 		}
 
-		var compression = raw.UInt(259, 1);
-		var stripBytes = raw.UInt(279, 0);
 		var bits = (int) raw.UInt(258, 14);
-		ushort[] mosaic;
-		switch ( compression )
-		{
-			case 1:
-				// Sony stores 14 bit data in 16 bit little endian words
-				mosaic = DngDecoder.Unpack(tiff, raw, width, height, 16);
-				break;
-			case 7:
-				mosaic = DngDecoder.Unpack(tiff, raw, width, height, bits);
-				break;
-			case 32767 when stripBytes == (long) width * height:
-				mosaic = DecodeArw2(tiff, ifds[0], raw, width, height);
-				break;
-			case 32767 when stripBytes == (long) width * height * 2:
-				mosaic = DngDecoder.Unpack(tiff, raw, width, height, 16);
-				break;
-			default:
-				throw new NotSupportedException(
-					"This Sony ARW variant (ARW1: A100, A300, A330, A350) is not supported");
-		}
+		var mosaic = Unpack(tiff, ifds[0], raw, width, height, bits);
 
 		var cfa = new byte[] { 0, 1, 1, 2 };
 		var sr2 = ReadSr2(tiff, ifds[0]);
-		var black = new double[4];
-		if ( sr2.TryGetValue(Sr2BlackLevel, out var bl) && bl.Length >= 4 )
-		{
-			// Sony stores the level in the units of the 14 bit data
-			for ( var i = 0; i < 4; i++ )
-			{
-				black[i] = bl[i];
-			}
-		}
-
-		double[]? neutral = null;
-		if ( sr2.TryGetValue(Sr2WbRggb, out var wb) && wb.Length >= 4 )
-		{
-			neutral = NeutralFromGains(wb[0], ( wb[1] + wb[2] ) / 2.0, wb[3]);
-		}
-		else if ( sr2.TryGetValue(Sr2WbGrbg, out var wb2) && wb2.Length >= 4 )
-		{
-			neutral = NeutralFromGains(wb2[1], ( wb2[0] + wb2[3] ) / 2.0, wb2[2]);
-		}
+		var black = ReadBlack(sr2);
+		var neutral = ReadNeutral(sr2);
 
 		var crop = ReadCrop(raw, ifds[0], width, height);
 		if ( crop != null )
 		{
 			var ( cl, ct, cw, ch ) = crop.Value;
-			var cropBlack = new double[4];
-			for ( var r = 0; r < 2; r++ )
-			{
-				for ( var c = 0; c < 2; c++ )
-				{
-					cropBlack[( r * 2 ) + c] = black[( ( ( ct + r ) & 1 ) * 2 ) + ( ( cl + c ) & 1 )];
-				}
-			}
-
-			black = cropBlack;
+			black = MosaicCrop.ReorderBlack(black, cl, ct);
 			( mosaic, cfa ) = MosaicCrop.Crop(mosaic, width, cfa, cl, ct, cw, ch);
 			( width, height ) = ( cw, ch );
 		}
@@ -180,6 +184,41 @@ internal static class ArwDecoder
 		return ( x, y, w, h );
 	}
 
+	private static void ReadSr2Entries(byte[] block, uint offset, int count,
+		Dictionary<ushort, ushort[]> result)
+	{
+		for ( var i = 0; i < count; i++ )
+		{
+			var p = 2 + ( i * 12 );
+			var tag = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(p, 2));
+			var type = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(p + 2, 2));
+			var n = BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(p + 4, 4));
+			// SHORT (3) or SSHORT (8): Sony uses signed shorts for the white balance gains
+			if ( type is not ( 3 or 8 ) || n is 0 or > 64 )
+			{
+				continue;
+			}
+
+			// Offsets inside the decrypted block are absolute file offsets
+			var at = n * 2 <= 4
+				? p + 8
+				: (long) BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(p + 8, 4)) - offset;
+			if ( at < 0 || at + ( n * 2 ) > block.Length )
+			{
+				continue;
+			}
+
+			var values = new ushort[n];
+			for ( var k = 0; k < n; k++ )
+			{
+				values[k] = BinaryPrimitives.ReadUInt16LittleEndian(
+					block.AsSpan((int) at + ( k * 2 ), 2));
+			}
+
+			result[tag] = values;
+		}
+	}
+
 	/// <summary>
 	///     Decrypts the SR2 sub IFD (black level, white balance). Any inconsistency yields an empty
 	///     result so the file still decodes, only with estimated white balance.
@@ -219,36 +258,7 @@ internal static class ArwDecoder
 				return result;
 			}
 
-			for ( var i = 0; i < count; i++ )
-			{
-				var p = 2 + ( i * 12 );
-				var tag = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(p, 2));
-				var type = BinaryPrimitives.ReadUInt16LittleEndian(block.AsSpan(p + 2, 2));
-				var n = BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(p + 4, 4));
-				// SHORT (3) or SSHORT (8): Sony uses signed shorts for the white balance gains
-				if ( type is not ( 3 or 8 ) || n is 0 or > 64 )
-				{
-					continue;
-				}
-
-				// Offsets inside the decrypted block are absolute file offsets
-				var at = n * 2 <= 4
-					? p + 8
-					: (long) BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(p + 8, 4)) - offset;
-				if ( at < 0 || at + ( n * 2 ) > block.Length )
-				{
-					continue;
-				}
-
-				var values = new ushort[n];
-				for ( var k = 0; k < n; k++ )
-				{
-					values[k] = BinaryPrimitives.ReadUInt16LittleEndian(
-						block.AsSpan((int) at + ( k * 2 ), 2));
-				}
-
-				result[tag] = values;
-			}
+			ReadSr2Entries(block, offset, count, result);
 		}
 		catch ( Exception e ) when ( e is InvalidDataException or ArgumentOutOfRangeException )
 		{
