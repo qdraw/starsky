@@ -49,7 +49,7 @@ public class NativePreviewThumbnailGeneratorTests
 		var results = await generator.GenerateThumbnail("/test.jpg", "hash",
 			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]);
 
-		Assert.AreEqual(0, results.Count());
+		Assert.IsEmpty(results);
 	}
 
 	[TestMethod]

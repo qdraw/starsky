@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 
 namespace starsky.foundation.heifdecode.Hevc;
 
@@ -153,11 +152,9 @@ internal sealed class HevcReconstructor
 	private void ReconstructTu(CtuSyntax ctu, CuSyntax cu, TuSyntax tu, int qpY)
 	{
 		var log2 = tu.Log2Size;
-		var half = 1 << ( cu.Log2Size - 1 );
-		var part = cu.PartNxN ? ( tu.Y - cu.Y >= half ? 2 : 0 ) + ( tu.X - cu.X >= half ? 1 : 0 ) : 0;
-		var lumaMode = cu.IntraLumaModes[part];
+		var lumaMode = cu.IntraLumaModes[PartitionOf(cu, tu)];
 
-		ReconstructBlock(cu, 0, tu.X, tu.Y, log2, lumaMode, tu.Luma, qpY + _sps.QpBdOffsetY, ctu);
+		ReconstructBlock(cu, new BlockInfo(0, tu.X, tu.Y, log2, lumaMode, qpY + _sps.QpBdOffsetY), tu.Luma);
 
 		// mark before chroma: the chroma neighbours lie outside this TU anyway
 		var size4 = Math.Max(1, ( 1 << log2 ) >> 2);
@@ -179,32 +176,51 @@ internal sealed class HevcReconstructor
 
 		var xc = tu.ChromaX / _sps.SubWidthC;
 		var yc = tu.ChromaY / _sps.SubHeightC;
-		ReconstructBlock(cu, 1, xc, yc, tu.ChromaLog2Size, cu.IntraChromaMode, tu.Cb,
-			ChromaQp(qpY, _pps.CbQpOffset + ctu.Slice.SliceCbQpOffset + cu.CuQpOffsetCb), ctu);
-		ReconstructBlock(cu, 2, xc, yc, tu.ChromaLog2Size, cu.IntraChromaMode, tu.Cr,
-			ChromaQp(qpY, _pps.CrQpOffset + ctu.Slice.SliceCrQpOffset + cu.CuQpOffsetCr), ctu);
+		var cbQp = ChromaQp(qpY, _pps.CbQpOffset + ctu.Slice.SliceCbQpOffset + cu.CuQpOffsetCb);
+		var crQp = ChromaQp(qpY, _pps.CrQpOffset + ctu.Slice.SliceCrQpOffset + cu.CuQpOffsetCr);
+		ReconstructBlock(cu, new BlockInfo(1, xc, yc, tu.ChromaLog2Size, cu.IntraChromaMode, cbQp), tu.Cb);
+		ReconstructBlock(cu, new BlockInfo(2, xc, yc, tu.ChromaLog2Size, cu.IntraChromaMode, crQp), tu.Cr);
+	}
+
+	/// <summary>Where a block is, how big, how it is predicted and quantised</summary>
+	private readonly record struct BlockInfo(int CIdx, int X, int Y, int Log2, int Mode, int Qp);
+
+	/// <summary>Index of the NxN prediction block that holds the transform block (0 for 2Nx2N)</summary>
+	private static int PartitionOf(CuSyntax cu, TuSyntax tu)
+	{
+		if ( !cu.PartNxN )
+		{
+			return 0;
+		}
+
+		var half = 1 << ( cu.Log2Size - 1 );
+		var row = tu.Y - cu.Y >= half ? 2 : 0;
+		var column = tu.X - cu.X >= half ? 1 : 0;
+		return row + column;
 	}
 
 	/// <summary>Qp' of a chroma component (8.6.1)</summary>
 	private int ChromaQp(int qpY, int offset)
 	{
 		var qpi = Math.Clamp(qpY + offset, -_sps.QpBdOffsetC, 57);
-		int qpc;
-		if ( _sps.ChromaArrayType == 1 )
-		{
-			qpc = qpi < 30 ? qpi : qpi >= 43 ? qpi - 6 : ChromaQpTable[qpi - 30];
-		}
-		else
-		{
-			qpc = Math.Min(qpi, 51);
-		}
-
+		var qpc = _sps.ChromaArrayType == 1 ? MapChromaQp(qpi) : Math.Min(qpi, 51);
 		return qpc + _sps.QpBdOffsetC;
 	}
 
-	private void ReconstructBlock(CuSyntax cu, int cIdx, int x0, int y0, int log2, int mode,
-		ResidualBlock? residual, int qp, CtuSyntax ctu)
+	/// <summary>Table 8-10 for 4:2:0</summary>
+	private static int MapChromaQp(int qpi)
 	{
+		if ( qpi < 30 )
+		{
+			return qpi;
+		}
+
+		return qpi >= 43 ? qpi - 6 : ChromaQpTable[qpi - 30];
+	}
+
+	private void ReconstructBlock(CuSyntax cu, BlockInfo block, ResidualBlock? residual)
+	{
+		var (cIdx, x0, y0, log2, mode, qp) = block;
 		var plane = Frame.Planes[cIdx];
 		var stride = Frame.Widths[cIdx];
 		var bitDepth = cIdx == 0 ? _sps.BitDepthLuma : _sps.BitDepthChroma;
@@ -283,27 +299,11 @@ internal sealed class HevcReconstructor
 		var factors = new int[size * size];
 		if ( sizeId == 0 )
 		{
-			for ( var i = 0; i < 16; i++ )
-			{
-				var (x, y) = ScanOrder.At(2, 0, i);
-				factors[( y * 4 ) + x] = list[i];
-			}
+			FillScalingFactors(factors, list, 2, 1, 4);
 		}
 		else
 		{
-			var ratio = size / 8;
-			for ( var i = 0; i < 64; i++ )
-			{
-				var (x, y) = ScanOrder.At(3, 0, i);
-				for ( var j = 0; j < ratio; j++ )
-				{
-					for ( var k = 0; k < ratio; k++ )
-					{
-						factors[( ( ( y * ratio ) + j ) * size ) + ( x * ratio ) + k] = list[i];
-					}
-				}
-			}
-
+			FillScalingFactors(factors, list, 3, size / 8, size);
 			if ( sizeId > 1 )
 			{
 				factors[0] = _scalingList.Dc[sizeId - 2][matrixId];
@@ -314,6 +314,22 @@ internal sealed class HevcReconstructor
 		return factors;
 	}
 
+	/// <summary>Spreads a list in diagonal scan order over the matrix; larger matrices repeat each entry ratio x ratio times</summary>
+	private static void FillScalingFactors(int[] factors, byte[] list, int log2ListSize, int ratio, int size)
+	{
+		for ( var i = 0; i < list.Length; i++ )
+		{
+			var (x, y) = ScanOrder.At(log2ListSize, 0, i);
+			for ( var j = 0; j < ratio; j++ )
+			{
+				for ( var k = 0; k < ratio; k++ )
+				{
+					factors[( ( ( y * ratio ) + j ) * size ) + ( x * ratio ) + k] = list[i];
+				}
+			}
+		}
+	}
+
 	/// <summary>8.4.4.2.2: availability marking and substitution of the neighbouring samples</summary>
 	private void GatherReferences(int cIdx, int x0, int y0, int n, int bitDepth)
 	{
@@ -322,31 +338,13 @@ internal sealed class HevcReconstructor
 		var sx = cIdx == 0 ? 1 : _sps.SubWidthC;
 		var sy = cIdx == 0 ? 1 : _sps.SubHeightC;
 		var total = 4 * n + 1;
-		var n2 = 2 * n;
 		var available = new bool[total];
 		var any = false;
 
 		// the corner and the left column (bottom to top), then the top row
 		for ( var i = 0; i < total; i++ )
 		{
-			int px;
-			int py;
-			if ( i < n2 )
-			{
-				px = x0 - 1;
-				py = y0 + ( n2 - 1 - i );
-			}
-			else if ( i == n2 )
-			{
-				px = x0 - 1;
-				py = y0 - 1;
-			}
-			else
-			{
-				px = x0 + ( i - n2 - 1 );
-				py = y0 - 1;
-			}
-
+			var (px, py) = ReferencePosition(i, n, x0, y0);
 			if ( IsAvailable(px * sx, py * sy) )
 			{
 				available[i] = true;
@@ -379,6 +377,18 @@ internal sealed class HevcReconstructor
 				_refs[i] = _refs[i - 1];
 			}
 		}
+	}
+
+	/// <summary>Position of entry i of the reference array: left column bottom up, the corner, then the top row</summary>
+	private static (int X, int Y) ReferencePosition(int i, int n, int x0, int y0)
+	{
+		var n2 = 2 * n;
+		if ( i < n2 )
+		{
+			return (x0 - 1, y0 + ( n2 - 1 - i ));
+		}
+
+		return i == n2 ? (x0 - 1, y0 - 1) : (x0 + ( i - n2 - 1 ), y0 - 1);
 	}
 
 	/// <summary>A luma position is usable when already reconstructed in the same slice and tile</summary>

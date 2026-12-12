@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode;
-using Entry = starskytest.starsky.foundation.rawdecode.SyntheticNef.Entry;
 
 namespace starskytest.starsky.foundation.rawdecode;
 
@@ -135,7 +134,7 @@ public sealed class ArwSrawTest
 		Assert.AreEqual(4, raw.Width);
 		Assert.AreEqual(1, raw.Height);
 		Assert.IsTrue(raw.IsDemosaiced);
-		Assert.AreEqual(4 * 3, raw.Mosaic.Length);
+		Assert.HasCount(4 * 3, raw.Mosaic);
 		var luma = new[] { 2000, 2100, 3000, 3100 };
 		for ( var x = 0; x < 4; x++ )
 		{

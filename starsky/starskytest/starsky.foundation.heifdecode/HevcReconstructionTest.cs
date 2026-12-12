@@ -111,8 +111,7 @@ public sealed class HevcReconstructionTest
 			return;
 		}
 
-		foreach ( var file in System.IO.Directory.EnumerateFiles(folder)
-			         .Where(f => f.EndsWith(".heic", StringComparison.OrdinalIgnoreCase)) )
+		foreach ( var file in HeicSamples.Supported(folder) )
 		{
 			var container = HeifContainer.Parse(System.IO.File.ReadAllBytes(file));
 			var node = container.ResolveImage(container.PrimaryItemId!.Value);

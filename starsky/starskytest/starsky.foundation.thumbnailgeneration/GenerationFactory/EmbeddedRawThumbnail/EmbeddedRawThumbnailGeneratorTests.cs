@@ -43,7 +43,7 @@ public class EmbeddedRawThumbnailGeneratorTests
 		var results = await generator.GenerateThumbnail("/test.dng", "hash",
 			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]);
 
-		Assert.AreEqual(0, results.Count());
+		Assert.IsEmpty(results);
 	}
 
 	[TestMethod]

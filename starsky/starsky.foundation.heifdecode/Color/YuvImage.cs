@@ -44,26 +44,40 @@ internal sealed class YuvImage
 		var image = new YuvImage(sps.OutputWidth, sps.OutputHeight, frame.Planes.Length == 3,
 			frame.BitDepthLuma, frame.BitDepthChroma)
 		{
-			StreamColour = sps.Vui == null
-				? null
-				: new ColourDescription(sps.Vui.ColourDescriptionPresent ? sps.Vui.MatrixCoefficients : 2,
-					sps.Vui.VideoFullRange)
+			StreamColour = ColourOf(sps.Vui)
 		};
 		image.Place(frame, sps.CropLeft, sps.CropTop, 0, 0, image.Width, image.Height);
 		return image;
 	}
 
+	private static ColourDescription? ColourOf(Vui? vui)
+	{
+		if ( vui == null )
+		{
+			return null;
+		}
+
+		var matrix = vui.ColourDescriptionPresent ? vui.MatrixCoefficients : 2;
+		return new ColourDescription(matrix, vui.VideoFullRange);
+	}
+
+	/// <summary>A position inside a plane: the starting point of a block copy</summary>
+	private readonly record struct PlaneWindow(ushort[] Data, int Stride, int X, int Y);
+
 	/// <summary>Copies the window at (srcX, srcY) of the decoded frame (luma samples) to (x, y) of this image</summary>
 	private void Place(FramePlanes frame, int srcX, int srcY, int x, int y, int width, int height)
 	{
-		CopyPlane(frame.Planes[0], frame.Widths[0], srcX, srcY, Y, Width, x, y, width, height);
-		if ( HasChroma )
+		CopyPlane(new PlaneWindow(frame.Planes[0], frame.Widths[0], srcX, srcY),
+			new PlaneWindow(Y, Width, x, y), width, height);
+		if ( !HasChroma )
 		{
-			CopyPlane(frame.Planes[1], frame.Widths[1], srcX / 2, srcY / 2, Cb!, ChromaWidth, x / 2, y / 2,
-				( width + 1 ) / 2, ( height + 1 ) / 2);
-			CopyPlane(frame.Planes[2], frame.Widths[2], srcX / 2, srcY / 2, Cr!, ChromaWidth, x / 2, y / 2,
-				( width + 1 ) / 2, ( height + 1 ) / 2);
+			return;
 		}
+
+		CopyPlane(new PlaneWindow(frame.Planes[1], frame.Widths[1], srcX / 2, srcY / 2),
+			new PlaneWindow(Cb!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
+		CopyPlane(new PlaneWindow(frame.Planes[2], frame.Widths[2], srcX / 2, srcY / 2),
+			new PlaneWindow(Cr!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
 	}
 
 	/// <summary>Copies a tile into the image, clipping what lies outside</summary>
@@ -81,23 +95,24 @@ internal sealed class YuvImage
 			return;
 		}
 
-		CopyPlane(tile.Y, tile.Width, 0, 0, Y, Width, x, y, width, height);
-		if ( HasChroma )
+		CopyPlane(new PlaneWindow(tile.Y, tile.Width, 0, 0), new PlaneWindow(Y, Width, x, y), width, height);
+		if ( !HasChroma )
 		{
-			CopyPlane(tile.Cb!, tile.ChromaWidth, 0, 0, Cb!, ChromaWidth, x / 2, y / 2, ( width + 1 ) / 2,
-				( height + 1 ) / 2);
-			CopyPlane(tile.Cr!, tile.ChromaWidth, 0, 0, Cr!, ChromaWidth, x / 2, y / 2, ( width + 1 ) / 2,
-				( height + 1 ) / 2);
+			return;
 		}
+
+		CopyPlane(new PlaneWindow(tile.Cb!, tile.ChromaWidth, 0, 0),
+			new PlaneWindow(Cb!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
+		CopyPlane(new PlaneWindow(tile.Cr!, tile.ChromaWidth, 0, 0),
+			new PlaneWindow(Cr!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
 	}
 
-	private static void CopyPlane(ushort[] source, int sourceStride, int sx, int sy, ushort[] target,
-		int targetStride, int tx, int ty, int width, int height)
+	private static void CopyPlane(PlaneWindow source, PlaneWindow target, int width, int height)
 	{
 		for ( var row = 0; row < height; row++ )
 		{
-			Array.Copy(source, ( ( sy + row ) * sourceStride ) + sx, target, ( ( ty + row ) * targetStride ) + tx,
-				width);
+			Array.Copy(source.Data, ( ( source.Y + row ) * source.Stride ) + source.X, target.Data,
+				( ( target.Y + row ) * target.Stride ) + target.X, width);
 		}
 	}
 }

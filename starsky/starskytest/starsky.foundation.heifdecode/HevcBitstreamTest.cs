@@ -137,8 +137,8 @@ public sealed class HevcBitstreamTest
 		// payload: 00 00 03 01 | 00 00 03 00 00 03 | 05
 		byte[] nal = [0x42, 0x01, 0, 0, 3, 1, 0, 0, 3, 0, 0, 3, 5];
 		var rbsp = Rbsp.FromNal(nal);
-		Assert.AreSequenceEqual(new byte[] { 0, 0, 1, 0, 0, 0, 0, 5 }, rbsp.Data);
-		Assert.AreSequenceEqual(new[] { 2, 6, 9 }, rbsp.RemovedPositions);
+		Assert.AreSequenceEqual<byte>([0, 0, 1, 0, 0, 0, 0, 5], rbsp.Data);
+		Assert.AreSequenceEqual<int>([2, 6, 9], rbsp.RemovedPositions);
 	}
 
 	[TestMethod]

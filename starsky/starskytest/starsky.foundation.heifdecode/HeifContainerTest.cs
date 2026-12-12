@@ -408,6 +408,7 @@ public sealed class HeifContainerTest
 		heif.AddReference("dimg", 5, 1, 2);
 		var bytes = heif.Build();
 
+		var rejected = 0;
 		for ( var length = 0; length < bytes.Length; length++ )
 		{
 			try
@@ -417,9 +418,11 @@ public sealed class HeifContainerTest
 			catch ( Exception exception ) when ( exception is InvalidDataException
 				                                     or NotSupportedException )
 			{
-				// expected for a truncated file
+				rejected++; // expected for a truncated file
 			}
 		}
+
+		Assert.IsGreaterThan(0, rejected);
 	}
 
 	[TestMethod]
@@ -433,7 +436,8 @@ public sealed class HeifContainerTest
 		heif.AddReference("dimg", 5, 1);
 		var bytes = heif.Build();
 
-		foreach ( var value in new byte[] { 0x00, 0xFF, 0x80 } )
+		var rejected = 0;
+		foreach ( var value in CorruptValues )
 		{
 			for ( var i = 0; i < bytes.Length; i++ )
 			{
@@ -451,11 +455,15 @@ public sealed class HeifContainerTest
 				catch ( Exception exception ) when ( exception is InvalidDataException
 					                                     or NotSupportedException )
 				{
-					// expected: a corrupt byte must never surface as another exception type
+					rejected++; // expected: a corrupt byte must never surface as another exception type
 				}
 			}
 		}
+
+		Assert.IsGreaterThan(0, rejected);
 	}
+
+	private static readonly byte[] CorruptValues = [0x00, 0xFF, 0x80];
 
 	/// <summary>
 	///     Real phone files: set STARSKY_HEIC_SAMPLES to a folder with .heic files (not in the

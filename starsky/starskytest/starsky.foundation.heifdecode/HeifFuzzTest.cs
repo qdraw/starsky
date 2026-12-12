@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -45,6 +46,7 @@ public sealed class HeifFuzzTest
 	public void CorruptBitstreams_AreRejectedCleanly()
 	{
 		var rnd = new Random(99);
+		var failures = new List<string>();
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		foreach ( var (name, _, stream) in HevcReconstructionStreams.All.Concat(HevcLoopFilterStreams.All) )
 		{
@@ -69,11 +71,12 @@ public sealed class HeifFuzzTest
 				}
 				catch ( Exception e )
 				{
-					Assert.Fail($"{name} mutation {n}: {e}");
+					failures.Add($"{name} mutation {n}: {e}");
 				}
 			}
 		}
 
+		Assert.IsEmpty(failures, string.Join("\n", failures));
 		Assert.IsLessThan(60_000, sw.ElapsedMilliseconds);
 	}
 
@@ -89,6 +92,7 @@ public sealed class HeifFuzzTest
 		Assert.AreEqual(72, HeifDecoder.Decode(original).Width);
 
 		var rnd = new Random(7);
+		var failures = new List<string>();
 		for ( var n = 0; n < 400; n++ )
 		{
 			try
@@ -101,8 +105,10 @@ public sealed class HeifFuzzTest
 			}
 			catch ( Exception e )
 			{
-				Assert.Fail($"mutation {n}: {e}");
+				failures.Add($"mutation {n}: {e}");
 			}
 		}
+
+		Assert.IsEmpty(failures, string.Join("\n", failures));
 	}
 }

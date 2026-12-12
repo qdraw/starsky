@@ -26,8 +26,7 @@ public sealed class HevcRealFileTest
 			return;
 		}
 
-		var files = Directory.EnumerateFiles(folder, "*.*", SearchOption.TopDirectoryOnly)
-			.Where(f => f.EndsWith(".heic", StringComparison.OrdinalIgnoreCase)).ToList();
+		var files = HeicSamples.Supported(folder).ToList();
 		Assert.IsNotEmpty(files);
 		foreach ( var file in files )
 		{

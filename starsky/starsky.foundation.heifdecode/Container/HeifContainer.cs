@@ -329,20 +329,7 @@ internal sealed class HeifContainer
 			int associations = r.U8();
 			for ( var a = 0; a < associations; a++ )
 			{
-				bool essential;
-				int index;
-				if ( ( flags & 1 ) != 0 )
-				{
-					var value = r.U16();
-					essential = ( value & 0x8000 ) != 0;
-					index = value & 0x7FFF;
-				}
-				else
-				{
-					var value = r.U8();
-					essential = ( value & 0x80 ) != 0;
-					index = value & 0x7F;
-				}
+				var (essential, index) = ReadAssociation(r, ( flags & 1 ) != 0);
 
 				// Index 0 means "no property"; an index past ipco is a corrupt file
 				if ( index == 0 )
@@ -361,6 +348,18 @@ internal sealed class HeifContainer
 				}
 			}
 		}
+	}
+
+	private static (bool Essential, int Index) ReadAssociation(ByteReader r, bool wide)
+	{
+		if ( wide )
+		{
+			var value = r.U16();
+			return (( value & 0x8000 ) != 0, value & 0x7FFF);
+		}
+
+		var small = r.U8();
+		return (( small & 0x80 ) != 0, small & 0x7F);
 	}
 
 	/// <summary>Items that <paramref name="from" /> refers to with this reference type (dimg, thmb, auxl, cdsc)</summary>
@@ -396,61 +395,12 @@ internal sealed class HeifContainer
 			throw new InvalidDataException($"Item {itemId} has no data location");
 		}
 
-		byte[] source;
-		int sourceStart;
-		int sourceEnd;
-		switch ( location.ConstructionMethod )
-		{
-			case 0:
-				source = _data;
-				sourceStart = 0;
-				sourceEnd = _data.Length;
-				break;
-			case 1:
-				if ( _idat == null )
-				{
-					throw new InvalidDataException("Item data is in idat, but there is no idat box");
-				}
-
-				source = _data;
-				( sourceStart, sourceEnd ) = _idat.Value;
-				break;
-			case 2:
-				// The extents are relative to the data of the item that this one 'iloc'-refers to
-				var baseId = GetReferences("iloc", itemId).FirstOrDefault();
-				source = ReadItemDataAt(baseId, depth + 1);
-				sourceStart = 0;
-				sourceEnd = source.Length;
-				break;
-			default:
-				throw new NotSupportedException(
-					$"iloc construction method {location.ConstructionMethod}");
-		}
+		var (source, sourceStart, sourceEnd) = LocateSource(location, itemId, depth);
 
 		var output = new MemoryStream();
 		foreach ( var extent in location.Extents )
 		{
-			var available = ( ulong ) ( sourceEnd - sourceStart );
-			ulong offset;
-			try
-			{
-				offset = checked(location.BaseOffset + extent.Offset);
-			}
-			catch ( OverflowException )
-			{
-				throw new InvalidDataException("Extent offset overflows");
-			}
-
-			if ( offset > available )
-			{
-				throw new InvalidDataException("Extent starts after the end of its data");
-			}
-
-			var length = extent.Length == 0 ? available - offset : extent.Length;
-			if ( length > available - offset )
-			{
-				throw new InvalidDataException("Extent runs past the end of its data");
-			}
+			var (offset, length) = ExtentRange(location, extent, ( ulong ) ( sourceEnd - sourceStart ));
 
 			// The total can never legitimately exceed the file; stops many extents of one big range
 			if ( output.Length + ( long ) length > _data.Length )
@@ -464,17 +414,60 @@ internal sealed class HeifContainer
 		return output.ToArray();
 	}
 
+	private (byte[] Source, int Start, int End) LocateSource(HeifLocation location, uint itemId, int depth)
+	{
+		switch ( location.ConstructionMethod )
+		{
+			case 0:
+				return (_data, 0, _data.Length);
+			case 1:
+				return _idat == null ? throw new InvalidDataException("Item data is in idat, but there is no idat box") : (_data, _idat.Value.Start, _idat.Value.End);
+
+			case 2:
+				// The extents are relative to the data of the item that this one 'iloc'-refers to
+				var references = GetReferences("iloc", itemId);
+				var baseId = references.Count > 0 ? references[0] : 0u;
+				var source = ReadItemDataAt(baseId, depth + 1);
+				return (source, 0, source.Length);
+			default:
+				throw new NotSupportedException(
+					$"iloc construction method {location.ConstructionMethod}");
+		}
+	}
+
+	private static (ulong Offset, ulong Length) ExtentRange(HeifLocation location, HeifExtent extent,
+		ulong available)
+	{
+		ulong offset;
+		try
+		{
+			offset = checked(location.BaseOffset + extent.Offset);
+		}
+		catch ( OverflowException )
+		{
+			throw new InvalidDataException("Extent offset overflows");
+		}
+
+		if ( offset > available )
+		{
+			throw new InvalidDataException("Extent starts after the end of its data");
+		}
+
+		var length = extent.Length == 0 ? available - offset : extent.Length;
+		if ( length > available - offset )
+		{
+			throw new InvalidDataException("Extent runs past the end of its data");
+		}
+
+		return (offset, length);
+	}
+
 	/// <summary>The image the file wants shown: 'pitm', else the first visible image item</summary>
 	public HeifImageNode ResolvePrimaryImage()
 	{
 		var id = PrimaryItemId ?? _items.Values.OrderBy(i => i.Id)
 			.FirstOrDefault(i => !i.IsHidden && IsImageType(i.Type))?.Id;
-		if ( id == null )
-		{
-			throw new InvalidDataException("The file has no primary image");
-		}
-
-		return ResolveImage(id.Value);
+		return id == null ? throw new InvalidDataException("The file has no primary image") : ResolveImage(id.Value);
 	}
 
 	public HeifImageNode ResolveImage(uint itemId)

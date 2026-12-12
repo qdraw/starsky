@@ -1,5 +1,3 @@
-using System;
-
 namespace starsky.foundation.heifdecode.Hevc;
 
 /// <summary>Parse and reconstruct one coded picture</summary>

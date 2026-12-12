@@ -102,8 +102,7 @@ public sealed class HevcSyntaxParseTest
 			return;
 		}
 
-		foreach ( var file in Directory.EnumerateFiles(folder, "*.*")
-			         .Where(f => f.EndsWith(".heic", StringComparison.OrdinalIgnoreCase)) )
+		foreach ( var file in HeicSamples.Supported(folder) )
 		{
 			var container = HeifContainer.Parse(File.ReadAllBytes(file));
 			var ids = new List<uint> { container.PrimaryItemId!.Value };
@@ -127,5 +126,13 @@ public sealed class HevcSyntaxParseTest
 			OverlayImageNode overlay => overlay.Layers.SelectMany(l => CodedImages(l.Image)),
 			_ => []
 		};
+	}
+
+	[TestMethod]
+	public void SlicesThatDoNotCoverThePicture_Throw()
+	{
+		var picture = PictureOf(HevcTestStreams.A8BitWpp);
+		var empty = new HevcPicture { Sps = picture.Sps, Pps = picture.Pps, Slices = [] };
+		Assert.ThrowsExactly<InvalidDataException>(() => Parse(empty));
 	}
 }

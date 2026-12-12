@@ -342,8 +342,8 @@ internal static class LoopFilter
 					var ay = y + dy;
 					var bx = x - dx;
 					var by = y - dy;
-					if ( !NeighbourUsable(c, rs, x * sw, y * sh, ax * sw, ay * sh, width * sw, height * sh) ||
-					     !NeighbourUsable(c, rs, x * sw, y * sh, bx * sw, by * sh, width * sw, height * sh) )
+					if ( !NeighbourUsable(c, rs, ax * sw, ay * sh, width * sw, height * sh) ||
+					     !NeighbourUsable(c, rs, bx * sw, by * sh, width * sw, height * sh) )
 					{
 						continue;
 					}
@@ -360,8 +360,7 @@ internal static class LoopFilter
 	}
 
 	/// <summary>Neighbour sample inside the picture and reachable under the slice and tile filter switches</summary>
-	private static bool NeighbourUsable(Context c, int rs, int x, int y, int nx, int ny, int lumaWidth,
-		int lumaHeight)
+	private static bool NeighbourUsable(Context c, int rs, int nx, int ny, int lumaWidth, int lumaHeight)
 	{
 		if ( nx < 0 || ny < 0 || nx >= lumaWidth || ny >= lumaHeight )
 		{

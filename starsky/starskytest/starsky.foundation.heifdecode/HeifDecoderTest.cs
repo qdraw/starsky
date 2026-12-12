@@ -146,16 +146,126 @@ public sealed class HeifDecoderTest
 			return;
 		}
 
-		foreach ( var file in System.IO.Directory.EnumerateFiles(folder)
-			         .Where(f => f.EndsWith(".heic", System.StringComparison.OrdinalIgnoreCase)) )
+		foreach ( var file in HeicSamples.Supported(folder) )
 		{
 			var bytes = System.IO.File.ReadAllBytes(file);
 			var node = HeifContainer.Parse(bytes).ResolvePrimaryImage();
-			var turns = node.Transforms.OfType<ImageRotation>().Sum(r => r.QuarterTurns) & 1;
+			var (_, width, height) = ImageTransforms.Apply(new byte[node.Width * node.Height], node.Width,
+				node.Height, 1, node.Transforms);
 			var image = HeifDecoder.Decode(bytes);
-			Assert.AreEqual(turns == 1 ? node.Height : node.Width, image.Width, file);
-			Assert.AreEqual(turns == 1 ? node.Width : node.Height, image.Height, file);
+			Assert.AreEqual(width, image.Width, file);
+			Assert.AreEqual(height, image.Height, file);
 			Assert.IsGreaterThan(1, image.Rgb.Distinct().Count(), file);
 		}
+	}
+
+	private static (byte[] File, int Aux) WithAuxiliary(string auxType)
+	{
+		var (hvcc, sample) = TileParts();
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(TileWidth, TileHeight));
+		var hvccIndex = heif.AddProperty(hvcc);
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, hvccIndex);
+		var auxIspe = ispe;
+		var auxc = heif.AddProperty(SyntheticHeif.AuxC(auxType));
+		heif.AddItem(2, "hvc1", sample, true, 0, auxIspe, hvccIndex, auxc);
+		heif.AddReference("auxl", 2, 1);
+		return (heif.Build(), 2);
+	}
+
+	[TestMethod]
+	public void Decode_AlphaAuxiliaryImage_ReturnsAlphaPlane()
+	{
+		var image = HeifDecoder.Decode(WithAuxiliary("urn:mpeg:hevc:2015:auxid:1").File);
+		Assert.IsNotNull(image.Alpha);
+		Assert.HasCount(TileWidth * TileHeight, image.Alpha);
+		Assert.IsGreaterThan(1, image.Alpha.Distinct().Count());
+	}
+
+	[TestMethod]
+	public void Decode_AlphaIsRotatedWithTheImage()
+	{
+		var (file, _) = WithAuxiliary("urn:mpeg:hevc:2015:auxid:1");
+		var plain = HeifDecoder.Decode(file);
+		var heif = new SyntheticHeif();
+		var (hvcc, sample) = TileParts();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(TileWidth, TileHeight));
+		var hvccIndex = heif.AddProperty(hvcc);
+		var irot = heif.AddProperty(SyntheticHeif.Irot(1));
+		var auxc = heif.AddProperty(SyntheticHeif.AuxC("urn:mpeg:hevc:2015:auxid:1"));
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, hvccIndex, irot);
+		heif.AddItem(2, "hvc1", sample, true, 0, ispe, hvccIndex, auxc);
+		heif.AddReference("auxl", 2, 1);
+		var rotated = HeifDecoder.Decode(heif.Build());
+		Assert.AreEqual(plain.Alpha![TileWidth - 1], rotated.Alpha![0]);
+	}
+
+	[TestMethod]
+	public void Decode_OtherAuxiliaryImage_IsIgnored()
+	{
+		Assert.IsNull(HeifDecoder.Decode(WithAuxiliary("urn:com:apple:photo:2020:aux:hdrgainmap").File).Alpha);
+	}
+
+	[TestMethod]
+	public void Decode_AlphaOfAnotherSize_IsIgnored()
+	{
+		var (hvcc, sample) = TileParts();
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(TileWidth, TileHeight));
+		var hvccIndex = heif.AddProperty(hvcc);
+		var auxc = heif.AddProperty(SyntheticHeif.AuxC("urn:mpeg:hevc:2015:auxid:1"));
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, hvccIndex);
+		// a grid of two tiles is wider than the primary image: the alpha plane cannot match
+		heif.AddItem(3, "hvc1", sample, true, 0, ispe, hvccIndex);
+		heif.AddItem(4, "hvc1", sample, true, 0, ispe, hvccIndex);
+		var gridIspe = heif.AddProperty(SyntheticHeif.Ispe(2 * TileWidth, TileHeight));
+		heif.AddItem(2, "grid", SyntheticHeif.Grid(1, 2, 2 * TileWidth, TileHeight), true, 1, gridIspe, auxc);
+		heif.AddReference("dimg", 2, 3, 4);
+		heif.AddReference("auxl", 2, 1);
+		Assert.IsNull(HeifDecoder.Decode(heif.Build()).Alpha);
+	}
+
+	[TestMethod]
+	public void Decode_Overlay_IsNotSupported()
+	{
+		var (hvcc, sample) = TileParts();
+		var heif = new SyntheticHeif { Primary = 10 };
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(TileWidth, TileHeight));
+		var hvccIndex = heif.AddProperty(hvcc);
+		heif.AddItem(1, "hvc1", sample, true, 0, ispe, hvccIndex);
+		// version, flags, canvas fill (4 x 16 bit), output size 72x56, one layer at (0, 0)
+		byte[] overlay = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72, 0, 56, 0, 0, 0, 0];
+		heif.AddItem(10, "iovl", overlay, false, 1, ispe);
+		heif.AddReference("dimg", 10, 1);
+		Assert.ThrowsExactly<System.NotSupportedException>(() => HeifDecoder.Decode(heif.Build()));
+	}
+
+	[TestMethod]
+	public void Decode_IspeDifferentFromTheStream_IsRejected()
+	{
+		var (hvcc, sample) = TileParts();
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(TileWidth + 8, TileHeight));
+		var hvccIndex = heif.AddProperty(hvcc);
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, hvccIndex);
+		Assert.ThrowsExactly<System.IO.InvalidDataException>(() => HeifDecoder.Decode(heif.Build()));
+	}
+
+	[TestMethod]
+	public void Decode_NoPrimaryItem_IsRejected()
+	{
+		var (hvcc, sample) = TileParts();
+		var heif = new SyntheticHeif { Primary = null };
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(TileWidth, TileHeight));
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, heif.AddProperty(hvcc));
+		Assert.ThrowsExactly<System.IO.InvalidDataException>(() => HeifDecoder.Decode(heif.Build()));
+	}
+
+	[TestMethod]
+	public void Decode_ColrNclx_OverridesTheStream()
+	{
+		var viaStream = HeifDecoder.Decode(SingleTile());
+		var viaColr = HeifDecoder.Decode(SingleTile(SyntheticHeif.Nclx(1, 1, 1, false)));
+		Assert.IsFalse(viaStream.Rgb.SequenceEqual(viaColr.Rgb));
 	}
 }

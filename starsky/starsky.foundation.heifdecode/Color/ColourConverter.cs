@@ -24,9 +24,7 @@ internal static class ColourConverter
 	/// <summary>Interleaved R,G,B bytes</summary>
 	public static byte[] ToRgb(YuvImage image, ColourDescription colour)
 	{
-		var width = image.Width;
-		var height = image.Height;
-		var rgb = new byte[checked(width * height * 3)];
+		var rgb = new byte[checked(image.Width * image.Height * 3)];
 		var lumaLut = BuildLut(image.BitDepthLuma, colour.FullRange, false);
 		if ( !image.HasChroma )
 		{
@@ -39,60 +37,68 @@ internal static class ColourConverter
 			return rgb;
 		}
 
-		var (kr, kb) = Coefficients(colour.MatrixCoefficients, height);
+		var (kr, kb) = Coefficients(colour.MatrixCoefficients, image.Height);
 		var kg = 1 - kr - kb;
 		var crToR = 2 * ( 1 - kr );
 		var cbToB = 2 * ( 1 - kb );
-		var crToG = crToR * kr / kg;
-		var cbToG = cbToB * kb / kg;
+		var factors = new ChromaFactors(( float ) crToR, ( float ) ( cbToB * kb / kg ),
+			( float ) ( crToR * kr / kg ), ( float ) cbToB);
 		var chromaLut = BuildLut(image.BitDepthChroma, colour.FullRange, true);
-		var cw = image.ChromaWidth;
-		var ch = image.ChromaHeight;
+		var cb = image.Cb!;
+		var cr = image.Cr!;
 		const int rowsPerBlock = 32;
-		Parallel.For(0, ( height + rowsPerBlock - 1 ) / rowsPerBlock, block =>
+		Parallel.For(0, ( image.Height + rowsPerBlock - 1 ) / rowsPerBlock, block =>
 		{
-			var cbRow = new float[cw];
-			var crRow = new float[cw];
-			for ( var y = block * rowsPerBlock; y < Math.Min(height, ( block + 1 ) * rowsPerBlock); y++ )
+			var cbRow = new float[image.ChromaWidth];
+			var crRow = new float[image.ChromaWidth];
+			var lastRow = Math.Min(image.Height, ( block + 1 ) * rowsPerBlock);
+			for ( var y = block * rowsPerBlock; y < lastRow; y++ )
 			{
-				// chroma rows sit half a luma row below the row they are listed with
-				var near = y >> 1;
-				var far = Math.Clamp(( y & 1 ) == 0 ? near - 1 : near + 1, 0, ch - 1);
-				for ( var i = 0; i < cw; i++ )
-				{
-					cbRow[i] = ( 0.75f * chromaLut[image.Cb![( near * cw ) + i]] ) +
-					           ( 0.25f * chromaLut[image.Cb![( far * cw ) + i]] );
-					crRow[i] = ( 0.75f * chromaLut[image.Cr![( near * cw ) + i]] ) +
-					           ( 0.25f * chromaLut[image.Cr![( far * cw ) + i]] );
-				}
-
-				for ( var x = 0; x < width; x++ )
-				{
-					var i0 = x >> 1;
-					float cb;
-					float cr;
-					if ( ( x & 1 ) == 0 )
-					{
-						cb = cbRow[i0];
-						cr = crRow[i0];
-					}
-					else
-					{
-						var i1 = Math.Min(i0 + 1, cw - 1);
-						cb = 0.5f * ( cbRow[i0] + cbRow[i1] );
-						cr = 0.5f * ( crRow[i0] + crRow[i1] );
-					}
-
-					var luma = lumaLut[image.Y[( y * width ) + x]];
-					var o = ( ( y * width ) + x ) * 3;
-					rgb[o] = ToByte(luma + ( ( float ) crToR * cr ));
-					rgb[o + 1] = ToByte(luma - ( ( float ) cbToG * cb ) - ( ( float ) crToG * cr ));
-					rgb[o + 2] = ToByte(luma + ( ( float ) cbToB * cb ));
-				}
+				BlendChromaRows(image, chromaLut, cb, cbRow, y);
+				BlendChromaRows(image, chromaLut, cr, crRow, y);
+				ConvertRow(image, lumaLut, factors, cbRow, crRow, y, rgb);
 			}
 		});
 
 		return rgb;
+	}
+
+	private readonly record struct ChromaFactors(float CrToR, float CbToG, float CrToG, float CbToB);
+
+	/// <summary>
+	///     Vertical half of the chroma upsampling: chroma rows sit half a luma row below the row
+	///     they are listed with, so each luma row mixes its nearest chroma row (3/4) with the next
+	///     nearest one (1/4).
+	/// </summary>
+	private static void BlendChromaRows(YuvImage image, float[] lut, ushort[] plane, float[] target, int y)
+	{
+		var cw = image.ChromaWidth;
+		var near = y >> 1;
+		var far = Math.Clamp(( y & 1 ) == 0 ? near - 1 : near + 1, 0, image.ChromaHeight - 1);
+		for ( var i = 0; i < cw; i++ )
+		{
+			target[i] = ( 0.75f * lut[plane[( near * cw ) + i]] ) + ( 0.25f * lut[plane[( far * cw ) + i]] );
+		}
+	}
+
+	/// <summary>Horizontal half of the upsampling and the matrix, for one luma row</summary>
+	private static void ConvertRow(YuvImage image, float[] lumaLut, ChromaFactors f, float[] cbRow,
+		float[] crRow, int y, byte[] rgb)
+	{
+		var width = image.Width;
+		var last = image.ChromaWidth - 1;
+		for ( var x = 0; x < width; x++ )
+		{
+			var i0 = x >> 1;
+			var i1 = ( x & 1 ) == 0 ? i0 : Math.Min(i0 + 1, last);
+			var cb = 0.5f * ( cbRow[i0] + cbRow[i1] );
+			var cr = 0.5f * ( crRow[i0] + crRow[i1] );
+			var luma = lumaLut[image.Y[( y * width ) + x]];
+			var o = ( ( y * width ) + x ) * 3;
+			rgb[o] = ToByte(luma + ( f.CrToR * cr ));
+			rgb[o + 1] = ToByte(luma - ( f.CbToG * cb ) - ( f.CrToG * cr ));
+			rgb[o + 2] = ToByte(luma + ( f.CbToB * cb ));
+		}
 	}
 
 	/// <summary>Sample value to 0..255 (luma) or -127.5..127.5 (chroma, centred)</summary>

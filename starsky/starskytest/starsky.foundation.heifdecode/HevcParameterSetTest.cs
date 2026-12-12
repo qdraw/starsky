@@ -157,6 +157,7 @@ public sealed class HevcParameterSetTest
 	[TestMethod]
 	public void X265_EveryTruncationAndCorruptByte_OnlyKnownExceptions()
 	{
+		var rejected = 0;
 		foreach ( var stream in new[]
 		         {
 			         HevcTestStreams.A8BitWpp, HevcTestStreams.B10BitCrop, HevcTestStreams.FTools
@@ -168,16 +169,18 @@ public sealed class HevcParameterSetTest
 			{
 				for ( var i = 0; i < Math.Min(160, nal.Length); i++ )
 				{
-					foreach ( var value in new byte[] { 0x00, 0xFF, 0x55 } )
+					foreach ( var value in DamageValues )
 					{
 						var damaged = nals.Select(n => n == nal ? DamagedCopy(n, i, value) : n);
-						ParseExpectingNoCrash(damaged);
+						rejected += ParseExpectingNoCrash(damaged);
 					}
 
-					ParseExpectingNoCrash(nals.Select(n => n == nal ? n[..i] : n));
+					rejected += ParseExpectingNoCrash(nals.Select(n => n == nal ? n[..i] : n));
 				}
 			}
 		}
+
+		Assert.IsGreaterThan(0, rejected);
 	}
 
 	private static byte[] DamagedCopy(byte[] source, int index, byte value)
@@ -187,17 +190,21 @@ public sealed class HevcParameterSetTest
 		return copy;
 	}
 
-	private static void ParseExpectingNoCrash(IEnumerable<byte[]> nals)
+	private static readonly byte[] DamageValues = [0x00, 0xFF, 0x55];
+
+	/// <summary>1 when the damaged input was rejected (the only allowed failure), 0 when it still parsed</summary>
+	private static int ParseExpectingNoCrash(IEnumerable<byte[]> nals)
 	{
 		try
 		{
 			HevcPicture.Parse(new HevcConfig(0, 0, 1, 8, 8, 4, []),
 				SyntheticHevc.LengthPrefixed(nals.Where(n => n.Length >= 2)));
+			return 0;
 		}
 		catch ( Exception exception ) when ( exception is InvalidDataException
 			                                     or NotSupportedException )
 		{
-			// a damaged header may be rejected, but only in these two ways
+			return 1;
 		}
 	}
 
@@ -325,17 +332,17 @@ public sealed class HevcParameterSetTest
 		Assert.HasCount(3, sps.ShortTermRefPicSets);
 		var set0 = sps.ShortTermRefPicSets[0];
 		Assert.AreSequenceEqual(new[] { -1 }, set0.DeltaPocS0);
-		Assert.AreSequenceEqual(new[] { 2 }, set0.DeltaPocS1);
+		Assert.AreSequenceEqual<int>([2], set0.DeltaPocS1);
 
 		// set 1 = set 0 shifted by deltaRps -1, plus the deltaRps picture itself
 		var set1 = sps.ShortTermRefPicSets[1];
 		Assert.AreSequenceEqual(new[] { -1, -2 }, set1.DeltaPocS0);
-		Assert.AreSequenceEqual(new[] { 1 }, set1.DeltaPocS1);
+		Assert.AreSequenceEqual<int>([1], set1.DeltaPocS1);
 		Assert.AreEqual(3, set1.NumDeltaPocs);
 
 		var set2 = sps.ShortTermRefPicSets[2];
 		Assert.AreSequenceEqual(new[] { -1, -3 }, set2.DeltaPocS0);
-		Assert.AreSequenceEqual(new[] { true, false }, set2.UsedS0);
+		Assert.AreSequenceEqual<bool>([true, false], set2.UsedS0);
 
 		Assert.IsTrue(sps.LongTermRefPicsPresent);
 		Assert.AreEqual(2, sps.NumLongTermRefPicsSps);
@@ -449,8 +456,8 @@ public sealed class HevcParameterSetTest
 
 		var explicitTiles = Pps.Parse(SyntheticHevc.Pps(new SyntheticHevc.PpsOptions { Tiles = true }));
 		Assert.IsFalse(explicitTiles.UniformSpacing);
-		Assert.AreSequenceEqual(new[] { 3, 4 }, explicitTiles.ColumnWidthsMinus1);
-		Assert.AreSequenceEqual(new[] { 5 }, explicitTiles.RowHeightsMinus1);
+		Assert.AreSequenceEqual<int>([3, 4], explicitTiles.ColumnWidthsMinus1);
+		Assert.AreSequenceEqual<int>([5], explicitTiles.RowHeightsMinus1);
 	}
 
 	[TestMethod]
@@ -469,7 +476,7 @@ public sealed class HevcParameterSetTest
 		Assert.IsTrue(pps.CrossComponentPredictionEnabled);
 		Assert.IsTrue(pps.ChromaQpOffsetListEnabled);
 		Assert.AreEqual(1, pps.DiffCuChromaQpOffsetDepth);
-		Assert.AreSequenceEqual(new[] { 2, 4 }, pps.CbQpOffsetList);
+		Assert.AreSequenceEqual<int>([2, 4], pps.CbQpOffsetList);
 		Assert.AreSequenceEqual(new[] { -3, -5 }, pps.CrQpOffsetList);
 		Assert.AreEqual(1, pps.Log2SaoOffsetScaleLuma);
 		Assert.AreEqual(2, pps.Log2SaoOffsetScaleChroma);
