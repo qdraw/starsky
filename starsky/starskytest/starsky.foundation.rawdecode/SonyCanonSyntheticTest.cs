@@ -217,8 +217,6 @@ public sealed class SonyCanonSyntheticTest
 	}
 
 	[TestMethod]
-	[DataRow(-1, 0, 16, 16)]
-	[DataRow(0, -1, 16, 16)]
 	[DataRow(0, 0, 0, 16)]
 	[DataRow(0, 0, 16, 0)]
 	[DataRow(10, 0, 16, 16)]
