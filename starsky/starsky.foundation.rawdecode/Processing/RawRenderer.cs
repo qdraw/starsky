@@ -65,7 +65,8 @@ public static class RawRenderer
 		var sum = new double[3];
 		var count = new long[3];
 		var period = CfaLayout.Period(raw.CfaPattern);
-		for ( var y = 0; y < raw.Height; y += 2 )
+		// Every row: on a Bayer mosaic a single row holds only two of the three colours
+		for ( var y = 0; y < raw.Height; y++ )
 		{
 			for ( var x = 0; x < raw.Width; x++ )
 			{

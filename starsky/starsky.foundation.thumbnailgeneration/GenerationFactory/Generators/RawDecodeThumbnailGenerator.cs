@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using SkiaSharp;
 using starsky.foundation.platform.Enums;
@@ -28,6 +29,11 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 {
 	private const int JpegQuality = 90;
 
+	// A decode holds several full-size buffers (hundreds of MB for a 60 MP file), so a bulk
+	// import must not run them all at once
+	private static readonly SemaphoreSlim DecodeLimit =
+		new(Math.Max(1, Environment.ProcessorCount / 2));
+
 	public async Task<IEnumerable<GenerationResultModel>> GenerateThumbnail(string singleSubPath,
 		string fileHash, ThumbnailImageFormat imageFormat, List<ThumbnailSize> thumbnailSizes)
 	{
@@ -51,11 +57,20 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 		{
 			var source = selectorStorage.Get(SelectorStorage.StorageServices.SubPath);
 			using var stream = source.ReadStream(singleSubPath);
-			using var memory = new MemoryStream();
-			await stream.CopyToAsync(memory);
+			// Wait before reading the file, so queued items do not hold their bytes
+			await DecodeLimit.WaitAsync();
+			byte[] jpeg;
+			try
+			{
+				var bytes = await ReadAllBytes(stream);
+				// CPU heavy; keep it off the request thread
+				jpeg = await Task.Run(() => RenderJpeg(bytes));
+			}
+			finally
+			{
+				DecodeLimit.Release();
+			}
 
-			// CPU heavy; keep it off the request thread
-			var jpeg = await Task.Run(() => RenderJpeg(memory.ToArray()));
 			using var jpegStream = new MemoryStream(jpeg);
 			await tempStorage.WriteStreamAsync(jpegStream, tempPath);
 
@@ -65,9 +80,8 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 				SelectorStorage.StorageServices.Temporary,
 				ThumbnailNameHelper.GetSize(biggestThumbnailSize), fileHash, imageFormat);
 		}
-		catch ( Exception exception ) when ( exception is NotSupportedException
-												 or InvalidDataException or IOException
-												 or ArgumentException )
+		catch ( Exception exception ) when ( exception is not OutOfMemoryException )
+		// Corrupt files can trip index/overflow errors in the hand-written codecs too
 		{
 			// Not an error to log loudly: the composite falls back to the embedded preview
 			return ErrorGenerationResultModel.FailedResult(biggestThumbnailSize, singleSubPath,
@@ -82,12 +96,28 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 		}
 	}
 
+	/// <summary>Reads into one exactly sized array when the length is known (no second copy)</summary>
+	private static async Task<byte[]> ReadAllBytes(Stream stream)
+	{
+		if ( stream.CanSeek )
+		{
+			var bytes = new byte[stream.Length - stream.Position];
+			await stream.ReadExactlyAsync(bytes);
+			return bytes;
+		}
+
+		using var memory = new MemoryStream();
+		await stream.CopyToAsync(memory);
+		return memory.ToArray();
+	}
+
 	internal static byte[] RenderJpeg(byte[] rawFile)
 	{
 		var image = RawRenderer.Render(RawDecoder.Decode(rawFile));
 		using var bitmap = new SKBitmap(image.Width, image.Height, SKColorType.Rgba8888,
 			SKAlphaType.Opaque);
-		var rgba = new byte[image.Width * image.Height * 4];
+		// Write straight into the bitmap: no extra full-size RGBA copy
+		var rgba = bitmap.GetPixelSpan();
 		for ( int i = 0, o = 0; i < image.Pixels.Length; i += 3, o += 4 )
 		{
 			rgba[o] = image.Pixels[i];
@@ -96,7 +126,6 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 			rgba[o + 3] = 255;
 		}
 
-		System.Runtime.InteropServices.Marshal.Copy(rgba, 0, bitmap.GetPixels(), rgba.Length);
 		using var encoded = bitmap.Encode(SKEncodedImageFormat.Jpeg, JpegQuality);
 		return encoded.ToArray();
 	}
