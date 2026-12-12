@@ -270,6 +270,8 @@ internal static class BaselineJpegDecoder
 			throw new InvalidDataException("Unsupported JPEG frame");
 		}
 
+		RawLimits.CheckImage(frame.Width, frame.Height, count, data.Length);
+
 		frame.Components = new Component[count];
 		for ( var i = 0; i < count; i++ )
 		{
@@ -510,6 +512,7 @@ internal static class BaselineJpegDecoder
 		var rgb = comps.Length == 3 && IsYCbCr(frame);
 		for ( var y = 0; y < height; y++ )
 		{
+			RawDeadline.Check();
 			for ( var x = 0; x < width; x++ )
 			{
 				var o = ( ( y * width ) + x ) * comps.Length;

@@ -94,6 +94,7 @@ internal static class FujiCompressedDecoder
 			}
 		}
 
+		RawLimits.CheckImage(header.RawWidth, header.RawHeight, 1, data.Length);
 		var mosaic = new ushort[(long) header.RawWidth * header.RawHeight];
 		try
 		{
@@ -116,6 +117,7 @@ internal static class FujiCompressedDecoder
 		var blockWidth = Math.Min(BlockWidth, header.RawWidth - ( BlockWidth * block ));
 		for ( var line = 0; line < header.TotalLines; line++ )
 		{
+			RawDeadline.Check();
 			state.DecodeGroup();
 			state.CopyToMosaic(mosaic, header.RawWidth, block * BlockWidth, line * 6, blockWidth,
 				pattern);

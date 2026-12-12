@@ -99,6 +99,7 @@ internal static class Cr2SrawDecoder
 		var rowHeight = ( clrs >> 1 ) - 1;
 		for ( var r = 0; r < rowCount; r++ )
 		{
+			RawDeadline.Check();
 			for ( var u = 0; u < unitsPerRow; u++ )
 			{
 				var s = ( ( r * unitsPerRow ) + u ) * clrs;
@@ -125,6 +126,7 @@ internal static class Cr2SrawDecoder
 			var p = planes[c];
 			for ( var row = 0; row < height; row++ )
 			{
+				RawDeadline.Check();
 				if ( ( row & ( sraw >> 1 ) ) != 0 )
 				{
 					InterpolateRowFromAboveAndBelow(p, row, width, height);

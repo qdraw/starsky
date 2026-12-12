@@ -24,6 +24,7 @@ internal static class SonyArw2Decoder
 		var pix = new int[16];
 		for ( var row = 0; row < height; row++ )
 		{
+			RawDeadline.Check();
 			var dp = offset + ( row * width );
 			var col = 0;
 			while ( col < width - 30 )

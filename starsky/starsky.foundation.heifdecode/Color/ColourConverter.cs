@@ -54,6 +54,7 @@ internal static class ColourConverter
 			var lastRow = Math.Min(image.Height, ( block + 1 ) * rowsPerBlock);
 			for ( var y = block * rowsPerBlock; y < lastRow; y++ )
 			{
+				HeifDeadline.Check();
 				BlendChromaRows(image, chromaLut, cb, cbRow, y);
 				BlendChromaRows(image, chromaLut, cr, crRow, y);
 				ConvertRow(image, lumaLut, factors, cbRow, crRow, y, rgb);

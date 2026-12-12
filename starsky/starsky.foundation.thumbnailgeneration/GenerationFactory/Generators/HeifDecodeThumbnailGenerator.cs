@@ -32,6 +32,9 @@ public class HeifDecodeThumbnailGenerator(
 {
 	private const int JpegQuality = 90;
 
+	// A hostile file can be valid but very expensive; stop it so it does not hold a decode slot
+	private static readonly TimeSpan DecodeTimeout = TimeSpan.FromSeconds(60);
+
 	// A decode holds several full-size buffers and uses all cores for the tiles, so a bulk
 	// import must not run them all at once
 	private static readonly SemaphoreSlim DecodeLimit =
@@ -69,7 +72,8 @@ public class HeifDecodeThumbnailGenerator(
 			{
 				var bytes = await ReadAllBytes(stream);
 				// CPU heavy; keep it off the request thread
-				jpeg = await Task.Run(() => RenderJpeg(bytes));
+				using var timeout = new CancellationTokenSource(DecodeTimeout);
+				jpeg = await Task.Run(() => RenderJpeg(bytes, timeout.Token), timeout.Token);
 			}
 			finally
 			{
@@ -85,8 +89,9 @@ public class HeifDecodeThumbnailGenerator(
 				SelectorStorage.StorageServices.Temporary,
 				ThumbnailNameHelper.GetSize(biggestThumbnailSize), fileHash, imageFormat);
 		}
-		catch ( Exception exception ) when ( exception is not OutOfMemoryException )
-		// the decoder reports corrupt and unsupported files as InvalidData/NotSupported
+		catch ( Exception exception )
+		// Corrupt files end in InvalidData/NotSupported; also an OutOfMemory, a timeout or any
+		// other failure is a failed file, not a reason to take down the whole thumbnail run
 		{
 			// Not an error to log loudly: the composite moves on to the next generator
 			return ErrorGenerationResultModel.FailedResult(biggestThumbnailSize, singleSubPath,
@@ -116,8 +121,10 @@ public class HeifDecodeThumbnailGenerator(
 		return memory.ToArray();
 	}
 
-	internal static byte[] RenderJpeg(byte[] heifFile)
+	internal static byte[] RenderJpeg(byte[] heifFile,
+		CancellationToken token = default)
 	{
+		using var deadline = HeifDeadline.Begin(token);
 		var image = HeifDecoder.Decode(heifFile);
 		using var bitmap = new SKBitmap(image.Width, image.Height, SKColorType.Rgba8888,
 			SKAlphaType.Opaque);

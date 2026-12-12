@@ -13,7 +13,7 @@ namespace starsky.foundation.heifdecode.Container;
 internal sealed class HeifContainer
 {
 	/// <summary>Guards against a hostile ispe/grid asking for a multi gigabyte decode</summary>
-	internal const long MaxPixels = 1L << 28;
+	internal const long MaxPixels = 1L << 27;
 
 	private const int MaxResolveDepth = 8;
 

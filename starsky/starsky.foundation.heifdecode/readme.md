@@ -20,5 +20,5 @@ Real iPhone HEIC files are a grid of 512x512 `hvc1` tiles (CTB 32, SAO, `cu_qp_d
 lists**, wavefront entry points) plus a 4:0:0 HDR gain map. The default scaling list tables in
 `Hevc/ScalingListData.cs` were checked against the tables in libavcodec.
 
-Tests: `starskytest/starsky.foundation.heifdecode`. Set `STARSKY_HEIC_SAMPLES` to a folder of `.heic` files to
-also run the real-file tests.
+Tests: `starskytest/starsky.foundation.heifdecode`. They use small HEIC files built in memory
+(single image, grid, alpha, rotated); no sample files or environment variable are needed.

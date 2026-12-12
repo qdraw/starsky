@@ -57,10 +57,12 @@ internal static class Rw2Decoder
 		var ifd = tiff.ReadIfdAt(tiff.U32(4));
 		var width = (int) ifd.UInt(TagWidth, 0);
 		var height = (int) ifd.UInt(TagHeight, 0);
-		if ( width < 16 || height < 16 || (long) width * height > 1L << 28 )
+		if ( width < 16 || height < 16 )
 		{
 			throw new InvalidDataException("Implausible RW2 dimensions");
 		}
+
+		RawLimits.CheckImage(width, height, 1, data.Length);
 
 		var format = (int) ifd.UInt(TagRawFormat, 0);
 		var bits = (int) Math.Clamp(ifd.UInt(TagBits, 12), 8, 16);
@@ -243,6 +245,7 @@ internal static class Rw2Decoder
 		Span<int> nonZero = stackalloc int[2];
 		for ( var row = 0; row < height; row++ )
 		{
+			RawDeadline.Check();
 			for ( var col = 0; col < width; col++ )
 			{
 				var i = col % 14;

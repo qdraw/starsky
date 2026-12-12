@@ -41,6 +41,7 @@ internal static class OlympusCompressedDecoder
 		var state = new PixelState(p, pump, width, new ushort[width * height]);
 		for ( var row = 0; row < height; row++ )
 		{
+			RawDeadline.Check();
 			for ( var col = 0; col < width; col++ )
 			{
 				state.DecodePixel(row, col);

@@ -80,10 +80,7 @@ internal static class DngDecoder
 		var raw = PickRawIfd(ifds);
 		var width = (int) raw.UInt(TagImageWidth, 0);
 		var height = (int) raw.UInt(TagImageLength, 0);
-		if ( width <= 0 || height <= 0 || (long) width * height > 1L << 30 )
-		{
-			throw new InvalidDataException("Implausible raw dimensions");
-		}
+		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
 		var bits = (int) raw.UInt(TagBitsPerSample, 16);
 		if ( raw.UInt(TagPhotometric, 0) == PhotometricCfa && raw.UInt(TagSamplesPerPixel, 1) != 1 )
@@ -434,6 +431,7 @@ internal static class DngDecoder
 		var curves = compression == CompressionLossyJpeg ? ReadLossyCurves(raw) : null;
 		var codec = new BlockCodec(compression, raw.UInt(TagPredictor, 1), bits, format == 3,
 			samples, FloatScale(raw), curves);
+		RawLimits.CheckImage(width, height, samples, tiff.Data.Length);
 		var mosaic = new ushort[width * height * samples];
 		for ( var i = 0; i < offsets.Length; i++ )
 		{
@@ -593,6 +591,7 @@ internal static class DngDecoder
 		var result = new ushort[size.Width * size.Height];
 		for ( var y = 0; y < size.StoredRows; y++ )
 		{
+			RawDeadline.Check();
 			var row = start + ( y * rowBytes );
 			if ( predictorStride > 0 )
 			{
@@ -709,6 +708,7 @@ internal static class DngDecoder
 		var block = new ushort[size.Width * size.Height];
 		for ( var y = 0; y < Math.Min(jpeg.Height, size.Height); y++ )
 		{
+			RawDeadline.Check();
 			for ( var x = 0; x < Math.Min(jpeg.Width, width); x++ )
 			{
 				for ( var c = 0; c < samples; c++ )
@@ -841,6 +841,7 @@ internal static class DngDecoder
 		var block = new ushort[size.Width * size.Height];
 		for ( var y = 0; y < Math.Min(jpeg.Height, size.Height); y++ )
 		{
+			RawDeadline.Check();
 			Array.Copy(jpeg.Samples, y * rowSamples, block, y * size.Width,
 				Math.Min(rowSamples, size.Width));
 		}
@@ -878,6 +879,7 @@ internal static class DngDecoder
 		var block = new ushort[blockWidth * jpeg.Height * 2];
 		for ( var y = 0; y < jpeg.Height; y++ )
 		{
+			RawDeadline.Check();
 			for ( var x = 0; x < jpeg.FrameWidth; x++ )
 			{
 				var s = ( ( y * jpeg.FrameWidth ) + x ) * 4;
@@ -954,6 +956,7 @@ internal static class DngDecoder
 		var result = new ushort[width * rows];
 		for ( var y = 0; y < storedRows; y++ )
 		{
+			RawDeadline.Check();
 			var rowStart = offset + ( y * rowBytes );
 			UnpackRow(data, rowStart, result, y * width, width, bits, little);
 		}

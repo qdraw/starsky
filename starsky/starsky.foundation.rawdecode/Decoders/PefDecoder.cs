@@ -53,10 +53,12 @@ internal static class PefDecoder
 		var width = (int) ifd0.UInt(256, 0);
 		var height = (int) ifd0.UInt(257, 0);
 		var bits = (int) ifd0.UInt(258, 0);
-		if ( width < 16 || height < 16 || (long) width * height > 1L << 28 || bits is not ( 12 or 14 ) )
+		if ( width < 16 || height < 16 || bits is not ( 12 or 14 ) )
 		{
 			throw new InvalidDataException("Implausible PEF raw description");
 		}
+
+		RawLimits.CheckImage(width, height, 1, data.Length);
 
 		var offset = ifd0.UInt(273, 0);
 		var length = ifd0.UInt(279, 0);
@@ -197,6 +199,7 @@ internal static class PefDecoder
 		var horizontal = new ushort[2];
 		for ( var row = 0; row < height; row++ )
 		{
+			RawDeadline.Check();
 			for ( var col = 0; col < width; col++ )
 			{
 				var diff = ReadDifference(bits, huff);

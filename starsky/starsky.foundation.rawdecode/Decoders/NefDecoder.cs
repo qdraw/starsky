@@ -113,10 +113,7 @@ internal static class NefDecoder
 					  throw new NotSupportedException("No CFA image in Nikon file");
 		var width = (int) raw.UInt(256, 0);
 		var height = (int) raw.UInt(257, 0);
-		if ( width <= 0 || height <= 0 || (long) width * height > 1L << 30 )
-		{
-			throw new InvalidDataException("Implausible raw dimensions");
-		}
+		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
 		var bits = (int) raw.UInt(258, 12);
 		var maker = ReadMakerNote(tiff, ifds[0]);
@@ -325,6 +322,7 @@ internal static class NefDecoder
 		var hpred = new int[2];
 		for ( var row = 0; row < height; row++ )
 		{
+			RawDeadline.Check();
 			if ( lin.Split != 0 && row == lin.Split )
 			{
 				huff = new HuffmanTable(Trees[tree + 1]);

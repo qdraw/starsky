@@ -51,10 +51,12 @@ internal static class OrfDecoder
 		var ifd0 = tiff.ReadIfdAt(tiff.U32(4));
 		var width = (int) ifd0.UInt(256, 0);
 		var height = (int) ifd0.UInt(257, 0);
-		if ( width < 16 || height < 16 || (long) width * height > 1L << 28 )
+		if ( width < 16 || height < 16 )
 		{
 			throw new InvalidDataException("Implausible ORF dimensions");
 		}
+
+		RawLimits.CheckImage(width, height, 1, data.Length);
 
 		var note = ReadMakerNote(tiff, ifd0);
 		var processing = note.SubIfd(TagSubIfdImageProcessing);

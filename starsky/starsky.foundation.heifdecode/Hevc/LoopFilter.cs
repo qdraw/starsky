@@ -61,70 +61,87 @@ internal static class LoopFilter
 
 	private static void DeblockLuma(Context c, bool vertical, bool[] edges)
 	{
-		var sps = c.Sps;
-		var w4 = c.R.Width4;
-		var stride = c.Frame.Widths[0];
-		var bd = sps.BitDepthLuma;
-		for ( var y4 = 0; y4 < sps.Height >> 2; y4++ )
+		for ( var y4 = 0; y4 < c.Sps.Height >> 2; y4++ )
 		{
-			for ( var x4 = 0; x4 < w4; x4++ )
+			HeifDeadline.Check();
+			for ( var x4 = 0; x4 < c.R.Width4; x4++ )
 			{
-				var x = x4 << 2;
-				var y = y4 << 2;
-				if ( !edges[( y4 * w4 ) + x4] || ( vertical ? x : y ) % 8 != 0 ||
-				     !EdgeAllowed(c, x, y, vertical, out var slice) )
+				if ( edges[( y4 * c.R.Width4 ) + x4] )
 				{
-					continue;
+					DeblockLumaEdge(c, vertical, x4 << 2, y4 << 2);
 				}
-
-				var px = vertical ? x - 1 : x;
-				var py = vertical ? y : y - 1;
-				var qpL = ( c.QpAt(x, y) + c.QpAt(px, py) + 1 ) >> 1;
-				var beta = BetaTable[Math.Clamp(qpL + ( slice.BetaOffsetDiv2 << 1 ), 0, 51)] * ( 1 << ( bd - 8 ) );
-				var tc = TcTable[Math.Clamp(qpL + 2 + ( slice.TcOffsetDiv2 << 1 ), 0, 53)] * ( 1 << ( bd - 8 ) );
-				var segment = new Segment(c.Frame.Planes[0], ( y * stride ) + x, vertical ? 1 : stride,
-					vertical ? stride : 1);
-				FilterLuma(segment, beta, new EdgeParams(tc, bd, !c.BypassAt(px, py), !c.BypassAt(x, y)));
 			}
 		}
+	}
+
+	private static void DeblockLumaEdge(Context c, bool vertical, int x, int y)
+	{
+		// luma edges lie on an 8 sample grid
+		if ( ( vertical ? x : y ) % 8 != 0 || !EdgeAllowed(c, x, y, vertical, out var slice) )
+		{
+			return;
+		}
+
+		var bd = c.Sps.BitDepthLuma;
+		var stride = c.Frame.Widths[0];
+		var px = vertical ? x - 1 : x;
+		var py = vertical ? y : y - 1;
+		var qpL = ( c.QpAt(x, y) + c.QpAt(px, py) + 1 ) >> 1;
+		var beta = BetaTable[Math.Clamp(qpL + ( slice.BetaOffsetDiv2 << 1 ), 0, 51)] * ( 1 << ( bd - 8 ) );
+		var tc = TcTable[Math.Clamp(qpL + 2 + ( slice.TcOffsetDiv2 << 1 ), 0, 53)] * ( 1 << ( bd - 8 ) );
+		var segment = new Segment(c.Frame.Planes[0], ( y * stride ) + x, vertical ? 1 : stride,
+			vertical ? stride : 1);
+		FilterLuma(segment, beta, new EdgeParams(tc, bd, !c.BypassAt(px, py), !c.BypassAt(x, y)));
 	}
 
 	/// <summary>Chroma edges lie on an 8 sample chroma grid, in segments of 4 chroma samples</summary>
 	private static void DeblockChroma(Context c, bool vertical, bool[] edges)
 	{
-		var sps = c.Sps;
-		var w4 = c.R.Width4;
 		var cw = c.Frame.Widths[1];
 		var ch = c.Frame.Heights[1];
 		for ( var yc = 0; yc < ch; yc += vertical ? 4 : 8 )
 		{
 			for ( var xc = 0; xc < cw; xc += vertical ? 8 : 4 )
 			{
-				var x = xc * sps.SubWidthC;
-				var y = yc * sps.SubHeightC;
-				if ( !edges[( ( y >> 2 ) * w4 ) + ( x >> 2 )] || ( vertical ? xc : yc ) == 0 ||
-				     !EdgeAllowed(c, x, y, vertical, out var slice) )
-				{
-					continue;
-				}
-
-				var px = vertical ? x - 1 : x;
-				var py = vertical ? y : y - 1;
-				var qpAverage = ( c.QpAt(x, y) + c.QpAt(px, py) + 1 ) >> 1;
-				for ( var cIdx = 1; cIdx <= 2; cIdx++ )
-				{
-					var qpi = qpAverage + ( cIdx == 1 ? c.Pps.CbQpOffset : c.Pps.CrQpOffset );
-					var qpc = sps.ChromaArrayType == 1
-						? HevcReconstructor.MapChromaQp(qpi)
-						: Math.Min(qpi, 51);
-					var bd = sps.BitDepthChroma;
-					var tc = TcTable[Math.Clamp(qpc + 2 + ( slice.TcOffsetDiv2 << 1 ), 0, 53)] * ( 1 << ( bd - 8 ) );
-					var segment = new Segment(c.Frame.Planes[cIdx], ( yc * cw ) + xc, vertical ? 1 : cw,
-						vertical ? cw : 1);
-					FilterChroma(segment, new EdgeParams(tc, bd, !c.BypassAt(px, py), !c.BypassAt(x, y)));
-				}
+				DeblockChromaEdge(c, vertical, edges, xc, yc);
 			}
 		}
+	}
+
+	private static void DeblockChromaEdge(Context c, bool vertical, bool[] edges, int xc, int yc)
+	{
+		var x = xc * c.Sps.SubWidthC;
+		var y = yc * c.Sps.SubHeightC;
+		if ( !edges[( ( y >> 2 ) * c.R.Width4 ) + ( x >> 2 )] || ( vertical ? xc : yc ) == 0 ||
+		     !EdgeAllowed(c, x, y, vertical, out var slice) )
+		{
+			return;
+		}
+
+		var px = vertical ? x - 1 : x;
+		var py = vertical ? y : y - 1;
+		var qpAverage = ( c.QpAt(x, y) + c.QpAt(px, py) + 1 ) >> 1;
+		var modify = new EdgeSides(!c.BypassAt(px, py), !c.BypassAt(x, y));
+		for ( var cIdx = 1; cIdx <= 2; cIdx++ )
+		{
+			DeblockChromaPlane(c, vertical, ( xc, yc ), ( cIdx, qpAverage, slice ), modify);
+		}
+	}
+
+	private readonly record struct EdgeSides(bool ModifyP, bool ModifyQ);
+
+	private static void DeblockChromaPlane(Context c, bool vertical, ( int Xc, int Yc ) at,
+		( int CIdx, int QpAverage, SliceHeader Slice ) edge, EdgeSides modify)
+	{
+		var sps = c.Sps;
+		var cw = c.Frame.Widths[1];
+		var qpi = edge.QpAverage + ( edge.CIdx == 1 ? c.Pps.CbQpOffset : c.Pps.CrQpOffset );
+		var qpc = sps.ChromaArrayType == 1 ? HevcReconstructor.MapChromaQp(qpi) : Math.Min(qpi, 51);
+		var bd = sps.BitDepthChroma;
+		var tc = TcTable[Math.Clamp(qpc + 2 + ( edge.Slice.TcOffsetDiv2 << 1 ), 0, 53)] * ( 1 << ( bd - 8 ) );
+		var segment = new Segment(c.Frame.Planes[edge.CIdx], ( at.Yc * cw ) + at.Xc, vertical ? 1 : cw,
+			vertical ? cw : 1);
+		FilterChroma(segment, new EdgeParams(tc, bd, modify.ModifyP, modify.ModifyQ));
 	}
 
 	/// <summary>filterEdgeFlag of 8.7.2.3 plus the slice's deblocking switch</summary>
@@ -305,6 +322,7 @@ internal static class LoopFilter
 
 		for ( var rs = 0; rs < sps.PicSizeInCtbs; rs++ )
 		{
+			HeifDeadline.Check();
 			var sao = c.R.CtbSao[rs];
 			if ( sao == null )
 			{
@@ -325,6 +343,9 @@ internal static class LoopFilter
 	private readonly record struct SaoBlock(int Rs, int CIdx, int Width, int Height, int Sw, int Sh, int BitDepth,
 		int[] Offsets);
 
+	/// <summary>Band offset (a table from band to offset index) or edge offset (a direction)</summary>
+	private readonly record struct SaoMode(int[]? BandTable, int Dx, int Dy);
+
 	private static void SaoCtb(Context c, SaoParams sao, int cIdx, int rs, ushort[] source)
 	{
 		var sps = c.Sps;
@@ -332,42 +353,53 @@ internal static class LoopFilter
 		var sh = cIdx == 0 ? 1 : sps.SubHeightC;
 		var block = new SaoBlock(rs, cIdx, c.Frame.Widths[cIdx], c.Frame.Heights[cIdx], sw, sh,
 			cIdx == 0 ? sps.BitDepthLuma : sps.BitDepthChroma, sao.OffsetVal[cIdx]);
-		var target = c.Frame.Planes[cIdx];
-		var max = ( 1 << block.BitDepth ) - 1;
 		var ctbW = ( 1 << sps.Log2CtbSize ) / sw;
 		var ctbH = ( 1 << sps.Log2CtbSize ) / sh;
 		var x0 = ( rs % sps.PicWidthInCtbs ) * ctbW;
 		var y0 = ( rs / sps.PicWidthInCtbs ) * ctbH;
-		var band = sao.TypeIdx[cIdx] == SaoParams.Band;
-		var bandTable = new int[32];
-		if ( band )
-		{
-			for ( var k = 0; k < 4; k++ )
-			{
-				bandTable[( k + sao.BandPosition[cIdx] ) & 31] = k + 1;
-			}
-		}
-
-		var dx = band ? 0 : EoDx[sao.EoClass[cIdx]];
-		var dy = band ? 0 : EoDy[sao.EoClass[cIdx]];
+		var mode = SaoModeOf(sao, cIdx);
 		for ( var y = y0; y < Math.Min(y0 + ctbH, block.Height); y++ )
 		{
 			for ( var x = x0; x < Math.Min(x0 + ctbW, block.Width); x++ )
 			{
-				if ( c.BypassAt(x * sw, y * sh) )
-				{
-					continue;
-				}
-
-				var sample = source[( y * block.Width ) + x];
-				var offset = band
-					? BandOffset(block, bandTable, sample)
-					: EdgeOffset(c, block, source, x, y, dx, dy);
-				if ( offset is { } value )
-				{
-					target[( y * block.Width ) + x] = ( ushort ) Math.Clamp(sample + value, 0, max);
-				}
+				SaoSample(c, block, mode, source, ( x, y ));
 			}
+		}
+	}
+
+	private static SaoMode SaoModeOf(SaoParams sao, int cIdx)
+	{
+		if ( sao.TypeIdx[cIdx] != SaoParams.Band )
+		{
+			return new SaoMode(null, EoDx[sao.EoClass[cIdx]], EoDy[sao.EoClass[cIdx]]);
+		}
+
+		var bandTable = new int[32];
+		for ( var k = 0; k < 4; k++ )
+		{
+			bandTable[( k + sao.BandPosition[cIdx] ) & 31] = k + 1;
+		}
+
+		return new SaoMode(bandTable, 0, 0);
+	}
+
+	private static void SaoSample(Context c, SaoBlock block, SaoMode mode, ushort[] source,
+		( int X, int Y ) at)
+	{
+		if ( c.BypassAt(at.X * block.Sw, at.Y * block.Sh) )
+		{
+			return;
+		}
+
+		var index = ( at.Y * block.Width ) + at.X;
+		var sample = source[index];
+		var offset = mode.BandTable != null
+			? BandOffset(block, mode.BandTable, sample)
+			: EdgeOffset(c, block, source, at.X, at.Y, mode.Dx, mode.Dy);
+		if ( offset is { } value )
+		{
+			c.Frame.Planes[block.CIdx][index] =
+				( ushort ) Math.Clamp(sample + value, 0, ( 1 << block.BitDepth ) - 1);
 		}
 	}
 

@@ -33,6 +33,9 @@ public class RawDecodeThumbnailGenerator(
 {
 	private const int JpegQuality = 90;
 
+	// A hostile file can be valid but very expensive; stop it so it does not hold a decode slot
+	private static readonly TimeSpan DecodeTimeout = TimeSpan.FromSeconds(60);
+
 	// A decode holds several full-size buffers (hundreds of MB for a 60 MP file), so a bulk
 	// import must not run them all at once
 	private static readonly SemaphoreSlim DecodeLimit =
@@ -70,7 +73,8 @@ public class RawDecodeThumbnailGenerator(
 			{
 				var bytes = await ReadAllBytes(stream);
 				// CPU heavy; keep it off the request thread
-				jpeg = await Task.Run(() => RenderJpeg(bytes));
+				using var timeout = new CancellationTokenSource(DecodeTimeout);
+				jpeg = await Task.Run(() => RenderJpeg(bytes, timeout.Token), timeout.Token);
 			}
 			finally
 			{
@@ -86,8 +90,10 @@ public class RawDecodeThumbnailGenerator(
 				SelectorStorage.StorageServices.Temporary,
 				ThumbnailNameHelper.GetSize(biggestThumbnailSize), fileHash, imageFormat);
 		}
-		catch ( Exception exception ) when ( exception is not OutOfMemoryException )
-		// Corrupt files can trip index/overflow errors in the hand-written codecs too
+		catch ( Exception exception )
+		// Corrupt files can trip index/overflow errors in the hand-written codecs, and a hostile
+		// size can end in an OutOfMemory or a timeout: all of these are a failed file, not a
+		// reason to take down the whole thumbnail run
 		{
 			// Not an error to log loudly: the composite falls back to the embedded preview
 			return ErrorGenerationResultModel.FailedResult(biggestThumbnailSize, singleSubPath,
@@ -117,8 +123,10 @@ public class RawDecodeThumbnailGenerator(
 		return memory.ToArray();
 	}
 
-	internal static byte[] RenderJpeg(byte[] rawFile)
+	internal static byte[] RenderJpeg(byte[] rawFile,
+		CancellationToken token = default)
 	{
+		using var deadline = RawDeadline.Begin(token);
 		var image = RawRenderer.Render(RawDecoder.Decode(rawFile));
 		using var bitmap = new SKBitmap(image.Width, image.Height, SKColorType.Rgba8888,
 			SKAlphaType.Opaque);

@@ -98,22 +98,15 @@ public sealed class HevcReconstructionTest
 	}
 
 	/// <summary>
-	///     The files have loop filters on, so the samples cannot be compared before milestone 5;
-	///     this checks that scaling lists, QP derivation and prediction run without errors.
+	///     Reconstruction without the loop filters runs on the samples without errors (the
+	///     filtered output is checked bit-exact by the stream tests).
 	/// </summary>
 	[TestMethod]
-	public void RealFiles_ReconstructWithoutErrors()
+	public void Samples_ReconstructWithoutErrors()
 	{
-		var folder = Environment.GetEnvironmentVariable("STARSKY_HEIC_SAMPLES");
-		if ( string.IsNullOrEmpty(folder) || !System.IO.Directory.Exists(folder) )
+		foreach ( var (file, bytes) in HeicSamples.All() )
 		{
-			Assert.Inconclusive("STARSKY_HEIC_SAMPLES is not set");
-			return;
-		}
-
-		foreach ( var file in HeicSamples.Supported(folder) )
-		{
-			var container = HeifContainer.Parse(System.IO.File.ReadAllBytes(file));
+			var container = HeifContainer.Parse(bytes);
 			var node = container.ResolveImage(container.PrimaryItemId!.Value);
 			var tiles = node is GridImageNode grid ? grid.Tiles.OfType<CodedImageNode>().ToList() : [( CodedImageNode ) node];
 			foreach ( var tile in tiles.Take(4) )

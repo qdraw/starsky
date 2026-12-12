@@ -302,7 +302,13 @@ internal static class LosslessJpegDecoder
 
 		for ( var i = 0; i < ns; i++ )
 		{
-			frame.TableSelect[i] = data[pos + 4 + ( i * 2 )] >> 4;
+			var select = data[pos + 4 + ( i * 2 )] >> 4;
+			if ( select > 3 )
+			{
+				throw new InvalidDataException("Bad Huffman table selector");
+			}
+
+			frame.TableSelect[i] = select;
 		}
 
 		frame.Predictor = data[pos + 3 + ( ns * 2 )];
@@ -354,15 +360,17 @@ internal static class LosslessJpegDecoder
 		var units = frame.Width / 2;
 		var luma = ( clrs >> 1 ) - 1;
 		var rows = ( frame.Height + luma - 1 ) / luma;
-		if ( (long) units * rows * clrs > 1L << 30 )
-		{
-			throw new InvalidDataException("Implausible JPEG dimensions");
-		}
+		RawLimits.CheckImage(units, rows, clrs, data.Length);
 
 		var scan = new SubsampledScan(frame, units, rows * units * clrs, clrs);
 		var br = new BitReader(data, start, end);
 		for ( var unit = 0; unit < units * rows; unit++ )
 		{
+			if ( ( unit & 0xFFF ) == 0 )
+			{
+				RawDeadline.Check();
+			}
+
 			if ( frame.RestartInterval > 0 && unit > 0 && unit % frame.RestartInterval == 0 )
 			{
 				br.Restart();
@@ -462,10 +470,7 @@ internal static class LosslessJpegDecoder
 
 		var width = frame.Width;
 		var components = frame.Components;
-		if ( (long) width * frame.Height * components > 1L << 30 )
-		{
-			throw new InvalidDataException("Implausible JPEG dimensions");
-		}
+		RawLimits.CheckImage(width, frame.Height, components, data.Length);
 
 		var samples = new ushort[width * frame.Height * components];
 		var br = new BitReader(data, start, end);
@@ -476,6 +481,11 @@ internal static class LosslessJpegDecoder
 
 		for ( var m = 0; m < total; m++ )
 		{
+			if ( ( m & 0xFFF ) == 0 )
+			{
+				RawDeadline.Check();
+			}
+
 			if ( frame.RestartInterval > 0 && m > 0 && m % frame.RestartInterval == 0 )
 			{
 				br.Restart();

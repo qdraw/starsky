@@ -175,10 +175,7 @@ internal static class ArwDecoder
 
 		var width = (int) raw.UInt(256, 0);
 		var height = (int) raw.UInt(257, 0);
-		if ( width <= 0 || height <= 0 || (long) width * height > 1L << 30 )
-		{
-			throw new InvalidDataException("Implausible raw dimensions");
-		}
+		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
 		var bits = (int) raw.UInt(258, 14);
 		var arw1 = raw.UInt(259, 1) == 32767 && raw.UInt(279, 0) != (long) width * height &&
@@ -230,10 +227,7 @@ internal static class ArwDecoder
 				  throw new NotSupportedException("No CFA image in Sony file");
 		var width = (int) raw.UInt(256, 0);
 		var height = (int) raw.UInt(257, 0);
-		if ( width <= 0 || height <= 0 || (long) width * height > 1L << 28 )
-		{
-			throw new InvalidDataException("Implausible raw dimensions");
-		}
+		RawLimits.CheckImage(width, height, 1, tiff.Data.Length);
 
 		var mosaic = DecodeSrawTiles(tiff, raw, width, height);
 		var crop = ReadCrop(raw, ifds[0], width, height);
@@ -303,6 +297,7 @@ internal static class ArwDecoder
 		var units = jpeg.FrameWidth;
 		for ( var row = 0; row < jpeg.Height && y0 + row < height; row++ )
 		{
+			RawDeadline.Check();
 			for ( var x = 0; x < units * 2 && x0 + x < width; x++ )
 			{
 				var u = x >> 1;

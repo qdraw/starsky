@@ -48,10 +48,12 @@ internal static class SonyArw1Decoder
 	public static ushort[] Decode(byte[] data, int offset, int rawWidth, int rawHeight, int height)
 	{
 		if ( offset <= 0 || offset >= data.Length || rawWidth <= 0 || rawHeight < 2 ||
-			 height <= 0 || height > rawHeight || (long) rawWidth * rawHeight > 1L << 28 )
+			 height <= 0 || height > rawHeight || (long) rawWidth * rawHeight > RawLimits.MaxPixels )
 		{
 			throw new InvalidDataException("Implausible ARW1 layout");
 		}
+
+		RawLimits.CheckImage(rawWidth, rawHeight, 1, data.Length);
 
 		var mosaic = new ushort[rawWidth * height];
 		var reader = new BitReader(data, offset);
@@ -86,6 +88,7 @@ internal static class SonyArw1Decoder
 		var order = new List<int>();
 		for ( var row = 0; row < rawHeight; row += 2 )
 		{
+			RawDeadline.Check();
 			order.Add(row);
 		}
 

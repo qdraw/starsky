@@ -12,25 +12,15 @@ namespace starskytest.starsky.foundation.heifdecode;
 public sealed class HevcRealFileTest
 {
 	/// <summary>
-	///     Real phone files: set STARSKY_HEIC_SAMPLES to a folder with .heic files (they are not in
-	///     the repository because of their size and private content). Every coded image of the file
-	///     (tiles, thumbnail, auxiliary images) must get through parameter set and slice header parsing.
+	///     Every coded image of the sample (tiles, thumbnail, auxiliary images) must get through
+	///     parameter set and slice header parsing.
 	/// </summary>
 	[TestMethod]
-	public void RealFiles_AllCodedImagesParse()
+	public void Samples_AllCodedImagesParse()
 	{
-		var folder = Environment.GetEnvironmentVariable("STARSKY_HEIC_SAMPLES");
-		if ( string.IsNullOrEmpty(folder) || !Directory.Exists(folder) )
+		foreach ( var (file, bytes) in HeicSamples.All() )
 		{
-			Assert.Inconclusive("STARSKY_HEIC_SAMPLES is not set");
-			return;
-		}
-
-		var files = HeicSamples.Supported(folder).ToList();
-		Assert.IsNotEmpty(files);
-		foreach ( var file in files )
-		{
-			var container = HeifContainer.Parse(File.ReadAllBytes(file));
+			var container = HeifContainer.Parse(bytes);
 			var ids = new List<uint> { container.PrimaryItemId!.Value };
 			ids.AddRange(container.GetThumbnailIds(ids[0]));
 			ids.AddRange(container.GetAuxiliaryImages(ids[0]).Select(a => a.Id));

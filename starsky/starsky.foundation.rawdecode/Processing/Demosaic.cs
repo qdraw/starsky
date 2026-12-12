@@ -21,6 +21,7 @@ internal static class Demosaic
 		var rgb = new ushort[width * height * 3];
 		Parallel.For(0, height, y =>
 		{
+			RawDeadline.Check();
 			var row = new ushort[width * 3];
 			plan.FillRow(y, 0, width, row);
 			row.CopyTo(rgb, y * width * 3);

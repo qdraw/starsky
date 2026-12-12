@@ -465,27 +465,13 @@ public sealed class HeifContainerTest
 
 	private static readonly byte[] CorruptValues = [0x00, 0xFF, 0x80];
 
-	/// <summary>
-	///     Real phone files: set STARSKY_HEIC_SAMPLES to a folder with .heic files (not in the
-	///     repository because of their size and private content)
-	/// </summary>
+	/// <summary>The small in-memory samples resolve to coded or grid images with usable parameter sets</summary>
 	[TestMethod]
-	public void Parse_RealFiles_ResolveToCodedOrGridImages()
+	public void Parse_Samples_ResolveToCodedOrGridImages()
 	{
-		var folder = Environment.GetEnvironmentVariable("STARSKY_HEIC_SAMPLES");
-		if ( string.IsNullOrEmpty(folder) || !Directory.Exists(folder) )
+		foreach ( var (file, bytes) in HeicSamples.All() )
 		{
-			Assert.Inconclusive("STARSKY_HEIC_SAMPLES is not set");
-			return;
-		}
-
-		var files = Directory.GetFiles(folder, "*.heic", SearchOption.TopDirectoryOnly)
-			.Concat(Directory.GetFiles(folder, "*.HEIC", SearchOption.TopDirectoryOnly))
-			.Distinct().ToList();
-		Assert.IsNotEmpty(files);
-		foreach ( var file in files )
-		{
-			var container = HeifContainer.Parse(File.ReadAllBytes(file));
+			var container = HeifContainer.Parse(bytes);
 			var image = container.ResolvePrimaryImage();
 			Assert.IsGreaterThan(0, image.Width, file);
 			Assert.IsGreaterThan(0, image.Height, file);

@@ -93,18 +93,11 @@ public sealed class HevcSyntaxParseTest
 	}
 
 	[TestMethod]
-	public void RealFiles_AllCodedImagesParseToExactEnd()
+	public void Samples_AllCodedImagesParseToExactEnd()
 	{
-		var folder = Environment.GetEnvironmentVariable("STARSKY_HEIC_SAMPLES");
-		if ( string.IsNullOrEmpty(folder) || !Directory.Exists(folder) )
+		foreach ( var (file, bytes) in HeicSamples.All() )
 		{
-			Assert.Inconclusive("STARSKY_HEIC_SAMPLES is not set");
-			return;
-		}
-
-		foreach ( var file in HeicSamples.Supported(folder) )
-		{
-			var container = HeifContainer.Parse(File.ReadAllBytes(file));
+			var container = HeifContainer.Parse(bytes);
 			var ids = new List<uint> { container.PrimaryItemId!.Value };
 			ids.AddRange(container.GetThumbnailIds(ids[0]));
 			ids.AddRange(container.GetAuxiliaryImages(ids[0]).Select(a => a.Id));

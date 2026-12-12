@@ -287,7 +287,7 @@ internal sealed class Sps
 	}
 
 
-	private const long MaxPixels = 1L << 28;
+	private const long MaxPixels = 1L << 27;
 
 	/// <summary>profile_tier_level(1, maxSubLayersMinus1) of 7.3.3</summary>
 	private static void ParseProfileTierLevel(BitReader r, Sps sps)

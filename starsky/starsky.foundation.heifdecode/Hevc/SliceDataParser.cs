@@ -118,6 +118,7 @@ internal sealed class SliceDataParser
 
 		while ( true )
 		{
+			HeifDeadline.Check();
 			var rs = layout.TsToRs[ts];
 			if ( _pic.SliceAddrRsOfCtb[rs] != -1 )
 			{
@@ -958,6 +959,9 @@ internal sealed class SliceDataParser
 
 	private readonly record struct GreaterInfo(int First, bool Two);
 
+	/// <summary>Where the last significant coefficient is, in sub-blocks and inside its sub-block</summary>
+	private readonly record struct LastCoefficient(int SbLog2, int LastSubBlock, int LastScanPos);
+
 	private ResidualBlock ResidualCoding(CuSyntax cu, int log2, int cIdx, int predModeIntra)
 	{
 		var transformSkip = _pps.TransformSkipEnabled && !cu.TransquantBypass &&
@@ -973,43 +977,15 @@ internal sealed class SliceDataParser
 		}
 
 		var sbLog2 = log2 - 2;
-		var sbSize = 1 << sbLog2;
-		var lastSubBlock = ScanOrder.PositionOf(sbLog2, scanIdx, lastX >> 2, lastY >> 2);
-		var lastScanPos = ScanOrder.PositionOf(2, scanIdx, lastX & 3, lastY & 3);
-		var codedSubBlock = new bool[64];
+		var last = new LastCoefficient(sbLog2, ScanOrder.PositionOf(sbLog2, scanIdx, lastX >> 2, lastY >> 2),
+			ScanOrder.PositionOf(2, scanIdx, lastX & 3, lastY & 3));
 		var hideAllowed = _pps.SignDataHidingEnabled && !cu.TransquantBypass &&
 		                  !( _sps.ImplicitRdpcmEnabled && transformSkip &&
 		                     predModeIntra is 10 or 26 );
-
-		for ( var i = lastSubBlock; i >= 0; i-- )
+		var codedSubBlock = new bool[64];
+		for ( var i = last.LastSubBlock; i >= 0; i-- )
 		{
-			var (xS, yS) = ScanOrder.At(sbLog2, scanIdx, i);
-			var right = xS < sbSize - 1 && codedSubBlock[( yS * 8 ) + xS + 1];
-			var below = yS < sbSize - 1 && codedSubBlock[( ( yS + 1 ) * 8 ) + xS];
-			var coded = ParseCodedSubBlockFlag(st, i, lastSubBlock, right || below, out var inferDc);
-			codedSubBlock[( yS * 8 ) + xS] = coded;
-			if ( !coded )
-			{
-				continue;
-			}
-
-			var numSig = 0;
-			var startN = 15;
-			if ( i == lastSubBlock )
-			{
-				startN = lastScanPos - 1;
-				st.SigPositions[numSig++] = lastScanPos;
-			}
-
-			var sb = new SubBlock(xS, yS, ( right ? 1 : 0 ) | ( below ? 2 : 0 ));
-			numSig = ParseSigFlags(st, sb, startN, inferDc, numSig);
-			if ( numSig == 0 )
-			{
-				continue;
-			}
-
-			var greater = ParseGreaterFlags(st, i, numSig);
-			ReadLevels(st, sb, numSig, greater, hideAllowed);
+			ParseSubBlock(st, last, i, codedSubBlock, hideAllowed);
 		}
 
 		return new ResidualBlock
@@ -1020,6 +996,40 @@ internal sealed class SliceDataParser
 			TransformSkip = transformSkip,
 			ScanIdx = scanIdx
 		};
+	}
+
+	/// <summary>One 4x4 sub-block: coded flag, significance, greater-than flags, signs and levels</summary>
+	private void ParseSubBlock(ResidualState st, LastCoefficient last, int i, bool[] codedSubBlock,
+		bool hideAllowed)
+	{
+		var sbSize = 1 << last.SbLog2;
+		var (xS, yS) = ScanOrder.At(last.SbLog2, st.ScanIdx, i);
+		var right = xS < sbSize - 1 && codedSubBlock[( yS * 8 ) + xS + 1];
+		var below = yS < sbSize - 1 && codedSubBlock[( ( yS + 1 ) * 8 ) + xS];
+		var coded = ParseCodedSubBlockFlag(st, i, last.LastSubBlock, right || below, out var inferDc);
+		codedSubBlock[( yS * 8 ) + xS] = coded;
+		if ( !coded )
+		{
+			return;
+		}
+
+		var numSig = 0;
+		var startN = 15;
+		if ( i == last.LastSubBlock )
+		{
+			startN = last.LastScanPos - 1;
+			st.SigPositions[numSig++] = last.LastScanPos;
+		}
+
+		var sb = new SubBlock(xS, yS, ( right ? 1 : 0 ) | ( below ? 2 : 0 ));
+		numSig = ParseSigFlags(st, sb, startN, inferDc, numSig);
+		if ( numSig == 0 )
+		{
+			return;
+		}
+
+		var greater = ParseGreaterFlags(st, i, numSig);
+		ReadLevels(st, sb, numSig, greater, hideAllowed);
 	}
 
 	/// <summary>last_sig_coeff_x/y_prefix and suffix, before the swap for the vertical scan</summary>

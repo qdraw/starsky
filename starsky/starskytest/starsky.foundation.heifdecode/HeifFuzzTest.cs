@@ -111,4 +111,20 @@ public sealed class HeifFuzzTest
 
 		Assert.IsEmpty(failures, string.Join("\n", failures));
 	}
+
+	[TestMethod]
+	public void CancelledDeadline_StopsTheDecode()
+	{
+		var (hvcc, sample) = HeifDecoderTest.TileParts();
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(72, 56));
+		var hvccIndex = heif.AddProperty(hvcc);
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, hvccIndex);
+		var file = heif.Build();
+		using var cts = new System.Threading.CancellationTokenSource();
+		cts.Cancel();
+		using var deadline = HeifDeadline.Begin(cts.Token);
+
+		Assert.ThrowsExactly<OperationCanceledException>(() => HeifDecoder.Decode(file));
+	}
 }

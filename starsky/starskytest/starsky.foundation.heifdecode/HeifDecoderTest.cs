@@ -135,20 +135,12 @@ public sealed class HeifDecoderTest
 		Assert.AreEqual(255, rgb[3]);
 	}
 
-	/// <summary>Full phone photos: the planes of these files were verified against ffmpeg offline (bit-exact)</summary>
+	/// <summary>The small samples decode to the size their container reports (crop, grid and rotation applied)</summary>
 	[TestMethod]
-	public void RealFiles_DecodeToTheExpectedSize()
+	public void Samples_DecodeToTheExpectedSize()
 	{
-		var folder = System.Environment.GetEnvironmentVariable("STARSKY_HEIC_SAMPLES");
-		if ( string.IsNullOrEmpty(folder) || !System.IO.Directory.Exists(folder) )
+		foreach ( var (file, bytes) in HeicSamples.All() )
 		{
-			Assert.Inconclusive("STARSKY_HEIC_SAMPLES is not set");
-			return;
-		}
-
-		foreach ( var file in HeicSamples.Supported(folder) )
-		{
-			var bytes = System.IO.File.ReadAllBytes(file);
 			var node = HeifContainer.Parse(bytes).ResolvePrimaryImage();
 			var (_, width, height) = ImageTransforms.Apply(new byte[node.Width * node.Height], node.Width,
 				node.Height, 1, node.Transforms);

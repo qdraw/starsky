@@ -48,11 +48,12 @@ internal static class RafDecoder
 		var width = (int) sub.UInt(TagWidth, 0);
 		var height = (int) sub.UInt(TagHeight, 0);
 		var bits = (int) sub.UInt(TagBits, 0);
-		if ( width <= 0 || height <= 0 || (long) width * height > 1L << 30 ||
-			 bits is not ( 12 or 14 or 16 ) )
+		if ( bits is not ( 12 or 14 or 16 ) )
 		{
 			throw new InvalidDataException("Implausible RAF raw dimensions");
 		}
+
+		RawLimits.CheckImage(width, height, 1, data.Length);
 
 		var pixelOffset = cfaOffset + sub.UInt(TagDataOffset, 0);
 		var pixelSize = (long) sub.UInt(TagDataSize, 0);
