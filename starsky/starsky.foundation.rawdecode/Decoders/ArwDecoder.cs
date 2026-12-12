@@ -166,9 +166,13 @@ internal static class ArwDecoder
 
 		var ifds = tiff.ReadAllIfds();
 		var raw = ifds.Where(i => i.UInt(262, 0) == 32803)
-					  .OrderByDescending(i => (long) i.UInt(256, 0) * i.UInt(257, 0))
-					  .FirstOrDefault() ??
-				  throw new NotSupportedException("No CFA image in Sony file");
+			.OrderByDescending(i => (long) i.UInt(256, 0) * i.UInt(257, 0))
+			.FirstOrDefault();
+		if ( raw == null )
+		{
+			return DecodeSraw(tiff, ifds);
+		}
+
 		var width = (int) raw.UInt(256, 0);
 		var height = (int) raw.UInt(257, 0);
 		if ( width <= 0 || height <= 0 || (long) width * height > 1L << 30 )
@@ -212,6 +216,117 @@ internal static class ArwDecoder
 			Orientation = (int) Math.Clamp(ifds[0].UInt(274, 1), 1, 8)
 		};
 	}
+
+	/// <summary>
+	///     "Lossless compression S" (and M): no mosaic but tiles of lossless JPEG in YCbCr, with
+	///     the chroma at half the width. The camera already applied the white balance.
+	/// </summary>
+	private static RawImage DecodeSraw(TiffReader tiff, List<TiffIfd> ifds)
+	{
+		var raw = ifds.Where(i => i.UInt(262, 0) == 6 && i.UInt(277, 1) == 3 && i.UInt(259, 1) == 7 &&
+								  i.Has(324))
+					  .OrderByDescending(i => (long) i.UInt(256, 0) * i.UInt(257, 0))
+					  .FirstOrDefault() ??
+				  throw new NotSupportedException("No CFA image in Sony file");
+		var width = (int) raw.UInt(256, 0);
+		var height = (int) raw.UInt(257, 0);
+		if ( width <= 0 || height <= 0 || (long) width * height > 1L << 28 )
+		{
+			throw new InvalidDataException("Implausible raw dimensions");
+		}
+
+		var mosaic = DecodeSrawTiles(tiff, raw, width, height);
+		var crop = ReadCrop(raw, ifds[0], width, height);
+		return new RawImage
+		{
+			Make = ifds[0].Ascii(271) ?? "SONY",
+			Model = ifds[0].Ascii(272) ?? string.Empty,
+			Width = width,
+			Height = height,
+			Mosaic = mosaic,
+			IsDemosaiced = true,
+			CfaPattern = [0, 1, 1, 2],
+			// Same levels as Adobe's DNG of this mode; the samples are 15 bit with some headroom
+			BlackLevel = [1024, 1024, 1024],
+			WhiteLevel = 15360,
+			// The camera already applied the white balance to these samples
+			AsShotNeutral = null,
+			Orientation = (int) Math.Clamp(ifds[0].UInt(274, 1), 1, 8),
+			DefaultCrop = crop == null ? null : [crop.Value.left, crop.Value.top, crop.Value.width, crop.Value.height]
+		};
+	}
+
+	private const int SrawChromaCentre = 16384;
+
+	private static ushort[] DecodeSrawTiles(TiffReader tiff, TiffIfd raw, int width, int height)
+	{
+		var tileWidth = (int) raw.UInt(322, 0);
+		var tileHeight = (int) raw.UInt(323, 0);
+		var offsets = raw.UInts(324);
+		var counts = raw.UInts(325);
+		if ( tileWidth <= 0 || tileHeight <= 0 || offsets == null || counts == null ||
+			 offsets.Length != counts.Length )
+		{
+			throw new InvalidDataException("Sony sRAW without tiles");
+		}
+
+		var across = ( width + tileWidth - 1 ) / tileWidth;
+		if ( (long) across * ( ( height + tileHeight - 1 ) / tileHeight ) != offsets.Length )
+		{
+			throw new InvalidDataException("Tile count does not match image size");
+		}
+
+		var result = new ushort[width * height * 3];
+		for ( var i = 0; i < offsets.Length; i++ )
+		{
+			if ( (long) offsets[i] + counts[i] > tiff.Data.Length )
+			{
+				throw new InvalidDataException("Block outside file");
+			}
+
+			var jpeg = LosslessJpegDecoder.Decode(tiff.Data, (int) offsets[i], (int) counts[i]);
+			if ( jpeg.Components != 4 || jpeg.Subsampling != 1 )
+			{
+				throw new NotSupportedException("Unexpected Sony sRAW layout");
+			}
+
+			PlaceSrawTile(jpeg, result, width, height, i % across * tileWidth, i / across * tileHeight);
+		}
+
+		return result;
+	}
+
+	/// <summary>Per two pixels the JPEG holds Y, Y, Cb, Cr; the chroma of the pixel in between is interpolated</summary>
+	private static void PlaceSrawTile(LosslessJpegDecoder.Result jpeg, ushort[] rgb, int width,
+		int height, int x0, int y0)
+	{
+		var units = jpeg.FrameWidth;
+		for ( var row = 0; row < jpeg.Height && y0 + row < height; row++ )
+		{
+			for ( var x = 0; x < units * 2 && x0 + x < width; x++ )
+			{
+				var u = x >> 1;
+				var s = ( ( row * units ) + u ) * 4;
+				var luma = jpeg.Samples[s + ( x & 1 )];
+				int cb = jpeg.Samples[s + 2];
+				int cr = jpeg.Samples[s + 3];
+				if ( ( x & 1 ) == 1 && u + 1 < units )
+				{
+					cb = ( cb + jpeg.Samples[s + 6] + 1 ) >> 1;
+					cr = ( cr + jpeg.Samples[s + 7] + 1 ) >> 1;
+				}
+
+				cb -= SrawChromaCentre;
+				cr -= SrawChromaCentre;
+				var o = ( ( ( y0 + row ) * width ) + x0 + x ) * 3;
+				rgb[o] = Clip(luma + cr);
+				rgb[o + 1] = Clip(luma + ( ( ( -778 * cb ) - ( cr << 11 ) ) >> 12 ));
+				rgb[o + 2] = Clip(luma + cb);
+			}
+		}
+	}
+
+	private static ushort Clip(int value) => (ushort) Math.Clamp(value, 0, 32767);
 
 	private static double[]? NeutralFromGains(double r, double g, double b) =>
 		r <= 0 || g <= 0 || b <= 0 ? null : [g / r, 1, g / b];

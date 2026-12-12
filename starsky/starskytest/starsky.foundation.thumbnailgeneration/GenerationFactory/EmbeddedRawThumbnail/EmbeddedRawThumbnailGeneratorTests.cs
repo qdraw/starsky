@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Interfaces;
+using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail;
@@ -30,6 +31,19 @@ public class EmbeddedRawThumbnailGeneratorTests
 		_generator = new EmbeddedRawThumbnailGenerator(_selectorStorage,
 			_embeddedRawThumbnailService,
 			_logger);
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_SettingFalse_ReturnsEmptyAndSkips()
+	{
+		var generator = new EmbeddedRawThumbnailGenerator(_selectorStorage,
+			_embeddedRawThumbnailService, _logger,
+			new AppSettings { EmbeddedRawThumbnail = false });
+
+		var results = await generator.GenerateThumbnail("/test.dng", "hash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]);
+
+		Assert.AreEqual(0, results.Count());
 	}
 
 	[TestMethod]

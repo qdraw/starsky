@@ -786,6 +786,13 @@ public sealed class AppSettings
 	public double CpuUsageMaxPercentage { get; set; } = 75;
 
 	/// <summary>
+	///     Use the preview embedded in RAW (and JPEG) files as a source for thumbnails. On by
+	///     default; set to false to skip it, e.g. to test the other generators locally.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? EmbeddedRawThumbnail { get; set; } = true;
+
+	/// <summary>
 	///     Use the operating system preview (macOS) as a source for thumbnails. On by default;
 	///     set to false to skip it, e.g. to test the other generators locally.
 	/// </summary>

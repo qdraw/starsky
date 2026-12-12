@@ -211,6 +211,8 @@ and the desktop app other locations are used, see the matching getting-started p
     _(default false)_
 68. `NativePreviewThumbnail` - Use the operating system preview (macOS) as a source for thumbnails;
     set to false to skip it _(default true)_
+69. `EmbeddedRawThumbnail` - Use the preview embedded in RAW files as a source for thumbnails;
+    set to false to skip it _(default true)_
 
 ### Appsettings.json example
 
