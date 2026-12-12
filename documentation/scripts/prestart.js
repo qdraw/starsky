@@ -107,12 +107,18 @@ writeFile(
 	"\n" +
 	"Source files:\n" +
 	"  starsky/starsky.foundation.thumbnailgeneration/readme.md                    -> advanced-options/thumbnail-generation/readme.md\n" +
-	"  starsky/starsky.foundation.thumbnailgeneration/raw-embedded-preview-extraction.md -> advanced-options/thumbnail-generation/raw-embedded-preview-extraction.md\n"
+	"  starsky/starsky.foundation.thumbnailgeneration/raw-embedded-preview-extraction.md -> advanced-options/thumbnail-generation/raw-embedded-preview-extraction.md\n" +
+	"  starsky/starsky.foundation.thumbnailgeneration/heic-decoding.md                    -> advanced-options/thumbnail-generation/heic-decoding.md\n"
 );
 
 copyFileSync(
 	"starsky/starsky.foundation.thumbnailgeneration/raw-embedded-preview-extraction.md",
 	"advanced-options/thumbnail-generation/raw-embedded-preview-extraction.md"
+);
+
+copyFileSync(
+	"starsky/starsky.foundation.thumbnailgeneration/heic-decoding.md",
+	"advanced-options/thumbnail-generation/heic-decoding.md"
 );
 
 copyFileSync(

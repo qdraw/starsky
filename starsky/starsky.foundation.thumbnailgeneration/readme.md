@@ -26,6 +26,7 @@ Key concepts
         - FfmpegVideo generator (video thumbnails)
         - Native preview generator (platform-specific extractors)
         - Embedded RAW preview extractor (pulls JPEG previews embedded in RAW containers)
+        - HEIC decoder (`HeifDecodeThumbnailGenerator`, managed fallback behind the native preview, see `heic-decoding.md`)
     - The factory returns a composite generator in some cases so multiple strategies can be attempted in order.
 - Shared pipeline
     - Common logic to preflight (skip already existing sizes), generate the largest needed image, then generate smaller sizes from that thumbnail.

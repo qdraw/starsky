@@ -45,6 +45,83 @@ public sealed class HeifDecoderTest
 		Assert.IsNull(image.Alpha);
 	}
 
+	/// <summary>An Exif item: offset 0 to the TIFF header, then a TIFF with one orientation entry</summary>
+	internal static byte[] ExifItem(int orientation, bool littleEndian = true)
+	{
+		byte[] U16(int v) => littleEndian ? [( byte ) v, ( byte ) ( v >> 8 )] : [( byte ) ( v >> 8 ), ( byte ) v];
+		byte[] U32(int v) => littleEndian ? [( byte ) v, 0, 0, 0] : [0, 0, 0, ( byte ) v];
+		return SyntheticHeif.Concat([0, 0, 0, 0], SyntheticHeif.Ascii(littleEndian ? "II" : "MM"), U16(42), U32(8),
+			U16(1), U16(0x0112), U16(3), U32(1), U16(orientation), U16(0), U32(0));
+	}
+
+	private static byte[] SingleTileWithExif(byte[] exif, params byte[][] extraProperties)
+	{
+		var (hvcc, sample) = TileParts();
+		var heif = new SyntheticHeif();
+		var props = new System.Collections.Generic.List<PropRef>
+		{
+			heif.AddProperty(SyntheticHeif.Ispe(TileWidth, TileHeight)), heif.AddProperty(hvcc)
+		};
+		props.AddRange(extraProperties.Select(p => new PropRef(heif.AddProperty(p))));
+		heif.AddItem(1, "hvc1", sample, false, 0, [.. props]);
+		heif.AddItem(2, "Exif", exif, true);
+		return heif.Build();
+	}
+
+	[TestMethod]
+	[DataRow(6, 3, true)]
+	[DataRow(6, 3, false)]
+	[DataRow(8, 1, true)]
+	[DataRow(3, 2, true)]
+	public void Decode_ExifOrientationWithoutIrot_RotatesLikeIrot(int orientation, int quarterTurns,
+		bool littleEndian)
+	{
+		var fromExif = HeifDecoder.Decode(SingleTileWithExif(ExifItem(orientation, littleEndian)));
+		var fromIrot = HeifDecoder.Decode(SingleTile(SyntheticHeif.Irot(quarterTurns)));
+		Assert.AreEqual(fromIrot.Width, fromExif.Width);
+		Assert.AreEqual(fromIrot.Height, fromExif.Height);
+		Assert.AreSequenceEqual(fromIrot.Rgb, fromExif.Rgb);
+	}
+
+	[TestMethod]
+	public void Decode_ExifOrientationAndIrot_TurnsOnlyOnce()
+	{
+		var both = HeifDecoder.Decode(SingleTileWithExif(ExifItem(6), SyntheticHeif.Irot(3)));
+		var irotOnly = HeifDecoder.Decode(SingleTile(SyntheticHeif.Irot(3)));
+		Assert.AreSequenceEqual(irotOnly.Rgb, both.Rgb);
+	}
+
+	[TestMethod]
+	public void Decode_BrokenExif_IsIgnored()
+	{
+		var plain = HeifDecoder.Decode(SingleTile());
+		var broken = HeifDecoder.Decode(SingleTileWithExif([0, 0, 0, 9, 1]));
+		Assert.AreEqual(plain.Width, broken.Width);
+		Assert.AreSequenceEqual(plain.Rgb, broken.Rgb);
+	}
+
+	[TestMethod]
+	[DataRow(2, 1, 0)]
+	[DataRow(4, 1, 0)]
+	[DataRow(5, 2, 1)]
+	[DataRow(7, 2, 3)]
+	public void ExifOrientation_Mirrored_ToTransforms(int orientation, int count, int turns)
+	{
+		var transforms = ExifOrientation.ToTransforms(orientation);
+		Assert.HasCount(count, transforms);
+		Assert.IsInstanceOfType<ImageMirror>(transforms[0]);
+		Assert.AreEqual(turns, transforms.OfType<ImageRotation>().FirstOrDefault()?.QuarterTurns ?? 0);
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(9)]
+	public void ExifOrientation_OutOfRange_IsNull(int value)
+	{
+		Assert.IsNull(ExifOrientation.Parse(ExifItem(value)));
+		Assert.IsNull(ExifOrientation.Parse([]));
+	}
+
 	[TestMethod]
 	public void Decode_Irot_RotatesCounterClockwise()
 	{

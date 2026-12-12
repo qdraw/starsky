@@ -1,3 +1,5 @@
+using System.IO;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -57,5 +59,60 @@ public class RawDecodeThumbnailGeneratorTests
 			ThumbnailImageFormat.jpg, [ThumbnailSize.Small, ThumbnailSize.Large]) ).ToList();
 		Assert.IsNotEmpty(results);
 		Assert.IsTrue(results.Exists(r => r.Success), string.Join(";", results.Select(r => r.ErrorMessage)));
+	}
+
+	/// <summary>A stream that cannot seek, like a network or archive stream</summary>
+	private sealed class NonSeekableStream(Stream inner) : Stream
+	{
+		public override bool CanRead => true;
+		public override bool CanSeek => false;
+		public override bool CanWrite => false;
+		public override long Length => throw new NotSupportedException();
+
+		public override long Position
+		{
+			get => throw new NotSupportedException();
+			set => throw new NotSupportedException();
+		}
+
+		public override void Flush()
+		{
+		}
+
+		public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
+		public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+		public override void SetLength(long value) => throw new NotSupportedException();
+		public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+	}
+
+	private sealed class NonSeekableStorage(List<byte[]> files)
+		: FakeIStorage(["/"], ["/test.raf"], files)
+	{
+		public override Stream ReadStream(string path, int maxRead = -1) =>
+			new NonSeekableStream(base.ReadStream(path, maxRead));
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_NonSeekableStream_StillDecodes()
+	{
+		var storage = new NonSeekableStorage([ValidRaf()]);
+		var sut = new RawDecodeThumbnailGenerator(new FakeSelectorStorage(storage), new FakeIWebLogger(),
+			new AppSettings());
+
+		var results = ( await sut.GenerateThumbnail("/test.raf", "hash", ThumbnailImageFormat.jpg,
+			[ThumbnailSize.Small]) ).ToList();
+
+		Assert.IsTrue(results.Exists(r => r.Success), string.Join(";", results.Select(r => r.ErrorMessage)));
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_SettingOff_ReturnsNothing()
+	{
+		var storage = new FakeIStorage(["/"], ["/test.raf"], new List<byte[]> { ValidRaf() });
+		var sut = new RawDecodeThumbnailGenerator(new FakeSelectorStorage(storage), new FakeIWebLogger(),
+			new AppSettings { RawDecodeThumbnail = false });
+
+		Assert.IsEmpty(await sut.GenerateThumbnail("/test.raf", "hash", ThumbnailImageFormat.jpg,
+			[ThumbnailSize.Small]));
 	}
 }

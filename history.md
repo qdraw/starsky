@@ -44,6 +44,12 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.10 - 2026-12-10 {#0.9.10}
 
+- [x] (Added) _Back-end_ HEIC/HEIF thumbnails without an operating system decoder. A new managed
+  decoder (`starsky.foundation.heifdecode`: HEIF container, HEVC intra pictures, grids, alpha,
+  rotation and crop; no native dependencies) is the fallback behind the native preview, so HEIC
+  photos now get thumbnails on Linux and Docker. Setting `app__HeifDecodeThumbnail` (default
+  `true`) turns it off. Overlays, 4:2:2 and more than 10 bit are not supported and give no
+  thumbnail
 - [x] (Fixed) _Back-end_ Thumbnail generation failed with "Unable to allocate pixels for the bitmap"
   on very large images (for example a 37041x15677 panorama). Above 25 million pixels the image is
   now decoded at a reduced size (JPEG 1/2, 1/4 or 1/8) as long as it stays at least as large as the

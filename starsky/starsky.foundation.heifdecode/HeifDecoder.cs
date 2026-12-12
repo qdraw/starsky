@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
@@ -51,10 +52,11 @@ public static class HeifDecoder
 		var rgb = ColourConverter.ToRgb(yuv, colour);
 
 		var alpha = TryDecodeAlpha(container, primaryId, yuv.Width, yuv.Height);
-		var (pixels, width, height) = ImageTransforms.Apply(rgb, yuv.Width, yuv.Height, 3, applyTransforms ? node.Transforms : []);
+		var transforms = applyTransforms ? WithExifOrientation(container, node) : [];
+		var (pixels, width, height) = ImageTransforms.Apply(rgb, yuv.Width, yuv.Height, 3, transforms);
 		if ( alpha != null )
 		{
-			alpha = ImageTransforms.Apply(alpha, yuv.Width, yuv.Height, 1, applyTransforms ? node.Transforms : []).Pixels;
+			alpha = ImageTransforms.Apply(alpha, yuv.Width, yuv.Height, 1, transforms).Pixels;
 		}
 
 		return new HeifImage
@@ -67,10 +69,42 @@ public static class HeifDecoder
 		};
 	}
 
-	internal static YuvImage DecodePrimaryYuv(byte[] file)
+	/// <summary>
+	///     The spec says irot and imir are the only orientation of a HEIF image, and Exif must be
+	///     ignored. Some files (for example from older iPhones or edited with Exif tools) have only the
+	///     Exif tag, and Starsky shows those rotated like every other format, so it is used when the
+	///     file has no irot or imir of its own. With both, the Exif tag would turn the image twice.
+	/// </summary>
+	private static List<HeifProperty> WithExifOrientation(HeifContainer container, HeifImageNode node)
 	{
-		var container = HeifContainer.Parse(file);
-		return DecodeNode(container.ResolveImage(container.PrimaryItemId!.Value));
+		var transforms = new List<HeifProperty>(node.Transforms);
+		if ( transforms.Exists(t => t is ImageRotation or ImageMirror) )
+		{
+			return transforms;
+		}
+
+		var exif = container.Items.Values.FirstOrDefault(i => i.Type == "Exif");
+		if ( exif == null )
+		{
+			return transforms;
+		}
+
+		int? orientation;
+		try
+		{
+			orientation = ExifOrientation.Parse(container.ReadItemData(exif.Id));
+		}
+		catch ( InvalidDataException )
+		{
+			return transforms;
+		}
+
+		if ( orientation is > 1 )
+		{
+			transforms.AddRange(ExifOrientation.ToTransforms(orientation.Value));
+		}
+
+		return transforms;
 	}
 
 	private static ColourDescription ResolveColour(HeifImageNode node, YuvImage yuv)
