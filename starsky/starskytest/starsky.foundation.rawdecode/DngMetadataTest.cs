@@ -4,6 +4,7 @@ using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode.Decoders;
 using Entry = starskytest.starsky.foundation.rawdecode.SyntheticNef.Entry;
+using System.Linq;
 
 namespace starskytest.starsky.foundation.rawdecode;
 
@@ -305,5 +306,59 @@ public sealed class DngMetadataTest
 				}
 			}
 		}
+	}
+
+	[TestMethod]
+	public void HeaderWithoutADirectory_IsNoDng()
+	{
+		byte[] file = [(byte) 'I', (byte) 'I', 42, 0, 0, 0, 0, 0];
+		Assert.IsFalse(DngDecoder.IsDng(file));
+		Assert.ThrowsExactly<NotSupportedException>(() => DngDecoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void CfaLayoutThatIsNotTwoByTwo_IsNotSupported()
+	{
+		Entry[][] variants =
+		[
+			[],
+			[SyntheticNef.Short(33421, 2, 2, 2)],
+			[SyntheticNef.Short(33421, 3, 2)],
+			[SyntheticNef.Short(33421, 2, 3)]
+		];
+		foreach ( var variant in variants )
+		{
+			var entries = Base();
+			entries.RemoveAll(e => e.Tag == 33421);
+			entries.AddRange(variant);
+			Assert.ThrowsExactly<NotSupportedException>(() => DngDecoder.Decode(Build(entries)));
+		}
+
+		var missing = Base();
+		missing.RemoveAll(e => e.Tag == 33422);
+		Assert.ThrowsExactly<NotSupportedException>(() => DngDecoder.Decode(Build(missing)));
+
+		var short3 = Base();
+		short3.RemoveAll(e => e.Tag == 33422);
+		short3.Add(new Entry(33422, 1, 3, [0, 1, 1]));
+		Assert.ThrowsExactly<NotSupportedException>(() => DngDecoder.Decode(Build(short3)));
+	}
+
+	[TestMethod]
+	public void DefaultCropWithTooFewValues_IsIgnored()
+	{
+		var originOnly = Base();
+		originOnly.Add(SyntheticTiff.Rational(50719, 2));
+		originOnly.Add(SyntheticTiff.Rational(50720, 8, 8));
+		Assert.IsNull(DngDecoder.Decode(Build(originOnly)).DefaultCrop);
+
+		var originWithoutSize = Base();
+		originWithoutSize.Add(SyntheticTiff.Rational(50719, 2, 2));
+		Assert.IsNull(DngDecoder.Decode(Build(originWithoutSize)).DefaultCrop);
+
+		var sizeOnly = Base();
+		sizeOnly.Add(SyntheticTiff.Rational(50719, 2, 2));
+		sizeOnly.Add(SyntheticTiff.Rational(50720, 8));
+		Assert.IsNull(DngDecoder.Decode(Build(sizeOnly)).DefaultCrop);
 	}
 }

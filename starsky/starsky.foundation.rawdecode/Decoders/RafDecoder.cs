@@ -147,8 +147,7 @@ internal static class RafDecoder
 		}
 
 		int top = U16(origin, 0), left = U16(origin, 2), h = U16(size, 0), w = U16(size, 2);
-		if ( w <= 0 || h <= 0 || left + w > raw.Width || top + h > raw.Height ||
-			 ( w == raw.Width && h == raw.Height ) )
+		if ( !MosaicCrop.IsSmallerWindow(left, top, w, h, raw.Width, raw.Height) )
 		{
 			return raw;
 		}
@@ -179,7 +178,7 @@ internal static class RafDecoder
 
 	private static double AverageBlack(uint[]? levels)
 	{
-		if ( levels == null || levels.Length == 0 )
+		if ( levels == null )
 		{
 			return 0;
 		}
@@ -190,7 +189,7 @@ internal static class RafDecoder
 			sum += l;
 		}
 
-		return sum / levels.Length;
+		return sum / Math.Max(1, levels.Length);
 	}
 
 	/// <summary>Green, red, blue gains as stored</summary>

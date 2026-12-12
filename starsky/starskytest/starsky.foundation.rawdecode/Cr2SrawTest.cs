@@ -13,6 +13,8 @@ namespace starskytest.starsky.foundation.rawdecode;
 [TestClass]
 public sealed class Cr2SrawTest
 {
+	private static readonly int[] HorizontalRamp = [100, 200, 300, 400, 500, 500];
+	private static readonly int[] VerticalRamp = [100, 200, 300, 300];
 	private const int Precision = 15;
 	private const int Centre = 16384;
 
@@ -72,7 +74,8 @@ public sealed class Cr2SrawTest
 		int Predictor = 1,
 		int LumaSampling = -1,
 		bool OmitChromaTable = false,
-		int PointTransform = 0);
+		int PointTransform = 0,
+		bool OmitLumaTable = false);
 
 	/// <summary>
 	///     The unit order and predictions the camera uses: luma from the luma before it, chroma
@@ -85,7 +88,7 @@ public sealed class Cr2SrawTest
 		ms.Write([0xFF, 0xD8]);
 		var counts = new byte[16];
 		counts[3] = 15;
-		foreach ( var id in s.OmitChromaTable ? new byte[] { 0 } : [0, 1] )
+		foreach ( var id in s.OmitChromaTable ? new byte[] { 0 } : s.OmitLumaTable ? [1] : [0, 1] )
 		{
 			ms.Write([0xFF, 0xC4, 0, 2 + 1 + 16 + 15, id]);
 			ms.Write(counts);
@@ -382,7 +385,7 @@ public sealed class Cr2SrawTest
 		var raw = Cr2Decoder.Decode(Cr2(Jpeg(samples, new Scan(3, 1, 1, 6, 1)), Maker(0x80000190)));
 		var red = Enumerable.Range(0, 6).Select(x => (int) raw.Mosaic[x * 3] - 4488).ToArray();
 		// the last column has nothing to its right and repeats the one before
-		Assert.AreSequenceEqual(new[] { 100, 200, 300, 400, 500, 500 }, red);
+		Assert.AreSequenceEqual(HorizontalRamp, red);
 	}
 
 	[TestMethod]
@@ -392,7 +395,7 @@ public sealed class Cr2SrawTest
 		var raw = Cr2Decoder.Decode(Cr2(Jpeg(samples, new Scan(1, 2, 3, 2, 4)), Maker(0x80000190)));
 		var red = Enumerable.Range(0, 4).Select(y => (int) raw.Mosaic[y * 2 * 3] - 4488).ToArray();
 		// row 1 lies between two rows with chroma, row 3 is the last one and repeats row 2
-		Assert.AreSequenceEqual(new[] { 100, 200, 300, 300 }, red);
+		Assert.AreSequenceEqual(VerticalRamp, red);
 	}
 
 	[TestMethod]
@@ -480,5 +483,49 @@ public sealed class Cr2SrawTest
 		Assert.AreEqual(2, raw.Height);
 		// luma of the third unit of the second row
 		Assert.AreEqual(2000 + 500 + ( 2 * 50 ) + 0 - 512, raw.Mosaic[( ( ( 1 * 8 ) + 4 ) * 3 )]);
+	}
+
+	private static readonly ushort[][] UnusableSensors =
+		[[0, 8, 99], [0, 8, 0], [0, 99, 2], [0, 0, 2], [0, 8, 2], [0, 6]];
+
+	[TestMethod]
+	public void Decode_SensorSizeThatCannotBeUsed_IsIgnored()
+	{
+		foreach ( var sensor in UnusableSensors )
+		{
+			var raw = Cr2Decoder.Decode(FlatFile(1, 8000, Maker(0x80000190, sensor: sensor)));
+			Assert.AreEqual(8, raw.Width);
+		}
+	}
+
+	[TestMethod]
+	public void Decode_WithoutNames_UsesTheDefaults()
+	{
+		var file = FlatFile(1, 8000, Maker(0x80000190));
+		SyntheticTiff.RenameTag(file, 271);
+		SyntheticTiff.RenameTag(file, 272);
+		var raw = Cr2Decoder.Decode(file);
+		Assert.AreEqual("Canon", raw.Make);
+		Assert.AreEqual(string.Empty, raw.Model);
+	}
+
+	[TestMethod]
+	[DataRow(0xC8)]
+	[DataRow(0xCC)]
+	public void Jpeg_MarkersThatAreNotFrameTypes_AreSkipped(int marker)
+	{
+		var samples = Units(2, 1, 1, ( _, _, _ ) => 4000, ( _, _ ) => 0, ( _, _ ) => 0);
+		var data = Jpeg(samples, new Scan(2, 1, 1, 4, 1));
+		byte[] extra = [0xFF, (byte) marker, 0, 2];
+		byte[] withMarker = [.. data[..2], .. extra, .. data[2..]];
+		Assert.AreSequenceEqual(samples,
+			LosslessJpegDecoder.Decode(withMarker, 0, withMarker.Length).Samples);
+	}
+
+	[TestMethod]
+	public void Jpeg_WithoutTheLumaTable_IsRejected()
+	{
+		var data = Jpeg(new ushort[2 * 4], new Scan(2, 1, 1, 4, 1, OmitLumaTable: true));
+		Assert.ThrowsExactly<InvalidDataException>(() => LosslessJpegDecoder.Decode(data, 0, data.Length));
 	}
 }

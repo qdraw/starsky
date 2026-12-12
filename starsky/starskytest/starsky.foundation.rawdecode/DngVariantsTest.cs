@@ -13,6 +13,8 @@ namespace starskytest.starsky.foundation.rawdecode;
 [TestClass]
 public sealed class DngVariantsTest
 {
+	private static readonly int[] Pixel = [6000, 11000, 11000];
+	private static readonly byte[] RggbPattern = [0, 1, 1, 2];
 	#region file builders
 
 	internal static Entry Longs(ushort tag, params uint[] values)
@@ -258,7 +260,7 @@ public sealed class DngVariantsTest
 			Doubles(50714, 1000, 1000, 1000), Doubles(50717, 21000, 21000, 21000),
 			Doubles(50728, 0.5, 1, 1)
 		};
-		var values = Enumerable.Range(0, 16 * 16).SelectMany(_ => new[] { 6000, 11000, 11000 }).ToArray();
+		var values = Enumerable.Range(0, 16 * 16).SelectMany(_ => Pixel).ToArray();
 		var raw = RawDecoder.Decode(Dng(new Layout(16, 16, 3, Extra: extra), Words(values)));
 		var image = global::starsky.foundation.rawdecode.Processing.RawRenderer.Render(raw, true, false);
 		// the red plane is half as sensitive, so the balance makes red and green equal
@@ -275,7 +277,7 @@ public sealed class DngVariantsTest
 		var row = new byte[n * bytesPerSample];
 		for ( var j = 0; j < n; j++ )
 		{
-			byte[] be = bytesPerSample switch
+			var be = bytesPerSample switch
 			{
 				2 => BitConverter.GetBytes(BitConverter.HalfToUInt16Bits((Half) values[j]))
 					.Reverse().ToArray(),
@@ -325,7 +327,7 @@ public sealed class DngVariantsTest
 
 	private static List<Entry> CfaTags(double white = 4000) =>
 	[
-		Longs(33421, 2, 2), SyntheticNef.Undefined(33422, [0, 1, 1, 2]), Doubles(50717, white)
+		Longs(33421, 2, 2), SyntheticNef.Undefined(33422, RggbPattern), Doubles(50717, white)
 	];
 
 	[TestMethod]
@@ -407,7 +409,7 @@ public sealed class DngVariantsTest
 	public void Float_WithoutWhiteLevel_UsesTheFullRange()
 	{
 		var bytes = new[] { 0.5f, 0.5f, 0.5f, 0.5f }.SelectMany(BitConverter.GetBytes).ToArray();
-		var extra = new List<Entry> { Longs(33421, 2, 2), SyntheticNef.Undefined(33422, [0, 1, 1, 2]) };
+		var extra = new List<Entry> { Longs(33421, 2, 2), SyntheticNef.Undefined(33422, RggbPattern) };
 		var raw = RawDecoder.Decode(Dng(new Layout(2, 2, 1, 32, 1, 32803, Format: 3, Extra: extra), bytes));
 		Assert.AreEqual(65535, raw.WhiteLevel);
 	}
@@ -485,4 +487,59 @@ public sealed class DngVariantsTest
 	}
 
 	#endregion
+
+	[TestMethod]
+	public void Linear_OneBlackLevelForThreePlanes_LeavesTheOthersAtZero()
+	{
+		var extra = new List<Entry> { Doubles(50714, 5) };
+		var raw = RawDecoder.Decode(Dng(new Layout(2, 2, 3, Extra: extra), Words(Ramp(12))));
+		Assert.AreSequenceEqual(new[] { 5.0, 0, 0 }, raw.BlackLevel);
+	}
+
+	[TestMethod]
+	public void Float_Fp24_NegativeInfinity_IsTheLowestValue()
+	{
+		byte[][] samples = [[0xff, 0x00, 0x00], [0x7f, 0x00, 0x00]];
+		var row = new byte[6];
+		for ( var k = 0; k < 3; k++ )
+		{
+			for ( var j = 0; j < 2; j++ )
+			{
+				row[( k * 2 ) + j] = samples[j][k];
+			}
+		}
+
+		for ( var i = row.Length - 1; i >= 1; i-- )
+		{
+			row[i] -= row[i - 1];
+		}
+
+		var file = Dng(new Layout(2, 1, 1, 24, 8, 32803, Predictor: 3, Format: 3, Extra: CfaTags(1)),
+			Deflate(row));
+		var raw = RawDecoder.Decode(file);
+		Assert.AreSequenceEqual(new ushort[] { 0, 65535 }, raw.Mosaic);
+	}
+
+	[TestMethod]
+	public void Float_BigEndianFile_GivesTheSameValuesAsLittleEndian()
+	{
+		var image = new[] { 100f, 200.4f, 300.6f, 4000f, 5f, 6f, 7f, 8f };
+		var little = image.SelectMany(System.BitConverter.GetBytes).ToArray();
+		var big = image.SelectMany(v => System.BitConverter.GetBytes(v).Reverse()).ToArray();
+		List<Entry> Entries()
+		{
+			var entries = DngBlocksTest.Common(4, 2, 32, 1);
+			entries.RemoveAll(e => e.Tag == 50717);
+			entries.Add(SyntheticNef.Short(339, 3));
+			entries.Add(Doubles(50717, 9000));
+			return entries;
+		}
+
+		var expected = global::starsky.foundation.rawdecode.Decoders.DngDecoder
+			.Decode(DngBlocksTest.Build(Entries(), false, false, little)).Mosaic;
+		var actual = global::starsky.foundation.rawdecode.Decoders.DngDecoder
+			.Decode(DngBlocksTest.Build(Entries(), false, true, big)).Mosaic;
+		Assert.AreSequenceEqual(expected, actual);
+		Assert.AreEqual(301, actual[2]);
+	}
 }

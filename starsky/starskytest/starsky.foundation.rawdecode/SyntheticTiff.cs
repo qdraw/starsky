@@ -176,4 +176,24 @@ internal sealed class SyntheticTiff
 
 		throw new InvalidOperationException("tag not found");
 	}
+
+	/// <summary>
+	///     Gives an entry another tag number so that readers no longer find it. Searches from the
+	///     end, where the directories are, to stay clear of pixel data. Little endian files.
+	/// </summary>
+	public static void RenameTag(byte[] file, ushort tag)
+	{
+		for ( var i = file.Length - 12; i >= 8; i-- )
+		{
+			if ( file[i] == (byte) tag && file[i + 1] == tag >> 8 && file[i + 2] is >= 1 and <= 12 &&
+				 file[i + 3] == 0 )
+			{
+				file[i] = 0xF0;
+				file[i + 1] = 0xFF;
+				return;
+			}
+		}
+
+		throw new InvalidOperationException("tag not found");
+	}
 }

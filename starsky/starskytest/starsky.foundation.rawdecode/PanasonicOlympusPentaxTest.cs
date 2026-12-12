@@ -271,4 +271,11 @@ public sealed class PanasonicOlympusPentaxTest
 		Assert.AreEqual("panasonic|dmcgf1", CameraProfiles.Key("Panasonic", "DMC-GF1"));
 		Assert.IsNotNull(CameraProfiles.Find("OLYMPUS IMAGING CORP.", "E-PM1"));
 	}
+
+	[TestMethod]
+	public void Rw2_WithoutAnyRawOffset_Throws()
+	{
+		Assert.ThrowsExactly<InvalidDataException>(() =>
+			RawDecoder.Decode(Rw2With(6, 12, 28, 16, 64, (0x118, 4, 0))));
+	}
 }

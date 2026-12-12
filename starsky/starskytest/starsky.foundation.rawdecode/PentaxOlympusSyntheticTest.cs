@@ -756,4 +756,115 @@ public sealed class PentaxOlympusSyntheticTest
 	}
 
 	#endregion
+
+	[TestMethod]
+	public void Pef_IsPef_AcceptsRicohAndBothCompressions()
+	{
+		var stream = new byte[Size * Size * 3 / 2];
+		Assert.IsTrue(PefDecoder.IsPef(Pef(stream,
+			new PefOptions(Make: "RICOH IMAGING COMPANY, LTD.", Compression: 32773))));
+		Assert.IsFalse(PefDecoder.IsPef(Pef(stream, new PefOptions(Compression: 1))));
+		Assert.IsFalse(PefDecoder.IsPef(Pef(stream, new PefOptions(Make: "Other"))));
+	}
+
+	[TestMethod]
+	public void Pef_PackedBytesThatAreTooFew_AreNotSupported()
+	{
+		var file = Pef(new byte[Size * Size], new PefOptions(Compression: 32773));
+		Assert.ThrowsExactly<NotSupportedException>(() => PefDecoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Pef_WithoutAModel_HasAnEmptyOne()
+	{
+		var file = Pef(EncodePentax(Pattern(), Size, Size), new PefOptions(NoteEntries: PentaxNote()));
+		SyntheticTiff.RenameTag(file, 272);
+		Assert.AreEqual(string.Empty, PefDecoder.Decode(file).Model);
+	}
+
+	[TestMethod]
+	public void Pef_FlatImage_NeedsNoExtraBits()
+	{
+		// every difference is zero, which is the code of length zero
+		var pixels = new ushort[Size * Size];
+		var raw = PefDecoder.Decode(Pef(EncodePentax(pixels, Size, Size),
+			new PefOptions(NoteEntries: PentaxNote())));
+		Assert.AreSequenceEqual(pixels, raw.Mosaic);
+	}
+
+	[TestMethod]
+	public void Pef_NoteWithoutBlackLevel_GivesZero()
+	{
+		var raw = PefDecoder.Decode(Pef(EncodePentax(Pattern(), Size, Size),
+			new PefOptions(NoteEntries: [HuffmanTable()])));
+		Assert.AreSequenceEqual(new double[] { 0, 0, 0, 0 }, raw.BlackLevel);
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(13)]
+	public void Pef_HuffmanCodeLengthOutOfRange_Throws(int length)
+	{
+		const int depth = 12;
+		var blob = new byte[2 + 12 + ( 2 * depth ) + depth];
+		blob[14 + ( 2 * depth )] = (byte) length;
+		var table = SyntheticNef.Undefined(0x220, blob);
+		Assert.ThrowsExactly<InvalidDataException>(() => PefDecoder.Decode(Pef(
+			EncodePentax(Pattern(), Size, Size), new PefOptions(NoteEntries: [table]))));
+	}
+
+	[TestMethod]
+	public void Orf_WithoutNames_UsesTheDefaults()
+	{
+		var file = Orf(Le16(Pattern(24, 24), 4),
+			new OrfOptions(24, 24, Processing: OlympusProcessing(),
+				Cfa: SyntheticTiff.CfaPattern(0, 1, 1, 2)));
+		SyntheticTiff.RenameTag(file, 271);
+		SyntheticTiff.RenameTag(file, 272);
+		var raw = OrfDecoder.Decode(file);
+		Assert.AreEqual("OLYMPUS", raw.Make);
+		Assert.AreEqual(string.Empty, raw.Model);
+	}
+
+	[TestMethod]
+	[DataRow("IIRO", true)]
+	[DataRow("IIRS", true)]
+	[DataRow("MMOR", true)]
+	[DataRow("MMSR", true)]
+	[DataRow("IXRO", false)]
+	[DataRow("MMXR", false)]
+	[DataRow("XXRO", false)]
+	public void Orf_IsOrf_NeedsOneOfTheFourMagics(string magic, bool expected)
+	{
+		var file = new byte[32];
+		System.Text.Encoding.ASCII.GetBytes(magic).CopyTo(file, 0);
+		Assert.AreEqual(expected, OrfDecoder.IsOrf(file));
+	}
+
+	[TestMethod]
+	public void Orf_NoteDirectoryStoredInPlace_IsRead()
+	{
+		var pixels = Pattern(24, 24);
+		var file = Orf(Le16(pixels, 4),
+			new OrfOptions(24, 24, Processing: OlympusProcessing(), Cfa: SyntheticTiff.CfaPattern(0, 1, 1, 2)));
+		// the processing pointer becomes a long blob, whose value is the offset of the directory
+		for ( var i = 8; i < file.Length - 12; i++ )
+		{
+			if ( file[i] == 0x40 && file[i + 1] == 0x20 && file[i + 2] == 13 && file[i + 3] == 0 )
+			{
+				file[i + 2] = 7;
+				file[i + 4] = 64;
+				break;
+			}
+		}
+
+		Assert.AreEqual(16, OrfDecoder.Decode(file).Width);
+	}
+
+	[TestMethod]
+	public void Pef_CompressionThatIsNeitherPentaxNorPacked_IsNotSupported()
+	{
+		var file = Pef(new byte[Size * Size * 2], new PefOptions(Compression: 1));
+		Assert.ThrowsExactly<NotSupportedException>(() => PefDecoder.Decode(file));
+	}
 }

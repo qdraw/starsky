@@ -317,13 +317,7 @@ internal static class DngDecoder
 
 		int x = (int) Math.Round(origin[0]), y = (int) Math.Round(origin[1]);
 		int w = (int) Math.Round(size[0]), h = (int) Math.Round(size[1]);
-		if ( x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > width || y + h > height ||
-			 ( w == width && h == height ) )
-		{
-			return null;
-		}
-
-		return [x, y, w, h];
+		return MosaicCrop.IsSmallerWindow(x, y, w, h, width, height) ? [x, y, w, h] : null;
 	}
 
 	/// <summary>Some writers (Pixel) only store the white point; camera neutral = ColorMatrix * XYZ</summary>
@@ -508,44 +502,57 @@ internal static class DngDecoder
 			return DecodeFloatBlock(tiff, codec, offset, count, size);
 		}
 
-		var predictorStride = codec.Predictor switch
+		if ( !IntegerPredictorStrides.TryGetValue(codec.Predictor, out var predictorStride) )
 		{
-			1 => 0,
-			2 => 1,
-			34892 => 2,
-			34893 => 4,
-			_ => throw new NotSupportedException(
-				$"DNG predictor {codec.Predictor} is not supported")
-		};
+			throw new NotSupportedException($"DNG predictor {codec.Predictor} is not supported");
+		}
+
 		if ( predictorStride > 0 && codec.Bits != 16 )
 		{
 			throw new NotSupportedException("Horizontal predictor is only supported for 16-bit");
 		}
 
-		switch ( codec.Compression )
+		if ( codec.Compression == 1 )
 		{
-			case 1:
-				return ReadPacked(tiff.Data, offset, count, codec.Bits, size, tiff.Little);
-			case 7:
-				return DecodeLosslessJpegBlock(tiff, offset, count, size);
-			case CompressionLossyJpeg:
-				return DecodeLossyJpegBlock(tiff, codec, offset, count, size);
-			case 8:
-			case 32946:
-				var bytes = Inflate(tiff.Data, offset, count, size);
-				if ( predictorStride > 0 )
-				{
-					// the samples of one pixel are neighbours in the row
-					ApplyHorizontalPredictor16(bytes, size.Width, predictorStride * codec.Samples,
-						tiff.Little);
-				}
-
-				return ReadPacked(bytes, 0, bytes.Length, codec.Bits, size, tiff.Little);
-			default:
-				throw new NotSupportedException(
-					$"DNG compression {codec.Compression} is not supported");
+			return ReadPacked(tiff.Data, offset, count, codec.Bits, size, tiff.Little);
 		}
+
+		if ( codec.Compression == 7 )
+		{
+			return DecodeLosslessJpegBlock(tiff, offset, count, size);
+		}
+
+		if ( codec.Compression == CompressionLossyJpeg )
+		{
+			return DecodeLossyJpegBlock(tiff, codec, offset, count, size);
+		}
+
+		if ( codec.Compression is not (8 or 32946) )
+		{
+			throw new NotSupportedException($"DNG compression {codec.Compression} is not supported");
+		}
+
+		var bytes = Inflate(tiff.Data, offset, count, size);
+		if ( predictorStride > 0 )
+		{
+			// the samples of one pixel are neighbours in the row
+			ApplyHorizontalPredictor16(bytes, size.Width, predictorStride * codec.Samples,
+				tiff.Little);
+		}
+
+		return ReadPacked(bytes, 0, bytes.Length, codec.Bits, size, tiff.Little);
 	}
+
+	/// <summary>Predictor tag value to the number of samples the differences reach back</summary>
+	private static readonly Dictionary<uint, int> IntegerPredictorStrides = new()
+	{
+		[1] = 0, [2] = 1, [34892] = 2, [34893] = 4
+	};
+
+	private static readonly Dictionary<uint, int> FloatPredictorStrides = new()
+	{
+		[3] = 1, [34894] = 2, [34895] = 4
+	};
 
 	/// <summary>
 	///     Half, 24 bit and single precision samples. Deflated blocks use the floating point
@@ -564,15 +571,18 @@ internal static class DngDecoder
 		var deflated = codec.Compression is 8 or 32946;
 		var (data, start) = FloatSource(tiff, codec, offset, count, size, deflated);
 
-		var predictorStride = codec.Predictor switch
+		if ( !FloatPredictorStrides.TryGetValue(codec.Predictor, out var predictorStride) )
 		{
-			3 => 1,
-			34894 => 2,
-			34895 => 4,
-			1 when !deflated => 0,
-			_ => throw new NotSupportedException(
-				$"DNG predictor {codec.Predictor} is not supported for floating point")
-		};
+			// plain floats need no predictor, deflated ones cannot do without
+			if ( codec.Predictor != 1 || deflated )
+			{
+				throw new NotSupportedException(
+					$"DNG predictor {codec.Predictor} is not supported for floating point");
+			}
+
+			predictorStride = 0;
+		}
+
 		var rowBytes = size.Width * bytesPerSample;
 		var available = deflated ? data.Length : count;
 		if ( (long) rowBytes * size.StoredRows > available )
@@ -687,11 +697,7 @@ internal static class DngDecoder
 	private static ushort[] DecodeLossyJpegBlock(TiffReader tiff, BlockCodec codec, int offset,
 		int count, BlockSize size)
 	{
-		if ( offset < 0 || offset + count > tiff.Data.Length )
-		{
-			throw new InvalidDataException("Block outside file");
-		}
-
+		// the caller has checked that the block lies inside the file
 		var jpeg = BaselineJpegDecoder.Decode(tiff.Data, offset, count);
 		var samples = codec.Samples;
 		if ( jpeg.Components != samples || codec.Curves == null )

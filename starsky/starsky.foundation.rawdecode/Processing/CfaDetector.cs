@@ -24,7 +24,7 @@ internal static class CfaDetector
 		}
 
 		var m = CellMeans(mosaic, width, height, black);
-		if ( m == null || !GreenOnFirstDiagonal(m) )
+		if ( !GreenOnFirstDiagonal(m) )
 		{
 			return null;
 		}
@@ -33,7 +33,7 @@ internal static class CfaDetector
 	}
 
 	/// <summary>Mean black-subtracted value of the four cells of the 2x2 pattern, sampled sparsely</summary>
-	private static double[]? CellMeans(ushort[] mosaic, int width, int height, double[] black)
+	private static double[] CellMeans(ushort[] mosaic, int width, int height, double[] black)
 	{
 		var sum = new double[4];
 		var count = 0L;
@@ -51,7 +51,8 @@ internal static class CfaDetector
 			}
 		}
 
-		return count == 0 ? null : sum.Select(v => v / count).ToArray();
+		// the sizes were checked by the caller, so at least the first block was visited
+		return sum.Select(v => v / count).ToArray();
 	}
 
 	/// <summary>

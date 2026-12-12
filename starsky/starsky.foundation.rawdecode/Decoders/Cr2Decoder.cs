@@ -31,16 +31,19 @@ internal static class Cr2Decoder
 				  throw new InvalidDataException("No lossless JPEG raw IFD in CR2");
 		var offset = (int) raw.UInt(273, 0);
 		var length = (int) raw.UInt(279, 0);
-		if ( offset <= 0 || length <= 0 || (long) offset + length > data.Length )
+		// FindRawIfd has already checked the start of the strip
+		if ( length <= 0 || (long) offset + length > data.Length )
 		{
 			throw new InvalidDataException("CR2 raw strip outside file");
 		}
 
 		var jpeg = LosslessJpegDecoder.Decode(data, offset, length);
+		var make = ifds[0].Ascii(271) ?? "Canon";
+		var model = ifds[0].Ascii(272) ?? string.Empty;
 		if ( jpeg.Subsampling > 0 )
 		{
 			return Cr2SrawDecoder.Decode(jpeg, raw.UInts(TagSlices), tiff, ifds[0],
-				ReadMakerNote(tiff, ifds[0]), ifds[0].Ascii(271) ?? "Canon", ifds[0].Ascii(272) ?? string.Empty);
+				ReadMakerNote(tiff, ifds[0]), make, model);
 		}
 
 		if ( jpeg.Components is not ( 2 or 4 ) )
@@ -85,8 +88,6 @@ internal static class Cr2Decoder
 
 		var neutral = ReadNeutral(maker, tiff);
 		// Bayer phase differs per camera model and the file does not say which it is
-		var make = ifds[0].Ascii(271) ?? "Canon";
-		var model = ifds[0].Ascii(272) ?? string.Empty;
 		cfa = CameraProfiles.FindCfa(make, model) ??
 			  CfaDetector.Detect(mosaic, width, height, black, neutral) ?? cfa;
 		var nominalWhite = ( 1 << jpeg.Precision ) - 1;
@@ -114,12 +115,10 @@ internal static class Cr2Decoder
 			return null;
 		}
 
-		var l = (int) sensor[5];
-		var t = (int) sensor[6];
-		var r = (int) sensor[7];
-		var b = (int) sensor[8];
-		return l >= 0 && t >= 0 && r < jwide && b < jheight && r > l && b > t
-			? ( l, t, r, b )
+		// unsigned, so the corner cannot be negative
+		uint l = sensor[5], t = sensor[6], r = sensor[7], b = sensor[8];
+		return r < jwide && b < jheight && r > l && b > t
+			? ( (int) l, (int) t, (int) r, (int) b )
 			: null;
 	}
 
@@ -168,7 +167,7 @@ internal static class Cr2Decoder
 		var sliceWidth = (int) slices[1];
 		var lastWidth = (int) slices[2];
 		var jwide = ( (long) fullSlices * sliceWidth ) + lastWidth;
-		if ( fullSlices > 64 || sliceWidth <= 0 || lastWidth <= 0 || jwide > int.MaxValue ||
+		if ( fullSlices > 64 || sliceWidth <= 0 || lastWidth <= 0 ||
 			 samples.Length % jwide != 0 )
 		{
 			throw new InvalidDataException("CR2 slice sizes do not match the sample count");
@@ -204,11 +203,7 @@ internal static class Cr2Decoder
 		// Left strip, skipping the outermost columns which can be unreliable
 		if ( left >= 12 )
 		{
-			var mean = MosaicCrop.MeanPerCell(mosaic, width, 4, top, left - 4, bottom + 1);
-			if ( mean != null )
-			{
-				return mean;
-			}
+			return MosaicCrop.MeanPerCell(mosaic, width, 4, top, left - 4, bottom + 1);
 		}
 
 		return top >= 12

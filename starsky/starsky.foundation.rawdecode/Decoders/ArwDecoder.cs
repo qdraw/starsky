@@ -247,8 +247,7 @@ internal static class ArwDecoder
 		}
 
 		int x = (int) origin[0], y = (int) origin[1], w = (int) size[0], h = (int) size[1];
-		if ( x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > width || y + h > height ||
-			 ( w == width && h == height ) )
+		if ( !MosaicCrop.IsSmallerWindow(x, y, w, h, width, height) )
 		{
 			return null;
 		}

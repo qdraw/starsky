@@ -100,7 +100,7 @@ internal sealed class TiffReader
 
 	private void Check(long offset, long length)
 	{
-		if ( offset < 0 || length < 0 || offset + length > _data.Length )
+		if ( offset < 0 || offset + length > _data.Length )
 		{
 			throw new InvalidDataException($"Read outside file at {offset}+{length}");
 		}

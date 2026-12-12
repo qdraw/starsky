@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 
 namespace starsky.foundation.rawdecode.Codecs;
 
@@ -82,12 +83,10 @@ internal static class BaselineJpegDecoder
 			for ( var length = 1; length <= 16; length++ )
 			{
 				code = ( code << 1 ) | reader.Bit();
-				if ( _maxCode[length] >= 0 && code <= _maxCode[length] && code >= _minCode[length] )
+				// canonical codes: a code that is not above the largest of this length is one of them
+				if ( _maxCode[length] >= 0 && code <= _maxCode[length] )
 				{
-					var i = _valuePointer[length] + code - _minCode[length];
-					return i < _values.Length
-						? _values[i]
-						: throw new InvalidDataException("Bad Huffman code in JPEG");
+					return _values[_valuePointer[length] + code - _minCode[length]];
 				}
 			}
 
@@ -99,8 +98,6 @@ internal static class BaselineJpegDecoder
 	{
 		private int _bits;
 		private int _count;
-
-		public int Position => position;
 
 		public int Bit()
 		{
@@ -193,6 +190,7 @@ internal static class BaselineJpegDecoder
 			var marker = data[pos + 1];
 			if ( marker is 0xff or 0x00 or 0x01 or >= 0xd0 and <= 0xd7 )
 			{
+				// fill bytes advance by one, stand-alone markers by their two bytes
 				pos += marker == 0xff ? 1 : 2;
 				continue;
 			}
@@ -202,13 +200,8 @@ internal static class BaselineJpegDecoder
 				break;
 			}
 
-			var segmentLength = ( data[pos + 2] << 8 ) | data[pos + 3];
 			var body = pos + 4;
-			var bodyEnd = pos + 2 + segmentLength;
-			if ( segmentLength < 2 || bodyEnd > end )
-			{
-				throw new InvalidDataException("JPEG segment outside the data");
-			}
+			var bodyEnd = SegmentEnd(data, pos, end);
 
 			if ( marker == 0xda )
 			{
@@ -220,6 +213,15 @@ internal static class BaselineJpegDecoder
 		}
 
 		throw new InvalidDataException("JPEG without image data");
+	}
+
+	private static int SegmentEnd(byte[] data, int pos, int end)
+	{
+		var segmentLength = ( data[pos + 2] << 8 ) | data[pos + 3];
+		var bodyEnd = pos + 2 + segmentLength;
+		return segmentLength < 2 || bodyEnd > end
+			? throw new InvalidDataException("JPEG segment outside the data")
+			: bodyEnd;
 	}
 
 	private static void ReadSegment(byte[] data, int marker, int body, int bodyEnd, Frame frame)
@@ -348,27 +350,8 @@ internal static class BaselineJpegDecoder
 	private static Result DecodeScan(byte[] data, int body, int bodyEnd, int end, Frame frame)
 	{
 		var comps = frame.Components;
-		if ( comps.Length == 0 || data[body] != comps.Length )
-		{
-			throw new NotSupportedException("Only single scan JPEG is supported");
-		}
-
-		for ( var i = 0; i < comps.Length; i++ )
-		{
-			var p = body + 1 + ( i * 2 );
-			var c = Array.Find(comps, x => x.Id == data[p]) ??
-					throw new InvalidDataException("JPEG scan names an unknown component");
-			c.DcTable = data[p + 1] >> 4 & 3;
-			c.AcTable = data[p + 1] & 3;
-		}
-
-		int hMax = 1, vMax = 1;
-		foreach ( var c in comps )
-		{
-			hMax = Math.Max(hMax, c.H);
-			vMax = Math.Max(vMax, c.V);
-		}
-
+		BindScanComponents(data, body, comps);
+		var (hMax, vMax) = MaxSampling(comps);
 		var mcusX = ( frame.Width + ( 8 * hMax ) - 1 ) / ( 8 * hMax );
 		var mcusY = ( frame.Height + ( 8 * vMax ) - 1 ) / ( 8 * vMax );
 		foreach ( var c in comps )
@@ -391,23 +374,47 @@ internal static class BaselineJpegDecoder
 				}
 			}
 
-			var mx = mcu % mcusX;
-			var my = mcu / mcusX;
-			foreach ( var c in comps )
-			{
-				for ( var v = 0; v < c.V; v++ )
-				{
-					for ( var h = 0; h < c.H; h++ )
-					{
-						DecodeBlock(reader, frame, c, coefficients);
-						Idct(coefficients, block, c,
-							( ( ( my * c.V ) + v ) * 8 * c.Stride ) + ( ( ( mx * c.H ) + h ) * 8 ));
-					}
-				}
-			}
+			DecodeMcu(reader, frame, mcu % mcusX, mcu / mcusX, coefficients, block);
 		}
 
 		return Assemble(frame, hMax, vMax);
+	}
+
+	private static void BindScanComponents(byte[] data, int body, Component[] comps)
+	{
+		if ( comps.Length == 0 || data[body] != comps.Length )
+		{
+			throw new NotSupportedException("Only single scan JPEG is supported");
+		}
+
+		for ( var i = 0; i < comps.Length; i++ )
+		{
+			var p = body + 1 + ( i * 2 );
+			var c = Array.Find(comps, x => x.Id == data[p]) ??
+					throw new InvalidDataException("JPEG scan names an unknown component");
+			c.DcTable = data[p + 1] >> 4 & 3;
+			c.AcTable = data[p + 1] & 3;
+		}
+	}
+
+	private static (int H, int V) MaxSampling(Component[] comps) =>
+		( comps.Max(c => c.H), comps.Max(c => c.V) );
+
+	private static void DecodeMcu(BitReader reader, Frame frame, int mx, int my,
+		int[] coefficients, float[] block)
+	{
+		foreach ( var c in frame.Components )
+		{
+			for ( var v = 0; v < c.V; v++ )
+			{
+				for ( var h = 0; h < c.H; h++ )
+				{
+					DecodeBlock(reader, frame, c, coefficients);
+					Idct(coefficients, block, c,
+						( ( ( my * c.V ) + v ) * 8 * c.Stride ) + ( ( ( mx * c.H ) + h ) * 8 ));
+				}
+			}
+		}
 	}
 
 	private static void DecodeBlock(BitReader reader, Frame frame, Component c, int[] output)
@@ -447,8 +454,15 @@ internal static class BaselineJpegDecoder
 		}
 	}
 
-	private static int Extend(int value, int bits) =>
-		bits == 0 ? 0 : value < 1 << ( bits - 1 ) ? value - ( 1 << bits ) + 1 : value;
+	private static int Extend(int value, int bits)
+	{
+		if ( bits == 0 )
+		{
+			return 0;
+		}
+
+		return value < 1 << ( bits - 1 ) ? value - ( 1 << bits ) + 1 : value;
+	}
 
 	private static void Idct(int[] coefficients, float[] temp, Component c, int destination)
 	{

@@ -447,4 +447,31 @@ public sealed class RawEdgeCasesTest
 	}
 
 	#endregion
+
+	[TestMethod]
+	public void Raf_BlackLevelTagThatIsGone_UsesZero()
+	{
+		var file = Raf();
+		var meta = (int) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		for ( var i = meta + 28; i < meta + 200; i += 12 )
+		{
+			if ( file[i] == 0x0a && file[i + 1] == 0xf0 )
+			{
+				file[i + 1] = 0xff;
+			}
+		}
+
+		Assert.AreEqual(0, RafDecoder.Decode(file).BlackLevel[0]);
+	}
+
+	[TestMethod]
+	public void Raf_HeaderTagLongerThanTheFile_EndsTheList()
+	{
+		var file = Raf(crop: [0, 0, 8, 8]);
+		var tags = (int) ( ( file[92] << 24 ) | ( file[93] << 16 ) | ( file[94] << 8 ) | file[95] );
+		// the first tag now claims 60000 bytes; the crop that follows it is never read
+		file[tags + 6] = 0xEA;
+		file[tags + 7] = 0x60;
+		Assert.AreEqual(16, RafDecoder.Decode(file).Width);
+	}
 }

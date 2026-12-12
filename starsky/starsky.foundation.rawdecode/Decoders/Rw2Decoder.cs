@@ -161,8 +161,7 @@ internal static class Rw2Decoder
 		int bottom = (int) ifd.UInt(bottomTag, 0), right = (int) ifd.UInt(rightTag, 0);
 		var w = right - left;
 		var h = bottom - top;
-		if ( w < 16 || h < 16 || right > raw.Width || bottom > raw.Height ||
-			 ( w == raw.Width && h == raw.Height ) )
+		if ( !MosaicCrop.IsSmallerWindow(left, top, w, h, raw.Width, raw.Height, 16) )
 		{
 			return false;
 		}
@@ -381,8 +380,6 @@ internal static class Rw2Decoder
 	{
 		var baseStart = twelve ? 0x80u : 0x200u;
 		var baseLimit = twelve ? 0x800u : 0x2000u;
-		var compare = twelve ? 0x3fffu : 0xffffu;
-		var mask = twelve ? 0xfffu : 0x3fffu;
 		Span<uint> oddEven = stackalloc uint[2];
 		Span<uint> nonZero = stackalloc uint[2];
 		uint pixelBase = 0, multiplier = 0;
@@ -406,7 +403,7 @@ internal static class Rw2Decoder
 				? Accumulate(page[next++], multiplier, pixelBase < baseLimit, pixelBase,
 					ref nonZero[parity])
 				: FirstOfParity(page[next++], ref oddEven[parity], ref nonZero[parity]);
-			output[column++] = ToSample(value, compare, mask);
+			output[column++] = ToSample(value);
 		}
 
 		return column;
@@ -439,17 +436,11 @@ internal static class Rw2Decoder
 		return nonZero;
 	}
 
-	/// <summary>Values below the offset clamp to 0, everything above the range to the maximum</summary>
-	private static ushort ToSample(uint value, uint compare, uint mask)
-	{
-		var shifted = value - 0xf;
-		if ( shifted <= compare )
-		{
-			return (ushort) ( shifted & compare );
-		}
-
-		return (ushort) ( value < 0xf ? 0 : mask );
-	}
+	/// <summary>
+	///     Values below the offset clamp to 0. A value cannot get above the range: a delta is at
+	///     most 8 bits (12 bit data) or 10 bits (14 bit) times 16 and only a few of them add up.
+	/// </summary>
+	private static ushort ToSample(uint value) => (ushort) ( value < 0xf ? 0 : value - 0xf );
 
 	/// <summary>The block is read back to front: byte 15 holds the first bits</summary>
 	private static void ReadPage14(byte[] d, int p, Span<uint> o)

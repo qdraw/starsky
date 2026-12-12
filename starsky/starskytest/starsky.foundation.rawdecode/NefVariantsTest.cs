@@ -5,6 +5,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode;
 using Entry = starskytest.starsky.foundation.rawdecode.SyntheticNef.Entry;
+using global::starsky.foundation.rawdecode.Decoders;
 
 namespace starskytest.starsky.foundation.rawdecode;
 
@@ -347,5 +348,87 @@ public sealed class NefVariantsTest
 		var file = SyntheticNef.Create(16, 4, 12, 1, SyntheticNef.Pack12(samples), "NIKON",
 			"NIKON D3", null, [0, 1, 1, 3]);
 		Assert.AreSequenceEqual(new byte[] { 0, 1, 1, 2 }, RawDecoder.Decode(file).CfaPattern);
+	}
+
+	private static byte[] PlainNef(string make = "NIKON", string model = "NIKON D90") =>
+		SyntheticNef.Create(16, 4, 12, 1, SyntheticNef.Pack12(new ushort[16 * 4]), make, model, null);
+
+	[TestMethod]
+	public void IsNef_NeedsANikonMake()
+	{
+		Assert.IsTrue(NefDecoder.IsNef(PlainNef()));
+		Assert.IsFalse(NefDecoder.IsNef(PlainNef("Canon", "EOS")));
+
+		var noMake = PlainNef();
+		SyntheticTiff.RenameTag(noMake, 271);
+		Assert.IsFalse(NefDecoder.IsNef(noMake));
+
+		// a header that points at no directory at all
+		Assert.IsFalse(NefDecoder.IsNef([(byte) 'I', (byte) 'I', 42, 0, 0, 0, 0, 0]));
+	}
+
+	[TestMethod]
+	public void Decode_WithoutNames_UsesTheDefaults()
+	{
+		var file = PlainNef();
+		SyntheticTiff.RenameTag(file, 271);
+		SyntheticTiff.RenameTag(file, 272);
+		var raw = NefDecoder.Decode(file);
+		Assert.AreEqual("NIKON", raw.Make);
+		Assert.AreEqual(string.Empty, raw.Model);
+	}
+
+	[TestMethod]
+	public void Decode_WithoutACfaImage_IsNotSupported()
+	{
+		var file = PlainNef();
+		SyntheticTiff.PatchValue(file, 262, 2);
+		Assert.ThrowsExactly<NotSupportedException>(() => NefDecoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Decode_CompressedStripAtOffsetZero_Throws()
+	{
+		var file = SyntheticNef.Create(16, 8, 12, 34713, new byte[200], "NIKON", "NIKON D90", null);
+		SyntheticTiff.PatchValue(file, 273, 0);
+		Assert.ThrowsExactly<InvalidDataException>(() => NefDecoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Linearization_InterpolatedCurveLongerThanTheNote_Throws()
+	{
+		ushort[] vpred = [0, 0, 0, 0];
+		// 4000 knots announced, 40 present
+		Assert.ThrowsExactly<InvalidDataException>(() =>
+			RawDecoder.Decode(Nef(16, 8, 12, new byte[64], "NIKON D90",
+				Linearization(0x44, 0x20, vpred, 4000, Knots(40, 1), 700))));
+	}
+
+	[TestMethod]
+	public void Linearization_CurveThatStaysFlat_IsTrimmedToItsStart()
+	{
+		ushort[] vpred = [1000, 1003, 1005, 1008];
+		var samples = Smooth(16, 8);
+		var flat = new ushort[4096];
+		var file = Nef(16, 8, 12, Encode(samples, 16, 8, vpred, Lossy12), "NIKON D90",
+			Linearization(0x44, 0x30, vpred, 4096, flat));
+		Assert.AreEqual(0, RawDecoder.Decode(file).Mosaic.Max());
+	}
+
+	[TestMethod]
+	public void Decode_CfaTagWithAnotherLength_FallsBackToTheDefaultPattern()
+	{
+		var file = PlainNef();
+		for ( var i = file.Length - 12; i >= 8; i-- )
+		{
+			if ( file[i] == 0x8E && file[i + 1] == 0x82 && file[i + 2] == 1 )
+			{
+				// two values instead of four
+				file[i + 4] = 2;
+				break;
+			}
+		}
+
+		Assert.AreSequenceEqual(new byte[] { 0, 1, 1, 2 }, NefDecoder.Decode(file).CfaPattern);
 	}
 }

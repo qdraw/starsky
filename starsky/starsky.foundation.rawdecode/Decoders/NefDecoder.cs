@@ -151,8 +151,8 @@ internal static class NefDecoder
 			blackValue = fallback;
 		}
 
-		if ( Margins.TryGetValue(model.Trim(), out var m ) && m.Left + m.Width <= width &&
-			 m.Top + m.Height <= height && ( m.Width != width || m.Height != height ) )
+		if ( Margins.TryGetValue(model.Trim(), out var m ) &&
+			 MosaicCrop.IsSmallerWindow(m.Left, m.Top, m.Width, m.Height, width, height) )
 		{
 			( mosaic, cfa ) = MosaicCrop.Crop(mosaic, width, cfa, m.Left, m.Top, m.Width, m.Height);
 			( width, height ) = ( m.Width, m.Height );
@@ -224,11 +224,13 @@ internal static class NefDecoder
 	private static Linearization ReadLinearization(MakerNoteData maker, TiffEntry entry, int bits)
 	{
 		var md = maker.Reader.Data;
-		var meta = (int) entry.DataOffset;
-		if ( meta < 0 || meta + 12 > md.Length )
+		long position = entry.DataOffset;
+		if ( position + 12 > md.Length )
 		{
 			throw new InvalidDataException("Nikon linearization table outside file");
 		}
+
+		var meta = (int) position;
 
 		int ver0 = md[meta], ver1 = md[meta + 1];
 		if ( ver0 is not ( 0x44 or 0x46 ) )
@@ -366,11 +368,11 @@ internal static class NefDecoder
 			return 0;
 		}
 
-		var extra = len - shl > 0 ? reader.Bits(len - shl) : 0;
+		var extra = reader.Bits(Math.Max(0, len - shl));
 		var diff = ( ( ( extra << 1 ) + 1 ) << shl ) >> 1;
 		if ( ( diff & ( 1 << ( len - 1 ) ) ) == 0 )
 		{
-			diff -= ( 1 << len ) - ( shl == 0 ? 1 : 0 );
+			diff -= ( 1 << len ) - Convert.ToInt32(shl == 0);
 		}
 
 		return diff;
@@ -521,7 +523,8 @@ internal static class NefDecoder
 		{
 			var counts = description.Take(16).ToArray();
 			_maxLength = 16;
-			while ( _maxLength > 0 && counts[_maxLength - 1] == 0 )
+			// the tables are constants with at least one code
+			while ( counts[_maxLength - 1] == 0 )
 			{
 				_maxLength--;
 			}
@@ -546,13 +549,8 @@ internal static class NefDecoder
 		public int ReadSymbol(BitReader reader)
 		{
 			var entry = _lookup[reader.Peek(_maxLength)];
-			var len = entry >> 8;
-			if ( len == 0 )
-			{
-				throw new InvalidDataException("Invalid Nikon Huffman code");
-			}
-
-			reader.Skip(len);
+			// the tables are complete, so every bit pattern is a code
+			reader.Skip(entry >> 8);
 			return entry & 0xff;
 		}
 	}

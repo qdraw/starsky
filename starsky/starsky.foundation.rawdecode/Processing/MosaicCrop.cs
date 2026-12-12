@@ -2,6 +2,19 @@ namespace starsky.foundation.rawdecode.Processing;
 
 internal static class MosaicCrop
 {
+	/// <summary>
+	///     True when the window lies inside the image, is at least <paramref name="minSize" /> in
+	///     both directions and is smaller than the whole image (so cropping changes something)
+	/// </summary>
+	public static bool IsSmallerWindow(int left, int top, int width, int height, int imageWidth,
+		int imageHeight, int minSize = 1)
+	{
+		var inside = left >= 0 && top >= 0 && left + width <= imageWidth &&
+					 top + height <= imageHeight;
+		var big = width >= minSize && height >= minSize;
+		return inside && big && ( width != imageWidth || height != imageHeight );
+	}
+
 	/// <summary>Black level per cell of a 2x2 pattern, reordered to follow a crop at left, top</summary>
 	public static double[] ReorderBlack(double[] black, int left, int top)
 	{

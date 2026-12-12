@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using starsky.foundation.rawdecode.Codecs;
 using starsky.foundation.rawdecode.Models;
 using starsky.foundation.rawdecode.Processing;
@@ -32,11 +34,11 @@ internal static class OrfDecoder
 	private const ushort IpCropHeight = 0x0615;
 	private const ushort IpFirstCodeParameter = 0x0640;
 
+	/// <summary>The four byte magic: little endian "IIRO" / "IIRS", big endian "MMOR" / "MMSR"</summary>
+	private static readonly HashSet<string> Magics = ["IIRO", "IIRS", "MMOR", "MMSR"];
+
 	public static bool IsOrf(byte[] data) =>
-		data.Length > 16 && ( ( data[0] == 'I' && data[1] == 'I' && data[2] == 'R' &&
-								( data[3] == 'O' || data[3] == 'S' ) ) ||
-							  ( data[0] == 'M' && data[1] == 'M' && data[3] == 'R' &&
-								( data[2] == 'O' || data[2] == 'S' ) ) );
+		data.Length > 16 && Magics.Contains(Encoding.Latin1.GetString(data, 0, 4));
 
 	public static RawImage Decode(byte[] data)
 	{
@@ -274,8 +276,7 @@ internal static class OrfDecoder
 
 		int left = (int) processing.UInt(IpCropLeft, 0), top = (int) processing.UInt(IpCropTop, 0);
 		int w = (int) processing.UInt(IpCropWidth, 0), h = (int) processing.UInt(IpCropHeight, 0);
-		if ( w < 16 || h < 16 || left + w > raw.Width || top + h > raw.Height ||
-			 ( w == raw.Width && h == raw.Height ) )
+		if ( !MosaicCrop.IsSmallerWindow(left, top, w, h, raw.Width, raw.Height, 16) )
 		{
 			return raw;
 		}

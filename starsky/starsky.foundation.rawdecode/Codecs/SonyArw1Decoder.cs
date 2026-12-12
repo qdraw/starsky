@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace starsky.foundation.rawdecode.Codecs;
@@ -55,15 +56,11 @@ internal static class SonyArw1Decoder
 		var mosaic = new ushort[rawWidth * height];
 		var reader = new BitReader(data, offset);
 		var sum = 0;
+		var rowOrder = ColumnRowOrder(rawHeight);
 		for ( var col = rawWidth - 1; col >= 0; col-- )
 		{
-			for ( var row = 0; row < rawHeight + 1; row += 2 )
+			foreach ( var row in rowOrder )
 			{
-				if ( row == rawHeight )
-				{
-					row = 1;
-				}
-
 				sum += reader.ReadDifference();
 				if ( row < height )
 				{
@@ -80,6 +77,26 @@ internal static class SonyArw1Decoder
 		return mosaic;
 	}
 
+	/// <summary>
+	///     The rows of a column in the order they are stored: the even ones, then the odd ones.
+	///     With an odd number of rows the odd ones are never reached, like in dcraw.
+	/// </summary>
+	private static int[] ColumnRowOrder(int rawHeight)
+	{
+		var order = new List<int>();
+		for ( var row = 0; row < rawHeight; row += 2 )
+		{
+			order.Add(row);
+		}
+
+		for ( var row = 1; rawHeight % 2 == 0 && row < rawHeight; row += 2 )
+		{
+			order.Add(row);
+		}
+
+		return order.ToArray();
+	}
+
 	private sealed class BitReader(byte[] data, int position)
 	{
 		private uint _buffer;
@@ -92,7 +109,7 @@ internal static class SonyArw1Decoder
 		{
 			while ( _bits <= 24 )
 			{
-				uint value = position < data.Length ? data[position] : 0u;
+				var value = position < data.Length ? data[position] : 0u;
 				position++;
 				_buffer = ( _buffer << 8 ) | value;
 				_bits += 8;
@@ -101,11 +118,6 @@ internal static class SonyArw1Decoder
 
 		private uint Take(int count)
 		{
-			if ( count == 0 )
-			{
-				return 0;
-			}
-
 			Fill();
 			_bits -= count;
 			return ( _buffer >> _bits ) & ( ( 1u << count ) - 1 );

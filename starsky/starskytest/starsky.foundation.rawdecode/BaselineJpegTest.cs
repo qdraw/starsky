@@ -617,4 +617,133 @@ public sealed class BaselineJpegTest
 	}
 
 	#endregion
+
+	[TestMethod]
+	public void Decode_BitsThatAreNoCode_AreRejected()
+	{
+		var good = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var sos = Array.FindIndex(good, 2, b => b == 0xda);
+		var headerEnd = sos + 1 + ( ( good[sos + 1] << 8 ) | good[sos + 2] );
+		var bytes = good[..headerEnd].ToList();
+		for ( var i = 0; i < 16; i++ )
+		{
+			bytes.AddRange([0xff, 0x00]);
+		}
+
+		bytes.AddRange([0xff, 0xd9]);
+		var broken = bytes.ToArray();
+		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(broken, 0, broken.Length));
+	}
+
+	private static byte[] WithJunkBeforeRestarts(byte[] data)
+	{
+		var result = new List<byte>();
+		for ( var i = 0; i < data.Length; i++ )
+		{
+			if ( data[i] == 0xff && i + 1 < data.Length && data[i + 1] is >= 0xd0 and <= 0xd7 )
+			{
+				result.AddRange([0x12, 0xff, 0x00, 0x34]);
+			}
+
+			result.Add(data[i]);
+		}
+
+		return result.ToArray();
+	}
+
+	[TestMethod]
+	public void Gray_Restarts_SkipBytesThatDoNotBelongToTheData()
+	{
+		var o = new Options(80, 16, [( 1, 1 )], Pattern, Restart: 3);
+		var data = Jpeg(o);
+		var plain = BaselineJpegDecoder.Decode(data, 0, data.Length);
+		var junk = WithJunkBeforeRestarts(data);
+		var decoded = BaselineJpegDecoder.Decode(junk, 0, junk.Length);
+		Assert.AreSequenceEqual(plain.Pixels, decoded.Pixels);
+	}
+
+	[TestMethod]
+	public void Gray_WithoutTheRestartMarkers_IsRejected()
+	{
+		var data = Jpeg(new Options(80, 16, [( 1, 1 )], Pattern, Restart: 3));
+		var stripped = new List<byte>();
+		var sos = Array.FindIndex(data, 2, b => b == 0xda);
+		for ( var i = 0; i < data.Length; i++ )
+		{
+			var isRestart = i > sos && data[i] == 0xff && i + 1 < data.Length &&
+							data[i + 1] is >= 0xd0 and <= 0xd7;
+			if ( isRestart )
+			{
+				i++;
+				continue;
+			}
+
+			stripped.Add(data[i]);
+		}
+
+		var broken = stripped.ToArray();
+		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(broken, 0, broken.Length));
+	}
+
+	[TestMethod]
+	public void Decode_WithoutTheAcTable_IsRejected()
+	{
+		var data = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var first = Array.FindIndex(data, 2, b => b == 0xc4);
+		var second = Array.FindIndex(data, first + 1, b => b == 0xc4);
+		data[second] = 0xfe;
+		Assert.ThrowsExactly<InvalidDataException>(() => BaselineJpegDecoder.Decode(data, 0, data.Length));
+	}
+
+	[TestMethod]
+	[DataRow(36, 4)]
+	[DataRow(40, 0)]
+	public void LossyDng_PolynomialForUnknownPlanes_IsIgnored(int field, int value)
+	{
+		var list = OpcodeList(Opcode(8, 0, 0.5));
+		// the first opcode starts at byte 4, its parameters 16 bytes later
+		BitConverter.GetBytes((uint) value).Reverse().ToArray().CopyTo(list, field);
+		var raw = RawDecoder.Decode(LossyDng(ColourJpeg(), [SyntheticNef.Undefined(51009, list)]));
+		Assert.AreEqual(65535, raw.Mosaic[0]);
+	}
+
+	[TestMethod]
+	public void LossyDng_PolynomialOfTooHighADegree_IsIgnored()
+	{
+		var list = OpcodeList(Opcode(8, [0, 0.5, 0, 0, 0, 0, 0, 0, 0, 0]));
+		var raw = RawDecoder.Decode(LossyDng(ColourJpeg(), [SyntheticNef.Undefined(51009, list)]));
+		Assert.AreEqual(65535, raw.Mosaic[0]);
+	}
+
+	private static byte[] WithSegmentAfterTheStart(byte[] jpeg, int marker, byte[] body) =>
+		[.. jpeg[..2], .. Segment(marker, body), .. jpeg[2..]];
+
+	[TestMethod]
+	[DataRow("Adob")]
+	[DataRow("Bdobe_0123456")]
+	[DataRow("Axobe_0123456")]
+	public void Decode_App14ThatIsNoAdobeSegment_IsIgnored(string body)
+	{
+		var jpeg = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var data = WithSegmentAfterTheStart(jpeg, 0xee, System.Text.Encoding.ASCII.GetBytes(body));
+		Assert.AreSequenceEqual(BaselineJpegDecoder.Decode(jpeg, 0, jpeg.Length).Pixels,
+			BaselineJpegDecoder.Decode(data, 0, data.Length).Pixels);
+	}
+
+	[TestMethod]
+	public void Decode_FrameHeaderThatIsTooShort_IsRejected()
+	{
+		var jpeg = Jpeg(new Options(8, 8, [( 1, 1 )], ( _, _, _ ) => 90));
+		var data = WithSegmentAfterTheStart(jpeg, 0xc0, [8, 0, 8]);
+		Assert.ThrowsExactly<NotSupportedException>(() =>
+			BaselineJpegDecoder.Decode(data, 0, data.Length));
+	}
+
+	[TestMethod]
+	public void Decode_ScanBeforeTheFrame_IsRejected()
+	{
+		byte[] data = [0xff, 0xd8, .. Segment(0xda, [1, 1, 0, 0, 0x3f, 0]), 0, 0, 0xff, 0xd9];
+		Assert.ThrowsExactly<NotSupportedException>(() =>
+			BaselineJpegDecoder.Decode(data, 0, data.Length));
+	}
 }

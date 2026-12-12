@@ -59,7 +59,7 @@ public sealed class SonyCanonSyntheticTest
 		Sr2Mode Mode = Sr2Mode.Normal,
 		bool PrivateCountEight = false);
 
-	public enum Sr2Mode { Normal, NoKey, ShortLength, ZeroCount, ZeroGains }
+	public enum Sr2Mode { Normal, NoKey, ShortLength, ZeroCount, ZeroGains, BadEntries }
 
 	private static byte[] Arw(byte[] strip, ArwOptions o)
 	{
@@ -109,9 +109,11 @@ public sealed class SonyCanonSyntheticTest
 			// ignored: not shorts, and a count that is too large
 			( 0x7000, new ushort[100] )
 		};
-		var table = 2 + ( tags.Count * 12 );
+		// entries that must be skipped: a LONG, no values, and two that point outside the block
+		var bad = mode == Sr2Mode.BadEntries ? 4 : 0;
+		var table = 2 + ( ( tags.Count + bad ) * 12 );
 		var block = new List<byte>();
-		block.AddRange(BitConverter.GetBytes((ushort) ( mode == Sr2Mode.ZeroCount ? 0 : tags.Count )));
+		block.AddRange(BitConverter.GetBytes((ushort) ( mode == Sr2Mode.ZeroCount ? 0 : tags.Count + bad )));
 		var data = new List<byte>();
 		foreach ( var (tag, values) in tags )
 		{
@@ -130,6 +132,21 @@ public sealed class SonyCanonSyntheticTest
 			foreach ( var v in values )
 			{
 				data.AddRange(BitConverter.GetBytes(v));
+			}
+		}
+
+		if ( bad > 0 )
+		{
+			foreach ( var (tag, type, count, offset) in new (ushort, ushort, uint, uint)[]
+					 {
+						 ( 0x7002, 4, 2, 0 ), ( 0x7003, 3, 0, 0 ), ( 0x7004, 3, 8, (uint) start + 100000 ),
+						 ( 0x7005, 3, 8, 0 )
+					 } )
+			{
+				block.AddRange(BitConverter.GetBytes(tag));
+				block.AddRange(BitConverter.GetBytes(type));
+				block.AddRange(BitConverter.GetBytes(count));
+				block.AddRange(BitConverter.GetBytes(offset));
 			}
 		}
 
@@ -700,4 +717,141 @@ public sealed class SonyCanonSyntheticTest
 	}
 
 	#endregion
+
+	[TestMethod]
+	public void Arw_WithoutMakeOrModel_UsesTheDefaults()
+	{
+		var file = Arw(Le16(Pattern(24, 24)), new ArwOptions(24, 24));
+		SyntheticTiff.RenameTag(file, 271);
+		SyntheticTiff.RenameTag(file, 272);
+		var raw = ArwDecoder.Decode(file);
+		Assert.AreEqual("SONY", raw.Make);
+		Assert.AreEqual(string.Empty, raw.Model);
+	}
+
+	[TestMethod]
+	[DataRow(0L)]
+	[DataRow(4000000000L)]
+	public void Arw2_StripOutsideTheFile_Throws(long offset)
+	{
+		// the curve is needed, or the strip is never looked at
+		var curve = SyntheticNef.Short(0x7010, 0, 4000, 8000, 12000);
+		var file = Arw(new byte[32 * 2],
+			new ArwOptions(32, 2, 32767, Extra: [curve], StripOffset: (uint) offset));
+		Assert.ThrowsExactly<InvalidDataException>(() => ArwDecoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Arw_CropWithOneTagOrTheWrongNumberOfValues_IsIgnored()
+	{
+		List<Entry>[] variants =
+		[
+			[SyntheticTiff.Rational(50719, 2, 2)],
+			[SyntheticTiff.Rational(50720, 16, 16)],
+			[SyntheticTiff.Rational(50719, 2, 2, 2), SyntheticTiff.Rational(50720, 16, 16)],
+			[SyntheticTiff.Rational(50719, 2, 2), SyntheticTiff.Rational(50720, 16, 16, 16)]
+		];
+		foreach ( var extra in variants )
+		{
+			var raw = ArwDecoder.Decode(Arw(Le16(Pattern(24, 24)),
+				new ArwOptions(24, 24, Extra: extra)));
+			Assert.AreEqual(24, raw.Width);
+		}
+	}
+
+	[TestMethod]
+	public void Arw_Sr2EntriesThatCannotBeRead_AreSkipped()
+	{
+		var raw = ArwDecoder.Decode(Arw(Le16(Pattern(24, 24)),
+			new ArwOptions(24, 24, Mode: Sr2Mode.BadEntries)));
+		Assert.IsNotNull(raw.AsShotNeutral);
+		Assert.AreEqual(24, raw.Width);
+	}
+
+	[TestMethod]
+	[DataRow(32, 24, 12, 4, 32, 23)]
+	[DataRow(32, 24, 12, 4, 31, 24)]
+	[DataRow(32, 24, 31, 4, 31, 23)]
+	[DataRow(32, 24, 12, 23, 31, 23)]
+	[DataRow(32, 99, 12, 4, 31, 23)]
+	public void Cr2_SensorInfoThatDoesNotDescribeTheScan_IsIgnored(int w, int h, int l, int t, int r, int b)
+	{
+		var maker = new List<Entry>
+		{
+			SyntheticNef.Short(0xE0, 0, (ushort) w, (ushort) h, 0, 0, (ushort) l, (ushort) t,
+				(ushort) r, (ushort) b)
+		};
+		var raw = Cr2Decoder.Decode(Cr2(Pattern(32, 24), 16, 24, new CrwOptions(Maker: maker)));
+		Assert.AreEqual(32, raw.Width);
+		Assert.AreEqual(24, raw.Height);
+	}
+
+	[TestMethod]
+	public void Cr2_ActiveAreaWithoutBlackBorder_KeepsTheLevelOfTheFile()
+	{
+		var maker = new List<Entry> { SyntheticNef.Short(0xE0, 0, 32, 24, 0, 0, 0, 4, 31, 23) };
+		var raw = Cr2Decoder.Decode(Cr2(Pattern(32, 24), 16, 24, new CrwOptions(Maker: maker)));
+		Assert.AreEqual(32, raw.Width);
+		Assert.AreEqual(20, raw.Height);
+	}
+
+	[TestMethod]
+	public void Cr2_WithoutNames_UsesTheDefaults()
+	{
+		var raw = Cr2Decoder.Decode(Cr2(Pattern(32, 24), 16, 24, new CrwOptions(OmitNames: true)));
+		Assert.AreEqual("Canon", raw.Make);
+		Assert.AreEqual(string.Empty, raw.Model);
+	}
+
+	[TestMethod]
+	[DataRow(0L)]
+	[DataRow(2000000000L)]
+	public void Cr2_StripLengthThatDoesNotFit_Throws(long length)
+	{
+		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions());
+		SyntheticTiff.PatchValue(file, 279, (uint) length);
+		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Cr2_WithoutAStripLength_HasNoRawIfd()
+	{
+		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions());
+		SyntheticTiff.RenameTag(file, 279);
+		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Cr2_StripTooCloseToTheEnd_HasNoRawIfd()
+	{
+		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions());
+		SyntheticTiff.PatchValue(file, 273, (uint) file.Length - 100);
+		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Cr2_WithoutALosslessFrameHeader_HasNoRawIfd()
+	{
+		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions());
+		var sof = System.Array.FindIndex(file, 8, i => i == 0xC3);
+		while ( file[sof - 1] != 0xFF )
+		{
+			sof = System.Array.FindIndex(file, sof + 1, i => i == 0xC3);
+		}
+
+		file[sof] = 0xC0;
+		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
+	}
+
+	[TestMethod]
+	[DataRow(65, 4, 4)]
+	[DataRow(1, 0, 4)]
+	[DataRow(1, 4, 0)]
+	[DataRow(1, 5, 5)]
+	public void Cr2_SliceDescriptionThatDoesNotFit_Throws(int full, int width, int last)
+	{
+		var slices = SyntheticNef.Short(0xC640, (ushort) full, (ushort) width, (ushort) last);
+		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions(Ifd0: [slices]));
+		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
+	}
 }

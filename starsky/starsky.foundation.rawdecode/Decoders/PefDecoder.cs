@@ -71,17 +71,20 @@ internal static class PefDecoder
 		}
 
 		var note = ReadMakerNote(tiff, ifd0);
+		var compression = ifd0.UInt(259, 0);
 		ushort[] mosaic;
-		switch ( ifd0.UInt(259, 0) )
+		if ( compression == CompressionPentax )
 		{
-			case CompressionPentax:
-				mosaic = DecodeHuffman(data, (int) offset, (int) length, width, height, ReadHuffman(note));
-				break;
-			case CompressionPackedByte when bits == 12 && length >= (long) width * height * 3 / 2:
-				mosaic = ReadPacked12(data, (int) offset, width, height);
-				break;
-			default:
-				throw new NotSupportedException("This Pentax PEF layout is not supported");
+			mosaic = DecodeHuffman(data, (int) offset, (int) length, width, height, ReadHuffman(note));
+		}
+		else if ( compression == CompressionPackedByte && bits == 12 &&
+				  length >= (long) width * height * 3 / 2 )
+		{
+			mosaic = ReadPacked12(data, (int) offset, width, height);
+		}
+		else
+		{
+			throw new NotSupportedException("This Pentax PEF layout is not supported");
 		}
 
 		var cfa = ExifCfa.Read(tiff, ifd0) ?? [0, 1, 1, 2];
@@ -242,12 +245,8 @@ internal static class PefDecoder
 	{
 		var entry = huff[1 + bits.Peek(HuffmanBits)];
 		bits.Skip(entry >> 8);
+		// the symbol is the index of the code, at most 14, so the 16 bit escape does not occur
 		var len = (byte) entry;
-		if ( len == 16 )
-		{
-			return -32768;
-		}
-
 		if ( len == 0 )
 		{
 			return 0;
@@ -334,8 +333,7 @@ internal static class PefDecoder
 			w = 6040;
 		}
 
-		if ( w < 16 || h < 16 || left + w > raw.Width || top + h > raw.Height ||
-			 ( w == raw.Width && h == raw.Height ) )
+		if ( !MosaicCrop.IsSmallerWindow(left, top, w, h, raw.Width, raw.Height, 16) )
 		{
 			return raw;
 		}

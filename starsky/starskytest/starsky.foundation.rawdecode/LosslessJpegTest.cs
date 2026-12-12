@@ -412,4 +412,42 @@ public sealed class LosslessJpegTest
 			Sos(1, 1, 0), Scan(samples, Width, Height, 1, 12, 1, 0, 0), Eoi);
 		Assert.ThrowsExactly<InvalidDataException>(() => Decode(jpeg));
 	}
+
+	[TestMethod]
+	public void Decode_EndMarkerBeforeAnyScan_Throws()
+	{
+		byte[] jpeg = [0xFF, 0xD8, 0xFF, 0xD9, 0, 0];
+		Assert.ThrowsExactly<InvalidDataException>(() => Decode(jpeg));
+	}
+
+	[TestMethod]
+	public void Decode_ScanThatEndsOnAnEscapeByte_Throws()
+	{
+		var full = Jpeg(Samples(1), 1);
+		var scanStart = Join(Soi, Dht(), Sof(12, Height, Width, 1), Sos(1, 1, 0)).Length;
+		// the file stops on a 0xFF that cannot be the start of a stuffed byte or a marker
+		var jpeg = Join(full[..( scanStart + 4 )], [0xFF]);
+		Assert.ThrowsExactly<InvalidDataException>(() => Decode(jpeg));
+	}
+
+	[TestMethod]
+	public void Decode_MarkersThatAreNoFrameTypes_AreSkipped()
+	{
+		// 0xC8 and 0xCC sit in the SOF range but are not frame types
+		var samples = Samples(1);
+		var jpeg = Join(Soi, Segment(0xC8, 0, 0), Segment(0xCC, 0, 0), Dht(),
+			Sof(12, Height, Width, 1), Sos(1, 1, 0),
+			Scan(samples, Width, Height, 1, 12, 1, 0, 0), Eoi);
+		Assert.AreSequenceEqual(samples, Decode(jpeg).Samples);
+	}
+
+	[TestMethod]
+	public void Decode_ApplicationAndCommentSegments_AreSkipped()
+	{
+		var samples = Samples(1);
+		var jpeg = Join(Soi, Segment(0xE0, 1, 2, 3), Segment(0xFE, 4, 5), Dht(),
+			Sof(12, Height, Width, 1), Sos(1, 1, 0),
+			Scan(samples, Width, Height, 1, 12, 1, 0, 0), Eoi);
+		Assert.AreSequenceEqual(samples, Decode(jpeg).Samples);
+	}
 }

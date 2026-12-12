@@ -197,6 +197,21 @@ internal static class FujiCompressedDecoder
 		}
 	}
 
+	internal static int BitDiff(int value1, int value2)
+	{
+		var bits = 0;
+		while ( value2 < value1 && bits <= 14 )
+		{
+			bits++;
+			if ( ( value2 << bits ) >= value1 )
+			{
+				break;
+			}
+		}
+
+		return bits;
+	}
+
 	private sealed class BlockState
 	{
 		private readonly BitReader _reader;
@@ -254,25 +269,8 @@ internal static class FujiCompressedDecoder
 		/// <summary>Quantises a difference to -4..4 (lossless main table, base 0)</summary>
 		private static sbyte[] BuildQuantTable(int maxValue)
 		{
-			// the constants ascend, so a threshold only ever has to be pulled down to the one before
-			int q1 = 0x12, q2 = 0x43, q3 = 0x114;
-			var limit = maxValue + 1;
-			if ( q1 >= limit )
-			{
-				q1 = 1;
-			}
-
-			if ( q2 >= limit )
-			{
-				q2 = q1;
-			}
-
-			if ( q3 >= limit )
-			{
-				q3 = q2;
-			}
-
-			int[] thresholds = [q1, q2, q3];
+			// the header only allows 12, 14 and 16 bit, so the value range is always above these
+			int[] thresholds = [0x12, 0x43, 0x114];
 			var table = new sbyte[( 2 * maxValue ) + 1];
 			for ( var v = -maxValue; v <= maxValue; v++ )
 			{
@@ -296,21 +294,6 @@ internal static class FujiCompressedDecoder
 
 		private int At(int line, int pos) => ( line * _stride ) + 1 + pos;
 
-		private static int BitDiff(int value1, int value2)
-		{
-			var bits = 0;
-			while ( value2 < value1 && bits <= 14 )
-			{
-				bits++;
-				if ( ( value2 << bits ) >= value1 )
-				{
-					break;
-				}
-			}
-
-			return bits;
-		}
-
 		/// <summary>Reads one coded difference and updates the context statistics</summary>
 		private int ReadCode(int[] grads, int context)
 		{
@@ -326,7 +309,7 @@ internal static class FujiCompressedDecoder
 				code = _reader.Read(_rawBits) + 1;
 			}
 
-			if ( code < 0 || code >= _totalValues )
+			if ( code >= _totalValues )
 			{
 				throw new InvalidDataException("Fuji code out of range");
 			}

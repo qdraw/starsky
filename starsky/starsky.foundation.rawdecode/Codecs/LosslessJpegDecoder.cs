@@ -58,11 +58,6 @@ internal static class LosslessJpegDecoder
 			}
 
 			var index = _valPtr[l] + code - _minCode[l];
-			if ( index < 0 || index >= _values.Length )
-			{
-				throw new InvalidDataException("Bad Huffman index");
-			}
-
 			return _values[index];
 		}
 	}
@@ -192,14 +187,14 @@ internal static class LosslessJpegDecoder
 
 			var marker = data[pos + 1];
 			pos += 2;
-			if ( marker is 0xD8 or 0x01 or >= 0xD0 and <= 0xD7 )
-			{
-				continue;
-			}
-
 			if ( marker == 0xD9 )
 			{
 				break;
+			}
+
+			if ( marker is 0xD8 or 0x01 or >= 0xD0 and <= 0xD7 )
+			{
+				continue;
 			}
 
 			var segEnd = SegmentEnd(data, pos, end);
@@ -249,7 +244,7 @@ internal static class LosslessJpegDecoder
 				ReadScanHeader(data, pos, frame);
 				return true;
 			default:
-				if ( marker is >= 0xC0 and <= 0xCF && marker is not (0xC4 or 0xC8 or 0xCC) )
+				if ( ( marker & 0xF0 ) == 0xC0 && marker is not (0xC8 or 0xCC) )
 				{
 					throw new NotSupportedException(
 						$"JPEG process 0x{marker:X2} is not lossless (SOF3)");
@@ -355,8 +350,7 @@ internal static class LosslessJpegDecoder
 			throw new NotSupportedException("Subsampled lossless JPEG with a predictor other than 1");
 		}
 
-		var sraw = frame.Subsampling;
-		var clrs = 3 + sraw;
+		var clrs = 3 + frame.Subsampling;
 		var units = frame.Width / 2;
 		var luma = ( clrs >> 1 ) - 1;
 		var rows = ( frame.Height + luma - 1 ) / luma;
@@ -365,63 +359,98 @@ internal static class LosslessJpegDecoder
 			throw new InvalidDataException("Implausible JPEG dimensions");
 		}
 
-		var lumaTable = frame.Tables[frame.TableSelect[0]] ??
-						throw new InvalidDataException("Missing Huffman table");
-		var chromaTable = frame.Tables[frame.TableSelect[1]] ??
-						  throw new InvalidDataException("Missing Huffman table");
-		var samples = new ushort[units * rows * clrs];
+		var scan = new SubsampledScan(frame, units, rows * units * clrs, clrs);
 		var br = new BitReader(data, start, end);
-		var initial = 1 << ( frame.Precision - frame.PointTransform - 1 );
-		var firstOfRow = new int[clrs];
-		Array.Fill(firstOfRow, initial);
-		var previousLuma = 0;
 		for ( var unit = 0; unit < units * rows; unit++ )
 		{
 			if ( frame.RestartInterval > 0 && unit > 0 && unit % frame.RestartInterval == 0 )
 			{
 				br.Restart();
-				Array.Fill(firstOfRow, initial);
+				scan.ResetRowStart();
 			}
 
-			var column = unit % units;
-			for ( var c = 0; c < clrs; c++ )
+			scan.ReadUnit(ref br, unit);
+		}
+
+		ShiftPointTransform(scan.Samples, frame.PointTransform);
+		return new Result(units, rows, clrs, frame.Precision, scan.Samples, frame.Subsampling);
+	}
+
+	/// <summary>The running state of an sRAW scan</summary>
+	private sealed class SubsampledScan
+	{
+		private readonly HuffmanTable _lumaTable;
+		private readonly HuffmanTable _chromaTable;
+		private readonly int _sraw;
+		private readonly int _units;
+		private readonly int _clrs;
+		private readonly int _initial;
+		private readonly int[] _firstOfRow;
+		private int _previousLuma;
+
+		public SubsampledScan(Frame frame, int units, int sampleCount, int clrs)
+		{
+			_lumaTable = frame.Tables[frame.TableSelect[0]] ??
+						 throw new InvalidDataException("Missing Huffman table");
+			_chromaTable = frame.Tables[frame.TableSelect[1]] ??
+						   throw new InvalidDataException("Missing Huffman table");
+			_sraw = frame.Subsampling;
+			_units = units;
+			_clrs = clrs;
+			_initial = 1 << ( frame.Precision - frame.PointTransform - 1 );
+			_firstOfRow = new int[clrs];
+			Samples = new ushort[sampleCount];
+			ResetRowStart();
+		}
+
+		public ushort[] Samples { get; }
+
+		public void ResetRowStart() => Array.Fill(_firstOfRow, _initial);
+
+		public void ReadUnit(ref BitReader br, int unit)
+		{
+			var column = unit % _units;
+			for ( var c = 0; c < _clrs; c++ )
 			{
-				var isLuma = c <= sraw;
-				var diff = ReadDifference(isLuma ? lumaTable : chromaTable, ref br);
-				var index = ( unit * clrs ) + c;
-				int prediction;
-				if ( isLuma && ( column | c ) != 0 )
+				var isLuma = c <= _sraw;
+				var diff = ReadDifference(isLuma ? _lumaTable : _chromaTable, ref br);
+				var index = ( unit * _clrs ) + c;
+				var value = Prediction(index, column, c, isLuma) + diff;
+				Samples[index] = (ushort) value;
+				if ( isLuma )
 				{
-					prediction = previousLuma;
-				}
-				else if ( column != 0 )
-				{
-					prediction = samples[index - clrs];
-				}
-				else
-				{
-					prediction = firstOfRow[c];
+					_previousLuma = value;
 				}
 
-				var value = prediction + diff;
-				samples[index] = (ushort) value;
-				previousLuma = isLuma ? value : previousLuma;
 				if ( column == 0 && ( c == 0 || !isLuma ) )
 				{
-					firstOfRow[c] = value;
+					_firstOfRow[c] = value;
 				}
 			}
 		}
 
-		if ( frame.PointTransform > 0 )
+		private int Prediction(int index, int column, int c, bool isLuma)
 		{
-			for ( var i = 0; i < samples.Length; i++ )
+			if ( isLuma && ( column | c ) != 0 )
 			{
-				samples[i] <<= frame.PointTransform;
+				return _previousLuma;
 			}
+
+			return column != 0 ? Samples[index - _clrs] : _firstOfRow[c];
+		}
+	}
+
+	private static void ShiftPointTransform(ushort[] samples, int pointTransform)
+	{
+		if ( pointTransform == 0 )
+		{
+			return;
 		}
 
-		return new Result(units, rows, clrs, frame.Precision, samples, sraw);
+		for ( var i = 0; i < samples.Length; i++ )
+		{
+			samples[i] <<= pointTransform;
+		}
 	}
 
 	private static Result DecodeScan(byte[] data, int start, int end, Frame frame)
@@ -467,14 +496,7 @@ internal static class LosslessJpegDecoder
 			}
 		}
 
-		if ( frame.PointTransform > 0 )
-		{
-			for ( var i = 0; i < samples.Length; i++ )
-			{
-				samples[i] <<= frame.PointTransform;
-			}
-		}
-
+		ShiftPointTransform(samples, frame.PointTransform);
 		return new Result(width, frame.Height, components, frame.Precision, samples);
 	}
 

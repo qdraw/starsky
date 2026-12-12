@@ -104,18 +104,9 @@ internal static class Cr2SrawDecoder
 				var s = ( ( r * unitsPerRow ) + u ) * clrs;
 				var row = r * rowHeight;
 				var col = u * 2;
-				if ( col >= width )
-				{
-					continue;
-				}
-
 				for ( var c = 0; c < clrs - 2; c++ )
 				{
-					var target = ( ( row + ( c >> 1 ) ) * width ) + col + ( c & 1 );
-					if ( row + ( c >> 1 ) < height )
-					{
-						y[target] = samples[s + c];
-					}
+					y[( ( row + ( c >> 1 ) ) * width ) + col + ( c & 1 )] = samples[s + c];
 				}
 
 				cb[( row * width ) + col] = samples[s + clrs - 2] - ChromaCentre;
@@ -136,19 +127,33 @@ internal static class Cr2SrawDecoder
 			{
 				if ( ( row & ( sraw >> 1 ) ) != 0 )
 				{
-					for ( var col = 0; col < width; col += 2 )
-					{
-						var i = ( row * width ) + col;
-						p[i] = row == height - 1 ? p[i - width] : ( p[i - width] + p[i + width] + 1 ) >> 1;
-					}
+					InterpolateRowFromAboveAndBelow(p, row, width, height);
 				}
 
-				for ( var col = 1; col < width; col += 2 )
-				{
-					var i = ( row * width ) + col;
-					p[i] = col == width - 1 ? p[i - 1] : ( p[i - 1] + p[i + 1] + 1 ) >> 1;
-				}
+				InterpolateOddColumns(p, row, width);
 			}
+		}
+	}
+
+	private static void InterpolateRowFromAboveAndBelow(int[] plane, int row, int width, int height)
+	{
+		for ( var col = 0; col < width; col += 2 )
+		{
+			var i = ( row * width ) + col;
+			plane[i] = row == height - 1
+				? plane[i - width]
+				: ( plane[i - width] + plane[i + width] + 1 ) >> 1;
+		}
+	}
+
+	private static void InterpolateOddColumns(int[] plane, int row, int width)
+	{
+		for ( var col = 1; col < width; col += 2 )
+		{
+			var i = ( row * width ) + col;
+			plane[i] = col == width - 1
+				? plane[i - 1]
+				: ( plane[i - 1] + plane[i + 1] + 1 ) >> 1;
 		}
 	}
 
@@ -221,13 +226,16 @@ internal static class Cr2SrawDecoder
 	}
 
 	/// <summary>Where in ColorData the white balance for the sRAW conversion sits, by layout</summary>
-	private static int MultiplierIndex(uint count) => count switch
+	private static int MultiplierIndex(uint count) =>
+		MultiplierIndexByCount.GetValueOrDefault(count, -1);
+
+	private static readonly Dictionary<uint, int> MultiplierIndexByCount = new()
 	{
-		674 or 692 or 702 or 1227 or 1250 or 1251 or 1337 or 1338 or 1346 => 0x4e,
-		1273 or 1275 => 0x62,
-		1312 or 1313 or 1316 or 1506 => 0x7b,
-		1560 or 1592 or 1353 or 1602 => 0x80,
-		_ => -1
+		[674] = 0x4e, [692] = 0x4e, [702] = 0x4e, [1227] = 0x4e, [1250] = 0x4e, [1251] = 0x4e,
+		[1337] = 0x4e, [1338] = 0x4e, [1346] = 0x4e,
+		[1273] = 0x62, [1275] = 0x62,
+		[1312] = 0x7b, [1313] = 0x7b, [1316] = 0x7b, [1506] = 0x7b,
+		[1560] = 0x80, [1592] = 0x80, [1353] = 0x80, [1602] = 0x80
 	};
 
 	/// <summary>

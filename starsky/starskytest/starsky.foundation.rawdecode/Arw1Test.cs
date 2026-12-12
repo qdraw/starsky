@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode;
 using global::starsky.foundation.rawdecode.Codecs;
 using Entry = starskytest.starsky.foundation.rawdecode.SyntheticNef.Entry;
+using global::starsky.foundation.rawdecode.Decoders;
 
 namespace starskytest.starsky.foundation.rawdecode;
 
@@ -305,5 +306,29 @@ public sealed class Arw1Test
 			SyntheticNef.Long(330, (uint) offset)
 		};
 		Assert.IsNull(RawDecoder.Decode(tiff.Finish(tiff.WriteIfd(ifd))).AsShotNeutral);
+	}
+
+	[TestMethod]
+	public void Decode_A100_WithoutAMake_IsCalledSony()
+	{
+		const int width = 3881;
+		const int storedHeight = 2608;
+		var tiff = new SyntheticTiff();
+		var writer = new BitWriter();
+		for ( var i = 0; i < width * storedHeight; i++ )
+		{
+			writer.Put(3, 3);
+		}
+
+		var offset = tiff.Append(writer.ToArray());
+		var ifd = new List<Entry>
+		{
+			SyntheticNef.Long(256, 3872),
+			SyntheticNef.Long(257, 2592),
+			SyntheticNef.Ascii(272, "DSLR-A100"),
+			SyntheticNef.Long(330, (uint) offset)
+		};
+		var raw = ArwDecoder.Decode(tiff.Finish(tiff.WriteIfd(ifd)));
+		Assert.AreEqual("SONY", raw.Make);
 	}
 }
