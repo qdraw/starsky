@@ -362,6 +362,9 @@ public sealed class BaselineJpegTest
 		};
 		foreach ( var file in files )
 		{
+			// the whole file decodes; every shorter one is rejected or, when only padding is
+			// missing, still decodes, but nothing else may be thrown
+			Assert.IsNotNull(BaselineJpegDecoder.Decode(file, 0, file.Length));
 			for ( var length = 0; length < file.Length; length++ )
 			{
 				try
