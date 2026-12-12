@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace starsky.foundation.heifdecode.Color;
 
-/// <summary>YCbCr to 8-bit RGB (H.273 matrix coefficients), 4:2:0 chroma upsampled bilinearly</summary>
+/// <summary>YCbCr to 8-bit RGB (H.273 matrix coefficients), 4:2:0 and 4:2:2 chroma upsampled bilinearly</summary>
 internal static class ColourConverter
 {
 	/// <summary>Kr and Kb of the matrix_coefficients values that make sense for 4:2:0 and 4:0:0</summary>
@@ -74,6 +74,17 @@ internal static class ColourConverter
 	private static void BlendChromaRows(YuvImage image, float[] lut, ushort[] plane, float[] target, int y)
 	{
 		var cw = image.ChromaWidth;
+		if ( image.ChromaSubHeight == 1 )
+		{
+			// 4:2:2: every luma row has a chroma row of its own, only the horizontal blend remains
+			for ( var i = 0; i < cw; i++ )
+			{
+				target[i] = lut[plane[( y * cw ) + i]];
+			}
+
+			return;
+		}
+
 		var near = y >> 1;
 		var far = Math.Clamp(( y & 1 ) == 0 ? near - 1 : near + 1, 0, image.ChromaHeight - 1);
 		for ( var i = 0; i < cw; i++ )

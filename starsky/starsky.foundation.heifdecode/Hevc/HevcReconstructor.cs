@@ -178,8 +178,26 @@ internal sealed class HevcReconstructor
 		var yc = tu.ChromaY / _sps.SubHeightC;
 		var cbQp = ChromaQp(qpY, _pps.CbQpOffset + ctu.Slice.SliceCbQpOffset + cu.CuQpOffsetCb);
 		var crQp = ChromaQp(qpY, _pps.CrQpOffset + ctu.Slice.SliceCrQpOffset + cu.CuQpOffsetCr);
-		ReconstructBlock(cu, new BlockInfo(1, xc, yc, tu.ChromaLog2Size, cu.IntraChromaMode, cbQp), tu.Cb);
-		ReconstructBlock(cu, new BlockInfo(2, xc, yc, tu.ChromaLog2Size, cu.IntraChromaMode, crQp), tu.Cr);
+		ReconstructChroma(cu, tu, 1, new ChromaPlace(xc, yc, cbQp), tu.Cb, tu.Cb2);
+		ReconstructChroma(cu, tu, 2, new ChromaPlace(xc, yc, crQp), tu.Cr, tu.Cr2);
+	}
+
+	private readonly record struct ChromaPlace(int X, int Y, int Qp);
+
+	/// <summary>
+	///     One chroma component of a unit. 4:2:2 has two square blocks on top of each other; the
+	///     lower one is predicted from the reconstructed upper one, so they go one after the other.
+	/// </summary>
+	private void ReconstructChroma(CuSyntax cu, TuSyntax tu, int cIdx, ChromaPlace place, ResidualBlock? upper,
+		ResidualBlock? lower)
+	{
+		var log2 = tu.ChromaLog2Size;
+		ReconstructBlock(cu, new BlockInfo(cIdx, place.X, place.Y, log2, cu.IntraChromaMode, place.Qp), upper);
+		if ( _sps.ChromaArrayType == 2 )
+		{
+			ReconstructBlock(cu,
+				new BlockInfo(cIdx, place.X, place.Y + ( 1 << log2 ), log2, cu.IntraChromaMode, place.Qp), lower);
+		}
 	}
 
 	/// <summary>Where a block is, how big, how it is predicted and quantised</summary>

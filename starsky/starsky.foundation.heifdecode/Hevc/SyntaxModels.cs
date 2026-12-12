@@ -56,6 +56,11 @@ internal sealed class TuSyntax
 	public bool CbfCb { get; init; }
 	public bool CbfCr { get; init; }
 
+	/// <summary>4:2:2 only: the flags of the lower of the two chroma blocks</summary>
+	public bool CbfCb2 { get; init; }
+
+	public bool CbfCr2 { get; init; }
+
 	/// <summary>
 	///     Whether the chroma blocks are predicted and reconstructed with this unit. False for the
 	///     first three 4x4 luma blocks of an 8x8 split: their chroma comes with the fourth.
@@ -71,6 +76,11 @@ internal sealed class TuSyntax
 	public ResidualBlock? Luma { get; set; }
 	public ResidualBlock? Cb { get; set; }
 	public ResidualBlock? Cr { get; set; }
+
+	/// <summary>4:2:2 only: the lower chroma block, below <see cref="Cb" /> and <see cref="Cr" /></summary>
+	public ResidualBlock? Cb2 { get; set; }
+
+	public ResidualBlock? Cr2 { get; set; }
 }
 
 internal sealed class CuSyntax

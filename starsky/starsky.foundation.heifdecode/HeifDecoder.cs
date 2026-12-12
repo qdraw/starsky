@@ -153,7 +153,7 @@ public static class HeifDecoder
 		}
 
 		var canvas = new YuvImage(grid.Width, grid.Height, first.HasChroma, first.BitDepthLuma,
-			first.BitDepthChroma) { StreamColour = first.StreamColour };
+			first.BitDepthChroma, first.ChromaSubHeight) { StreamColour = first.StreamColour };
 		canvas.Blit(first, 0, 0);
 		try
 		{

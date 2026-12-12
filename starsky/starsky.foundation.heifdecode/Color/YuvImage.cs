@@ -6,11 +6,14 @@ namespace starsky.foundation.heifdecode.Color;
 /// <summary>How the sample values of a <see cref="YuvImage" /> map to colour</summary>
 internal readonly record struct ColourDescription(int MatrixCoefficients, bool FullRange);
 
-/// <summary>Cropped YCbCr planes of a (possibly stitched) image, 4:2:0 or 4:0:0</summary>
+/// <summary>Cropped YCbCr planes of a (possibly stitched) image: 4:2:0, 4:2:2 or 4:0:0</summary>
 internal sealed class YuvImage
 {
-	public YuvImage(int width, int height, bool hasChroma, int bitDepthLuma, int bitDepthChroma)
+	/// <param name="chromaSubHeight">2 for 4:2:0, 1 for 4:2:2 (chroma is always half as wide)</param>
+	public YuvImage(int width, int height, bool hasChroma, int bitDepthLuma, int bitDepthChroma,
+		int chromaSubHeight = 2)
 	{
+		ChromaSubHeight = chromaSubHeight;
 		Width = width;
 		Height = height;
 		HasChroma = hasChroma;
@@ -30,7 +33,8 @@ internal sealed class YuvImage
 	public int BitDepthLuma { get; }
 	public int BitDepthChroma { get; }
 	public int ChromaWidth => ( Width + 1 ) / 2;
-	public int ChromaHeight => ( Height + 1 ) / 2;
+	public int ChromaSubHeight { get; }
+	public int ChromaHeight => ( Height + ChromaSubHeight - 1 ) / ChromaSubHeight;
 	public ushort[] Y { get; }
 	public ushort[]? Cb { get; }
 	public ushort[]? Cr { get; }
@@ -42,7 +46,7 @@ internal sealed class YuvImage
 	public static YuvImage FromFrame(FramePlanes frame, Sps sps)
 	{
 		var image = new YuvImage(sps.OutputWidth, sps.OutputHeight, frame.Planes.Length == 3,
-			frame.BitDepthLuma, frame.BitDepthChroma)
+			frame.BitDepthLuma, frame.BitDepthChroma, sps.SubHeightC)
 		{
 			StreamColour = ColourOf(sps.Vui)
 		};
@@ -74,16 +78,19 @@ internal sealed class YuvImage
 			return;
 		}
 
-		CopyPlane(new PlaneWindow(frame.Planes[1], frame.Widths[1], srcX / 2, srcY / 2),
-			new PlaneWindow(Cb!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
-		CopyPlane(new PlaneWindow(frame.Planes[2], frame.Widths[2], srcX / 2, srcY / 2),
-			new PlaneWindow(Cr!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
+		var sh = ChromaSubHeight;
+		var chromaHeight = ( height + sh - 1 ) / sh;
+		CopyPlane(new PlaneWindow(frame.Planes[1], frame.Widths[1], srcX / 2, srcY / sh),
+			new PlaneWindow(Cb!, ChromaWidth, x / 2, y / sh), ( width + 1 ) / 2, chromaHeight);
+		CopyPlane(new PlaneWindow(frame.Planes[2], frame.Widths[2], srcX / 2, srcY / sh),
+			new PlaneWindow(Cr!, ChromaWidth, x / 2, y / sh), ( width + 1 ) / 2, chromaHeight);
 	}
 
 	/// <summary>Copies a tile into the image, clipping what lies outside</summary>
 	public void Blit(YuvImage tile, int x, int y)
 	{
-		if ( tile.HasChroma != HasChroma || ( ( x | y ) & 1 ) != 0 )
+		if ( tile.HasChroma != HasChroma || tile.ChromaSubHeight != ChromaSubHeight || ( x & 1 ) != 0 ||
+		     y % ChromaSubHeight != 0 )
 		{
 			throw new NotSupportedException("Grid tiles with different chroma formats or odd offsets");
 		}
@@ -101,10 +108,11 @@ internal sealed class YuvImage
 			return;
 		}
 
+		var sh = ChromaSubHeight;
 		CopyPlane(new PlaneWindow(tile.Cb!, tile.ChromaWidth, 0, 0),
-			new PlaneWindow(Cb!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
+			new PlaneWindow(Cb!, ChromaWidth, x / 2, y / sh), ( width + 1 ) / 2, ( height + sh - 1 ) / sh);
 		CopyPlane(new PlaneWindow(tile.Cr!, tile.ChromaWidth, 0, 0),
-			new PlaneWindow(Cr!, ChromaWidth, x / 2, y / 2), ( width + 1 ) / 2, ( height + 1 ) / 2);
+			new PlaneWindow(Cr!, ChromaWidth, x / 2, y / sh), ( width + 1 ) / 2, ( height + sh - 1 ) / sh);
 	}
 
 	private static void CopyPlane(PlaneWindow source, PlaneWindow target, int width, int height)

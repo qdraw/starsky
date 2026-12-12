@@ -579,7 +579,7 @@ internal sealed class SliceDataParser
 		ParseIntraModes(cu, x0, y0, size);
 
 		var maxTrafoDepth = _sps.MaxTransformHierarchyDepthIntra + ( cu.PartNxN ? 1 : 0 );
-		TransformTree(cu, new TuNode(x0, y0, x0, y0, log2Cb, 0, 0), maxTrafoDepth, false, false);
+		TransformTree(cu, new TuNode(x0, y0, x0, y0, log2Cb, 0, 0), maxTrafoDepth, default);
 
 		cu.CuQpDeltaVal = _cuQpDeltaVal;
 		cu.QuantGroupX = _quantGroupX;
@@ -612,7 +612,7 @@ internal sealed class SliceDataParser
 		if ( _hasChroma )
 		{
 			var chromaSyntax = ParseIntraChromaPredMode();
-			cu.IntraChromaMode = DeriveChromaMode(chromaSyntax, cu.IntraLumaModes[0]);
+			cu.IntraChromaMode = DeriveChromaMode(chromaSyntax, cu.IntraLumaModes[0], _sps.ChromaArrayType);
 		}
 	}
 
@@ -653,16 +653,27 @@ internal sealed class SliceDataParser
 		return ( int ) _cabac.DecodeBypassBits(2);
 	}
 
-	/// <summary>8.4.3 for 4:2:0 (the 4:2:2 mapping table is not needed)</summary>
-	private static int DeriveChromaMode(int intraChromaPredMode, int lumaMode)
+	/// <summary>Table 8-3: with 4:2:2 the chroma block is half as wide, so directions are remapped</summary>
+	private static readonly int[] Mode422 =
+	[
+		0, 1, 2, 2, 2, 2, 3, 5, 7, 8, 10, 11, 13, 15, 16, 18, 19, 20, 21, 22, 23, 23, 24, 24, 25, 25, 26, 27, 27,
+		28, 28, 29, 29, 30, 31
+	];
+
+	/// <summary>8.4.3</summary>
+	private static int DeriveChromaMode(int intraChromaPredMode, int lumaMode, int chromaArrayType)
 	{
-		if ( intraChromaPredMode == 4 )
+		var mode = lumaMode;
+		if ( intraChromaPredMode != 4 )
 		{
-			return lumaMode;
+			mode = ChromaModeCandidates[intraChromaPredMode];
+			if ( mode == lumaMode )
+			{
+				mode = 34;
+			}
 		}
 
-		var mode = ChromaModeCandidates[intraChromaPredMode];
-		return mode == lumaMode ? 34 : mode;
+		return chromaArrayType == 2 ? Mode422[mode] : mode;
 	}
 
 	/// <summary>8-23 to 8-27: the three most probable modes</summary>
@@ -745,10 +756,13 @@ internal sealed class SliceDataParser
 	/// <summary>A node of the transform tree; the base is the position of the parent, used by 4x4 chroma</summary>
 	private readonly record struct TuNode(int X0, int Y0, int XBase, int YBase, int Log2, int Depth, int BlkIdx);
 
-	private void TransformTree(CuSyntax cu, TuNode node, int maxTrafoDepth, bool parentCbfCb, bool parentCbfCr)
+	/// <summary>cbf_cb and cbf_cr; the second pair is the lower chroma block of 4:2:2</summary>
+	private readonly record struct ChromaCbf(bool Cb, bool Cr, bool Cb2, bool Cr2);
+
+	private void TransformTree(CuSyntax cu, TuNode node, int maxTrafoDepth, ChromaCbf parent)
 	{
 		var split = DecodeSplitTransform(cu, node, maxTrafoDepth);
-		var (cbfCb, cbfCr) = ParseChromaCbf(node, parentCbfCb, parentCbfCr);
+		var cbf = ParseChromaCbf(node, parent, split);
 		if ( split )
 		{
 			var half = 1 << ( node.Log2 - 1 );
@@ -756,7 +770,7 @@ internal sealed class SliceDataParser
 			{
 				var child = new TuNode(node.X0 + ( ( idx & 1 ) * half ), node.Y0 + ( ( idx >> 1 ) * half),
 					node.X0, node.Y0, node.Log2 - 1, node.Depth + 1, idx);
-				TransformTree(cu, child, maxTrafoDepth, cbfCb, cbfCr);
+				TransformTree(cu, child, maxTrafoDepth, cbf);
 			}
 
 			return;
@@ -764,7 +778,7 @@ internal sealed class SliceDataParser
 
 		// Intra: cbf_luma is always coded
 		var cbfLuma = Bin(CabacContexts.CbfLuma + ( node.Depth == 0 ? 1 : 0 )) == 1;
-		TransformUnit(cu, node, cbfLuma, cbfCb, cbfCr);
+		TransformUnit(cu, node, cbfLuma, cbf);
 	}
 
 	private bool DecodeSplitTransform(CuSyntax cu, TuNode node, int maxTrafoDepth)
@@ -779,25 +793,39 @@ internal sealed class SliceDataParser
 		return log2 > _sps.Log2MaxTbSize || ( cu.PartNxN && depth == 0 );
 	}
 
-	private (bool Cb, bool Cr) ParseChromaCbf(TuNode node, bool parentCbfCb, bool parentCbfCr)
+	private ChromaCbf ParseChromaCbf(TuNode node, ChromaCbf parent, bool split)
 	{
 		if ( !_hasChroma )
 		{
-			return (false, false);
+			return default;
 		}
 
 		if ( node.Log2 <= 2 )
 		{
 			// 4x4 luma blocks have no chroma flags of their own: they share the parent's
-			return node.Depth > 0 ? (parentCbfCb, parentCbfCr) : (false, false);
+			return node.Depth > 0 ? parent : default;
 		}
 
-		var cbfCb = ( node.Depth == 0 || parentCbfCb ) && Bin(CabacContexts.CbfChroma + node.Depth) == 1;
-		var cbfCr = ( node.Depth == 0 || parentCbfCr ) && Bin(CabacContexts.CbfChroma + node.Depth) == 1;
-		return (cbfCb, cbfCr);
+		// 4:2:2 has two chroma blocks per unit; a split unit above 8x8 hands the decision to its children
+		var two = _sps.ChromaArrayType == 2 && ( !split || node.Log2 == 3 );
+		var (cb, cb2) = ParseCbfPair(node, parent.Cb, two);
+		var (cr, cr2) = ParseCbfPair(node, parent.Cr, two);
+		return new ChromaCbf(cb, cr, cb2, cr2);
 	}
 
-	private void TransformUnit(CuSyntax cu, TuNode node, bool cbfLuma, bool cbfCb, bool cbfCr)
+	private (bool First, bool Second) ParseCbfPair(TuNode node, bool parentFlag, bool two)
+	{
+		if ( node.Depth != 0 && !parentFlag )
+		{
+			return (false, false);
+		}
+
+		var first = Bin(CabacContexts.CbfChroma + node.Depth) == 1;
+		var second = two && Bin(CabacContexts.CbfChroma + node.Depth) == 1;
+		return (first, second);
+	}
+
+	private void TransformUnit(CuSyntax cu, TuNode node, bool cbfLuma, ChromaCbf cbf)
 	{
 		var (x0, y0, xBase, yBase, log2, depth, blkIdx) = node;
 		var log2C = Math.Max(2, log2 - 1);
@@ -810,8 +838,10 @@ internal sealed class SliceDataParser
 			TrafoDepth = depth,
 			BlkIdx = blkIdx,
 			CbfLuma = cbfLuma,
-			CbfCb = cbfCb,
-			CbfCr = cbfCr,
+			CbfCb = cbf.Cb,
+			CbfCr = cbf.Cr,
+			CbfCb2 = cbf.Cb2,
+			CbfCr2 = cbf.Cr2,
 			HasChroma = chromaHere,
 			ChromaX = log2 > 2 ? x0 : xBase,
 			ChromaY = log2 > 2 ? y0 : yBase,
@@ -819,7 +849,7 @@ internal sealed class SliceDataParser
 		};
 		cu.Tus.Add(tu);
 
-		var cbfChroma = _hasChroma && ( cbfCb || cbfCr );
+		var cbfChroma = _hasChroma && ( cbf.Cb || cbf.Cr || cbf.Cb2 || cbf.Cr2 );
 		if ( !cbfLuma && !cbfChroma )
 		{
 			return;
@@ -836,15 +866,10 @@ internal sealed class SliceDataParser
 			return;
 		}
 
-		if ( cbfCb )
-		{
-			tu.Cb = ResidualCoding(cu, log2C, 1, cu.IntraChromaMode);
-		}
-
-		if ( cbfCr )
-		{
-			tu.Cr = ResidualCoding(cu, log2C, 2, cu.IntraChromaMode);
-		}
+		tu.Cb = cbf.Cb ? ResidualCoding(cu, log2C, 1, cu.IntraChromaMode) : null;
+		tu.Cb2 = cbf.Cb2 ? ResidualCoding(cu, log2C, 1, cu.IntraChromaMode) : null;
+		tu.Cr = cbf.Cr ? ResidualCoding(cu, log2C, 2, cu.IntraChromaMode) : null;
+		tu.Cr2 = cbf.Cr2 ? ResidualCoding(cu, log2C, 2, cu.IntraChromaMode) : null;
 	}
 
 	/// <summary>cu_qp_delta and cu_chroma_qp_offset, coded once per quantization group in the first TU with a cbf</summary>

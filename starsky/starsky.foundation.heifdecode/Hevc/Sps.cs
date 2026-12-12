@@ -90,7 +90,7 @@ internal sealed class Sps
 			throw new NotSupportedException("separate_colour_plane_flag");
 		}
 
-		if ( ChromaFormatIdc is 2 or 3 )
+		if ( ChromaFormatIdc == 3 )
 		{
 			throw new NotSupportedException($"chroma_format_idc {ChromaFormatIdc}");
 		}

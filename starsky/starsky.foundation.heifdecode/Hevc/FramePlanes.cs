@@ -1,6 +1,6 @@
 namespace starsky.foundation.heifdecode.Hevc;
 
-/// <summary>Decoded sample planes of a picture, before cropping (4:2:0 or 4:0:0)</summary>
+/// <summary>Decoded sample planes of a picture, before cropping (4:2:0, 4:2:2 or 4:0:0)</summary>
 internal sealed class FramePlanes
 {
 	public FramePlanes(Sps sps)
