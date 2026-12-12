@@ -134,7 +134,7 @@ public sealed class NefTest
 	[TestMethod]
 	public void CameraProfiles_UnknownNikon_FallsBackToBrandMatrix()
 	{
-		var matrix = CameraProfiles.Find("NIKON CORPORATION", "NIKON Z 9000");
+		var matrix = CameraProfiles.Find("NIKON CORPORATION", "NIKON QX 1000");
 		Assert.IsNotNull(matrix);
 		Assert.HasCount(9, matrix);
 		Assert.AreSequenceEqual(matrix, CameraProfiles.Find("NIKON", "COOLPIX UNKNOWN")!);

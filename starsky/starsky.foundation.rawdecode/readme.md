@@ -41,6 +41,12 @@ measured camera profiles. Models with a single sample photo are only as good as 
 colours. To add a camera: render with `useCameraProfiles: false`, fit a 3x3 against a reference
 rendering of the same file, and add the row.
 
+Models without a fitted row use `LibRawCameraProfiles` (generated, ~820 models) before the brand fallback.
+It is converted from LibRaw's `src/tables/colordata.cpp` (LGPL 2.1 / CDDL, LibRaw LLC; the values come from
+Adobe DNG Converter, dcraw and the LibRaw authors) by `starsky-tools/build-tools/libraw-camera-profiles.js
+<path to LibRaw>`. Matching follows LibRaw: the first row of the brand whose prefix the model starts with. Only
+the colour matrix is used; LibRaw's per model black and maximum are not.
+
 `ToneCurve` is the pooled median input/output luminance relation to the same reference over
 all sample cameras. QuickLook's per-file exposure varies by roughly +-40% around it.
 

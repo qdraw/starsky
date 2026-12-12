@@ -85,7 +85,34 @@ internal static class CameraProfiles
 			return matrix;
 		}
 
-		return Profiles.TryGetValue(Key(make, "*"), out var brand) ? brand : null;
+		// Measured matrices from LibRaw beat the brand wide fit for models without a sample photo
+		return FindLibRaw(make, model) ??
+			   ( Profiles.TryGetValue(Key(make, "*"), out var brand) ? brand : null );
+	}
+
+	/// <summary>
+	///     LibRaw matches the model by prefix, first row of the brand wins. The model may or may not
+	///     start with the brand ("Canon EOS 5D" versus "EOS 5D"), so both spellings are tried.
+	/// </summary>
+	private static double[]? FindLibRaw(string make, string model)
+	{
+		var key = Key(make, model).Split('|');
+		var brand = key[0];
+		var plain = key[1];
+		var withoutBrand = plain.StartsWith(brand, StringComparison.Ordinal)
+			? plain[brand.Length..]
+			: plain;
+		foreach ( var ( rowBrand, prefix, matrix ) in LibRawCameraProfiles.Table )
+		{
+			if ( rowBrand == brand && prefix.Length > 0 &&
+				 ( plain.StartsWith(prefix, StringComparison.Ordinal) ||
+				   withoutBrand.StartsWith(prefix, StringComparison.Ordinal) ) )
+			{
+				return matrix;
+			}
+		}
+
+		return null;
 	}
 
 	private static readonly string[] BrandNoise =
