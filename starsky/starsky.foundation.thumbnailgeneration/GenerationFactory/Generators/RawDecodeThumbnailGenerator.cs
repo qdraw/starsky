@@ -62,6 +62,7 @@ public class RawDecodeThumbnailGenerator(
 	{
 		var tempPath = $"/rawdecode_{fileHash}.jpg";
 		var tempStorage = selectorStorage.Get(SelectorStorage.StorageServices.Temporary);
+		GenerationResultModel result;
 		try
 		{
 			var source = selectorStorage.Get(SelectorStorage.StorageServices.SubPath);
@@ -86,7 +87,7 @@ public class RawDecodeThumbnailGenerator(
 
 			var resizeHelper = new ImageProviderFactory(selectorStorage, logger)
 				.CreateResizeThumbnailFromSourceImageHelper();
-			return await resizeHelper.ResizeThumbnailFromSourceImage(tempPath,
+			result = await resizeHelper.ResizeThumbnailFromSourceImage(tempPath,
 				SelectorStorage.StorageServices.Temporary,
 				ThumbnailNameHelper.GetSize(biggestThumbnailSize), fileHash, imageFormat);
 		}
@@ -96,7 +97,7 @@ public class RawDecodeThumbnailGenerator(
 		// reason to take down the whole thumbnail run
 		{
 			// Not an error to log loudly: the composite falls back to the embedded preview
-			return ErrorGenerationResultModel.FailedResult(biggestThumbnailSize, singleSubPath,
+			result = ErrorGenerationResultModel.FailedResult(biggestThumbnailSize, singleSubPath,
 				fileHash, false, imageFormat, true, exception.Message);
 		}
 		finally
@@ -106,6 +107,9 @@ public class RawDecodeThumbnailGenerator(
 				tempStorage.FileDelete(tempPath);
 			}
 		}
+
+		// Returned after the try so the success path ends normally (and is measurable)
+		return result;
 	}
 
 	/// <summary>Reads into one exactly sized array when the length is known (no second copy)</summary>

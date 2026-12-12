@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode.Decoders;
 using Entry = starskytest.starsky.foundation.rawdecode.SyntheticNef.Entry;
@@ -27,24 +26,6 @@ public sealed class DngDecoderTest
 		return new Entry(tag, 11, ( uint ) values.Length, bytes);
 	}
 
-
-	/// <summary>
-	///     <c>values.All(double.IsFinite)</c> caches its delegate in one static field that every call
-	///     site of the class checks, so in one process only the first site to run sees it empty.
-	///     Emptying it lets the site under test take that branch too.
-	/// </summary>
-	private static void ForgetFiniteCheckDelegate()
-	{
-		foreach ( var cache in typeof(DngDecoder).GetNestedTypes(BindingFlags.NonPublic)
-					 .Where(t => t.Name == "<>O") )
-		{
-			foreach ( var field in cache.GetFields(BindingFlags.Static | BindingFlags.Public |
-												   BindingFlags.NonPublic) )
-			{
-				field.SetValue(null, null);
-			}
-		}
-	}
 
 	[TestMethod]
 	public void Dng_D65AsSecondIlluminantWithDaylightFirst_UsesTheSecondMatrix()
@@ -73,7 +54,6 @@ public sealed class DngDecoderTest
 	[TestMethod]
 	public void Dng_AnalogBalanceThatIsNotFinite_IsIgnored()
 	{
-		ForgetFiniteCheckDelegate();
 		var raw = DngDecoder.Decode(Dng(
 			[SyntheticTiff.Rational(50721, Identity), Floats(50727, float.NaN, 1, 1)]));
 		Assert.AreEqual(1, raw.ColorMatrix![0]);
@@ -90,7 +70,6 @@ public sealed class DngDecoderTest
 	[TestMethod]
 	public void Dng_CameraCalibrationThatIsNotFinite_IsIgnored()
 	{
-		ForgetFiniteCheckDelegate();
 		var raw = DngDecoder.Decode(Dng(
 		[
 			SyntheticTiff.Rational(50721, Identity),
@@ -102,7 +81,6 @@ public sealed class DngDecoderTest
 	[TestMethod]
 	public void Dng_BlackLevelDeltaThatIsNotFinite_AddsNothing()
 	{
-		ForgetFiniteCheckDelegate();
 		var raw = DngDecoder.Decode(Dng(
 			[SyntheticNef.Short(50714, 64), Floats(50715, float.NaN)]));
 		Assert.AreSequenceEqual(new double[] { 64, 64, 64, 64 }, raw.BlackLevel);

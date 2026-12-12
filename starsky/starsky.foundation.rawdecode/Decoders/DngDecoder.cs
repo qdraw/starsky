@@ -217,7 +217,7 @@ internal static class DngDecoder
 	private static double[] ApplyCalibration(double[] matrix, double[]? calibration, double[]? analog)
 	{
 		var result = ( double[] ) matrix.Clone();
-		if ( calibration is { Length: 9 } && calibration.All(double.IsFinite) )
+		if ( calibration is { Length: 9 } && AllFinite(calibration) )
 		{
 			var product = new double[9];
 			for ( var r = 0; r < 3; r++ )
@@ -233,7 +233,7 @@ internal static class DngDecoder
 			result = product;
 		}
 
-		if ( analog is { Length: 3 } && analog.All(double.IsFinite) )
+		if ( analog is { Length: 3 } && AllFinite(analog) )
 		{
 			for ( var r = 0; r < 3; r++ )
 			{
@@ -441,7 +441,22 @@ internal static class DngDecoder
 	}
 
 	private static double Mean(double[]? values) =>
-		values is { Length: > 0 } && values.All(double.IsFinite) ? values.Average() : 0;
+		values is { Length: > 0 } && AllFinite(values) ? values.Average() : 0;
+
+	// A loop instead of All(double.IsFinite): the cached method-group delegate is shared by
+	// every call site, which leaves a branch per site that depends on test order
+	private static bool AllFinite(double[] values)
+	{
+		foreach ( var value in values )
+		{
+			if ( !double.IsFinite(value) )
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
 
 	private static double[] ReadBaseBlackLevel(TiffIfd raw)
 	{
