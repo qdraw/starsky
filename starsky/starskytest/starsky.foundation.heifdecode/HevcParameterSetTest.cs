@@ -362,14 +362,13 @@ public sealed class HevcParameterSetTest
 		Assert.ThrowsExactly<NotSupportedException>(() =>
 			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { ChromaFormat = 3 })).EnsureSupported());
 		Assert.ThrowsExactly<NotSupportedException>(() =>
-			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { ChromaFormat = 2 })).EnsureSupported());
-		Assert.ThrowsExactly<NotSupportedException>(() =>
 			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { BitDepth = 12 })).EnsureSupported());
 		Assert.ThrowsExactly<NotSupportedException>(() =>
 			Sps.Parse(SyntheticHevc.Sps(new SpsOptions { MultilayerExtension = true }))
 				.EnsureSupported());
 		Sps.Parse(SyntheticHevc.Sps(new SpsOptions { BitDepth = 10, ChromaFormat = 0 }))
 			.EnsureSupported();
+		Sps.Parse(SyntheticHevc.Sps(new SpsOptions { ChromaFormat = 2 })).EnsureSupported();
 	}
 
 	[TestMethod]
