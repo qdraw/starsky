@@ -79,7 +79,8 @@ public class ThumbnailGeneratorFactory(
 			[
 				embeddedRawThumbnailGenerator,
 				nativePreviewThumbnailGenerator,
-				new RawDecodeThumbnailGenerator(selectorStorage, logger)
+				new RawDecodeThumbnailGenerator(selectorStorage, logger,
+					appSettings ?? new AppSettings())
 			], logger);
 		}
 

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Enums;
+using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 using starskytest.FakeMocks;
@@ -18,7 +19,7 @@ public class RawDecodeThumbnailGeneratorTests
 		var storage = new FakeIStorage(["/"], ["/test.raf", "/broken.raf", "/test.jpg"],
 			new List<byte[]> { rawFile, new byte[64], new byte[8] });
 		return new RawDecodeThumbnailGenerator(new FakeSelectorStorage(storage),
-			new FakeIWebLogger());
+			new FakeIWebLogger(), new AppSettings());
 	}
 
 	private static byte[] ValidRaf()

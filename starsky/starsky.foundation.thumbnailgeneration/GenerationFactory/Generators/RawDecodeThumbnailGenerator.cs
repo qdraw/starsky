@@ -7,6 +7,7 @@ using SkiaSharp;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
+using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.rawdecode;
 using starsky.foundation.rawdecode.Processing;
@@ -24,7 +25,10 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 ///     not from its embedded preview. Unsupported formats fail, so a composite generator can
 ///     fall back to the embedded preview.
 /// </summary>
-public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebLogger logger)
+public class RawDecodeThumbnailGenerator(
+	ISelectorStorage selectorStorage,
+	IWebLogger logger,
+	AppSettings appSettings)
 	: IThumbnailGenerator
 {
 	private const int JpegQuality = 90;
@@ -37,8 +41,10 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 	public async Task<IEnumerable<GenerationResultModel>> GenerateThumbnail(string singleSubPath,
 		string fileHash, ThumbnailImageFormat imageFormat, List<ThumbnailSize> thumbnailSizes)
 	{
-		if ( !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
+		if ( appSettings.RawDecodeThumbnail != true ||
+		     !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
 		{
+			// Empty result: a composite moves on to its next generator
 			return [];
 		}
 

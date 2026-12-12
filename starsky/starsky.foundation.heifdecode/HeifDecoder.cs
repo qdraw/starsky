@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 using starsky.foundation.heifdecode.Color;
 using starsky.foundation.heifdecode.Container;
@@ -49,7 +50,7 @@ public static class HeifDecoder
 		var colour = ResolveColour(node, yuv);
 		var rgb = ColourConverter.ToRgb(yuv, colour);
 
-		var alpha = DecodeAlpha(container, primaryId, yuv.Width, yuv.Height);
+		var alpha = TryDecodeAlpha(container, primaryId, yuv.Width, yuv.Height);
 		var (pixels, width, height) = ImageTransforms.Apply(rgb, yuv.Width, yuv.Height, 3, applyTransforms ? node.Transforms : []);
 		if ( alpha != null )
 		{
@@ -120,6 +121,21 @@ public static class HeifDecoder
 		var canvas = new YuvImage(grid.Width, grid.Height, first.HasChroma, first.BitDepthLuma,
 			first.BitDepthChroma) { StreamColour = first.StreamColour };
 		canvas.Blit(first, 0, 0);
+		try
+		{
+			DecodeTiles(grid, first, canvas);
+		}
+		catch ( AggregateException exception ) when ( exception.InnerExceptions.Count > 0 )
+		{
+			// Parallel.For wraps; keep the documented InvalidData/NotSupported contract
+			ExceptionDispatchInfo.Capture(exception.InnerExceptions[0]).Throw();
+		}
+
+		return canvas;
+	}
+
+	private static void DecodeTiles(GridImageNode grid, YuvImage first, YuvImage canvas)
+	{
 		Parallel.For(1, grid.Tiles.Count, i =>
 		{
 			var tile = DecodeNode(grid.Tiles[i]);
@@ -132,7 +148,20 @@ public static class HeifDecoder
 			// tiles never overlap, so the writes do not race
 			canvas.Blit(tile, ( i % grid.Columns ) * first.Width, ( i / grid.Columns ) * first.Height);
 		});
-		return canvas;
+	}
+
+	/// <summary>Alpha is optional: a broken or unsupported alpha plane must not fail the picture</summary>
+	private static byte[]? TryDecodeAlpha(HeifContainer container, uint primaryId, int width, int height)
+	{
+		try
+		{
+			return DecodeAlpha(container, primaryId, width, height);
+		}
+		catch ( Exception exception ) when ( exception is InvalidDataException or NotSupportedException
+			or AggregateException )
+		{
+			return null;
+		}
 	}
 
 	/// <summary>The luma of an alpha auxiliary image, scaled to 8 bit; null when there is none usable</summary>

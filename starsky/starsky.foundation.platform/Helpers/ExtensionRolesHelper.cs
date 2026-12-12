@@ -40,7 +40,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		rw2 = 27, // Panasonic
 		pef = 28, // pentax
 		x3f = 29, // sigma
-		// fff hasselblad has tiff previews
+				  // fff hasselblad has tiff previews
 
 		heic = 32,
 
@@ -340,21 +340,19 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	{
 		get
 		{
-			List<string> extensionList =
-			[
-				.. ExtensionTiff,
-				.. ExtensionRawSony,
-				.. ExtensionRawAdobe,
-				.. ExtensionRawNef,
-				.. ExtensionRawRaf,
-				.. ExtensionRawCr2,
-				.. ExtensionRawCr3,
-				.. ExtensionRawOrf,
-				.. ExtensionRawRw2,
-				.. ExtensionRawPef,
-				.. ExtensionRawFff,
-				.. ExtensionRawX3F
-			];
+			var extensionList = new List<string>();
+			extensionList.AddRange(ExtensionTiff);
+			extensionList.AddRange(ExtensionRawSony);
+			extensionList.AddRange(ExtensionRawAdobe);
+			extensionList.AddRange(ExtensionRawNef);
+			extensionList.AddRange(ExtensionRawRaf);
+			extensionList.AddRange(ExtensionRawCr2);
+			extensionList.AddRange(ExtensionRawCr3);
+			extensionList.AddRange(ExtensionRawOrf);
+			extensionList.AddRange(ExtensionRawRw2);
+			extensionList.AddRange(ExtensionRawPef);
+			extensionList.AddRange(ExtensionRawFff);
+			extensionList.AddRange(ExtensionRawX3F);
 			return extensionList;
 		}
 	}
@@ -370,6 +368,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			return extensionList;
 		}
 	}
+
+	public static List<string> GetExtensionAudioSupportedList() => [.. ExtensionM4A];
 
 	/// <summary>
 	///     List of extension that are forced to use site car xmp files
@@ -412,11 +412,6 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionM4A);
 			return extensionList;
 		}
-	}
-
-	public static List<string> GetExtensionAudioSupportedList()
-	{
-		return [.. ExtensionM4A];
 	}
 
 
@@ -489,7 +484,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 	/// <summary>
 	///     List of non-raw files supported by the raw preview extractor,
-	///     which only supports jpg previews
+	/// which only supports jpg previews
 	/// </summary>
 	/// <param name="filename">the name of the file with extenstion</param>
 	/// <returns>true, </returns>
@@ -606,7 +601,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 		// ReSharper disable once ConvertIfStatementToReturnStatement
 		if ( filename.ToLowerInvariant().EndsWith(".meta.json") &&
-		     checkThisList.Contains("meta.json") )
+			 checkThisList.Contains("meta.json") )
 		{
 			return true;
 		}
@@ -670,8 +665,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	[SuppressMessage("ReSharper", "MustUseReturnValue")]
 	[SuppressMessage("Sonar", "S2674: stream.Read return value isn't used")]
 	[SuppressMessage("ReSharper", "StreamReadReturnValueIgnored")]
-	[SuppressMessage("Reliability",
-		"CA2022:Avoid inexact read with 'System.IO.Stream.Read(byte[], int, int)'")]
+	[SuppressMessage("Reliability", "CA2022:Avoid inexact read with 'System.IO.Stream.Read(byte[], int, int)'")]
 	private byte[] ReadBuffer(Stream stream, int size)
 	{
 		var buffer = new byte[size];
@@ -918,7 +912,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		}
 
 		var fTypMp4 = "ftyp"u8.ToArray(); //  00 00 00 [skip this byte]
-		// 66 74 79 70 QuickTime Container 3GG, 3GP, 3G2 	FLV
+										  // 66 74 79 70 QuickTime Container 3GG, 3GP, 3G2 	FLV
 
 		if ( fTypMp4.SequenceEqual(bytes.Skip(4).Take(fTypMp4.Length)) )
 		{

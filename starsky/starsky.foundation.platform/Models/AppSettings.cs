@@ -802,10 +802,10 @@ public sealed class AppSettings
 	/// <summary>
 	///     Decode the sensor data of RAW files (managed code, no embedded preview) to make
 	///     thumbnails. Slower than reading the embedded preview, which stays the fallback for
-	///     formats that cannot be decoded. Off by default.
+	///     formats that cannot be decoded. On by default.
 	/// </summary>
 	[PackageTelemetry]
-	public bool? RawDecodeThumbnail { get; set; } = false;
+	public bool? RawDecodeThumbnail { get; set; } = true;
 
 	/// <summary>
 	///     Decode HEIC/HEIF files with the managed HEVC decoder (starsky.foundation.heifdecode) to
