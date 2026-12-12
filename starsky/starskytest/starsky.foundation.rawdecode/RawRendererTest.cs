@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode.Models;
@@ -161,5 +162,50 @@ public sealed class RawRendererTest
 		Assert.AreSequenceEqual(At(normal, 0, 0), At(Pixels(6), 5, 0));
 		Assert.AreSequenceEqual(At(normal, 0, 0), At(Pixels(7), 5, 7));
 		Assert.AreSequenceEqual(At(normal, 0, 0), At(Pixels(8), 0, 7));
+	}
+
+	private static global::starsky.foundation.rawdecode.Models.RawImage Tiny(
+		double[]? neutral = null, int[]? crop = null, int orientation = 1) => new()
+		{
+			Width = 4,
+			Height = 4,
+			Mosaic = Enumerable.Repeat(( ushort ) 8000, 16).ToArray(),
+			CfaPattern = [0, 1, 1, 2],
+			BlackLevel = [0, 0, 0, 0],
+			WhiteLevel = 16383,
+			AsShotNeutral = neutral,
+			DefaultCrop = crop,
+			Orientation = orientation
+		};
+
+	[TestMethod]
+	public void Render_WithNanNeutral_FallsBackToNoWhiteBalance()
+	{
+		var withNan = RawRenderer.Render(Tiny([double.NaN, 1, 1]));
+		var without = RawRenderer.Render(Tiny([1, 1, 1]));
+		Assert.AreEqual(Convert.ToBase64String(without.Pixels), Convert.ToBase64String(withNan.Pixels));
+	}
+
+	[TestMethod]
+	[DataRow(int.MaxValue, 0, int.MaxValue, 10)]
+	[DataRow(-1, 0, 2, 2)]
+	[DataRow(0, 0, 0, 2)]
+	[DataRow(3, 3, 4, 4)]
+	public void Render_WithCropOutsideTheFrame_UsesTheWholeImage(int x, int y, int w, int h)
+	{
+		var image = RawRenderer.Render(Tiny(crop: [x, y, w, h]));
+		Assert.AreEqual(4, image.Width);
+		Assert.AreEqual(4, image.Height);
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(9)]
+	[DataRow(-3)]
+	public void Render_WithOrientationOutsideOneToEight_IsUpright(int orientation)
+	{
+		var image = RawRenderer.Render(Tiny(orientation: orientation));
+		Assert.AreEqual(4, image.Width);
+		Assert.AreEqual(4, image.Height);
 	}
 }

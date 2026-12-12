@@ -55,4 +55,14 @@ public sealed class CameraProfilesLibRawTest
 	{
 		Assert.IsNull(CameraProfiles.Find("Nobody", "Nothing 1"));
 	}
+
+	[TestMethod]
+	public void CameraProfiles_Find_PrefersTheModelOverTheBrand()
+	{
+		var exact = CameraProfiles.Find("Canon", "Canon EOS 5D Mark II");
+		Assert.IsNotNull(exact);
+		Assert.AreNotSame(CameraProfiles.Find("Canon", "Canon EOS 99"), exact);
+		Assert.IsNotNull(CameraProfiles.Find("Canon", "Canon EOS 99"));
+		Assert.IsNull(CameraProfiles.Find("No such make", "No such model"));
+	}
 }

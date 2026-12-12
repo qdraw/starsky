@@ -1,7 +1,10 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using global::starsky.foundation.rawdecode;
+using global::starsky.foundation.rawdecode.Decoders;
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using starsky.foundation.rawdecode;
-using starsky.foundation.rawdecode.Decoders;
 using starsky.foundation.rawdecode.Processing;
 
 namespace starskytest.starsky.foundation.rawdecode;
@@ -158,5 +161,182 @@ public sealed class RafTest
 	public void CameraProfiles_Fujifilm_HasBrandMatrix()
 	{
 		Assert.IsNotNull(CameraProfiles.Find("FUJIFILM", "X-T3"));
+	}
+
+	private static byte[] Raf(int width = 16, int height = 8, int bits = 14, byte[]? layout = null,
+		int[]? crop = null)
+	{
+		var samples = new ushort[width * height];
+		for ( var i = 0; i < samples.Length; i++ )
+		{
+			samples[i] = ( ushort ) ( 1000 + i );
+		}
+
+		return SyntheticRaf.Create(width, height, bits, SyntheticRaf.Words(samples), "X-T5", layout,
+			crop);
+	}
+
+	private static void PutBe(byte[] file, int offset, uint value)
+	{
+		file[offset] = ( byte ) ( value >> 24 );
+		file[offset + 1] = ( byte ) ( value >> 16 );
+		file[offset + 2] = ( byte ) ( value >> 8 );
+		file[offset + 3] = ( byte ) value;
+	}
+
+	[TestMethod]
+	public void Raf_NotRaf_Throws()
+	{
+		Assert.ThrowsExactly<InvalidDataException>(() => RafDecoder.Decode(new byte[300]));
+	}
+
+	[TestMethod]
+	[DataRow(0, 8, 14)]
+	[DataRow(16, 0, 14)]
+	[DataRow(16, 8, 10)]
+	public void Raf_ImplausibleDescription_Throws(int width, int height, int bits)
+	{
+		var file = Raf(width == 0 ? 16 : width, height == 0 ? 8 : height, bits);
+		// overwrite the values in the description instead of the layout
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		if ( width == 0 )
+		{
+			PatchMeta(file, meta, 0xf001, 0);
+		}
+
+		if ( height == 0 )
+		{
+			PatchMeta(file, meta, 0xf002, 0);
+		}
+
+		Assert.ThrowsExactly<InvalidDataException>(() => RafDecoder.Decode(file));
+	}
+
+	/// <summary>Sets the value of a LONG entry in the little endian description block</summary>
+	private static void PatchMeta(byte[] file, int meta, ushort tag, uint value)
+	{
+		for ( var i = meta + 28; i < meta + 200; i += 12 )
+		{
+			if ( file[i] == ( byte ) tag && file[i + 1] == tag >> 8 )
+			{
+				BitConverter.GetBytes(value).CopyTo(file, i + 8);
+				return;
+			}
+		}
+
+		throw new InvalidOperationException("entry not found");
+	}
+
+	[TestMethod]
+	public void Raf_PixelsBeyondTheFile_Throw()
+	{
+		var file = Raf();
+		Array.Resize(ref file, file.Length - 20);
+		Assert.ThrowsExactly<InvalidDataException>(() => RafDecoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Raf_DescriptionWithoutRawEntry_Throws()
+	{
+		var file = Raf();
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		file[meta + 10] = 0x01; // tag 0xf000 becomes 0xf001 in the first IFD
+		Assert.ThrowsExactly<InvalidDataException>(() => RafDecoder.Decode(file));
+	}
+
+	[TestMethod]
+	public void Raf_WithoutBlackLevel_UsesZero()
+	{
+		var file = Raf();
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		for ( var i = meta + 28; i < meta + 200; i += 12 )
+		{
+			if ( file[i] == 0x0a && file[i + 1] == 0xf0 )
+			{
+				file[i + 4] = 0; // no values
+			}
+		}
+
+		Assert.AreEqual(0, RafDecoder.Decode(file).BlackLevel[0]);
+	}
+
+	[TestMethod]
+	public void Raf_BadXTransLayout_Throws()
+	{
+		var layout = new byte[36];
+		layout[5] = 7;
+		Assert.ThrowsExactly<InvalidDataException>(() => RafDecoder.Decode(Raf(layout: layout)));
+	}
+
+	[TestMethod]
+	public void Raf_CropOutsideTheImage_IsIgnored()
+	{
+		Assert.AreEqual(16, RafDecoder.Decode(Raf(crop: [0, 0, 8, 0])).Width);
+		Assert.AreEqual(16, RafDecoder.Decode(Raf(crop: [0, 10, 8, 16])).Width);
+	}
+
+	[TestMethod]
+	public void Raf_HeaderTagsOutsideTheFile_AreIgnored()
+	{
+		var file = Raf(crop: [0, 0, 8, 8]);
+		PutBe(file, 92, 0);
+		Assert.AreEqual(16, RafDecoder.Decode(file).Width);
+		PutBe(file, 92, 100000);
+		Assert.AreEqual(16, RafDecoder.Decode(file).Width);
+	}
+
+	private static byte[] RafWithPreviewExif(byte[] tiffBytes)
+	{
+		var file = Raf();
+		var jpegOffset = file.Length;
+		var length = tiffBytes.Length + 8;
+		var jpeg = new List<byte> { 0xff, 0xd8, 0xff, 0xe1, ( byte ) ( length >> 8 ), ( byte ) length };
+		jpeg.AddRange(Encoding.ASCII.GetBytes("Exif\0\0"));
+		jpeg.AddRange(tiffBytes);
+		jpeg.AddRange(new byte[16]);
+		Array.Resize(ref file, file.Length + jpeg.Count);
+		jpeg.CopyTo(file, jpegOffset);
+		PutBe(file, 84, ( uint ) jpegOffset);
+		return file;
+	}
+
+	[TestMethod]
+	public void Raf_Orientation_IsTakenFromThePreviewExif()
+	{
+		var tiff = new SyntheticTiff();
+		var exif = tiff.Finish(tiff.WriteIfd([SyntheticNef.Short(274, 8)]));
+		Assert.AreEqual(8, RafDecoder.Decode(RafWithPreviewExif(exif)).Orientation);
+
+		// no IFD at all, and an Exif block that is not a TIFF
+		var empty = new SyntheticTiff().Finish(0);
+		Assert.AreEqual(1, RafDecoder.Decode(RafWithPreviewExif(empty)).Orientation);
+		Assert.AreEqual(1, RafDecoder.Decode(RafWithPreviewExif(new byte[24])).Orientation);
+	}
+
+	[TestMethod]
+	public void Raf_BlackLevelTagThatIsGone_UsesZero()
+	{
+		var file = Raf();
+		var meta = ( int ) ( ( file[100] << 24 ) | ( file[101] << 16 ) | ( file[102] << 8 ) | file[103] );
+		for ( var i = meta + 28; i < meta + 200; i += 12 )
+		{
+			if ( file[i] == 0x0a && file[i + 1] == 0xf0 )
+			{
+				file[i + 1] = 0xff;
+			}
+		}
+
+		Assert.AreEqual(0, RafDecoder.Decode(file).BlackLevel[0]);
+	}
+
+	[TestMethod]
+	public void Raf_HeaderTagLongerThanTheFile_EndsTheList()
+	{
+		var file = Raf(crop: [0, 0, 8, 8]);
+		var tags = ( int ) ( ( file[92] << 24 ) | ( file[93] << 16 ) | ( file[94] << 8 ) | file[95] );
+		// the first tag now claims 60000 bytes; the crop that follows it is never read
+		file[tags + 6] = 0xEA;
+		file[tags + 7] = 0x60;
+		Assert.AreEqual(16, RafDecoder.Decode(file).Width);
 	}
 }

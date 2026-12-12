@@ -443,20 +443,7 @@ internal static class DngDecoder
 	private static double Mean(double[]? values) =>
 		values is { Length: > 0 } && AllFinite(values) ? values.Average() : 0;
 
-	// A loop instead of All(double.IsFinite): the cached method-group delegate is shared by
-	// every call site, which leaves a branch per site that depends on test order
-	private static bool AllFinite(double[] values)
-	{
-		foreach ( var value in values )
-		{
-			if ( !double.IsFinite(value) )
-			{
-				return false;
-			}
-		}
-
-		return true;
-	}
+	private static bool AllFinite(double[] values) => values.All(double.IsFinite);
 
 	private static double[] ReadBaseBlackLevel(TiffIfd raw)
 	{

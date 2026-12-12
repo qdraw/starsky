@@ -1,8 +1,8 @@
-using System;
 using System.IO;
+using global::starsky.foundation.rawdecode;
+using global::starsky.foundation.rawdecode.Codecs;
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using starsky.foundation.rawdecode;
-using starsky.foundation.rawdecode.Codecs;
 
 namespace starskytest.starsky.foundation.rawdecode;
 
@@ -148,4 +148,70 @@ public sealed class FujiCompressedTest
 		var file = SyntheticRaf.Create(48, 6, 12, stream, "X-H2S", XTransPattern);
 		Assert.ThrowsExactly<InvalidDataException>(() => RawDecoder.Decode(file));
 	}
+
+	private static byte[] FujiStream(int dataLength, byte[]? data = null)
+	{
+		var header = new byte[32 + dataLength];
+		header[0] = 0x49;
+		header[1] = 0x53;
+		header[2] = 1;
+		header[3] = 16;
+		header[4] = 12;
+		header[6] = 6;
+		header[7] = 3;
+		header[10] = 24;
+		header[11] = 3;
+		header[13] = 1;
+		header[15] = 1;
+		header[19] = ( byte ) dataLength;
+		data?.CopyTo(header, 32);
+		return header;
+	}
+
+	private static readonly byte[] XTrans =
+	[
+		1, 0, 2, 1, 2, 0, 2, 1, 1, 0, 1, 1, 0, 1, 1, 2, 1, 1,
+		1, 2, 0, 1, 0, 2, 0, 1, 1, 2, 1, 1, 2, 1, 1, 0, 1, 1
+	];
+
+	private static void DecodeFuji(byte[] stream) =>
+		FujiCompressedDecoder.Decode(stream, 0, stream.Length,
+			FujiCompressedDecoder.ReadHeader(stream, 0), XTrans);
+
+	[TestMethod]
+	public void Fuji_Signature_NeedsEnoughData()
+	{
+		Assert.IsFalse(FujiCompressedDecoder.HasSignature(new byte[8], 0));
+		Assert.IsFalse(FujiCompressedDecoder.HasSignature(new byte[32], -1));
+	}
+
+	[TestMethod]
+	public void Fuji_BlockTableOutsideTheFile_Throws()
+	{
+		var stream = FujiStream(0);
+		Array.Resize(ref stream, 18);
+		Assert.ThrowsExactly<InvalidDataException>(() => DecodeFuji(stream));
+	}
+
+	[TestMethod]
+	public void Fuji_DataThatEndsEarly_Throws()
+	{
+		var stream = FujiStream(6, [0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
+		Assert.ThrowsExactly<InvalidDataException>(() => DecodeFuji(stream));
+	}
+
+	[TestMethod]
+	public void Fuji_RawCodeBeyondTheRange_Throws()
+	{
+		// forty zero bits take the escape route, then twelve ones make the largest raw code
+		var stream = FujiStream(7, [0, 0, 0, 0, 0, 0xff, 0xf8]);
+		Assert.ThrowsExactly<InvalidDataException>(() => DecodeFuji(stream));
+	}
+
+	[TestMethod]
+	[DataRow(10, 10, 0)]
+	[DataRow(10, 6, 1)]
+	[DataRow(1 << 20, 1, 15)]
+	public void Fuji_BitDiff(int value1, int value2, int expected) =>
+		Assert.AreEqual(expected, FujiCompressedDecoder.BitDiff(value1, value2));
 }

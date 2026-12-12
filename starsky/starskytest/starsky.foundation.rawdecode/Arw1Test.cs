@@ -331,4 +331,12 @@ public sealed class Arw1Test
 		var raw = ArwDecoder.Decode(tiff.Finish(tiff.WriteIfd(ifd)));
 		Assert.AreEqual("SONY", raw.Make);
 	}
+
+	[TestMethod]
+	public void SonyArw1_OddRowCount_OnlyStoresTheEvenRows()
+	{
+		var data = new byte[128];
+		var mosaic = SonyArw1Decoder.Decode(data, 16, 1, 3, 3);
+		Assert.HasCount(3, mosaic);
+	}
 }
