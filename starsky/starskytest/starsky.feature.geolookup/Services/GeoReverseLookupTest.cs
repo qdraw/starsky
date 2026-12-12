@@ -39,7 +39,7 @@ public sealed class GeoFolderReverseLookupTest
 	[ClassCleanup]
 	public static void ClassCleanUp()
 	{
-		var path = Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies");
+		var path = Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies-geo-folder-lookup");
 		if ( new StorageHostFullPathFilesystem(new FakeIWebLogger()).ExistFolder(path) )
 		{
 			new StorageHostFullPathFilesystem(new FakeIWebLogger()).FolderDelete(path);
@@ -51,7 +51,7 @@ public sealed class GeoFolderReverseLookupTest
 		_appSettings = new AppSettings
 		{
 			DependenciesFolder =
-				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies")
+				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies-geo-folder-lookup")
 		};
 
 

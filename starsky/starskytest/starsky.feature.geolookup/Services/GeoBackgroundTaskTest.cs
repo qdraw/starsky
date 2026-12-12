@@ -39,7 +39,7 @@ public sealed class GeoBackgroundTaskTest
 		{
 			TempFolder = new CreateAnImage().BasePath,
 			DependenciesFolder =
-				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies")
+				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies-geo-background-task")
 		};
 
 		// create a temp folder
@@ -83,7 +83,7 @@ public sealed class GeoBackgroundTaskTest
 	[ClassCleanup]
 	public static void ClassCleanUp()
 	{
-		var path = Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies");
+		var path = Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies-geo-background-task");
 		if ( new StorageHostFullPathFilesystem(new FakeIWebLogger()).ExistFolder(path) )
 		{
 			new StorageHostFullPathFilesystem(new FakeIWebLogger()).FolderDelete(path);

@@ -28,7 +28,7 @@ public class ReverseGeoCodeServiceTests
 		_appSettings = new AppSettings
 		{
 			DependenciesFolder =
-				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies")
+				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies-reverse-geocode-service")
 		};
 
 
