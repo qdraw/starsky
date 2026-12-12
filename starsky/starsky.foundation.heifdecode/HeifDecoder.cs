@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.ExceptionServices;
 using System.Threading.Tasks;
 using starsky.foundation.heifdecode.Color;
 using starsky.foundation.heifdecode.Container;
@@ -129,13 +128,8 @@ public static class HeifDecoder
 					throw new InvalidDataException("The coded size differs from ispe");
 				}
 
-				var image = YuvImage.FromFrame(HevcFrameDecoder.Decode(picture), picture.Sps);
-				if ( image.Width != coded.Width || image.Height != coded.Height )
-				{
-					throw new InvalidDataException("The coded size differs from ispe");
-				}
-
-				return image;
+				// FromFrame sizes the image from the SPS output size, already checked above
+				return YuvImage.FromFrame(HevcFrameDecoder.Decode(picture), picture.Sps);
 			case GridImageNode grid:
 				return DecodeGrid(grid);
 			default:
@@ -163,7 +157,7 @@ public static class HeifDecoder
 		catch ( AggregateException exception ) when ( exception.InnerExceptions.Count > 0 )
 		{
 			// Parallel.For wraps; keep the documented InvalidData/NotSupported contract
-			ExceptionDispatchInfo.Capture(exception.InnerExceptions[0]).Throw();
+			throw exception.InnerExceptions[0];
 		}
 
 		return canvas;

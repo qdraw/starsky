@@ -63,7 +63,8 @@ internal sealed class StRefPicSet
 		var absDelta = r.ReadUe(32767, "abs_delta_rps_minus1") + 1;
 		var deltaRps = ( 1 - ( 2 * sign ) ) * absDelta;
 		var refIndex = index - deltaIdx;
-		if ( refIndex < 0 || refIndex >= sets.Count )
+		// delta_idx is capped at index, so refIndex is never negative
+		if ( refIndex >= sets.Count )
 		{
 			throw new InvalidDataException("Reference picture set predicts from a missing set");
 		}

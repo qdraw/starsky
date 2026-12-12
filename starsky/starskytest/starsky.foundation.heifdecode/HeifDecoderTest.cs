@@ -1,8 +1,11 @@
+using System;
+using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.heifdecode;
 using starsky.foundation.heifdecode.Color;
 using starsky.foundation.heifdecode.Container;
+using starsky.foundation.heifdecode.Hevc;
 
 namespace starskytest.starsky.foundation.heifdecode;
 
@@ -336,5 +339,137 @@ public sealed class HeifDecoderTest
 		var viaStream = HeifDecoder.Decode(SingleTile());
 		var viaColr = HeifDecoder.Decode(SingleTile(SyntheticHeif.Nclx(1, 1, 1, false)));
 		Assert.IsFalse(viaStream.Rgb.SequenceEqual(viaColr.Rgb));
+	}
+
+
+	private static byte[] TileFile(bool unreadableExif)
+	{
+		var (hvcc, sample) = HeifDecoderTest.TileParts();
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(72, 56));
+		var hvccIndex = heif.AddProperty(hvcc);
+		heif.AddItem(1, "hvc1", sample, false, 0, ispe, hvccIndex);
+		if ( unreadableExif )
+		{
+			// iloc method 2 without an 'iloc' reference: the item data cannot be found
+			heif.AddItemInsideItem(2, "Exif", 0, 4);
+		}
+		else
+		{
+			heif.AddItem(2, "Exif", HeifDecoderTest.ExifItem(6), true);
+		}
+
+		return heif.Build();
+	}
+
+	[TestMethod]
+	public void Decode_ExifItemThatCannotBeRead_IsIgnored()
+	{
+		var image = HeifDecoder.Decode(TileFile(true));
+		Assert.AreEqual(72, image.Width);
+		Assert.AreEqual(56, image.Height);
+	}
+
+	[TestMethod]
+	public void Decode_WithoutApplyingTransforms_IgnoresExifOrientation()
+	{
+		var image = HeifDecoder.Decode(TileFile(false), false);
+		Assert.AreEqual(72, image.Width);
+		Assert.AreEqual(56, image.Height);
+	}
+
+	/// <summary>The SPS payload without NAL header and emulation prevention bytes</summary>
+	private static byte[] Rbsp(byte[] nal)
+	{
+		var result = new System.Collections.Generic.List<byte>();
+		var zeros = 0;
+		foreach ( var b in nal.Skip(2) )
+		{
+			if ( zeros >= 2 && b == 3 )
+			{
+				zeros = 0;
+				continue;
+			}
+
+			zeros = b == 0 ? zeros + 1 : 0;
+			result.Add(b);
+		}
+
+		return [.. result];
+	}
+
+	private static byte[] TileFileWithSps(byte[][] nals, byte[] sps, int width, int height)
+	{
+		var sets = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) is 32 or 34)
+			.Select(n => ( Type: ( n[0] >> 1 ) & 0x3F, Data: n ))
+			.Append(( 33, sps )).ToArray();
+		var slices = nals.Where(n => ( ( n[0] >> 1 ) & 0x3F ) < 32);
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(( uint ) width, ( uint ) height));
+		var hvcc = heif.AddProperty(SyntheticHeif.HvcC(4, 8, 1, sets));
+		heif.AddItem(1, "hvc1", SyntheticHevc.LengthPrefixed(slices), false, 0, ispe, hvcc);
+		return heif.Build();
+	}
+
+	/// <summary>
+	///     The SPS of the stream with its VUI cut out: the x265 streams all carry a VUI, and the
+	///     writer of the synthetic streams cannot describe the coding tools of a real slice. The
+	///     position of vui_parameters_present_flag is found by trying bit positions from the end
+	///     until the result parses without VUI to the same picture.
+	/// </summary>
+	[TestMethod]
+	public void Decode_StreamWithoutVui_FallsBackToUnspecifiedColour()
+	{
+		var nals = SyntheticHevc.SplitAnnexB(HevcLoopFilterStreams.All.First(s => s.Name == "F1DeblockSao").Stream())
+			.ToArray();
+		var spsNal = nals.First(n => ( ( n[0] >> 1 ) & 0x3F ) == 33);
+		var original = Sps.Parse(Rbsp(spsNal));
+		Assert.IsNotNull(original.Vui);
+		var expected = HeifDecoder.Decode(TileFileWithSps(nals, spsNal, original.Width, original.Height));
+		var rbsp = Rbsp(spsNal);
+
+		HeifImage? found = null;
+		for ( var bit = rbsp.Length * 8 - 1; bit > 0 && found == null; bit-- )
+		{
+			var bits = new System.Collections.BitArray(rbsp.Length * 8 + 16);
+			for ( var i = 0; i < bit; i++ )
+			{
+				bits[i] = ( rbsp[i / 8] & ( 0x80 >> ( i % 8 ) ) ) != 0;
+			}
+
+			// vui_parameters_present_flag 0, sps_extension_present_flag 0, rbsp_stop_one_bit
+			bits[bit + 2] = true;
+			var candidate = new byte[( bit + 3 + 7 ) / 8];
+			for ( var i = 0; i < candidate.Length * 8; i++ )
+			{
+				if ( bits[i] )
+				{
+					candidate[i / 8] |= ( byte ) ( 0x80 >> ( i % 8 ) );
+				}
+			}
+
+			try
+			{
+				var parsed = Sps.Parse(candidate);
+				if ( parsed.Vui != null || parsed.Width != original.Width )
+				{
+					continue;
+				}
+
+				var image = HeifDecoder.Decode(TileFileWithSps(nals,
+					SyntheticHevc.Nal(33, candidate), original.Width, original.Height));
+				if ( image.Rgb.SequenceEqual(expected.Rgb) )
+				{
+					found = image;
+				}
+			}
+			catch ( Exception e ) when ( e is InvalidDataException or NotSupportedException
+				or ArgumentException or IndexOutOfRangeException )
+			{
+				// not the position of the flag
+			}
+		}
+
+		Assert.IsNotNull(found);
 	}
 }

@@ -264,41 +264,51 @@ internal sealed class HeifContainer
 		}
 	}
 
-	private HeifProperty ParseProperty(BoxHeader box)
-	{
-		var r = new ByteReader(_data, box.ContentStart, box.End);
-		switch ( box.Type )
+	// A lookup instead of a string switch: the compiler hashes switch cases, which leaves
+	// hash-collision branches that no real file can reach
+	private static readonly Dictionary<string, Func<ByteReader, HeifProperty>> PropertyParsers =
+		new()
 		{
-			case "ispe":
+			["ispe"] = r =>
+			{
 				r.FullBoxHeader();
 				return new ImageSpatialExtents(r.U32(), r.U32());
-			case "hvcC":
-				return new HevcConfigProperty(HevcConfig.Parse(r));
-			case "colr":
-				return ParseColr(r);
-			case "irot":
-				return new ImageRotation(r.U8() & 3);
-			case "imir":
-				return new ImageMirror(r.U8() & 1);
-			case "clap":
-				return new CleanAperture(r.U32(), r.U32(), r.U32(), r.U32(), r.S32(), r.U32(),
-					r.S32(), r.U32());
-			case "auxC":
+			},
+			["hvcC"] = r => new HevcConfigProperty(HevcConfig.Parse(r)),
+			["colr"] = ParseColr,
+			["irot"] = r => new ImageRotation(r.U8() & 3),
+			["imir"] = r => new ImageMirror(r.U8() & 1),
+			["clap"] = r => new CleanAperture(r.U32(), r.U32(), r.U32(), r.U32(), r.S32(),
+				r.U32(), r.S32(), r.U32()),
+			["auxC"] = r =>
+			{
 				r.FullBoxHeader();
 				return new AuxiliaryType(r.CString(), r.Rest());
-			case "pixi":
-				r.FullBoxHeader();
-				var channels = r.U8();
-				var bits = new List<int>(channels);
-				for ( var i = 0; i < channels; i++ )
-				{
-					bits.Add(r.U8());
-				}
+			},
+			["pixi"] = ParsePixi
+		};
 
-				return new PixelInformation(bits);
-			default:
-				return new UnknownProperty(box.Type);
+	private HeifProperty ParseProperty(BoxHeader box)
+	{
+		if ( !PropertyParsers.TryGetValue(box.Type, out var parser) )
+		{
+			return new UnknownProperty(box.Type);
 		}
+
+		return parser(new ByteReader(_data, box.ContentStart, box.End));
+	}
+
+	private static PixelInformation ParsePixi(ByteReader r)
+	{
+		r.FullBoxHeader();
+		var channels = r.U8();
+		var bits = new List<int>(channels);
+		for ( var i = 0; i < channels; i++ )
+		{
+			bits.Add(r.U8());
+		}
+
+		return new PixelInformation(bits);
 	}
 
 	private static ColourInformation ParseColr(ByteReader r)

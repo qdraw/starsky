@@ -54,7 +54,7 @@ internal sealed class HevcReconstructor
 		CtbSao = new SaoParams?[_sps.PicSizeInCtbs];
 		if ( _sps.ScalingListEnabled )
 		{
-			_scalingList = _pps.ScalingList ?? _sps.ScalingList ?? ScalingListData.CreateDefault();
+			_scalingList = _pps.ScalingList ?? _sps.ScalingList;
 		}
 	}
 

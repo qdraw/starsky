@@ -508,4 +508,190 @@ public sealed class HeifContainerTest
 				break;
 		}
 	}
+
+	private static byte[] U64(ulong value) =>
+		SyntheticHeif.Concat(SyntheticHeif.U32(( uint ) ( value >> 32 )), SyntheticHeif.U32(( uint ) value));
+
+	/// <summary>A file with a hand written iloc: ftyp, meta and some padding to read from</summary>
+	private static byte[] FileWithIloc(byte[] iloc)
+	{
+		var ftyp = SyntheticHeif.Box("ftyp", SyntheticHeif.Ascii("heic"), SyntheticHeif.U32(0),
+			SyntheticHeif.Ascii("mif1"));
+		var meta = SyntheticHeif.FullBox("meta", 0, 0, iloc);
+		return SyntheticHeif.Concat(ftyp, meta, new byte[16]);
+	}
+
+
+	[TestMethod]
+	public void ReadItemData_IlocVersion2_ReadsFromTheFile()
+	{
+		var entry = SyntheticHeif.Concat(SyntheticHeif.U32(1), SyntheticHeif.U16(0), SyntheticHeif.U16(0),
+			SyntheticHeif.U32(0), SyntheticHeif.U16(1), SyntheticHeif.U32(4), SyntheticHeif.U32(4));
+		var file = FileWithIloc(SyntheticHeif.FullBox("iloc", 2, 0, [0x44, 0x40], SyntheticHeif.U32(1), entry));
+
+		var data = HeifContainer.Parse(file).ReadItemData(1);
+
+		Assert.AreSequenceEqual(file[4..8], data);
+	}
+
+	[TestMethod]
+	public void ReadItemData_IlocVersion0_ReadsFromTheFile()
+	{
+		var entry = SyntheticHeif.Concat(SyntheticHeif.U16(1), SyntheticHeif.U16(0), SyntheticHeif.U32(0),
+			SyntheticHeif.U16(1), SyntheticHeif.U32(4), SyntheticHeif.U32(4));
+		var file = FileWithIloc(SyntheticHeif.FullBox("iloc", 0, 0, [0x44, 0x40], SyntheticHeif.U16(1), entry));
+
+		Assert.AreSequenceEqual(file[4..8], HeifContainer.Parse(file).ReadItemData(1));
+	}
+
+	[TestMethod]
+	public void ReadItemData_OffsetOverflow_Throws()
+	{
+		var entry = SyntheticHeif.Concat(SyntheticHeif.U16(1), SyntheticHeif.U16(0), SyntheticHeif.U16(0),
+			U64(ulong.MaxValue - 4), SyntheticHeif.U16(1), U64(100), U64(1));
+		var file = FileWithIloc(SyntheticHeif.FullBox("iloc", 1, 0, [0x88, 0x80], SyntheticHeif.U16(1), entry));
+
+		Assert.ThrowsExactly<InvalidDataException>(() => HeifContainer.Parse(file).ReadItemData(1));
+	}
+
+	[TestMethod]
+	public void ReadItemData_ManyExtentsTogetherLargerThanTheFile_Throws()
+	{
+		static byte[] Build(uint length)
+		{
+			var extent = SyntheticHeif.Concat(SyntheticHeif.U32(0), SyntheticHeif.U32(length));
+			var entry = SyntheticHeif.Concat(SyntheticHeif.U16(1), SyntheticHeif.U16(0), SyntheticHeif.U16(0),
+				SyntheticHeif.U32(0), SyntheticHeif.U16(2), extent, extent);
+			return FileWithIloc(SyntheticHeif.FullBox("iloc", 1, 0, [0x44, 0x40], SyntheticHeif.U16(1), entry));
+		}
+
+		// each extent fits in the file, the two together do not
+		var file = Build(( uint ) ( Build(1).Length / 2 + 1 ));
+
+		Assert.ThrowsExactly<InvalidDataException>(() => HeifContainer.Parse(file).ReadItemData(1));
+	}
+
+
+	[TestMethod]
+	public void Parse_AllPropertyTypes_AreRecognised()
+	{
+		var heif = new SyntheticHeif();
+		var p = new[]
+		{
+			heif.AddProperty(SyntheticHeif.Ispe(8, 8)), heif.AddProperty(HvcCBox()),
+			heif.AddProperty(SyntheticHeif.Nclx(1, 1, 1, true)),
+			heif.AddProperty(SyntheticHeif.Box("colr", SyntheticHeif.Ascii("prof"), [1, 2, 3])),
+			heif.AddProperty(SyntheticHeif.Irot(1)), heif.AddProperty(SyntheticHeif.Imir(1)),
+			heif.AddProperty(SyntheticHeif.Clap(4, 1, 4, 1, 0, 1, 0, 1)),
+			heif.AddProperty(SyntheticHeif.AuxC("urn:x")), heif.AddProperty(SyntheticHeif.Pixi(8, 8, 8)),
+			heif.AddProperty(SyntheticHeif.Unknown("abcd"))
+		};
+		heif.AddItem(1, "hvc1", SyntheticHeif.Nal(19), false, 0, [.. p.Select(i => new PropRef(i))]);
+
+		var types = HeifContainer.Parse(heif.Build()).Items[1].Properties.Select(x => x.GetType()).ToList();
+
+		Assert.HasCount(10, types);
+		Assert.Contains(typeof(PixelInformation), types);
+		Assert.Contains(typeof(AuxiliaryType), types);
+		Assert.Contains(typeof(CleanAperture), types);
+		Assert.Contains(typeof(UnknownProperty), types);
+		Assert.AreEqual(2, types.Count(t => t == typeof(ColourInformation)));
+	}
+
+
+	[TestMethod]
+	[DataRow("hev1", true)]
+	[DataRow("grid", false)]
+	[DataRow("iovl", false)]
+	[DataRow("av01", false)]
+	public void ResolvePrimaryImage_NoPitm_PicksTheFirstVisibleImageItem(string type, bool resolves)
+	{
+		var heif = new SyntheticHeif { Primary = null };
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(8, 8));
+		var hvcc = heif.AddProperty(HvcCBox());
+		heif.AddItem(1, "hvc1", SyntheticHeif.Nal(19), true, 0, ispe, hvcc);
+		heif.AddItem(2, "Exif", [0, 0, 0, 0], false);
+		heif.AddItem(3, type, SyntheticHeif.Nal(19), false, 0, ispe, hvcc);
+		var container = HeifContainer.Parse(heif.Build());
+
+		if ( resolves )
+		{
+			Assert.AreEqual(3u, container.ResolvePrimaryImage().ItemId);
+		}
+		else
+		{
+			Assert.ThrowsExactly<InvalidDataException>(() => container.ResolvePrimaryImage());
+		}
+	}
+
+	[TestMethod]
+	public void ResolvePrimaryImage_NoImageItems_Throws()
+	{
+		var heif = new SyntheticHeif { Primary = null };
+		heif.AddItem(1, "Exif", [0, 0, 0, 0]);
+		Assert.ThrowsExactly<InvalidDataException>(() => HeifContainer.Parse(heif.Build()).ResolvePrimaryImage());
+	}
+
+	[TestMethod]
+	public void ResolveImage_GridReferringToItself_IsTooDeep()
+	{
+		var heif = new SyntheticHeif { Primary = 10 };
+		heif.AddItem(10, "grid", SyntheticHeif.Grid(1, 1, 8, 8), false, 1);
+		heif.AddReference("dimg", 10, 10);
+
+		Assert.ThrowsExactly<InvalidDataException>(() => HeifContainer.Parse(heif.Build()).ResolveImage(10));
+	}
+
+	private static SyntheticHeif OverlayHeif(byte[] overlay)
+	{
+		var heif = new SyntheticHeif { Primary = 9 };
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(8, 8));
+		var hvcc = heif.AddProperty(HvcCBox());
+		heif.AddItem(1, "hvc1", SyntheticHeif.Nal(19), true, 0, ispe, hvcc);
+		heif.AddItem(9, "iovl", overlay, false, 1);
+		heif.AddReference("dimg", 9, 1);
+		return heif;
+	}
+
+	[TestMethod]
+	public void ResolveImage_OverlayWithWideFields_ReadsFourByteValues()
+	{
+		var overlay = SyntheticHeif.Concat([0, 1], SyntheticHeif.U16(1), SyntheticHeif.U16(2),
+			SyntheticHeif.U16(3), SyntheticHeif.U16(4), SyntheticHeif.U32(70000), SyntheticHeif.U32(30),
+			SyntheticHeif.U32(0xFFFFFFFE), SyntheticHeif.U32(12));
+
+		var node = ( OverlayImageNode ) HeifContainer.Parse(OverlayHeif(overlay).Build()).ResolveImage(9);
+
+		Assert.AreEqual(70000, node.Width);
+		Assert.AreEqual(30, node.Height);
+		Assert.AreEqual(-2, node.Layers[0].X);
+		Assert.AreEqual(12, node.Layers[0].Y);
+	}
+
+	[TestMethod]
+	public void ResolveImage_OverlayVersionOne_IsNotSupported()
+	{
+		var overlay = SyntheticHeif.Concat([1, 0], new byte[16]);
+		Assert.ThrowsExactly<NotSupportedException>(() =>
+			HeifContainer.Parse(OverlayHeif(overlay).Build()).ResolveImage(9));
+	}
+
+	[TestMethod]
+	public void GetAuxiliaryImages_ItemWithoutAuxC_OrMissingItem_HasEmptyType()
+	{
+		var heif = new SyntheticHeif();
+		var ispe = heif.AddProperty(SyntheticHeif.Ispe(8, 8));
+		var hvcc = heif.AddProperty(HvcCBox());
+		var aux = heif.AddProperty(SyntheticHeif.AuxC("urn:alpha"));
+		heif.AddItem(1, "hvc1", SyntheticHeif.Nal(19), false, 0, ispe, hvcc);
+		heif.AddItem(2, "hvc1", SyntheticHeif.Nal(19), true, 0, ispe, hvcc);
+		heif.AddItem(3, "hvc1", SyntheticHeif.Nal(19), true, 0, ispe, hvcc, aux);
+		heif.AddReference("auxl", 2, 1);
+		heif.AddReference("auxl", 3, 1);
+		heif.AddReference("auxl", 99, 1);
+
+		var result = HeifContainer.Parse(heif.Build()).GetAuxiliaryImages(1);
+
+		Assert.AreSequenceEqual(new[] { ( 2u, "" ), ( 3u, "urn:alpha" ), ( 99u, "" ) }, result.ToArray());
+	}
 }

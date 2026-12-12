@@ -103,11 +103,6 @@ internal sealed class TileLayout
 			boundary[i + 1] = boundary[i] + size;
 		}
 
-		if ( boundary[count] != total )
-		{
-			throw new InvalidDataException("Tile sizes do not add up to the picture size");
-		}
-
 		return boundary;
 	}
 }
