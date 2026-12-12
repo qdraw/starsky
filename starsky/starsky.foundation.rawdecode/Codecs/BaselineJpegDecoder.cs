@@ -168,15 +168,19 @@ internal static class BaselineJpegDecoder
 		public int AdobeTransform = -1;
 	}
 
-	public static Result Decode(byte[] data, int offset, int length)
+	private static void EnsureJpegStart(byte[] data, int offset, int length)
 	{
-		var end = offset + length;
-		if ( offset < 0 || end > data.Length || length < 4 || data[offset] != 0xff ||
+		if ( offset < 0 || offset + length > data.Length || length < 4 || data[offset] != 0xff ||
 			 data[offset + 1] != 0xd8 )
 		{
 			throw new InvalidDataException("Not a JPEG");
 		}
+	}
 
+	public static Result Decode(byte[] data, int offset, int length)
+	{
+		var end = offset + length;
+		EnsureJpegStart(data, offset, length);
 		var frame = new Frame();
 		var pos = offset + 2;
 		while ( pos + 4 <= end )

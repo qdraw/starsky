@@ -224,7 +224,7 @@ internal static class NefDecoder
 	private static Linearization ReadLinearization(MakerNoteData maker, TiffEntry entry, int bits)
 	{
 		var md = maker.Reader.Data;
-		long position = entry.DataOffset;
+		var position = entry.DataOffset;
 		if ( position + 12 > md.Length )
 		{
 			throw new InvalidDataException("Nikon linearization table outside file");

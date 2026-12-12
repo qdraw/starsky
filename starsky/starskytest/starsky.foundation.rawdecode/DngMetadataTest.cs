@@ -4,7 +4,6 @@ using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using global::starsky.foundation.rawdecode.Decoders;
 using Entry = starskytest.starsky.foundation.rawdecode.SyntheticNef.Entry;
-using System.Linq;
 
 namespace starskytest.starsky.foundation.rawdecode;
 

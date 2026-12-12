@@ -15,6 +15,7 @@ public sealed class DngVariantsTest
 {
 	private static readonly int[] Pixel = [6000, 11000, 11000];
 	private static readonly byte[] RggbPattern = [0, 1, 1, 2];
+	private static readonly float[] HalfFloats = [0.5f, 0.5f, 0.5f, 0.5f];
 	#region file builders
 
 	internal static Entry Longs(ushort tag, params uint[] values)
@@ -408,7 +409,7 @@ public sealed class DngVariantsTest
 	[TestMethod]
 	public void Float_WithoutWhiteLevel_UsesTheFullRange()
 	{
-		var bytes = new[] { 0.5f, 0.5f, 0.5f, 0.5f }.SelectMany(BitConverter.GetBytes).ToArray();
+		var bytes = HalfFloats.SelectMany(BitConverter.GetBytes).ToArray();
 		var extra = new List<Entry> { Longs(33421, 2, 2), SyntheticNef.Undefined(33422, RggbPattern) };
 		var raw = RawDecoder.Decode(Dng(new Layout(2, 2, 1, 32, 1, 32803, Format: 3, Extra: extra), bytes));
 		Assert.AreEqual(65535, raw.WhiteLevel);

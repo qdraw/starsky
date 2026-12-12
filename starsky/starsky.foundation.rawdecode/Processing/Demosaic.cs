@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace starsky.foundation.rawdecode.Processing;
 
@@ -14,26 +17,97 @@ internal static class Demosaic
 	/// </summary>
 	public static ushort[] Bilinear(ushort[] mosaic, int width, int height, byte[] cfa)
 	{
-		var layout = new Layout(mosaic, width, height, cfa, CfaLayout.Period(cfa));
+		var plan = new Plan(mosaic, width, height, cfa);
 		var rgb = new ushort[width * height * 3];
-		for ( var y = 0; y < height; y++ )
+		Parallel.For(0, height, y =>
 		{
-			for ( var x = 0; x < width; x++ )
+			var row = new ushort[width * 3];
+			plan.FillRow(y, 0, width, row);
+			row.CopyTo(rgb, y * width * 3);
+		});
+		return rgb;
+	}
+
+	/// <summary>
+	///     Interpolates one row at a time, so that a caller can colour convert a row and drop it
+	///     instead of holding the whole demosaiced image
+	/// </summary>
+	internal sealed class Plan
+	{
+		private readonly Layout _layout;
+		private readonly int[][][] _near;
+
+		public Plan(ushort[] mosaic, int width, int height, byte[] cfa)
+		{
+			_layout = new Layout(mosaic, width, height, cfa, CfaLayout.Period(cfa));
+			_near = NearOffsets(_layout.Period, cfa, width);
+		}
+
+		/// <summary>Writes the pixels x0 .. x0 + count - 1 of row y as r, g, b to the start of <paramref name="rgb" /></summary>
+		public void FillRow(int y, int x0, int count, ushort[] rgb)
+		{
+			var width = _layout.Width;
+			var interiorRow = y > 0 && y < _layout.Height - 1;
+			for ( var x = x0; x < x0 + count; x++ )
 			{
-				var own = cfa[CfaLayout.Cell(layout.Period, x, y)];
-				var o = ( ( y * width ) + x ) * 3;
-				rgb[o + own] = mosaic[( y * width ) + x];
+				var cell = CfaLayout.Cell(_layout.Period, x, y);
+				var own = _layout.Cfa[cell];
+				var o = ( x - x0 ) * 3;
+				rgb[o + own] = _layout.Mosaic[( y * width ) + x];
+				var interior = interiorRow && x > 0 && x < width - 1;
 				for ( var c = 0; c < 3; c++ )
 				{
-					if ( c != own )
+					if ( c == own )
 					{
-						rgb[o + c] = Interpolate(layout, x, y, c);
+						continue;
 					}
+
+					var offsets = _near[cell][c];
+					rgb[o + c] = interior && offsets.Length > 0
+						? Mean(_layout.Mosaic, ( y * width ) + x, offsets)
+						: Interpolate(_layout, x, y, c);
+				}
+			}
+		}
+	}
+
+	/// <summary>The mean of the neighbours at the given offsets; the same sum and count as the window search</summary>
+	private static ushort Mean(ushort[] mosaic, int index, int[] offsets)
+	{
+		var sum = 0;
+		foreach ( var offset in offsets )
+		{
+			sum += mosaic[index + offset];
+		}
+
+		return (ushort) ( sum / offsets.Length );
+	}
+
+	/// <summary>
+	///     Per cell of the pattern and colour: the index offsets of the neighbours in the 3x3
+	///     window that have that colour. Away from the border these are all that is needed.
+	/// </summary>
+	private static int[][][] NearOffsets(int period, byte[] cfa, int width) =>
+		Enumerable.Range(0, period * period).Select(cell => Enumerable.Range(0, 3).Select(colour =>
+			NeighbourOffsets(period, cfa, cell, colour, width)).ToArray()).ToArray();
+
+	private static int[] NeighbourOffsets(int period, byte[] cfa, int cell, int colour, int width)
+	{
+		int cx = cell % period, cy = cell / period;
+		var result = new List<int>();
+		for ( var dy = -1; dy <= 1; dy++ )
+		{
+			for ( var dx = -1; dx <= 1; dx++ )
+			{
+				var neighbour = CfaLayout.Cell(period, cx + dx + period, cy + dy + period);
+				if ( cfa[neighbour] == colour )
+				{
+					result.Add(( dy * width ) + dx);
 				}
 			}
 		}
 
-		return rgb;
+		return result.ToArray();
 	}
 
 	/// <summary>Grows the window until it contains the colour; 0 when it never does</summary>

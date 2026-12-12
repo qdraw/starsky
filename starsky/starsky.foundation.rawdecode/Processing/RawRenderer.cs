@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using starsky.foundation.rawdecode.Models;
 
 namespace starsky.foundation.rawdecode.Processing;
@@ -27,9 +28,11 @@ public static class RawRenderer
 		var wb = raw.AsShotNeutral != null || raw.ColorMatrix != null || raw.IsDemosaiced
 			? WhiteBalanceMultipliers(raw.AsShotNeutral)
 			: GrayWorldMultipliers(raw);
-		var rgb = raw.IsDemosaiced
-			? NormalizeDemosaiced(raw, wb)
-			: Demosaic.Bilinear(Normalize(raw, wb), raw.Width, raw.Height, raw.CfaPattern);
+		// A mosaic is interpolated one row at a time while it is colour converted
+		var normalized = raw.IsDemosaiced ? NormalizeDemosaiced(raw, wb) : Normalize(raw, wb);
+		var plan = raw.IsDemosaiced
+			? null
+			: new Demosaic.Plan(normalized, raw.Width, raw.Height, raw.CfaPattern);
 		var profile = raw.ColorMatrix == null && useCameraProfiles
 			? CameraProfiles.Find(raw.Make, raw.Model)
 			: null;
@@ -43,8 +46,7 @@ public static class RawRenderer
 		var crop = raw.DefaultCrop is { Length: 4 } c
 			? ( X: c[0], Y: c[1], W: c[2], H: c[3] )
 			: ( X: 0, Y: 0, W: raw.Width, H: raw.Height );
-		var pixels = ApplyColor(rgb, raw.Width, crop, matrix, applyToneCurve);
-		return Orient(pixels, crop.W, crop.H, raw.Orientation);
+		return ApplyColor(normalized, plan, raw.Width, crop, matrix, applyToneCurve, raw.Orientation);
 	}
 
 	private static double[] WhiteBalanceMultipliers(double[]? neutral)
@@ -89,14 +91,25 @@ public static class RawRenderer
 	private static ushort[] NormalizeDemosaiced(RawImage raw, double[] wb)
 	{
 		var result = new ushort[raw.Mosaic.Length];
-		for ( var i = 0; i < result.Length; i++ )
+		var range = new double[3];
+		for ( var c = 0; c < 3; c++ )
 		{
-			var c = i % 3;
-			var black = raw.BlackLevel[c];
-			var v = ( raw.Mosaic[i] - black ) / Math.Max(1, raw.WhiteLevel - black) * wb[c];
-			result[i] = (ushort) Math.Clamp(v * 65535.0, 0, 65535);
+			range[c] = Math.Max(1, raw.WhiteLevel - raw.BlackLevel[c]);
 		}
 
+		var rows = raw.Mosaic.Length / 3 / Math.Max(1, raw.Width);
+		Parallel.For(0, rows, y =>
+		{
+			var end = ( y + 1 ) * raw.Width * 3;
+			for ( var i = y * raw.Width * 3; i < end; i += 3 )
+			{
+				for ( var c = 0; c < 3; c++ )
+				{
+					var v = ( raw.Mosaic[i + c] - raw.BlackLevel[c] ) / range[c] * wb[c];
+					result[i + c] = (ushort) Math.Clamp(v * 65535.0, 0, 65535);
+				}
+			}
+		});
 		return result;
 	}
 
@@ -104,19 +117,25 @@ public static class RawRenderer
 	{
 		var result = new ushort[raw.Mosaic.Length];
 		var period = CfaLayout.Period(raw.CfaPattern);
-		for ( var y = 0; y < raw.Height; y++ )
+		var cells = period * period;
+		var range = new double[cells];
+		var gain = new double[cells];
+		for ( var k = 0; k < cells; k++ )
+		{
+			range[k] = Math.Max(1, raw.WhiteLevel - raw.BlackLevel[k]);
+			gain[k] = wb[raw.CfaPattern[k]];
+		}
+
+		Parallel.For(0, raw.Height, y =>
 		{
 			for ( var x = 0; x < raw.Width; x++ )
 			{
 				var cell = CfaLayout.Cell(period, x, y);
-				var black = raw.BlackLevel[cell];
-				var range = Math.Max(1, raw.WhiteLevel - black);
-				var v = ( raw.Mosaic[( y * raw.Width ) + x] - black ) / range;
-				v *= wb[raw.CfaPattern[cell]];
+				var v = ( raw.Mosaic[( y * raw.Width ) + x] - raw.BlackLevel[cell] ) / range[cell];
+				v *= gain[cell];
 				result[( y * raw.Width ) + x] = (ushort) Math.Clamp(v * 65535.0, 0, 65535);
 			}
-		}
-
+		});
 		return result;
 	}
 
@@ -156,9 +175,50 @@ public static class RawRenderer
 		return result;
 	}
 
-	/// <summary>Colour converts only the crop rectangle of the demosaiced image</summary>
-	private static byte[] ApplyColor(ushort[] rgb, int width,
-		( int X, int Y, int W, int H ) crop, double[] m, bool applyToneCurve)
+	/// <summary>
+	///     Colour converts only the crop rectangle of the demosaiced image and writes every pixel
+	///     at its place for the EXIF orientation (1..8), so the result is displayed upright
+	/// </summary>
+	private static RgbImage ApplyColor(ushort[] normalized, Demosaic.Plan? plan, int width,
+		( int X, int Y, int W, int H ) crop, double[] m, bool applyToneCurve, int orientation)
+	{
+		var gamma = GammaTable(applyToneCurve);
+		var swap = orientation >= 5;
+		var outWidth = swap ? crop.H : crop.W;
+		var (origin, stepX, stepY) = OrientationSteps(orientation, crop.W, crop.H, outWidth);
+		var result = new byte[crop.W * crop.H * 3];
+		Parallel.For(0, crop.H, () => new ushort[crop.W * 3], ( y, _, row ) =>
+		{
+			ushort[] rgb = normalized;
+			var src = ( ( ( crop.Y + y ) * width ) + crop.X ) * 3;
+			if ( plan != null )
+			{
+				plan.FillRow(crop.Y + y, crop.X, crop.W, row);
+				rgb = row;
+				src = 0;
+			}
+
+			var dst = origin + ( y * stepY );
+			for ( var x = 0; x < crop.W; x++, src += 3, dst += stepX )
+			{
+				double r = rgb[src], g = rgb[src + 1], b = rgb[src + 2];
+				var o = dst * 3;
+				for ( var c = 0; c < 3; c++ )
+				{
+					var v = ( m[c * 3] * r ) + ( m[( c * 3 ) + 1] * g ) + ( m[( c * 3 ) + 2] * b );
+					result[o + c] = gamma[(int) Math.Clamp(v, 0, 65535)];
+				}
+			}
+
+			return row;
+		}, _ => { });
+		return new RgbImage
+		{
+			Width = outWidth, Height = swap ? crop.W : crop.H, Pixels = result
+		};
+	}
+
+	private static byte[] GammaTable(bool applyToneCurve)
 	{
 		var gamma = new byte[65536];
 		for ( var i = 0; i < gamma.Length; i++ )
@@ -173,58 +233,26 @@ public static class RawRenderer
 			gamma[i] = (byte) Math.Clamp(Math.Round(s * 255), 0, 255);
 		}
 
-		var result = new byte[crop.W * crop.H * 3];
-		for ( var y = 0; y < crop.H; y++ )
-		{
-			var src = ( ( ( crop.Y + y ) * width ) + crop.X ) * 3;
-			var dst = y * crop.W * 3;
-			for ( var x = 0; x < crop.W; x++, src += 3, dst += 3 )
-			{
-				double r = rgb[src], g = rgb[src + 1], b = rgb[src + 2];
-				for ( var c = 0; c < 3; c++ )
-				{
-					var v = ( m[c * 3] * r ) + ( m[( c * 3 ) + 1] * g ) + ( m[( c * 3 ) + 2] * b );
-					result[dst + c] = gamma[(int) Math.Clamp(v, 0, 65535)];
-				}
-			}
-		}
-
-		return result;
+		return gamma;
 	}
 
-	/// <summary>Applies EXIF orientation 1..8 so the result is displayed upright</summary>
-	private static RgbImage Orient(byte[] pixels, int width, int height, int orientation)
-	{
-		if ( orientation == 1 )
+	/// <summary>
+	///     Where pixel (x, y) of the image goes, as a pixel index in the output: origin + x * stepX
+	///     + y * stepY
+	/// </summary>
+	private static (int origin, int stepX, int stepY) OrientationSteps(int orientation, int width,
+		int height, int outWidth) =>
+		orientation switch
 		{
-			return new RgbImage { Width = width, Height = height, Pixels = pixels };
-		}
-
-		var swap = orientation >= 5;
-		var outWidth = swap ? height : width;
-		var outHeight = swap ? width : height;
-		var result = new byte[pixels.Length];
-		for ( var y = 0; y < height; y++ )
-		{
-			for ( var x = 0; x < width; x++ )
-			{
-				var ( dx, dy ) = orientation switch
-				{
-					2 => ( width - 1 - x, y ),
-					3 => ( width - 1 - x, height - 1 - y ),
-					4 => ( x, height - 1 - y ),
-					5 => ( y, x ),
-					6 => ( height - 1 - y, x ),
-					7 => ( height - 1 - y, width - 1 - x ),
-					_ => ( y, width - 1 - x )
-				};
-				Array.Copy(pixels, ( ( y * width ) + x ) * 3, result,
-					( ( dy * outWidth ) + dx ) * 3, 3);
-			}
-		}
-
-		return new RgbImage { Width = outWidth, Height = outHeight, Pixels = result };
-	}
+			1 => ( 0, 1, outWidth ),
+			2 => ( width - 1, -1, outWidth ),
+			3 => ( ( ( height - 1 ) * outWidth ) + width - 1, -1, -outWidth ),
+			4 => ( ( height - 1 ) * outWidth, 1, -outWidth ),
+			5 => ( 0, outWidth, 1 ),
+			6 => ( height - 1, outWidth, -1 ),
+			7 => ( ( ( width - 1 ) * outWidth ) + height - 1, -outWidth, -1 ),
+			_ => ( ( width - 1 ) * outWidth, -outWidth, 1 )
+		};
 
 	private static double[] Multiply(double[] a, double[] b)
 	{
