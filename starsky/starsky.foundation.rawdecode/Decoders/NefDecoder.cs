@@ -245,33 +245,58 @@ internal static class NefDecoder
 		}
 
 		var (meta, ver0, ver1) = LocateCurveBlock(md, (int) entry.DataOffset);
-		var vpred = new int[2, 2];
-		for ( var i = 0; i < 4; i++ )
-		{
-			vpred[i / 2, i % 2] = maker.Reader.U16(meta + 2 + ( i * 2 ));
-		}
+		var vpred = ReadVPred(maker, meta);
 
 		var max = ( 1 << bits ) & 0x7fff;
 		int csize = maker.Reader.U16(meta + 10);
 		var step = csize > 1 ? max / ( csize - 1 ) : 0;
 		var curve = Enumerable.Range(0, 0x10000).ToArray();
 
-		var split = 0;
-		if ( ver0 == 0x44 && ver1 is 0x20 or 0x40 )
-		{
-			if ( meta + 564 > md.Length )
-			{
-				throw new InvalidDataException("Nikon curve outside file");
-			}
+		var (split, scaledMax) = ReadSplitAndScaleMax(maker, meta, ver0, ver1, max, md.Length);
+		max = FillCurve(maker, meta, ver0, ver1, csize, step, scaledMax, curve);
+		max = TrimCurveEnd(curve, max);
 
-			// The split row is stored whether or not the curve itself is interpolated
-			split = maker.Reader.U16(meta + 562);
-			if ( ver1 == 0x40 )
-			{
-				max /= 4;
-			}
+		return new Linearization(curve, max, split, ver0, vpred);
+	}
+
+	private static int[,] ReadVPred(MakerNoteData maker, int meta)
+	{
+		var vpred = new int[2, 2];
+		for ( var i = 0; i < 4; i++ )
+		{
+			vpred[i / 2, i % 2] = maker.Reader.U16(meta + 2 + ( i * 2 ));
 		}
 
+		return vpred;
+	}
+
+	/// <summary>The split row, and the maximum scaled down to the curve's range for 0x40 files</summary>
+	private static (int split, int max) ReadSplitAndScaleMax(MakerNoteData maker, int meta, int ver0,
+		int ver1, int max, int dataLength)
+	{
+		if ( ver0 != 0x44 || ver1 is not ( 0x20 or 0x40 ) )
+		{
+			return (0, max);
+		}
+
+		if ( meta + 564 > dataLength )
+		{
+			throw new InvalidDataException("Nikon curve outside file");
+		}
+
+		// The split row is stored whether or not the curve itself is interpolated
+		var split = maker.Reader.U16(meta + 562);
+		if ( ver1 == 0x40 )
+		{
+			max /= 4;
+		}
+
+		return (split, max);
+	}
+
+	private static int FillCurve(MakerNoteData maker, int meta, int ver0, int ver1, int csize,
+		int step, int max, int[] curve)
+	{
 		if ( ver0 == 0x44 && ( ver1 == 0x20 || ( ver1 == 0x40 && step > 3 ) ) && step > 0 )
 		{
 			// 0x40 files store knots at a quarter of the spacing
@@ -283,12 +308,18 @@ internal static class NefDecoder
 			max = csize;
 		}
 
+		return max;
+	}
+
+	/// <summary>Shrinks the maximum over values that map to the same output at the top of the curve</summary>
+	private static int TrimCurveEnd(int[] curve, int max)
+	{
 		while ( max > 2 && curve[max - 2] == curve[max - 1] )
 		{
 			max--;
 		}
 
-		return new Linearization(curve, max, split, ver0, vpred);
+		return max;
 	}
 
 	/// <summary>Version bytes and the position of the block (some bodies put it 2110 bytes further on)</summary>

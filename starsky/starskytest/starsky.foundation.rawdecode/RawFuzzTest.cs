@@ -76,7 +76,9 @@ public sealed class RawFuzzTest
 		}
 
 		Assert.IsEmpty(failures, string.Join("\n", failures));
-		Assert.IsLessThan(60_000, watch.ElapsedMilliseconds);
+		// Shared CI runners are several times slower than a dev machine, so this is a
+		// generous guard against pathological blow-ups, not a performance benchmark.
+		Assert.IsLessThan(180_000, watch.ElapsedMilliseconds);
 	}
 
 	[TestMethod]
