@@ -249,11 +249,10 @@ internal static class NefDecoder
 
 		var max = ( 1 << bits ) & 0x7fff;
 		int csize = maker.Reader.U16(meta + 10);
-		var step = csize > 1 ? max / ( csize - 1 ) : 0;
 		var curve = Enumerable.Range(0, 0x10000).ToArray();
 
-		var (split, scaledMax) = ReadSplitAndScaleMax(maker, meta, ver0, ver1, max, md.Length);
-		max = FillCurve(maker, meta, ver0, ver1, csize, step, scaledMax, curve);
+		var split = ReadSplit(maker, meta, ver0, ver1, md.Length);
+		max = FillCurve(maker, meta, ver0, ver1, csize, max, curve);
 		max = TrimCurveEnd(curve, max);
 
 		return new Linearization(curve, max, split, ver0, vpred);
@@ -270,13 +269,12 @@ internal static class NefDecoder
 		return vpred;
 	}
 
-	/// <summary>The split row, and the maximum scaled down to the curve's range for 0x40 files</summary>
-	private static (int split, int max) ReadSplitAndScaleMax(MakerNoteData maker, int meta, int ver0,
-		int ver1, int max, int dataLength)
+	/// <summary>The split row, if this version stores one</summary>
+	private static int ReadSplit(MakerNoteData maker, int meta, int ver0, int ver1, int dataLength)
 	{
 		if ( ver0 != 0x44 || ver1 is not ( 0x20 or 0x40 ) )
 		{
-			return (0, max);
+			return 0;
 		}
 
 		if ( meta + 564 > dataLength )
@@ -285,18 +283,19 @@ internal static class NefDecoder
 		}
 
 		// The split row is stored whether or not the curve itself is interpolated
-		var split = maker.Reader.U16(meta + 562);
-		if ( ver1 == 0x40 )
+		return maker.Reader.U16(meta + 562);
+	}
+
+	/// <summary>Fills the curve and returns the maximum value that belongs to it</summary>
+	private static int FillCurve(MakerNoteData maker, int meta, int ver0, int ver1, int csize,
+		int max, int[] curve)
+	{
+		var step = csize > 1 ? max / ( csize - 1 ) : 0;
+		if ( ver0 == 0x44 && ver1 == 0x40 )
 		{
 			max /= 4;
 		}
 
-		return (split, max);
-	}
-
-	private static int FillCurve(MakerNoteData maker, int meta, int ver0, int ver1, int csize,
-		int step, int max, int[] curve)
-	{
 		if ( ver0 == 0x44 && ( ver1 == 0x20 || ( ver1 == 0x40 && step > 3 ) ) && step > 0 )
 		{
 			// 0x40 files store knots at a quarter of the spacing
