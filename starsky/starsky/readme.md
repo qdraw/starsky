@@ -216,7 +216,7 @@ and the desktop app other locations are used, see the matching getting-started p
 70. `HeifDecodeThumbnail` - Make thumbnails of HEIC files with the built-in managed decoder when the
     operating system preview fails (e.g. Linux and Docker). Slower than a native decoder; HEIC
     files with inter-coded frames, overlays or more than 10 bits fall back to no thumbnail
-    _(default false)_
+    _(default true)_
 
 ### Appsettings.json example
 
