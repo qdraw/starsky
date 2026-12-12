@@ -9,8 +9,8 @@ internal static class MosaicCrop
 	public static bool IsSmallerWindow(int left, int top, int width, int height, int imageWidth,
 		int imageHeight, int minSize = 1)
 	{
-		var inside = left >= 0 && top >= 0 && left + width <= imageWidth &&
-					 top + height <= imageHeight;
+		var inside = left >= 0 && top >= 0 && ( (long) left + width ) <= imageWidth &&
+					 ( (long) top + height ) <= imageHeight;
 		var big = width >= minSize && height >= minSize;
 		return inside && big && ( width != imageWidth || height != imageHeight );
 	}

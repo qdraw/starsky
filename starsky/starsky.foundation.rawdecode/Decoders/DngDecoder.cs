@@ -53,6 +53,7 @@ internal static class DngDecoder
 	private const uint CompressionLossyJpeg = 34892;
 	private const uint PhotometricCfa = 32803;
 	private const uint PhotometricLinearRaw = 34892;
+	private const ushort TagCalibrationIlluminant1 = 50778;
 	private const uint IlluminantD65 = 21;
 
 	public static bool IsDng(byte[] data)
@@ -176,14 +177,23 @@ internal static class DngDecoder
 		return scale > 1 ? 65535 : ( 1 << Math.Min(bits, 16) ) - 1.0;
 	}
 
-	/// <summary>The D65 matrix when the file has one for that illuminant, else the first</summary>
+	/// <summary>
+	///     The second matrix when it is for a daylight illuminant and the first one is not,
+	///     else the first. The colour tags may sit on IFD0 while the raw data is in a SubIFD.
+	/// </summary>
 	private static double[]? ReadColorMatrix(TiffIfd raw, TiffIfd first)
 	{
-		var useSecond = raw.Has(TagColorMatrix2) &&
-						first.UInt(TagCalibrationIlluminant2, 0) == IlluminantD65;
+		var hasSecond = raw.Has(TagColorMatrix2) || first.Has(TagColorMatrix2);
+		var useSecond = hasSecond &&
+						IsDaylight(first.UInt(TagCalibrationIlluminant2, 0)) &&
+						( !IsDaylight(first.UInt(TagCalibrationIlluminant1, 0)) ||
+						  first.UInt(TagCalibrationIlluminant2, 0) == IlluminantD65 );
 		var tag = useSecond ? TagColorMatrix2 : TagColorMatrix1;
 		return raw.Doubles(tag) ?? first.Doubles(tag);
 	}
+
+	/// <summary>Daylight, D55, D65, D75 and D50 (EXIF LightSource values)</summary>
+	private static bool IsDaylight(uint illuminant) => illuminant is 1 or 20 or 21 or 22 or 23;
 
 	private static byte[] ReadCfaPattern(TiffIfd raw)
 	{

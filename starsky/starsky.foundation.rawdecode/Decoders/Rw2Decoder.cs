@@ -98,7 +98,7 @@ internal static class Rw2Decoder
 		}
 
 		var cfa = ReadCfa(ifd);
-		var addBlack = format <= 4 ? 15 : 0;
+		var addBlack = format == 4 ? 15 : 0;
 		var black = new uint[]
 		{
 			(uint) ( ifd.UInt(TagBlackRed, 0) + addBlack ), (uint) ( ifd.UInt(TagBlackGreen, 0) + addBlack ),
@@ -329,7 +329,12 @@ internal static class Rw2Decoder
 		private void Copy(int to, int count)
 		{
 			var available = Math.Max(0, Math.Min(count, data.Length - _filePos));
-			Array.Copy(data, _filePos, _buf, to, available);
+			if ( available > 0 )
+			{
+				// Array.Copy throws for a source index past the end even when it copies nothing
+				Array.Copy(data, _filePos, _buf, to, available);
+			}
+
 			_filePos += count;
 		}
 	}

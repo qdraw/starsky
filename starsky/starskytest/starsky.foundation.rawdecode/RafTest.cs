@@ -92,6 +92,17 @@ public sealed class RafTest
 	}
 
 	[TestMethod]
+	public void Raf_AsShotWhiteBalance_WinsOverTheAutomaticOne()
+	{
+		var file = SyntheticRaf.Create(8, 4, 14, SyntheticRaf.Words(Samples(32, 16384)), "X70",
+			grb: [300, 600, 500], asShotGrb: [300, 400, 300]);
+		var raw = RawDecoder.Decode(file);
+		Assert.IsNotNull(raw.AsShotNeutral);
+		Assert.AreEqual(0.75, raw.AsShotNeutral[0], 1e-9);
+		Assert.AreEqual(1.0, raw.AsShotNeutral[2], 1e-9);
+	}
+
+	[TestMethod]
 	public void Raf_UnknownPixelFormat_IsNotSupported()
 	{
 		// neither uncompressed nor the Fuji compression signature

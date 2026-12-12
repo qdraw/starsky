@@ -71,6 +71,11 @@ internal static class FujiCompressedDecoder
 			throw new NotSupportedException("Lossy compressed Fuji files are not supported");
 		}
 
+		if ( xTransPattern.Length != 36 )
+		{
+			throw new InvalidDataException("Compressed X-Trans data without a 6x6 layout");
+		}
+
 		var sizeTable = offset + 16;
 		var tableBytes = (long) header.Blocks * 4;
 		if ( sizeTable + tableBytes > data.Length )

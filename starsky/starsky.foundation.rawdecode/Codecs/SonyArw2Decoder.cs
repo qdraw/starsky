@@ -33,7 +33,10 @@ internal static class SonyArw2Decoder
 				for ( var i = 0; i < 16; i++, col += 2 )
 				{
 					// Curve output is already in 14 bit units (black level 512), unlike dcraw's 12 bit scaling
-					result[( row * width ) + col] = curve[pix[i] << 1];
+					if ( col < width )
+					{
+						result[( row * width ) + col] = curve[pix[i] << 1];
+					}
 				}
 
 				col -= ( col & 1 ) != 0 ? 1 : 31;

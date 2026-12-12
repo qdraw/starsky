@@ -64,6 +64,15 @@ public sealed class FujiCompressedTest
 	}
 
 	[TestMethod]
+	public void Decode_WithoutA6x6Layout_ThrowsInvalidData()
+	{
+		var stream = Stream(0xff, 100);
+		var header = FujiCompressedDecoder.ReadHeader(stream, 0);
+		Assert.ThrowsExactly<InvalidDataException>(() =>
+			FujiCompressedDecoder.Decode(stream, 0, stream.Length, header, [0, 1, 1, 2]));
+	}
+
+	[TestMethod]
 	public void ReadHeader_Inconsistent_Throws()
 	{
 		// height 7 is not a multiple of six rows

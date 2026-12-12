@@ -239,6 +239,10 @@ internal sealed class TiffReader
 				case 8:
 					result[i] = (short) U16(o);
 					break;
+				case 12:
+					var (first, second) = Little ? (U32(o), U32(o + 4)) : (U32(o + 4), U32(o));
+					result[i] = BitConverter.Int64BitsToDouble((long) ( ( (ulong) second << 32 ) | first ));
+					break;
 				case 9:
 					result[i] = (int) U32(o);
 					break;

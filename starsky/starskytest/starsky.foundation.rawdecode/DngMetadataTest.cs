@@ -131,6 +131,17 @@ public sealed class DngMetadataTest
 	}
 
 	[TestMethod]
+	public void SecondColorMatrix_IsUsedForOtherDaylightIlluminants()
+	{
+		var entries = Base();
+		entries.Add(SyntheticNef.Short(50778, 17));
+		entries.Add(SyntheticTiff.Rational(50721, Identity));
+		entries.Add(SyntheticTiff.Rational(50722, 2, 0, 0, 0, 2, 0, 0, 0, 2));
+		entries.Add(SyntheticNef.Short(50779, 23));
+		Assert.AreEqual(2, DngDecoder.Decode(Build(entries)).ColorMatrix![0]);
+	}
+
+	[TestMethod]
 	public void ImplausibleCropsAndOrientation_AreIgnored()
 	{
 		var entries = Base();

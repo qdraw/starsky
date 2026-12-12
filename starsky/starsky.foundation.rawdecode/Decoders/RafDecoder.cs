@@ -28,7 +28,9 @@ internal static class RafDecoder
 	private const ushort TagDataOffset = 0xf007;
 	private const ushort TagDataSize = 0xf008;
 	private const ushort TagBlack = 0xf00a;
-	private const ushort TagWhiteBalance = 0xf00d;
+	// 0xf00e is the as-shot white balance, 0xf00d the camera's automatic one (LibRaw: "As Shot" vs Auto)
+	private const ushort TagWhiteBalanceAsShot = 0xf00e;
+	private const ushort TagWhiteBalanceAuto = 0xf00d;
 
 	public static bool IsRaf(byte[] data) =>
 		data.Length > HeaderSize && Encoding.ASCII.GetString(data, 0, Magic.Length) == Magic;
@@ -62,9 +64,10 @@ internal static class RafDecoder
 			throw new InvalidDataException("RAF pixel data outside file");
 		}
 
-		var mosaic = DecodePixels(data, pixelOffset, pixelSize, width, height, bits, ReadCfa(tags));
+		var layout = ReadCfa(tags);
+		var mosaic = DecodePixels(data, pixelOffset, pixelSize, width, height, bits, layout);
 
-		var cfa = ReadCfa(tags);
+		var cfa = layout;
 		var period = CfaLayout.Period(cfa);
 		var black = AverageBlack(sub.UInts(TagBlack));
 		var raw = new RawImage
@@ -77,7 +80,8 @@ internal static class RafDecoder
 			CfaPattern = cfa,
 			BlackLevel = Uniform(black, period),
 			WhiteLevel = ( 1 << bits ) - 1,
-			AsShotNeutral = ReadNeutral(sub.UInts(TagWhiteBalance)),
+			AsShotNeutral = ReadNeutral(sub.UInts(TagWhiteBalanceAsShot)) ??
+							ReadNeutral(sub.UInts(TagWhiteBalanceAuto)),
 			Orientation = ReadOrientation(data, jpegOffset)
 		};
 		return CropToImage(raw, tags);

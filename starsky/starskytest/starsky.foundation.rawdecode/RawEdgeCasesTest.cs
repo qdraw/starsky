@@ -37,6 +37,78 @@ public sealed class RawEdgeCasesTest
 	}
 
 	[TestMethod]
+	public void Arw2_WidthOfThirtyOneModuloThirtyTwo_StaysInsideTheRow()
+	{
+		var data = new byte[63 * 2];
+		var curve = new ushort[4096];
+		var result = SonyArw2Decoder.Decode(data, 0, data.Length, 63, 2, curve);
+		Assert.HasCount(126, result);
+	}
+
+	[TestMethod]
+	public void Doubles_OfTypeDouble_AreReadInBothByteOrders()
+	{
+		var little = BitConverter.GetBytes(0.5);
+		Assert.AreEqual(0.5, Ifd(new Entry(300, 12, 1, little)).Doubles(300)![0]);
+
+		var tiff = new SyntheticTiff(bigEndian: true);
+		var bytes = tiff.Finish(tiff.WriteIfd([new Entry(300, 12, 1, little)]));
+		var reader = new TiffReader(bytes);
+		Assert.AreEqual(0.5, reader.ReadIfdAt(reader.U32(4)).Doubles(300)![0]);
+	}
+
+	[TestMethod]
+	public void MosaicCrop_WithValuesNearIntMax_IsNotInside()
+	{
+		Assert.IsFalse(MosaicCrop.IsSmallerWindow(int.MaxValue, 0, int.MaxValue, 10, 100, 100));
+	}
+
+	private static global::starsky.foundation.rawdecode.Models.RawImage Tiny(
+		double[]? neutral = null, int[]? crop = null, int orientation = 1) => new()
+	{
+		Width = 4,
+		Height = 4,
+		Mosaic = Enumerable.Repeat((ushort) 8000, 16).ToArray(),
+		CfaPattern = [0, 1, 1, 2],
+		BlackLevel = [0, 0, 0, 0],
+		WhiteLevel = 16383,
+		AsShotNeutral = neutral,
+		DefaultCrop = crop,
+		Orientation = orientation
+	};
+
+	[TestMethod]
+	public void Render_WithNanNeutral_FallsBackToNoWhiteBalance()
+	{
+		var withNan = RawRenderer.Render(Tiny([double.NaN, 1, 1]));
+		var without = RawRenderer.Render(Tiny([1, 1, 1]));
+		Assert.AreEqual(Convert.ToBase64String(without.Pixels), Convert.ToBase64String(withNan.Pixels));
+	}
+
+	[TestMethod]
+	[DataRow(int.MaxValue, 0, int.MaxValue, 10)]
+	[DataRow(-1, 0, 2, 2)]
+	[DataRow(0, 0, 0, 2)]
+	[DataRow(3, 3, 4, 4)]
+	public void Render_WithCropOutsideTheFrame_UsesTheWholeImage(int x, int y, int w, int h)
+	{
+		var image = RawRenderer.Render(Tiny(crop: [x, y, w, h]));
+		Assert.AreEqual(4, image.Width);
+		Assert.AreEqual(4, image.Height);
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(9)]
+	[DataRow(-3)]
+	public void Render_WithOrientationOutsideOneToEight_IsUpright(int orientation)
+	{
+		var image = RawRenderer.Render(Tiny(orientation: orientation));
+		Assert.AreEqual(4, image.Width);
+		Assert.AreEqual(4, image.Height);
+	}
+
+	[TestMethod]
 	public void ImplausibleCounts_Throw()
 	{
 		var huge = new Entry(300, 4, 20_000_000, [0, 0, 0, 0]);

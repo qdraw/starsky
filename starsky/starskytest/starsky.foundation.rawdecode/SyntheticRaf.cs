@@ -11,7 +11,8 @@ internal static class SyntheticRaf
 	private const int MetaSize = 2048;
 
 	public static byte[] Create(int width, int height, int bits, byte[] pixels, string model,
-		byte[]? xTransLayout = null, int[]? crop = null, uint[]? grb = null, bool withMeta = true)
+		byte[]? xTransLayout = null, int[]? crop = null, uint[]? grb = null, bool withMeta = true,
+		uint[]? asShotGrb = null)
 	{
 		var headerTags = new List<byte>();
 		var tagCount = 0;
@@ -51,7 +52,7 @@ internal static class SyntheticRaf
 		header.AddRange(BitConverter.GetBytes(tagCount).Reverse4());
 		header.AddRange(headerTags);
 
-		var meta = withMeta ? BuildMeta(width, height, bits, pixels.Length, grb) : new byte[MetaSize];
+		var meta = withMeta ? BuildMeta(width, height, bits, pixels.Length, grb, asShotGrb) : new byte[MetaSize];
 		const int headerOffset = 160;
 		var cfaOffset = headerOffset + header.Count;
 		using var ms = new MemoryStream();
@@ -86,7 +87,8 @@ internal static class SyntheticRaf
 	}
 
 	/// <summary>"II*" TIFF whose tag 0xf000 points at an IFD that describes the pixel block</summary>
-	private static byte[] BuildMeta(int width, int height, int bits, int pixelSize, uint[]? grb)
+	private static byte[] BuildMeta(int width, int height, int bits, int pixelSize, uint[]? grb,
+		uint[]? asShotGrb)
 	{
 		var meta = new byte[MetaSize];
 		var w = new BinaryWriter(new MemoryStream(meta));
@@ -111,8 +113,19 @@ internal static class SyntheticRaf
 			( 0xf008, 4, 1, (uint) pixelSize ),
 			( 0xf00a, 4, 1, 100 )
 		};
-		var dataOffset = 26 + 2 + ( ( entries.Count + ( grb != null ? 1 : 0 ) ) * 12 ) + 4;
-		w.Write((ushort) ( entries.Count + ( grb != null ? 1 : 0 ) ));
+		var blobs = new List<(ushort tag, uint[] values)>();
+		if ( grb != null )
+		{
+			blobs.Add(( 0xf00d, grb ));
+		}
+
+		if ( asShotGrb != null )
+		{
+			blobs.Add(( 0xf00e, asShotGrb ));
+		}
+
+		var dataOffset = 26 + 2 + ( ( entries.Count + blobs.Count ) * 12 ) + 4;
+		w.Write((ushort) ( entries.Count + blobs.Count ));
 		foreach ( var ( tag, type, count, value ) in entries )
 		{
 			w.Write(tag);
@@ -121,14 +134,19 @@ internal static class SyntheticRaf
 			w.Write(value);
 		}
 
-		if ( grb != null )
+		foreach ( var ( tag, values ) in blobs )
 		{
-			w.Write((ushort) 0xf00d);
+			w.Write(tag);
 			w.Write((ushort) 4);
-			w.Write((uint) 3);
+			w.Write((uint) values.Length);
 			w.Write((uint) dataOffset);
-			w.Write((uint) 0);
-			foreach ( var v in grb )
+			dataOffset += values.Length * 4;
+		}
+
+		w.Write((uint) 0);
+		foreach ( var ( _, values ) in blobs )
+		{
+			foreach ( var v in values )
 			{
 				w.Write(v);
 			}

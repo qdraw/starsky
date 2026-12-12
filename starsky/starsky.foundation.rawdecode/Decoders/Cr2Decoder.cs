@@ -163,11 +163,13 @@ internal static class Cr2Decoder
 	internal static (ushort[] mosaic, int width, int height) Unslice(ushort[] samples,
 		uint[] slices)
 	{
-		var fullSlices = (int) slices[0];
-		var sliceWidth = (int) slices[1];
-		var lastWidth = (int) slices[2];
-		var jwide = ( (long) fullSlices * sliceWidth ) + lastWidth;
-		if ( fullSlices > 64 || sliceWidth <= 0 || lastWidth <= 0 ||
+		// Unsigned values from the file: a cast to int would turn 0xFFFFFFFF into -1
+		var fullSlices = (long) slices[0];
+		var sliceWidth = (long) slices[1];
+		var lastWidth = (long) slices[2];
+		var jwide = ( fullSlices * sliceWidth ) + lastWidth;
+		if ( fullSlices < 1 || fullSlices > 64 || sliceWidth <= 0 || lastWidth <= 0 ||
+			 jwide > int.MaxValue ||
 			 samples.Length % jwide != 0 )
 		{
 			throw new InvalidDataException("CR2 slice sizes do not match the sample count");

@@ -144,11 +144,34 @@ public sealed class PanasonicOlympusPentaxTest
 	}
 
 	[TestMethod]
-	public void Rw2_LegacyFormat_AddsTheBlackOffset()
+	public void Rw2_FormatFour_AddsTheBlackOffset()
 	{
-		var raw = RawDecoder.Decode(Rw2With(3, 12, 28, 16, 0x10000));
+		var raw = RawDecoder.Decode(Rw2With(4, 12, 28, 16, 0x10000));
 		Assert.AreEqual(28, raw.Width);
 		Assert.AreEqual(25, raw.BlackLevel[0]);
+	}
+
+	[TestMethod]
+	[DataRow(2)]
+	[DataRow(3)]
+	public void Rw2_OlderLegacyFormats_KeepTheStoredBlack(int format)
+	{
+		// LibRaw only adds 15 when the encoding is 4
+		var raw = RawDecoder.Decode(Rw2With(format, 12, 28, 16, 0x10000));
+		Assert.AreEqual(10, raw.BlackLevel[0]);
+	}
+
+	[TestMethod]
+	public void Rw2_LegacyStreamEndingBeforeTheLastPage_DoesNotThrowArgumentException()
+	{
+		try
+		{
+			RawDecoder.Decode(Rw2With(3, 12, 400, 100, 1000));
+		}
+		catch ( InvalidDataException )
+		{
+			// a clean rejection is fine too
+		}
 	}
 
 	[TestMethod]

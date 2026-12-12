@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using starsky.foundation.rawdecode.Models;
 
@@ -43,15 +44,20 @@ public static class RawRenderer
 			matrix[i] *= gain;
 		}
 
-		var crop = raw.DefaultCrop is { Length: 4 } c
+		// A crop outside the frame (corrupt DefaultCrop tags) would index outside the image
+		var crop = raw.DefaultCrop is { Length: 4 } c &&
+				   c[2] > 0 && c[3] > 0 && c[0] >= 0 && c[1] >= 0 &&
+				   ( (long) c[0] + c[2] ) <= raw.Width && ( (long) c[1] + c[3] ) <= raw.Height
 			? ( X: c[0], Y: c[1], W: c[2], H: c[3] )
 			: ( X: 0, Y: 0, W: raw.Width, H: raw.Height );
-		return ApplyColor(normalized, plan, raw.Width, crop, matrix, applyToneCurve, raw.Orientation);
+		var orientation = raw.Orientation is >= 1 and <= 8 ? raw.Orientation : 1;
+		return ApplyColor(normalized, plan, raw.Width, crop, matrix, applyToneCurve, orientation);
 	}
 
 	private static double[] WhiteBalanceMultipliers(double[]? neutral)
 	{
-		if ( neutral is not { Length: 3 } || neutral[0] <= 0 || neutral[1] <= 0 || neutral[2] <= 0 )
+		if ( neutral is not { Length: 3 } || !( neutral[0] > 0 ) || !( neutral[1] > 0 ) ||
+			 !( neutral[2] > 0 ) || neutral.Any(v => !double.IsFinite(v)) )
 		{
 			return [1, 1, 1];
 		}
@@ -279,7 +285,7 @@ public static class RawRenderer
 		var det = ( m[0] * ( ( m[4] * m[8] ) - ( m[5] * m[7] ) ) ) -
 				  ( m[1] * ( ( m[3] * m[8] ) - ( m[5] * m[6] ) ) ) +
 				  ( m[2] * ( ( m[3] * m[7] ) - ( m[4] * m[6] ) ) );
-		if ( Math.Abs(det) < 1e-12 )
+		if ( !double.IsFinite(det) || Math.Abs(det) < 1e-12 )
 		{
 			return null;
 		}

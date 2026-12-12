@@ -854,4 +854,14 @@ public sealed class SonyCanonSyntheticTest
 		var file = Cr2(Pattern(32, 24), 16, 24, new CrwOptions(Ifd0: [slices]));
 		Assert.ThrowsExactly<InvalidDataException>(() => Cr2Decoder.Decode(file));
 	}
+
+	[TestMethod]
+	[DataRow(0xFFFFFFFFu, 4u, 4u)]
+	[DataRow(1u, 0xFFFFFFFFu, 0xFFFFFFFFu)]
+	[DataRow(0u, 4u, 4u)]
+	public void Cr2_SliceValuesBeyondIntRange_ThrowInvalidData(uint full, uint width, uint last)
+	{
+		Assert.ThrowsExactly<InvalidDataException>(() =>
+			Cr2Decoder.Unslice(new ushort[32 * 24], [full, width, last]));
+	}
 }
