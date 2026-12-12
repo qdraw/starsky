@@ -5,6 +5,7 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
+using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
@@ -24,15 +25,18 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawTh
 public class EmbeddedRawThumbnailGenerator(
 	ISelectorStorage selectorStorage,
 	IEmbeddedRawThumbnailService embeddedRawThumbnailService,
-	IWebLogger logger)
+	IWebLogger logger,
+	AppSettings appSettings)
 	: IEmbeddedRawThumbnailGenerator
 {
 	public async Task<IEnumerable<GenerationResultModel>> GenerateThumbnail(string singleSubPath,
 		string fileHash, ThumbnailImageFormat imageFormat,
 		List<ThumbnailSize> thumbnailSizes)
 	{
-		if ( !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
+		if ( appSettings.EmbeddedRawThumbnail == false ||
+		     !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
 		{
+			// Empty result: a composite moves on to its next generator
 			return [];
 		}
 

@@ -54,6 +54,7 @@
         <ProjectReference Include="..\starsky.foundation.platform\starsky.foundation.platform.csproj" />
         <ProjectReference Include="..\starsky.foundation.native\starsky.foundation.native.csproj" />
         <ProjectReference Include="..\starsky.foundation.readmeta\starsky.foundation.readmeta.csproj" />
+        <ProjectReference Include="..\starsky.foundation.rawdecode\starsky.foundation.rawdecode.csproj" />
         <ProjectReference Include="..\starsky.foundation.storage\starsky.foundation.storage.csproj" />
         <ProjectReference Include="..\starsky.foundation.sync\starsky.foundation.sync.csproj" />
         <ProjectReference Include="..\starsky.foundation.thumbnailgeneration\starsky.foundation.thumbnailgeneration.csproj" />

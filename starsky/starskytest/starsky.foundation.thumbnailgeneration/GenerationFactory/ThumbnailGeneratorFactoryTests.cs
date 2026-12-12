@@ -3,7 +3,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.thumbnailgeneration.GenerationFactory;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
+using starsky.foundation.platform.Models;
 using starskytest.FakeMocks;
+using starskytest.starsky.foundation.rawdecode;
 
 namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory;
 
@@ -38,5 +40,35 @@ public class ThumbnailGeneratorFactoryTests
 
 		// Assert
 		Assert.IsInstanceOfType(generator, expectedType);
+	}
+
+	[TestMethod]
+	public void GetGenerator_RawDecodeSetting_ReturnsComposite()
+	{
+		var storage = new FakeSelectorStorage();
+		var logger = new FakeIWebLogger();
+		var factory = new ThumbnailGeneratorFactory(storage, logger,
+			new FakeIVideoProcess(storage), new FakeINativePreviewThumbnailGenerator(),
+			new EmbeddedRawThumbnailGenerator(storage,
+				new FakeEmbeddedRawThumbnailService(storage), logger),
+			new AppSettings { RawDecodeThumbnail = true });
+
+		Assert.IsInstanceOfType<CompositeThumbnailGenerator>(factory.GetGenerator("test.raf"));
+	}
+
+	[TestMethod]
+	public void RawDecodeThumbnailGenerator_RenderJpeg_ProducesJpeg()
+	{
+		var samples = new ushort[8 * 4];
+		for ( var i = 0; i < samples.Length; i++ )
+		{
+			samples[i] = (ushort) ( 2000 + ( i * 300 ) );
+		}
+
+		var file = SyntheticRaf.Create(8, 4, 14, SyntheticRaf.Words(samples), "X70");
+		var jpeg = RawDecodeThumbnailGenerator.RenderJpeg(file);
+
+		Assert.AreEqual(0xFF, jpeg[0]);
+		Assert.AreEqual(0xD8, jpeg[1]);
 	}
 }

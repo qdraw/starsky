@@ -39,6 +39,12 @@ public class NativePreviewThumbnailGenerator(
 		string fileHash, ThumbnailImageFormat imageFormat,
 		List<ThumbnailSize> thumbnailSizes)
 	{
+		if ( appSettings.NativePreviewThumbnail == false )
+		{
+			// Empty result: a composite moves on to its next generator
+			return [];
+		}
+
 		return await new SharedGenerate(selectorStorage, logger).GenerateThumbnail(
 			ResizeThumbnailFromSourceImage,
 			ExtensionRolesHelper.IsExtensionNativeSupported,
