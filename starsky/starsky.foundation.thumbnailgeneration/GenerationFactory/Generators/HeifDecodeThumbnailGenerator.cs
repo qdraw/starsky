@@ -7,6 +7,7 @@ using SkiaSharp;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
+using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.heifdecode;
 using starsky.foundation.storage.Interfaces;
@@ -23,7 +24,10 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 ///     (starsky.foundation.heifdecode); works where no operating system decoder exists.
 ///     Unsupported or corrupt files fail, so a composite generator can try the next source.
 /// </summary>
-public class HeifDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebLogger logger)
+public class HeifDecodeThumbnailGenerator(
+	ISelectorStorage selectorStorage,
+	IWebLogger logger,
+	AppSettings appSettings)
 	: IThumbnailGenerator
 {
 	private const int JpegQuality = 90;
@@ -36,8 +40,10 @@ public class HeifDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWeb
 	public async Task<IEnumerable<GenerationResultModel>> GenerateThumbnail(string singleSubPath,
 		string fileHash, ThumbnailImageFormat imageFormat, List<ThumbnailSize> thumbnailSizes)
 	{
-		if ( !ExtensionRolesHelper.IsExtensionImageHeic(singleSubPath) )
+		if ( appSettings.HeifDecodeThumbnail != true ||
+		     !ExtensionRolesHelper.IsExtensionImageHeic(singleSubPath) )
 		{
+			// Empty result: a composite moves on to its next generator
 			return [];
 		}
 

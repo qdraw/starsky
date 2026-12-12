@@ -107,7 +107,6 @@ internal sealed class SliceDataParser
 	public void Parse()
 	{
 		var layout = _pic.Layout;
-		var width = _sps.PicWidthInCtbs;
 		_sliceAddrRs = _header.DependentSliceSegment ? _pic.CurrentSliceAddrRs : _header.SegmentAddress;
 		_pic.CurrentSliceAddrRs = _sliceAddrRs;
 
@@ -144,30 +143,10 @@ internal sealed class SliceDataParser
 				throw new InvalidDataException("Slice segment runs past the end of the picture");
 			}
 
-			var nextRs = layout.TsToRs[ts];
-			var newTile = _pps.TilesEnabled && layout.TileIdTs[ts] != layout.TileIdTs[ts - 1];
-			var newRow = _pps.EntropyCodingSyncEnabled && ( nextRs % width == 0 ||
-			                                                 layout.TileIdTs[ts] != layout.TileIdRs(nextRs - 1) );
-			if ( newTile || newRow )
+			if ( StartsNewSubstream(ts) )
 			{
-				if ( _cabac.DecodeTerminate() != 1 )
-				{
-					throw new InvalidDataException("end_of_subset_one_bit is not 1");
-				}
-
-				CheckTerminated(false);
-				var nextByte = ( int ) ( ( _cabac.BitPosition + 7 ) / 8 );
-				if ( substream < _header.EntryPointOffsets.Count )
-				{
-					entryPointSum += _header.EntryPointOffsets[substream];
-					var expected = _segment.Rbsp.EscapedToUnescaped(( int ) ( firstEscaped + entryPointSum ));
-					if ( expected != nextByte )
-					{
-						throw new InvalidDataException(
-							$"Substream {substream + 1} starts at byte {nextByte}, the entry point says {expected}");
-					}
-				}
-
+				var nextByte = FinishSubstream();
+				CheckEntryPoint(substream, nextByte, firstEscaped, ref entryPointSum);
 				substream++;
 				_cabac.Initialize(nextByte);
 			}
@@ -176,6 +155,44 @@ internal sealed class SliceDataParser
 		if ( _pps.DependentSliceSegmentsEnabled )
 		{
 			_pic.SegmentEndContexts = ( byte[] ) _contexts.Clone();
+		}
+	}
+
+	private bool StartsNewSubstream(int ts)
+	{
+		var layout = _pic.Layout;
+		var nextRs = layout.TsToRs[ts];
+		var newTile = _pps.TilesEnabled && layout.TileIdTs[ts] != layout.TileIdTs[ts - 1];
+		var newRow = _pps.EntropyCodingSyncEnabled && ( nextRs % _sps.PicWidthInCtbs == 0 ||
+		                                                 layout.TileIdTs[ts] != layout.TileIdRs(nextRs - 1) );
+		return newTile || newRow;
+	}
+
+	/// <returns>The byte where the next substream starts</returns>
+	private int FinishSubstream()
+	{
+		if ( _cabac.DecodeTerminate() != 1 )
+		{
+			throw new InvalidDataException("end_of_subset_one_bit is not 1");
+		}
+
+		CheckTerminated(false);
+		return ( int ) ( ( _cabac.BitPosition + 7 ) / 8 );
+	}
+
+	private void CheckEntryPoint(int substream, int nextByte, long firstEscaped, ref long entryPointSum)
+	{
+		if ( substream >= _header.EntryPointOffsets.Count )
+		{
+			return;
+		}
+
+		entryPointSum += _header.EntryPointOffsets[substream];
+		var expected = _segment.Rbsp.EscapedToUnescaped(( int ) ( firstEscaped + entryPointSum ));
+		if ( expected != nextByte )
+		{
+			throw new InvalidDataException(
+				$"Substream {substream + 1} starts at byte {nextByte}, the entry point says {expected}");
 		}
 	}
 
@@ -335,103 +352,109 @@ internal sealed class SliceDataParser
 
 	private SaoParams ParseSao(int rs, int rx, int ry)
 	{
-		var width = _sps.PicWidthInCtbs;
-		var layout = _pic.Layout;
-		var mergeLeft = false;
-		var mergeUp = false;
-		if ( rx > 0 )
+		var merge = ParseSaoMergeCandidate(rs, rx, ry);
+		if ( merge >= 0 )
 		{
-			var leftInSlice = rs > _sliceAddrRs;
-			var leftInTile = layout.TileIdRs(rs) == layout.TileIdRs(rs - 1);
-			if ( leftInSlice && leftInTile )
-			{
-				mergeLeft = Bin(CabacContexts.SaoMergeFlag) == 1;
-			}
-		}
-
-		if ( ry > 0 && !mergeLeft )
-		{
-			var upInSlice = rs - width >= _sliceAddrRs;
-			var upInTile = layout.TileIdRs(rs) == layout.TileIdRs(rs - width);
-			if ( upInSlice && upInTile )
-			{
-				mergeUp = Bin(CabacContexts.SaoMergeFlag) == 1;
-			}
-		}
-
-		if ( mergeLeft || mergeUp )
-		{
-			var source = _pic.SaoOfCtb[mergeLeft ? rs - 1 : rs - width];
-			return source?.Clone() ?? new SaoParams();
+			return _pic.SaoOfCtb[merge]?.Clone() ?? new SaoParams();
 		}
 
 		var sao = new SaoParams();
 		for ( var cIdx = 0; cIdx < ( _hasChroma ? 3 : 1 ); cIdx++ )
 		{
-			if ( ( cIdx == 0 && !_header.SaoLuma ) || ( cIdx > 0 && !_header.SaoChroma ) )
+			if ( cIdx == 0 ? _header.SaoLuma : _header.SaoChroma )
 			{
-				continue;
-			}
-
-			if ( cIdx == 2 )
-			{
-				sao.TypeIdx[2] = sao.TypeIdx[1];
-				sao.EoClass[2] = sao.EoClass[1];
-			}
-			else
-			{
-				sao.TypeIdx[cIdx] = ParseSaoTypeIdx();
-			}
-
-			if ( sao.TypeIdx[cIdx] == SaoParams.None )
-			{
-				continue;
-			}
-
-			var bitDepth = cIdx == 0 ? _sps.BitDepthLuma : _sps.BitDepthChroma;
-			var scale = cIdx == 0 ? _pps.Log2SaoOffsetScaleLuma : _pps.Log2SaoOffsetScaleChroma;
-			var cMax = ( 1 << ( Math.Min(bitDepth, 10) - 5 ) ) - 1;
-			var offsets = new int[4];
-			for ( var i = 0; i < 4; i++ )
-			{
-				var value = 0;
-				while ( value < cMax && _cabac.DecodeBypass() == 1 )
-				{
-					value++;
-				}
-
-				offsets[i] = value;
-			}
-
-			if ( sao.TypeIdx[cIdx] == SaoParams.Band )
-			{
-				for ( var i = 0; i < 4; i++ )
-				{
-					if ( offsets[i] != 0 && _cabac.DecodeBypass() == 1 )
-					{
-						offsets[i] = -offsets[i];
-					}
-				}
-
-				sao.BandPosition[cIdx] = ( int ) _cabac.DecodeBypassBits(5);
-			}
-			else
-			{
-				offsets[2] = -offsets[2];
-				offsets[3] = -offsets[3];
-				if ( cIdx != 2 )
-				{
-					sao.EoClass[cIdx] = ( int ) _cabac.DecodeBypassBits(2);
-				}
-			}
-
-			for ( var i = 0; i < 4; i++ )
-			{
-				sao.OffsetVal[cIdx][i] = offsets[i] << scale;
+				ParseSaoComponent(sao, cIdx);
 			}
 		}
 
 		return sao;
+	}
+
+	/// <returns>The CTB to copy the parameters from, or -1 without a merge</returns>
+	private int ParseSaoMergeCandidate(int rs, int rx, int ry)
+	{
+		var layout = _pic.Layout;
+		var width = _sps.PicWidthInCtbs;
+		if ( rx > 0 && rs > _sliceAddrRs && layout.TileIdRs(rs) == layout.TileIdRs(rs - 1) &&
+		     Bin(CabacContexts.SaoMergeFlag) == 1 )
+		{
+			return rs - 1;
+		}
+
+		if ( ry > 0 && rs - width >= _sliceAddrRs && layout.TileIdRs(rs) == layout.TileIdRs(rs - width) &&
+		     Bin(CabacContexts.SaoMergeFlag) == 1 )
+		{
+			return rs - width;
+		}
+
+		return -1;
+	}
+
+	private void ParseSaoComponent(SaoParams sao, int cIdx)
+	{
+		if ( cIdx == 2 )
+		{
+			sao.TypeIdx[2] = sao.TypeIdx[1];
+			sao.EoClass[2] = sao.EoClass[1];
+		}
+		else
+		{
+			sao.TypeIdx[cIdx] = ParseSaoTypeIdx();
+		}
+
+		if ( sao.TypeIdx[cIdx] == SaoParams.None )
+		{
+			return;
+		}
+
+		var offsets = ReadSaoOffsetMagnitudes(cIdx);
+		if ( sao.TypeIdx[cIdx] == SaoParams.Band )
+		{
+			for ( var i = 0; i < 4; i++ )
+			{
+				if ( offsets[i] != 0 && _cabac.DecodeBypass() == 1 )
+				{
+					offsets[i] = -offsets[i];
+				}
+			}
+
+			sao.BandPosition[cIdx] = ( int ) _cabac.DecodeBypassBits(5);
+		}
+		else
+		{
+			offsets[2] = -offsets[2];
+			offsets[3] = -offsets[3];
+			if ( cIdx != 2 )
+			{
+				sao.EoClass[cIdx] = ( int ) _cabac.DecodeBypassBits(2);
+			}
+		}
+
+		var scale = cIdx == 0 ? _pps.Log2SaoOffsetScaleLuma : _pps.Log2SaoOffsetScaleChroma;
+		for ( var i = 0; i < 4; i++ )
+		{
+			sao.OffsetVal[cIdx][i] = offsets[i] << scale;
+		}
+	}
+
+	/// <summary>sao_offset_abs: truncated unary with bypass bins</summary>
+	private int[] ReadSaoOffsetMagnitudes(int cIdx)
+	{
+		var bitDepth = cIdx == 0 ? _sps.BitDepthLuma : _sps.BitDepthChroma;
+		var cMax = ( 1 << ( Math.Min(bitDepth, 10) - 5 ) ) - 1;
+		var offsets = new int[4];
+		for ( var i = 0; i < 4; i++ )
+		{
+			var value = 0;
+			while ( value < cMax && _cabac.DecodeBypass() == 1 )
+			{
+				value++;
+			}
+
+			offsets[i] = value;
+		}
+
+		return offsets;
 	}
 
 	private int ParseSaoTypeIdx()
@@ -555,7 +578,7 @@ internal sealed class SliceDataParser
 		ParseIntraModes(cu, x0, y0, size);
 
 		var maxTrafoDepth = _sps.MaxTransformHierarchyDepthIntra + ( cu.PartNxN ? 1 : 0 );
-		TransformTree(cu, x0, y0, x0, y0, log2Cb, 0, 0, maxTrafoDepth, false, false);
+		TransformTree(cu, new TuNode(x0, y0, x0, y0, log2Cb, 0, 0), maxTrafoDepth, false, false);
 
 		cu.CuQpDeltaVal = _cuQpDeltaVal;
 		cu.QuantGroupX = _quantGroupX;
@@ -579,36 +602,43 @@ internal sealed class SliceDataParser
 		{
 			var xPb = x0 + ( ( p & 1 ) * pbSize );
 			var yPb = y0 + ( ( p >> 1 ) * pbSize );
-			var mpmIdx = 0;
-			var rem = 0;
-			if ( prev[p] )
-			{
-				if ( _cabac.DecodeBypass() == 1 )
-				{
-					mpmIdx = _cabac.DecodeBypass() == 1 ? 2 : 1;
-				}
-			}
-			else
-			{
-				rem = ( int ) _cabac.DecodeBypassBits(5);
-			}
-
+			var (mpmIdx, rem) = ParseLumaModeSyntax(prev[p]);
 			var mode = DeriveLumaMode(xPb, yPb, prev[p], mpmIdx, rem);
 			cu.IntraLumaModes[p] = mode;
-			var units = pbSize >> 2;
-			for ( var j = 0; j < units; j++ )
-			{
-				for ( var i = 0; i < units; i++ )
-				{
-					_pic.IntraModeY[( ( ( yPb >> 2 ) + j ) * _pic.Width4 ) + ( xPb >> 2 ) + i] = ( byte ) mode;
-				}
-			}
+			StoreIntraMode(xPb, yPb, pbSize, mode);
 		}
 
 		if ( _hasChroma )
 		{
 			var chromaSyntax = ParseIntraChromaPredMode();
 			cu.IntraChromaMode = DeriveChromaMode(chromaSyntax, cu.IntraLumaModes[0]);
+		}
+	}
+
+	private (int MpmIdx, int RemMode) ParseLumaModeSyntax(bool prevFlag)
+	{
+		if ( !prevFlag )
+		{
+			return (0, ( int ) _cabac.DecodeBypassBits(5));
+		}
+
+		if ( _cabac.DecodeBypass() == 0 )
+		{
+			return (0, 0);
+		}
+
+		return (_cabac.DecodeBypass() == 1 ? 2 : 1, 0);
+	}
+
+	private void StoreIntraMode(int xPb, int yPb, int pbSize, int mode)
+	{
+		var units = pbSize >> 2;
+		for ( var j = 0; j < units; j++ )
+		{
+			for ( var i = 0; i < units; i++ )
+			{
+				_pic.IntraModeY[( ( ( yPb >> 2 ) + j ) * _pic.Width4 ) + ( xPb >> 2 ) + i] = ( byte ) mode;
+			}
 		}
 	}
 
@@ -634,6 +664,24 @@ internal sealed class SliceDataParser
 		return mode == lumaMode ? 34 : mode;
 	}
 
+	/// <summary>8-23 to 8-27: the three most probable modes</summary>
+	private static (int C0, int C1, int C2) MpmCandidates(int candA, int candB)
+	{
+		if ( candA == candB )
+		{
+			return candA < 2
+				? (0, 1, 26)
+				: (candA, 2 + ( ( candA + 29 ) % 32 ), 2 + ( ( candA - 2 + 1 ) % 32 ));
+		}
+
+		if ( candA != 0 && candB != 0 )
+		{
+			return (candA, candB, 0);
+		}
+
+		return candA != 1 && candB != 1 ? (candA, candB, 1) : (candA, candB, 26);
+	}
+
 	/// <summary>8.4.2: most probable mode candidates from the left and above prediction blocks</summary>
 	private int DeriveLumaMode(int xPb, int yPb, bool prevFlag, int mpmIdx, int remMode)
 	{
@@ -650,37 +698,7 @@ internal sealed class SliceDataParser
 			candB = _pic.IntraModeY[( ( ( yPb - 1 ) >> 2 ) * _pic.Width4 ) + ( xPb >> 2 )];
 		}
 
-		int c0;
-		int c1;
-		int c2;
-		if ( candA == candB )
-		{
-			if ( candA < 2 )
-			{
-				( c0, c1, c2 ) = ( 0, 1, 26 );
-			}
-			else
-			{
-				( c0, c1, c2 ) = ( candA, 2 + ( ( candA + 29 ) % 32 ), 2 + ( ( candA - 2 + 1 ) % 32 ) );
-			}
-		}
-		else
-		{
-			c0 = candA;
-			c1 = candB;
-			if ( candA != 0 && candB != 0 )
-			{
-				c2 = 0;
-			}
-			else if ( candA != 1 && candB != 1 )
-			{
-				c2 = 1;
-			}
-			else
-			{
-				c2 = 26;
-			}
-		}
+		var (c0, c1, c2) = MpmCandidates(candA, candB);
 
 		if ( prevFlag )
 		{
@@ -723,64 +741,64 @@ internal sealed class SliceDataParser
 
 	// ---- transform tree and unit ----
 
-	private void TransformTree(CuSyntax cu, int x0, int y0, int xBase, int yBase, int log2, int depth,
-		int blkIdx, int maxTrafoDepth, bool parentCbfCb, bool parentCbfCr)
+	/// <summary>A node of the transform tree; the base is the position of the parent, used by 4x4 chroma</summary>
+	private readonly record struct TuNode(int X0, int Y0, int XBase, int YBase, int Log2, int Depth, int BlkIdx);
+
+	private void TransformTree(CuSyntax cu, TuNode node, int maxTrafoDepth, bool parentCbfCb, bool parentCbfCr)
 	{
-		bool split;
-		if ( log2 <= _sps.Log2MaxTbSize && log2 > _sps.Log2MinTbSize && depth < maxTrafoDepth &&
-		     !( cu.PartNxN && depth == 0 ) )
-		{
-			split = Bin(CabacContexts.SplitTransformFlag + 5 - log2) == 1;
-		}
-		else
-		{
-			split = log2 > _sps.Log2MaxTbSize || ( cu.PartNxN && depth == 0 );
-		}
-
-		var cbfCb = false;
-		var cbfCr = false;
-		if ( _hasChroma )
-		{
-			if ( log2 > 2 )
-			{
-				if ( depth == 0 || parentCbfCb )
-				{
-					cbfCb = Bin(CabacContexts.CbfChroma + depth) == 1;
-				}
-
-				if ( depth == 0 || parentCbfCr )
-				{
-					cbfCr = Bin(CabacContexts.CbfChroma + depth) == 1;
-				}
-			}
-			else if ( depth > 0 )
-			{
-				// 4x4 luma blocks have no chroma flags of their own: they share the parent's
-				cbfCb = parentCbfCb;
-				cbfCr = parentCbfCr;
-			}
-		}
-
+		var split = DecodeSplitTransform(cu, node, maxTrafoDepth);
+		var (cbfCb, cbfCr) = ParseChromaCbf(node, parentCbfCb, parentCbfCr);
 		if ( split )
 		{
-			var half = 1 << ( log2 - 1 );
-			var x1 = x0 + half;
-			var y1 = y0 + half;
-			TransformTree(cu, x0, y0, x0, y0, log2 - 1, depth + 1, 0, maxTrafoDepth, cbfCb, cbfCr);
-			TransformTree(cu, x1, y0, x0, y0, log2 - 1, depth + 1, 1, maxTrafoDepth, cbfCb, cbfCr);
-			TransformTree(cu, x0, y1, x0, y0, log2 - 1, depth + 1, 2, maxTrafoDepth, cbfCb, cbfCr);
-			TransformTree(cu, x1, y1, x0, y0, log2 - 1, depth + 1, 3, maxTrafoDepth, cbfCb, cbfCr);
+			var half = 1 << ( node.Log2 - 1 );
+			for ( var idx = 0; idx < 4; idx++ )
+			{
+				var child = new TuNode(node.X0 + ( ( idx & 1 ) * half ), node.Y0 + ( ( idx >> 1 ) * half),
+					node.X0, node.Y0, node.Log2 - 1, node.Depth + 1, idx);
+				TransformTree(cu, child, maxTrafoDepth, cbfCb, cbfCr);
+			}
+
 			return;
 		}
 
 		// Intra: cbf_luma is always coded
-		var cbfLuma = Bin(CabacContexts.CbfLuma + ( depth == 0 ? 1 : 0 )) == 1;
-		TransformUnit(cu, x0, y0, xBase, yBase, log2, depth, blkIdx, cbfLuma, cbfCb, cbfCr);
+		var cbfLuma = Bin(CabacContexts.CbfLuma + ( node.Depth == 0 ? 1 : 0 )) == 1;
+		TransformUnit(cu, node, cbfLuma, cbfCb, cbfCr);
 	}
 
-	private void TransformUnit(CuSyntax cu, int x0, int y0, int xBase, int yBase, int log2, int depth,
-		int blkIdx, bool cbfLuma, bool cbfCb, bool cbfCr)
+	private bool DecodeSplitTransform(CuSyntax cu, TuNode node, int maxTrafoDepth)
 	{
+		var (log2, depth) = (node.Log2, node.Depth);
+		if ( log2 <= _sps.Log2MaxTbSize && log2 > _sps.Log2MinTbSize && depth < maxTrafoDepth &&
+		     !( cu.PartNxN && depth == 0 ) )
+		{
+			return Bin(CabacContexts.SplitTransformFlag + 5 - log2) == 1;
+		}
+
+		return log2 > _sps.Log2MaxTbSize || ( cu.PartNxN && depth == 0 );
+	}
+
+	private (bool Cb, bool Cr) ParseChromaCbf(TuNode node, bool parentCbfCb, bool parentCbfCr)
+	{
+		if ( !_hasChroma )
+		{
+			return (false, false);
+		}
+
+		if ( node.Log2 <= 2 )
+		{
+			// 4x4 luma blocks have no chroma flags of their own: they share the parent's
+			return node.Depth > 0 ? (parentCbfCb, parentCbfCr) : (false, false);
+		}
+
+		var cbfCb = ( node.Depth == 0 || parentCbfCb ) && Bin(CabacContexts.CbfChroma + node.Depth) == 1;
+		var cbfCr = ( node.Depth == 0 || parentCbfCr ) && Bin(CabacContexts.CbfChroma + node.Depth) == 1;
+		return (cbfCb, cbfCr);
+	}
+
+	private void TransformUnit(CuSyntax cu, TuNode node, bool cbfLuma, bool cbfCb, bool cbfCr)
+	{
+		var (x0, y0, xBase, yBase, log2, depth, blkIdx) = node;
 		var log2C = Math.Max(2, log2 - 1);
 		var chromaHere = _hasChroma && ( log2 > 2 || blkIdx == 3 );
 		var tu = new TuSyntax
@@ -806,18 +824,7 @@ internal sealed class SliceDataParser
 			return;
 		}
 
-		if ( _pps.CuQpDeltaEnabled && !_isCuQpDeltaCoded )
-		{
-			_isCuQpDeltaCoded = true;
-			_cuQpDeltaVal = ParseCuQpDelta();
-		}
-
-		if ( _header.CuChromaQpOffsetEnabled && cbfChroma && !cu.TransquantBypass &&
-		     !_isCuChromaQpOffsetCoded )
-		{
-			ParseCuChromaQpOffset();
-		}
-
+		ParseQpSyntax(cu, cbfChroma);
 		if ( cbfLuma )
 		{
 			tu.Luma = ResidualCoding(cu, log2, 0, LumaModeAt(x0, y0));
@@ -836,6 +843,22 @@ internal sealed class SliceDataParser
 		if ( cbfCr )
 		{
 			tu.Cr = ResidualCoding(cu, log2C, 2, cu.IntraChromaMode);
+		}
+	}
+
+	/// <summary>cu_qp_delta and cu_chroma_qp_offset, coded once per quantization group in the first TU with a cbf</summary>
+	private void ParseQpSyntax(CuSyntax cu, bool cbfChroma)
+	{
+		if ( _pps.CuQpDeltaEnabled && !_isCuQpDeltaCoded )
+		{
+			_isCuQpDeltaCoded = true;
+			_cuQpDeltaVal = ParseCuQpDelta();
+		}
+
+		if ( _header.CuChromaQpOffsetEnabled && cbfChroma && !cu.TransquantBypass &&
+		     !_isCuChromaQpOffsetCoded )
+		{
+			ParseCuChromaQpOffset();
 		}
 	}
 
@@ -918,48 +941,32 @@ internal sealed class SliceDataParser
 
 	// ---- residual coding (7.3.8.11) ----
 
+	/// <summary>Per transform block state shared by the residual coding steps</summary>
+	private sealed class ResidualState(int log2, int cIdx, int scanIdx)
+	{
+		public readonly int Log2 = log2;
+		public readonly int CIdx = cIdx;
+		public readonly int ScanIdx = scanIdx;
+		public readonly int[] Coefficients = new int[1 << ( 2 * log2 )];
+		public readonly int[] SigPositions = new int[16];
+		public readonly bool[] Greater1 = new bool[16];
+		public int C1 = 1;
+	}
+
+	/// <summary>Position of a 4x4 sub-block and which of its right and below neighbours are coded (bit 0 and 1)</summary>
+	private readonly record struct SubBlock(int XS, int YS, int PrevCsbf);
+
+	private readonly record struct GreaterInfo(int First, bool Two);
+
 	private ResidualBlock ResidualCoding(CuSyntax cu, int log2, int cIdx, int predModeIntra)
 	{
-		var size = 1 << log2;
-		var coefficients = new int[size * size];
-
-		var transformSkip = false;
-		if ( _pps.TransformSkipEnabled && !cu.TransquantBypass && log2 <= _pps.Log2MaxTransformSkipSize )
-		{
-			transformSkip = Bin(cIdx == 0 ? CabacContexts.TransformSkipLuma : CabacContexts.TransformSkipChroma) == 1;
-		}
-
+		var transformSkip = _pps.TransformSkipEnabled && !cu.TransquantBypass &&
+		                    log2 <= _pps.Log2MaxTransformSkipSize &&
+		                    Bin(cIdx == 0 ? CabacContexts.TransformSkipLuma : CabacContexts.TransformSkipChroma) == 1;
 		var scanIdx = ScanIdxFor(log2, cIdx, predModeIntra);
+		var st = new ResidualState(log2, cIdx, scanIdx);
 
-		// last significant coefficient position
-		int ctxOffset;
-		int ctxShift;
-		if ( cIdx == 0 )
-		{
-			ctxOffset = ( 3 * ( log2 - 2 ) ) + ( ( log2 - 1 ) >> 2 );
-			ctxShift = ( log2 + 1 ) >> 2;
-		}
-		else
-		{
-			ctxOffset = 15;
-			ctxShift = log2 - 2;
-		}
-
-		var cMax = ( log2 << 1 ) - 1;
-		var prefixX = 0;
-		while ( prefixX < cMax && Bin(CabacContexts.LastSigCoeffXPrefix + ctxOffset + ( prefixX >> ctxShift )) == 1 )
-		{
-			prefixX++;
-		}
-
-		var prefixY = 0;
-		while ( prefixY < cMax && Bin(CabacContexts.LastSigCoeffYPrefix + ctxOffset + ( prefixY >> ctxShift )) == 1 )
-		{
-			prefixY++;
-		}
-
-		var lastX = LastPosition(prefixX);
-		var lastY = LastPosition(prefixY);
+		var (lastX, lastY) = ParseLastPosition(log2, cIdx);
 		if ( scanIdx == ScanOrder.Vertical )
 		{
 			( lastX, lastY ) = ( lastY, lastX );
@@ -969,34 +976,17 @@ internal sealed class SliceDataParser
 		var sbSize = 1 << sbLog2;
 		var lastSubBlock = ScanOrder.PositionOf(sbLog2, scanIdx, lastX >> 2, lastY >> 2);
 		var lastScanPos = ScanOrder.PositionOf(2, scanIdx, lastX & 3, lastY & 3);
-
 		var codedSubBlock = new bool[64];
-		var sigPositions = new int[16];
-		var greater1 = new bool[16];
-		var c1 = 1;
-		var chromaOffset = cIdx > 0;
 		var hideAllowed = _pps.SignDataHidingEnabled && !cu.TransquantBypass &&
 		                  !( _sps.ImplicitRdpcmEnabled && transformSkip &&
-		                     ( predModeIntra == 10 || predModeIntra == 26 ) );
+		                     predModeIntra is 10 or 26 );
 
 		for ( var i = lastSubBlock; i >= 0; i-- )
 		{
 			var (xS, yS) = ScanOrder.At(sbLog2, scanIdx, i);
 			var right = xS < sbSize - 1 && codedSubBlock[( yS * 8 ) + xS + 1];
 			var below = yS < sbSize - 1 && codedSubBlock[( ( yS + 1 ) * 8 ) + xS];
-			var inferDc = false;
-			bool coded;
-			if ( i < lastSubBlock && i > 0 )
-			{
-				var csbfCtx = ( right || below ? 1 : 0 ) + ( chromaOffset ? 2 : 0 );
-				coded = Bin(CabacContexts.CodedSubBlockFlag + csbfCtx) == 1;
-				inferDc = true;
-			}
-			else
-			{
-				coded = true;
-			}
-
+			var coded = ParseCodedSubBlockFlag(st, i, lastSubBlock, right || below, out var inferDc);
 			codedSubBlock[( yS * 8 ) + xS] = coded;
 			if ( !coded )
 			{
@@ -1008,118 +998,188 @@ internal sealed class SliceDataParser
 			if ( i == lastSubBlock )
 			{
 				startN = lastScanPos - 1;
-				sigPositions[numSig++] = lastScanPos;
+				st.SigPositions[numSig++] = lastScanPos;
 			}
 
-			var prevCsbf = ( right ? 1 : 0 ) | ( below ? 2 : 0 );
-			for ( var n = startN; n >= 0; n-- )
-			{
-				bool sig;
-				if ( n > 0 || !inferDc )
-				{
-					var (xP, yP) = ScanOrder.At(2, scanIdx, n);
-					sig = Bin(CabacContexts.SigCoeffFlag +
-					          SigCoeffCtx(log2, cIdx, scanIdx, xS, yS, xP, yP, prevCsbf)) == 1;
-					if ( sig )
-					{
-						inferDc = false;
-					}
-				}
-				else
-				{
-					sig = true; // the DC of a coded sub-block with no other coefficient
-				}
-
-				if ( sig )
-				{
-					sigPositions[numSig++] = n;
-				}
-			}
-
+			var sb = new SubBlock(xS, yS, ( right ? 1 : 0 ) | ( below ? 2 : 0 ));
+			numSig = ParseSigFlags(st, sb, startN, inferDc, numSig);
 			if ( numSig == 0 )
 			{
 				continue;
 			}
 
-			// greater1 / greater2 flags
-			var ctxSet = i == 0 || cIdx > 0 ? 0 : 2;
-			if ( c1 == 0 )
-			{
-				ctxSet++;
-			}
-
-			c1 = 1;
-			var firstGreater1 = -1;
-			var flags = Math.Min(numSig, 8);
-			for ( var k = 0; k < flags; k++ )
-			{
-				var ctx = CabacContexts.CoeffAbsLevelGreater1 + ( ctxSet * 4 ) + c1 + ( chromaOffset ? 16 : 0 );
-				var flag = Bin(ctx) == 1;
-				greater1[k] = flag;
-				if ( flag )
-				{
-					c1 = 0;
-					if ( firstGreater1 < 0 )
-					{
-						firstGreater1 = k;
-					}
-				}
-				else if ( c1 is > 0 and < 3 )
-				{
-					c1++;
-				}
-			}
-
-			var greater2 = false;
-			if ( firstGreater1 >= 0 )
-			{
-				greater2 = Bin(CabacContexts.CoeffAbsLevelGreater2 + ctxSet + ( chromaOffset ? 4 : 0 )) == 1;
-			}
-
-			var signHidden = hideAllowed && sigPositions[0] - sigPositions[numSig - 1] > 3;
-			var signCount = numSig - ( signHidden ? 1 : 0 );
-			var signBits = _cabac.DecodeBypassBits(signCount);
-
-			var rice = 0;
-			long sumAbs = 0;
-			for ( var k = 0; k < numSig; k++ )
-			{
-				var baseLevel = 1 + ( k < 8 && greater1[k] ? 1 : 0 ) + ( k == firstGreater1 && greater2 ? 1 : 0 );
-				var threshold = k < 8 ? ( k == firstGreater1 ? 3 : 2 ) : 1;
-				long abs = baseLevel;
-				if ( baseLevel == threshold )
-				{
-					var remaining = DecodeCoeffAbsLevelRemaining(rice);
-					abs = baseLevel + remaining;
-					if ( abs > 3 * ( 1 << rice ) )
-					{
-						rice = Math.Min(rice + 1, 4);
-					}
-				}
-
-				sumAbs += abs;
-				var negative = k < signCount && ( ( signBits >> ( signCount - 1 - k ) ) & 1 ) == 1;
-				var (px, py) = ScanOrder.At(2, scanIdx, sigPositions[k]);
-				var value = ( int ) Math.Min(abs, int.MaxValue);
-				coefficients[( ( ( yS << 2 ) + py ) << log2 ) + ( xS << 2 ) + px] = negative ? -value : value;
-			}
-
-			if ( signHidden && ( sumAbs & 1 ) == 1 )
-			{
-				var (px, py) = ScanOrder.At(2, scanIdx, sigPositions[numSig - 1]);
-				var index = ( ( ( yS << 2 ) + py ) << log2 ) + ( xS << 2 ) + px;
-				coefficients[index] = -coefficients[index];
-			}
+			var greater = ParseGreaterFlags(st, i, numSig);
+			ReadLevels(st, sb, numSig, greater, hideAllowed);
 		}
 
 		return new ResidualBlock
 		{
 			CIdx = cIdx,
 			Log2Size = log2,
-			Coefficients = coefficients,
+			Coefficients = st.Coefficients,
 			TransformSkip = transformSkip,
 			ScanIdx = scanIdx
 		};
+	}
+
+	/// <summary>last_sig_coeff_x/y_prefix and suffix, before the swap for the vertical scan</summary>
+	private (int X, int Y) ParseLastPosition(int log2, int cIdx)
+	{
+		var ctxOffset = cIdx == 0 ? ( 3 * ( log2 - 2 ) ) + ( ( log2 - 1 ) >> 2 ) : 15;
+		var ctxShift = cIdx == 0 ? ( log2 + 1 ) >> 2 : log2 - 2;
+		var cMax = ( log2 << 1 ) - 1;
+		var prefixX = ParseLastPrefix(CabacContexts.LastSigCoeffXPrefix + ctxOffset, ctxShift, cMax);
+		var prefixY = ParseLastPrefix(CabacContexts.LastSigCoeffYPrefix + ctxOffset, ctxShift, cMax);
+		return (LastPosition(prefixX), LastPosition(prefixY));
+	}
+
+	private int ParseLastPrefix(int baseCtx, int ctxShift, int cMax)
+	{
+		var prefix = 0;
+		while ( prefix < cMax && Bin(baseCtx + ( prefix >> ctxShift )) == 1 )
+		{
+			prefix++;
+		}
+
+		return prefix;
+	}
+
+	/// <param name="inferDc">Set when the DC flag of the sub-block can be inferred as significant</param>
+	private bool ParseCodedSubBlockFlag(ResidualState st, int i, int lastSubBlock, bool neighbourCoded,
+		out bool inferDc)
+	{
+		inferDc = false;
+		if ( i >= lastSubBlock || i == 0 )
+		{
+			return true;
+		}
+
+		inferDc = true;
+		var csbfCtx = ( neighbourCoded ? 1 : 0 ) + ( st.CIdx > 0 ? 2 : 0 );
+		return Bin(CabacContexts.CodedSubBlockFlag + csbfCtx) == 1;
+	}
+
+	/// <returns>The new number of significant coefficients; their scan positions are in the state</returns>
+	private int ParseSigFlags(ResidualState st, SubBlock sb, int startN, bool inferDc, int numSig)
+	{
+		for ( var n = startN; n >= 0; n-- )
+		{
+			bool sig;
+			if ( n > 0 || !inferDc )
+			{
+				var (xP, yP) = ScanOrder.At(2, st.ScanIdx, n);
+				sig = Bin(CabacContexts.SigCoeffFlag + SigCoeffCtx(st.Log2, st.CIdx, st.ScanIdx, sb, xP, yP)) == 1;
+				if ( sig )
+				{
+					inferDc = false;
+				}
+			}
+			else
+			{
+				sig = true; // the DC of a coded sub-block with no other coefficient
+			}
+
+			if ( sig )
+			{
+				st.SigPositions[numSig++] = n;
+			}
+		}
+
+		return numSig;
+	}
+
+	private GreaterInfo ParseGreaterFlags(ResidualState st, int subBlockIdx, int numSig)
+	{
+		var chroma = st.CIdx > 0;
+		var ctxSet = subBlockIdx == 0 || chroma ? 0 : 2;
+		if ( st.C1 == 0 )
+		{
+			ctxSet++;
+		}
+
+		st.C1 = 1;
+		var firstGreater1 = -1;
+		var flags = Math.Min(numSig, 8);
+		for ( var k = 0; k < flags; k++ )
+		{
+			var ctx = CabacContexts.CoeffAbsLevelGreater1 + ( ctxSet * 4 ) + st.C1 + ( chroma ? 16 : 0 );
+			var flag = Bin(ctx) == 1;
+			st.Greater1[k] = flag;
+			if ( flag )
+			{
+				st.C1 = 0;
+				if ( firstGreater1 < 0 )
+				{
+					firstGreater1 = k;
+				}
+			}
+			else if ( st.C1 is > 0 and < 3 )
+			{
+				st.C1++;
+			}
+		}
+
+		var greater2 = firstGreater1 >= 0 &&
+		               Bin(CabacContexts.CoeffAbsLevelGreater2 + ctxSet + ( chroma ? 4 : 0 )) == 1;
+		return new GreaterInfo(firstGreater1, greater2);
+	}
+
+	/// <summary>Signs and remaining levels of one sub-block, written into the coefficient matrix</summary>
+	private void ReadLevels(ResidualState st, SubBlock sb, int numSig, GreaterInfo greater, bool hideAllowed)
+	{
+		var signHidden = hideAllowed && st.SigPositions[0] - st.SigPositions[numSig - 1] > 3;
+		var signCount = numSig - ( signHidden ? 1 : 0 );
+		var signBits = _cabac.DecodeBypassBits(signCount);
+		var rice = 0;
+		long sumAbs = 0;
+		for ( var k = 0; k < numSig; k++ )
+		{
+			var abs = ReadLevel(st, k, greater, ref rice);
+			sumAbs += abs;
+			var negative = k < signCount && ( ( signBits >> ( signCount - 1 - k ) ) & 1 ) == 1;
+			var value = ( int ) Math.Min(abs, int.MaxValue);
+			st.Coefficients[CoefficientIndex(st, sb, st.SigPositions[k])] = negative ? -value : value;
+		}
+
+		if ( signHidden && ( sumAbs & 1 ) == 1 )
+		{
+			var index = CoefficientIndex(st, sb, st.SigPositions[numSig - 1]);
+			st.Coefficients[index] = -st.Coefficients[index];
+		}
+	}
+
+	private static int CoefficientIndex(ResidualState st, SubBlock sb, int scanPos)
+	{
+		var (px, py) = ScanOrder.At(2, st.ScanIdx, scanPos);
+		return ( ( ( ( sb.YS << 2 ) + py ) << st.Log2 ) + ( sb.XS << 2 ) + px );
+	}
+
+	private long ReadLevel(ResidualState st, int k, GreaterInfo greater, ref int rice)
+	{
+		var baseLevel = 1 + ( k < 8 && st.Greater1[k] ? 1 : 0 ) + ( k == greater.First && greater.Two ? 1 : 0 );
+		if ( baseLevel != LevelThreshold(k, greater.First) )
+		{
+			return baseLevel;
+		}
+
+		long abs = baseLevel + DecodeCoeffAbsLevelRemaining(rice);
+		if ( abs > 3 * ( 1 << rice ) )
+		{
+			rice = Math.Min(rice + 1, 4);
+		}
+
+		return abs;
+	}
+
+	/// <summary>The base level at which coeff_abs_level_remaining is coded</summary>
+	private static int LevelThreshold(int k, int firstGreater1)
+	{
+		if ( k >= 8 )
+		{
+			return 1;
+		}
+
+		return k == firstGreater1 ? 3 : 2;
 	}
 
 	private int LastPosition(int prefix)
@@ -1154,42 +1214,48 @@ internal sealed class SliceDataParser
 	}
 
 	/// <summary>9.3.4.2.5, without the transform_skip_context extension</summary>
-	private static int SigCoeffCtx(int log2, int cIdx, int scanIdx, int xS, int yS, int xP, int yP, int prevCsbf)
+	private static int SigCoeffCtx(int log2, int cIdx, int scanIdx, SubBlock sb, int xP, int yP)
 	{
-		int sigCtx;
+		var sigCtx = SigCtxInSubBlock(log2, cIdx, scanIdx, sb, xP, yP);
+		return cIdx == 0 ? sigCtx : 27 + sigCtx;
+	}
+
+	private static int SigCtxInSubBlock(int log2, int cIdx, int scanIdx, SubBlock sb, int xP, int yP)
+	{
 		if ( log2 == 2 )
 		{
-			sigCtx = CtxIdxMap4X4[( yP << 2 ) + xP];
-		}
-		else if ( xS == 0 && yS == 0 && xP == 0 && yP == 0 )
-		{
-			sigCtx = 0;
-		}
-		else
-		{
-			sigCtx = prevCsbf switch
-			{
-				0 => DiagonalCtx(xP + yP, 3),
-				1 => DiagonalCtx(yP, 2),
-				2 => DiagonalCtx(xP, 2),
-				_ => 2
-			};
-			if ( cIdx == 0 )
-			{
-				if ( xS > 0 || yS > 0 )
-				{
-					sigCtx += 3;
-				}
-
-				sigCtx += log2 == 3 ? ( scanIdx == 0 ? 9 : 15 ) : 21;
-			}
-			else
-			{
-				sigCtx += log2 == 3 ? 9 : 12;
-			}
+			return CtxIdxMap4X4[( yP << 2 ) + xP];
 		}
 
-		return cIdx == 0 ? sigCtx : 27 + sigCtx;
+		if ( sb.XS == 0 && sb.YS == 0 && xP == 0 && yP == 0 )
+		{
+			return 0;
+		}
+
+		var sigCtx = sb.PrevCsbf switch
+		{
+			0 => DiagonalCtx(xP + yP, 3),
+			1 => DiagonalCtx(yP, 2),
+			2 => DiagonalCtx(xP, 2),
+			_ => 2
+		};
+		if ( cIdx > 0 )
+		{
+			return sigCtx + ( log2 == 3 ? 9 : 12 );
+		}
+
+		var notFirstSubBlock = sb.XS > 0 || sb.YS > 0 ? 3 : 0;
+		return sigCtx + notFirstSubBlock + LumaSizeOffset(log2, scanIdx);
+	}
+
+	private static int LumaSizeOffset(int log2, int scanIdx)
+	{
+		if ( log2 != 3 )
+		{
+			return 21;
+		}
+
+		return scanIdx == 0 ? 9 : 15;
 	}
 
 	/// <summary>9.3.3.11: a Rice coded prefix with an Exp-Golomb escape</summary>

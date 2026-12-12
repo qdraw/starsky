@@ -80,46 +80,56 @@ internal sealed class ScalingListData
 		{
 			for ( var matrixId = 0; matrixId < 6; matrixId += Step(sizeId) )
 			{
-				if ( !r.ReadFlag() )
+				if ( r.ReadFlag() )
 				{
-					// Predicted: delta 0 = defaults, otherwise copy of an earlier matrix
-					var delta = r.ReadUe(matrixId / Step(sizeId), "scaling_list_pred_matrix_id_delta");
-					if ( delta == 0 )
-					{
-						data.SetDefault(sizeId, matrixId);
-						continue;
-					}
-
-					var reference = matrixId - ( delta * Step(sizeId) );
-					data.Lists[sizeId][matrixId] = ( byte[] ) data.Lists[sizeId][reference].Clone();
-					if ( sizeId > 1 )
-					{
-						data.Dc[sizeId - 2][matrixId] = data.Dc[sizeId - 2][reference];
-					}
-
-					continue;
+					data.ParseExplicit(r, sizeId, matrixId);
 				}
-
-				var next = 8;
-				var count = System.Math.Min(64, 1 << ( 4 + ( sizeId << 1 ) ));
-				if ( sizeId > 1 )
+				else
 				{
-					next = r.ReadSe(-7, 247, "scaling_list_dc_coef_minus8") + 8;
-					data.Dc[sizeId - 2][matrixId] = next;
+					data.ParsePredicted(r, sizeId, matrixId);
 				}
-
-				var list = new byte[count];
-				for ( var i = 0; i < count; i++ )
-				{
-					var deltaCoef = r.ReadSe(-128, 127, "scaling_list_delta_coef");
-					next = ( next + deltaCoef + 256 ) % 256;
-					list[i] = ( byte ) next;
-				}
-
-				data.Lists[sizeId][matrixId] = list;
 			}
 		}
 
 		return data;
+	}
+
+	/// <summary>Delta 0 = defaults, otherwise a copy of an earlier matrix</summary>
+	private void ParsePredicted(BitReader r, int sizeId, int matrixId)
+	{
+		var delta = r.ReadUe(matrixId / Step(sizeId), "scaling_list_pred_matrix_id_delta");
+		if ( delta == 0 )
+		{
+			SetDefault(sizeId, matrixId);
+			return;
+		}
+
+		var reference = matrixId - ( delta * Step(sizeId) );
+		Lists[sizeId][matrixId] = ( byte[] ) Lists[sizeId][reference].Clone();
+		if ( sizeId > 1 )
+		{
+			Dc[sizeId - 2][matrixId] = Dc[sizeId - 2][reference];
+		}
+	}
+
+	private void ParseExplicit(BitReader r, int sizeId, int matrixId)
+	{
+		var next = 8;
+		var count = System.Math.Min(64, 1 << ( 4 + ( sizeId << 1 ) ));
+		if ( sizeId > 1 )
+		{
+			next = r.ReadSe(-7, 247, "scaling_list_dc_coef_minus8") + 8;
+			Dc[sizeId - 2][matrixId] = next;
+		}
+
+		var list = new byte[count];
+		for ( var i = 0; i < count; i++ )
+		{
+			var deltaCoef = r.ReadSe(-128, 127, "scaling_list_delta_coef");
+			next = ( next + deltaCoef + 256 ) % 256;
+			list[i] = ( byte ) next;
+		}
+
+		Lists[sizeId][matrixId] = list;
 	}
 }

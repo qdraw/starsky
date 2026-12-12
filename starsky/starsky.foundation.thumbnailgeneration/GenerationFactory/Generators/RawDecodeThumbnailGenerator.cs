@@ -56,7 +56,7 @@ public class RawDecodeThumbnailGenerator(ISelectorStorage selectorStorage, IWebL
 		try
 		{
 			var source = selectorStorage.Get(SelectorStorage.StorageServices.SubPath);
-			using var stream = source.ReadStream(singleSubPath);
+			await using var stream = source.ReadStream(singleSubPath);
 			// Wait before reading the file, so queued items do not hold their bytes
 			await DecodeLimit.WaitAsync();
 			byte[] jpeg;

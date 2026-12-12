@@ -230,7 +230,7 @@ internal sealed class HevcReconstructor
 			IntraPredictor.Filter(_refs, log2, mode, cIdx, bitDepth, _sps.StrongIntraSmoothingEnabled);
 		}
 
-		IntraPredictor.Predict(_refs, log2, mode, cIdx, bitDepth, plane, stride, x0, y0);
+		IntraPredictor.Predict(_refs, log2, mode, cIdx, bitDepth, new IntraPredictor.Target(plane, stride, x0, y0));
 		if ( residual == null )
 		{
 			return;

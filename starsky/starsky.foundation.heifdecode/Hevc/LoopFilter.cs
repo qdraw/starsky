@@ -51,11 +51,20 @@ internal static class LoopFilter
 
 	private static void Deblock(Context c, bool vertical)
 	{
-		var sps = c.Sps;
 		var edges = vertical ? c.R.EdgeVertical : c.R.EdgeHorizontal;
+		DeblockLuma(c, vertical, edges);
+		if ( c.Sps.ChromaArrayType != 0 )
+		{
+			DeblockChroma(c, vertical, edges);
+		}
+	}
+
+	private static void DeblockLuma(Context c, bool vertical, bool[] edges)
+	{
+		var sps = c.Sps;
 		var w4 = c.R.Width4;
-		var luma = c.Frame.Planes[0];
 		var stride = c.Frame.Widths[0];
+		var bd = sps.BitDepthLuma;
 		for ( var y4 = 0; y4 < sps.Height >> 2; y4++ )
 		{
 			for ( var x4 = 0; x4 < w4; x4++ )
@@ -71,20 +80,20 @@ internal static class LoopFilter
 				var px = vertical ? x - 1 : x;
 				var py = vertical ? y : y - 1;
 				var qpL = ( c.QpAt(x, y) + c.QpAt(px, py) + 1 ) >> 1;
-				var bd = sps.BitDepthLuma;
 				var beta = BetaTable[Math.Clamp(qpL + ( slice.BetaOffsetDiv2 << 1 ), 0, 51)] * ( 1 << ( bd - 8 ) );
 				var tc = TcTable[Math.Clamp(qpL + 2 + ( slice.TcOffsetDiv2 << 1 ), 0, 53)] * ( 1 << ( bd - 8 ) );
-				FilterLuma(luma, ( y * stride ) + x, vertical ? 1 : stride, vertical ? stride : 1, beta, tc,
-					bd, !c.BypassAt(px, py), !c.BypassAt(x, y));
+				var segment = new Segment(c.Frame.Planes[0], ( y * stride ) + x, vertical ? 1 : stride,
+					vertical ? stride : 1);
+				FilterLuma(segment, beta, new EdgeParams(tc, bd, !c.BypassAt(px, py), !c.BypassAt(x, y)));
 			}
 		}
+	}
 
-		if ( sps.ChromaArrayType == 0 )
-		{
-			return;
-		}
-
-		// chroma edges lie on an 8 sample chroma grid, in segments of 4 chroma samples
+	/// <summary>Chroma edges lie on an 8 sample chroma grid, in segments of 4 chroma samples</summary>
+	private static void DeblockChroma(Context c, bool vertical, bool[] edges)
+	{
+		var sps = c.Sps;
+		var w4 = c.R.Width4;
 		var cw = c.Frame.Widths[1];
 		var ch = c.Frame.Heights[1];
 		for ( var yc = 0; yc < ch; yc += vertical ? 4 : 8 )
@@ -110,8 +119,9 @@ internal static class LoopFilter
 						: Math.Min(qpi, 51);
 					var bd = sps.BitDepthChroma;
 					var tc = TcTable[Math.Clamp(qpc + 2 + ( slice.TcOffsetDiv2 << 1 ), 0, 53)] * ( 1 << ( bd - 8 ) );
-					FilterChroma(c.Frame.Planes[cIdx], ( yc * cw ) + xc, vertical ? 1 : cw, vertical ? cw : 1, tc,
-						bd, !c.BypassAt(px, py), !c.BypassAt(x, y));
+					var segment = new Segment(c.Frame.Planes[cIdx], ( yc * cw ) + xc, vertical ? 1 : cw,
+						vertical ? cw : 1);
+					FilterChroma(segment, new EdgeParams(tc, bd, !c.BypassAt(px, py), !c.BypassAt(x, y)));
 				}
 			}
 		}
@@ -148,113 +158,132 @@ internal static class LoopFilter
 		return c.Pps.LoopFilterAcrossTilesEnabled || c.Layout.TileIdRs(p) == c.Layout.TileIdRs(q);
 	}
 
-	/// <param name="across">index step from p0 to q0 direction</param>
-	/// <param name="along">index step to the next line of the segment</param>
-	private static void FilterLuma(ushort[] s, int q0, int across, int along, int beta, int tc, int bitDepth,
-		bool modifyP, bool modifyQ)
+	/// <summary>Four lines of samples across one edge</summary>
+	/// <param name="Across">index step from p0 to q0 direction</param>
+	/// <param name="Along">index step to the next line of the segment</param>
+	private readonly record struct Segment(ushort[] S, int Q0, int Across, int Along)
 	{
-		int P(int i, int k) => s[q0 + ( k * along ) - ( ( i + 1 ) * across )];
-		int Q(int i, int k) => s[q0 + ( k * along ) + ( i * across )];
+		public int P(int i, int k) => S[Q0 + ( k * Along ) - ( ( i + 1 ) * Across )];
+		public int Q(int i, int k) => S[Q0 + ( k * Along ) + ( i * Across )];
+		public int Line(int k) => Q0 + ( k * Along );
+	}
 
-		var dp0 = Math.Abs(P(2, 0) - ( 2 * P(1, 0) ) + P(0, 0));
-		var dp3 = Math.Abs(P(2, 3) - ( 2 * P(1, 3) ) + P(0, 3));
-		var dq0 = Math.Abs(Q(2, 0) - ( 2 * Q(1, 0) ) + Q(0, 0));
-		var dq3 = Math.Abs(Q(2, 3) - ( 2 * Q(1, 3) ) + Q(0, 3));
-		var dpq0 = dp0 + dq0;
-		var dpq3 = dp3 + dq3;
-		if ( dpq0 + dpq3 >= beta )
+	private readonly record struct EdgeParams(int Tc, int BitDepth, bool ModifyP, bool ModifyQ);
+
+	private static void FilterLuma(Segment g, int beta, EdgeParams e)
+	{
+		var dp0 = Math.Abs(g.P(2, 0) - ( 2 * g.P(1, 0) ) + g.P(0, 0));
+		var dp3 = Math.Abs(g.P(2, 3) - ( 2 * g.P(1, 3) ) + g.P(0, 3));
+		var dq0 = Math.Abs(g.Q(2, 0) - ( 2 * g.Q(1, 0) ) + g.Q(0, 0));
+		var dq3 = Math.Abs(g.Q(2, 3) - ( 2 * g.Q(1, 3) ) + g.Q(0, 3));
+		if ( dp0 + dq0 + dp3 + dq3 >= beta )
 		{
 			return;
 		}
 
-		bool Strong(int k, int dpq) =>
-			2 * dpq < ( beta >> 2 ) &&
-			Math.Abs(P(3, k) - P(0, k)) + Math.Abs(Q(0, k) - Q(3, k)) < ( beta >> 3 ) &&
-			Math.Abs(P(0, k) - Q(0, k)) < ( ( 5 * tc ) + 1 ) >> 1;
-
-		var strong = Strong(0, dpq0) && Strong(3, dpq3);
+		var strong = StrongDecision(g, beta, e.Tc, 0, dp0 + dq0) && StrongDecision(g, beta, e.Tc, 3, dp3 + dq3);
 		var sideThreshold = ( beta + ( beta >> 1 ) ) >> 3;
 		var filterP = dp0 + dp3 < sideThreshold;
 		var filterQ = dq0 + dq3 < sideThreshold;
-		var max = ( 1 << bitDepth ) - 1;
-
 		for ( var k = 0; k < 4; k++ )
 		{
-			var line = q0 + ( k * along );
-			int p0 = P(0, k), p1 = P(1, k), p2 = P(2, k), p3 = P(3, k);
-			int q0v = Q(0, k), q1 = Q(1, k), q2 = Q(2, k), q3 = Q(3, k);
 			if ( strong )
 			{
-				if ( modifyP )
-				{
-					s[line - across] = ( ushort ) Math.Clamp(( p2 + ( 2 * p1 ) + ( 2 * p0 ) + ( 2 * q0v ) + q1 + 4 ) >> 3,
-						p0 - ( 2 * tc ), p0 + ( 2 * tc ));
-					s[line - ( 2 * across )] = ( ushort ) Math.Clamp(( p2 + p1 + p0 + q0v + 2 ) >> 2,
-						p1 - ( 2 * tc ), p1 + ( 2 * tc ));
-					s[line - ( 3 * across )] = ( ushort ) Math.Clamp(( ( 2 * p3 ) + ( 3 * p2 ) + p1 + p0 + q0v + 4 ) >> 3,
-						p2 - ( 2 * tc ), p2 + ( 2 * tc ));
-				}
-
-				if ( modifyQ )
-				{
-					s[line] = ( ushort ) Math.Clamp(( p1 + ( 2 * p0 ) + ( 2 * q0v ) + ( 2 * q1 ) + q2 + 4 ) >> 3,
-						q0v - ( 2 * tc ), q0v + ( 2 * tc ));
-					s[line + across] = ( ushort ) Math.Clamp(( p0 + q0v + q1 + q2 + 2 ) >> 2,
-						q1 - ( 2 * tc ), q1 + ( 2 * tc ));
-					s[line + ( 2 * across )] = ( ushort ) Math.Clamp(( p0 + q0v + q1 + ( 3 * q2 ) + ( 2 * q3 ) + 4 ) >> 3,
-						q2 - ( 2 * tc ), q2 + ( 2 * tc ));
-				}
-
-				continue;
+				StrongLine(g, k, e);
 			}
-
-			var delta = ( ( 9 * ( q0v - p0 ) ) - ( 3 * ( q1 - p1 ) ) + 8 ) >> 4;
-			if ( Math.Abs(delta) >= tc * 10 )
+			else
 			{
-				continue;
-			}
-
-			delta = Math.Clamp(delta, -tc, tc);
-			if ( modifyP )
-			{
-				s[line - across] = ( ushort ) Math.Clamp(p0 + delta, 0, max);
-				if ( filterP )
-				{
-					var dP = Math.Clamp(( ( ( ( p2 + p0 + 1 ) >> 1 ) - p1 ) + delta ) >> 1, -( tc >> 1 ), tc >> 1);
-					s[line - ( 2 * across )] = ( ushort ) Math.Clamp(p1 + dP, 0, max);
-				}
-			}
-
-			if ( modifyQ )
-			{
-				s[line] = ( ushort ) Math.Clamp(q0v - delta, 0, max);
-				if ( filterQ )
-				{
-					var dQ = Math.Clamp(( ( ( ( q2 + q0v + 1 ) >> 1 ) - q1 ) - delta ) >> 1, -( tc >> 1 ), tc >> 1);
-					s[line + across] = ( ushort ) Math.Clamp(q1 + dQ, 0, max);
-				}
+				NormalLine(g, k, e, filterP, filterQ);
 			}
 		}
 	}
 
-	private static void FilterChroma(ushort[] s, int q0, int across, int along, int tc, int bitDepth,
-		bool modifyP, bool modifyQ)
+	private static bool StrongDecision(Segment g, int beta, int tc, int k, int dpq) =>
+		2 * dpq < ( beta >> 2 ) &&
+		Math.Abs(g.P(3, k) - g.P(0, k)) + Math.Abs(g.Q(0, k) - g.Q(3, k)) < ( beta >> 3 ) &&
+		Math.Abs(g.P(0, k) - g.Q(0, k)) < ( ( 5 * tc ) + 1 ) >> 1;
+
+	private static void StrongLine(Segment g, int k, EdgeParams e)
 	{
-		var max = ( 1 << bitDepth ) - 1;
+		var s = g.S;
+		var line = g.Line(k);
+		var across = g.Across;
+		var tc2 = 2 * e.Tc;
+		int p0 = g.P(0, k), p1 = g.P(1, k), p2 = g.P(2, k), p3 = g.P(3, k);
+		int q0 = g.Q(0, k), q1 = g.Q(1, k), q2 = g.Q(2, k), q3 = g.Q(3, k);
+		if ( e.ModifyP )
+		{
+			s[line - across] = ( ushort ) Math.Clamp(( p2 + ( 2 * p1 ) + ( 2 * p0 ) + ( 2 * q0 ) + q1 + 4 ) >> 3,
+				p0 - tc2, p0 + tc2);
+			s[line - ( 2 * across )] = ( ushort ) Math.Clamp(( p2 + p1 + p0 + q0 + 2 ) >> 2, p1 - tc2, p1 + tc2);
+			s[line - ( 3 * across )] = ( ushort ) Math.Clamp(( ( 2 * p3 ) + ( 3 * p2 ) + p1 + p0 + q0 + 4 ) >> 3,
+				p2 - tc2, p2 + tc2);
+		}
+
+		if ( e.ModifyQ )
+		{
+			s[line] = ( ushort ) Math.Clamp(( p1 + ( 2 * p0 ) + ( 2 * q0 ) + ( 2 * q1 ) + q2 + 4 ) >> 3,
+				q0 - tc2, q0 + tc2);
+			s[line + across] = ( ushort ) Math.Clamp(( p0 + q0 + q1 + q2 + 2 ) >> 2, q1 - tc2, q1 + tc2);
+			s[line + ( 2 * across )] = ( ushort ) Math.Clamp(( p0 + q0 + q1 + ( 3 * q2 ) + ( 2 * q3 ) + 4 ) >> 3,
+				q2 - tc2, q2 + tc2);
+		}
+	}
+
+	private static void NormalLine(Segment g, int k, EdgeParams e, bool filterP, bool filterQ)
+	{
+		var s = g.S;
+		var line = g.Line(k);
+		var across = g.Across;
+		var tc = e.Tc;
+		var max = ( 1 << e.BitDepth ) - 1;
+		int p0 = g.P(0, k), p1 = g.P(1, k), p2 = g.P(2, k);
+		int q0 = g.Q(0, k), q1 = g.Q(1, k), q2 = g.Q(2, k);
+		var delta = ( ( 9 * ( q0 - p0 ) ) - ( 3 * ( q1 - p1 ) ) + 8 ) >> 4;
+		if ( Math.Abs(delta) >= tc * 10 )
+		{
+			return;
+		}
+
+		delta = Math.Clamp(delta, -tc, tc);
+		if ( e.ModifyP )
+		{
+			s[line - across] = ( ushort ) Math.Clamp(p0 + delta, 0, max);
+			if ( filterP )
+			{
+				var dP = Math.Clamp(( ( ( ( p2 + p0 + 1 ) >> 1 ) - p1 ) + delta ) >> 1, -( tc >> 1 ), tc >> 1);
+				s[line - ( 2 * across )] = ( ushort ) Math.Clamp(p1 + dP, 0, max);
+			}
+		}
+
+		if ( e.ModifyQ )
+		{
+			s[line] = ( ushort ) Math.Clamp(q0 - delta, 0, max);
+			if ( filterQ )
+			{
+				var dQ = Math.Clamp(( ( ( ( q2 + q0 + 1 ) >> 1 ) - q1 ) - delta ) >> 1, -( tc >> 1 ), tc >> 1);
+				s[line + across] = ( ushort ) Math.Clamp(q1 + dQ, 0, max);
+			}
+		}
+	}
+
+	private static void FilterChroma(Segment g, EdgeParams e)
+	{
+		var max = ( 1 << e.BitDepth ) - 1;
 		for ( var k = 0; k < 4; k++ )
 		{
-			var line = q0 + ( k * along );
-			int p0 = s[line - across], p1 = s[line - ( 2 * across )];
-			int q0v = s[line], q1 = s[line + across];
-			var delta = Math.Clamp(( ( ( ( q0v - p0 ) << 2 ) + p1 - q1 ) + 4 ) >> 3, -tc, tc);
-			if ( modifyP )
+			var line = g.Line(k);
+			int p0 = g.P(0, k), p1 = g.P(1, k);
+			int q0 = g.Q(0, k), q1 = g.Q(1, k);
+			var delta = Math.Clamp(( ( ( ( q0 - p0 ) << 2 ) + p1 - q1 ) + 4 ) >> 3, -e.Tc, e.Tc);
+			if ( e.ModifyP )
 			{
-				s[line - across] = ( ushort ) Math.Clamp(p0 + delta, 0, max);
+				g.S[line - g.Across] = ( ushort ) Math.Clamp(p0 + delta, 0, max);
 			}
 
-			if ( modifyQ )
+			if ( e.ModifyQ )
 			{
-				s[line] = ( ushort ) Math.Clamp(q0v - delta, 0, max);
+				g.S[line] = ( ushort ) Math.Clamp(q0 - delta, 0, max);
 			}
 		}
 	}
@@ -292,21 +321,23 @@ internal static class LoopFilter
 		}
 	}
 
+	/// <summary>Geometry and parameters of one plane of one CTB</summary>
+	private readonly record struct SaoBlock(int Rs, int CIdx, int Width, int Height, int Sw, int Sh, int BitDepth,
+		int[] Offsets);
+
 	private static void SaoCtb(Context c, SaoParams sao, int cIdx, int rs, ushort[] source)
 	{
 		var sps = c.Sps;
 		var sw = cIdx == 0 ? 1 : sps.SubWidthC;
 		var sh = cIdx == 0 ? 1 : sps.SubHeightC;
-		var width = c.Frame.Widths[cIdx];
-		var height = c.Frame.Heights[cIdx];
+		var block = new SaoBlock(rs, cIdx, c.Frame.Widths[cIdx], c.Frame.Heights[cIdx], sw, sh,
+			cIdx == 0 ? sps.BitDepthLuma : sps.BitDepthChroma, sao.OffsetVal[cIdx]);
 		var target = c.Frame.Planes[cIdx];
-		var bitDepth = cIdx == 0 ? sps.BitDepthLuma : sps.BitDepthChroma;
-		var max = ( 1 << bitDepth ) - 1;
+		var max = ( 1 << block.BitDepth ) - 1;
 		var ctbW = ( 1 << sps.Log2CtbSize ) / sw;
 		var ctbH = ( 1 << sps.Log2CtbSize ) / sh;
 		var x0 = ( rs % sps.PicWidthInCtbs ) * ctbW;
 		var y0 = ( rs / sps.PicWidthInCtbs ) * ctbH;
-		var offsets = sao.OffsetVal[cIdx];
 		var band = sao.TypeIdx[cIdx] == SaoParams.Band;
 		var bandTable = new int[32];
 		if ( band )
@@ -319,43 +350,51 @@ internal static class LoopFilter
 
 		var dx = band ? 0 : EoDx[sao.EoClass[cIdx]];
 		var dy = band ? 0 : EoDy[sao.EoClass[cIdx]];
-		for ( var y = y0; y < Math.Min(y0 + ctbH, height); y++ )
+		for ( var y = y0; y < Math.Min(y0 + ctbH, block.Height); y++ )
 		{
-			for ( var x = x0; x < Math.Min(x0 + ctbW, width); x++ )
+			for ( var x = x0; x < Math.Min(x0 + ctbW, block.Width); x++ )
 			{
 				if ( c.BypassAt(x * sw, y * sh) )
 				{
 					continue;
 				}
 
-				var sample = source[( y * width ) + x];
-				int offset;
-				if ( band )
+				var sample = source[( y * block.Width ) + x];
+				var offset = band
+					? BandOffset(block, bandTable, sample)
+					: EdgeOffset(c, block, source, x, y, dx, dy);
+				if ( offset is { } value )
 				{
-					var idx = bandTable[sample >> ( bitDepth - 5 )];
-					offset = idx == 0 ? 0 : offsets[idx - 1];
+					target[( y * block.Width ) + x] = ( ushort ) Math.Clamp(sample + value, 0, max);
 				}
-				else
-				{
-					var ax = x + dx;
-					var ay = y + dy;
-					var bx = x - dx;
-					var by = y - dy;
-					if ( !NeighbourUsable(c, rs, ax * sw, ay * sh, width * sw, height * sh) ||
-					     !NeighbourUsable(c, rs, bx * sw, by * sh, width * sw, height * sh) )
-					{
-						continue;
-					}
-
-					var edge = 2 + Math.Sign(sample - source[( ay * width ) + ax]) +
-					           Math.Sign(sample - source[( by * width ) + bx]);
-					edge = edge switch { 0 => 1, 1 => 2, 2 => 0, _ => edge };
-					offset = edge == 0 ? 0 : offsets[edge - 1];
-				}
-
-				target[( y * width ) + x] = ( ushort ) Math.Clamp(sample + offset, 0, max);
 			}
 		}
+	}
+
+	private static int? BandOffset(SaoBlock b, int[] bandTable, int sample)
+	{
+		var idx = bandTable[sample >> ( b.BitDepth - 5 )];
+		return idx == 0 ? 0 : b.Offsets[idx - 1];
+	}
+
+	/// <returns>null when a neighbour is unusable and the sample stays as it is</returns>
+	private static int? EdgeOffset(Context c, SaoBlock b, ushort[] source, int x, int y, int dx, int dy)
+	{
+		var ax = x + dx;
+		var ay = y + dy;
+		var bx = x - dx;
+		var by = y - dy;
+		if ( !NeighbourUsable(c, b.Rs, ax * b.Sw, ay * b.Sh, b.Width * b.Sw, b.Height * b.Sh) ||
+		     !NeighbourUsable(c, b.Rs, bx * b.Sw, by * b.Sh, b.Width * b.Sw, b.Height * b.Sh) )
+		{
+			return null;
+		}
+
+		var sample = source[( y * b.Width ) + x];
+		var edge = 2 + Math.Sign(sample - source[( ay * b.Width ) + ax]) +
+		           Math.Sign(sample - source[( by * b.Width ) + bx]);
+		edge = edge switch { 0 => 1, 1 => 2, 2 => 0, _ => edge };
+		return edge == 0 ? 0 : b.Offsets[edge - 1];
 	}
 
 	/// <summary>Neighbour sample inside the picture and reachable under the slice and tile filter switches</summary>

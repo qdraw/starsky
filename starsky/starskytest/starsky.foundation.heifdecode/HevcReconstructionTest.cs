@@ -87,7 +87,7 @@ public sealed class HevcReconstructionTest
 	{
 		var refs = Enumerable.Repeat(100, 129).ToArray();
 		var plane = new ushort[16 * 16];
-		IntraPredictor.Predict(refs, 3, 1, 0, 8, plane, 16, 0, 0);
+		IntraPredictor.Predict(refs, 3, 1, 0, 8, new IntraPredictor.Target(plane, 16, 0, 0));
 		for ( var y = 0; y < 8; y++ )
 		{
 			for ( var x = 0; x < 8; x++ )

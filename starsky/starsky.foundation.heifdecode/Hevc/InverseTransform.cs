@@ -95,20 +95,7 @@ internal static class InverseTransform
 			return;
 		}
 
-		var maxRow = -1;
-		var maxCol = -1;
-		for ( var y = 0; y < size; y++ )
-		{
-			for ( var x = 0; x < size; x++ )
-			{
-				if ( coefficients[( y * size ) + x] != 0 )
-				{
-					maxRow = Math.Max(maxRow, y);
-					maxCol = Math.Max(maxCol, x);
-				}
-			}
-		}
-
+		var (maxRow, maxCol) = LastNonZero(coefficients, size);
 		if ( maxRow < 0 )
 		{
 			Array.Clear(residual, 0, count);
@@ -116,8 +103,31 @@ internal static class InverseTransform
 		}
 
 		var step = 32 >> log2;
+		ColumnStage(coefficients, size, useDst, step, maxRow, maxCol, scratch);
+		RowStage(scratch, size, useDst, step, maxCol, bdShift, residual);
+	}
 
-		// first stage: columns, clipped to 16 bit after the shift by 7
+	/// <summary>Highest row and column holding a coefficient, so empty parts of the block are skipped; -1 when all zero</summary>
+	private static (int Row, int Col) LastNonZero(int[] coefficients, int size)
+	{
+		var maxRow = -1;
+		var maxCol = -1;
+		for ( var i = 0; i < size * size; i++ )
+		{
+			if ( coefficients[i] != 0 )
+			{
+				maxRow = Math.Max(maxRow, i / size);
+				maxCol = Math.Max(maxCol, i % size);
+			}
+		}
+
+		return (maxRow, maxCol);
+	}
+
+	/// <summary>First stage: columns, clipped to 16 bit after the shift by 7</summary>
+	private static void ColumnStage(int[] coefficients, int size, bool useDst, int step, int maxRow, int maxCol,
+		int[] scratch)
+	{
 		for ( var x = 0; x <= maxCol; x++ )
 		{
 			for ( var y = 0; y < size; y++ )
@@ -125,18 +135,18 @@ internal static class InverseTransform
 				long sum = 0;
 				for ( var j = 0; j <= maxRow; j++ )
 				{
-					var c = coefficients[( j * size ) + x];
-					if ( c != 0 )
-					{
-						sum += ( long ) Basis(useDst, step, j, y) * c;
-					}
+					sum += ( long ) Basis(useDst, step, j, y) * coefficients[( j * size ) + x];
 				}
 
 				scratch[( y * size ) + x] = ( int ) Math.Clamp(( sum + 64 ) >> 7, -32768, 32767);
 			}
 		}
+	}
 
-		// second stage: rows
+	private static void RowStage(int[] scratch, int size, bool useDst, int step, int maxCol, int bdShift,
+		int[] residual)
+	{
+		var rounding = 1 << ( bdShift - 1 );
 		for ( var y = 0; y < size; y++ )
 		{
 			for ( var x = 0; x < size; x++ )

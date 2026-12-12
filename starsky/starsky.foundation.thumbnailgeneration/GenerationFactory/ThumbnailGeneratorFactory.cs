@@ -48,19 +48,11 @@ public class ThumbnailGeneratorFactory(
 
 		if ( ExtensionRolesHelper.IsExtensionImageHeic(filePath) )
 		{
-			if ( appSettings?.HeifDecodeThumbnail == true )
-			{
-				// The operating system decoder is faster and colour managed; the managed one is the fallback
-				return new CompositeThumbnailGenerator(
-				[
-					nativePreviewThumbnailGenerator,
-					new HeifDecodeThumbnailGenerator(selectorStorage, logger)
-				], logger);
-			}
-
+			// The operating system decoder is faster and colour managed; the managed one is the fallback
 			return new CompositeThumbnailGenerator(
 			[
-				nativePreviewThumbnailGenerator
+				nativePreviewThumbnailGenerator,
+				new HeifDecodeThumbnailGenerator(selectorStorage, logger, appSettings ?? new AppSettings())
 			], logger);
 		}
 
@@ -81,20 +73,12 @@ public class ThumbnailGeneratorFactory(
 
 		if ( ExtensionRolesHelper.IsExtensionRawThumbnailSupported(filePath) )
 		{
-			if ( appSettings?.RawDecodeThumbnail == true )
-			{
-				// Cheap previews first; decoding the sensor data is the last resort
-				return new CompositeThumbnailGenerator(
-				[
-					embeddedRawThumbnailGenerator,
-					nativePreviewThumbnailGenerator,
-					new RawDecodeThumbnailGenerator(selectorStorage, logger)
-				], logger);
-			}
-
+			// Cheap previews first; decoding the sensor data is the last resort
 			return new CompositeThumbnailGenerator(
 			[
-				embeddedRawThumbnailGenerator
+				embeddedRawThumbnailGenerator,
+				nativePreviewThumbnailGenerator,
+				new RawDecodeThumbnailGenerator(selectorStorage, logger)
 			], logger);
 		}
 

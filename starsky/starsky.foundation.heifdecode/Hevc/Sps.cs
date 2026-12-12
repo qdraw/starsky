@@ -118,34 +118,7 @@ internal sealed class Sps
 
 		r.Skip(1); // sps_temporal_id_nesting_flag
 		ParseProfileTierLevel(r, sps);
-		sps.SpsId = r.ReadUe(15, "sps_seq_parameter_set_id");
-		sps.ChromaFormatIdc = r.ReadUe(3, "chroma_format_idc");
-		if ( sps.ChromaFormatIdc == 3 )
-		{
-			sps.SeparateColourPlane = r.ReadFlag();
-		}
-
-		sps.Width = r.ReadUe(1 << 16, "pic_width_in_luma_samples");
-		sps.Height = r.ReadUe(1 << 16, "pic_height_in_luma_samples");
-		if ( sps.Width == 0 || sps.Height == 0 ||
-		     ( long ) sps.Width * sps.Height > MaxPixels )
-		{
-			throw new InvalidDataException($"Picture size {sps.Width}x{sps.Height} is not supported");
-		}
-
-		if ( r.ReadFlag() ) // conformance_window_flag
-		{
-			sps.CropLeft = r.ReadUe(sps.Width, "conf_win_left_offset") * sps.SubWidthC;
-			sps.CropRight = r.ReadUe(sps.Width, "conf_win_right_offset") * sps.SubWidthC;
-			sps.CropTop = r.ReadUe(sps.Height, "conf_win_top_offset") * sps.SubHeightC;
-			sps.CropBottom = r.ReadUe(sps.Height, "conf_win_bottom_offset") * sps.SubHeightC;
-			if ( sps.CropLeft + sps.CropRight >= sps.Width ||
-			     sps.CropTop + sps.CropBottom >= sps.Height )
-			{
-				throw new InvalidDataException("Conformance window is larger than the picture");
-			}
-		}
-
+		sps.ParsePictureSize(r);
 		sps.BitDepthLuma = r.ReadUe(8, "bit_depth_luma_minus8") + 8;
 		sps.BitDepthChroma = r.ReadUe(8, "bit_depth_chroma_minus8") + 8;
 		sps.Log2MaxPocLsb = r.ReadUe(12, "log2_max_pic_order_cnt_lsb_minus4") + 4;
@@ -159,28 +132,7 @@ internal sealed class Sps
 			r.ReadUe(); // sps_max_latency_increase_plus1
 		}
 
-		sps.Log2MinCbSize = r.ReadUe(3, "log2_min_luma_coding_block_size_minus3") + 3;
-		sps.Log2CtbSize = sps.Log2MinCbSize +
-		                  r.ReadUe(3, "log2_diff_max_min_luma_coding_block_size");
-		sps.Log2MinTbSize = r.ReadUe(3, "log2_min_luma_transform_block_size_minus2") + 2;
-		sps.Log2MaxTbSize = sps.Log2MinTbSize +
-		                    r.ReadUe(3, "log2_diff_max_min_luma_transform_block_size");
-		if ( sps.Log2CtbSize is < 4 or > 6 || sps.Log2MinTbSize >= sps.Log2MinCbSize ||
-		     sps.Log2MaxTbSize > Math.Min(sps.Log2CtbSize, 5) )
-		{
-			throw new InvalidDataException("Invalid coding or transform block sizes");
-		}
-
-		if ( sps.Width % ( 1 << sps.Log2MinCbSize ) != 0 ||
-		     sps.Height % ( 1 << sps.Log2MinCbSize ) != 0 )
-		{
-			throw new InvalidDataException("Picture size is not a multiple of the minimum coding block");
-		}
-
-		var maxDepth = sps.Log2CtbSize - sps.Log2MinTbSize;
-		sps.MaxTransformHierarchyDepthInter = r.ReadUe(maxDepth, "max_transform_hierarchy_depth_inter");
-		sps.MaxTransformHierarchyDepthIntra = r.ReadUe(maxDepth, "max_transform_hierarchy_depth_intra");
-
+		sps.ParseBlockSizes(r);
 		sps.ScalingListEnabled = r.ReadFlag();
 		if ( sps.ScalingListEnabled )
 		{
@@ -194,39 +146,10 @@ internal sealed class Sps
 		sps.PcmEnabled = r.ReadFlag();
 		if ( sps.PcmEnabled )
 		{
-			sps.PcmBitDepthLuma = ( int ) r.ReadBits(4) + 1;
-			sps.PcmBitDepthChroma = ( int ) r.ReadBits(4) + 1;
-			sps.Log2MinPcmCbSize = r.ReadUe(2, "log2_min_pcm_luma_coding_block_size_minus3") + 3;
-			sps.Log2MaxPcmCbSize = sps.Log2MinPcmCbSize +
-			                       r.ReadUe(2, "log2_diff_max_min_pcm_luma_coding_block_size");
-			sps.PcmLoopFilterDisabled = r.ReadFlag();
-			if ( sps.PcmBitDepthLuma > sps.BitDepthLuma ||
-			     sps.PcmBitDepthChroma > sps.BitDepthChroma ||
-			     sps.Log2MaxPcmCbSize > Math.Min(sps.Log2CtbSize, 5) )
-			{
-				throw new InvalidDataException("Invalid PCM parameters");
-			}
+			sps.ParsePcm(r);
 		}
 
-		var numSets = r.ReadUe(64, "num_short_term_ref_pic_sets");
-		var sets = new List<StRefPicSet>(numSets);
-		for ( var i = 0; i < numSets; i++ )
-		{
-			sets.Add(StRefPicSet.Parse(r, i, sets, numSets));
-		}
-
-		sps.ShortTermRefPicSets = sets;
-
-		sps.LongTermRefPicsPresent = r.ReadFlag();
-		if ( sps.LongTermRefPicsPresent )
-		{
-			sps.NumLongTermRefPicsSps = r.ReadUe(32, "num_long_term_ref_pics_sps");
-			for ( var i = 0; i < sps.NumLongTermRefPicsSps; i++ )
-			{
-				r.Skip(sps.Log2MaxPocLsb + 1); // lt_ref_pic_poc_lsb_sps, used_by_curr_pic_lt_sps_flag
-			}
-		}
-
+		sps.ParseReferencePictureSets(r);
 		sps.TemporalMvpEnabled = r.ReadFlag();
 		sps.StrongIntraSmoothingEnabled = r.ReadFlag();
 		if ( r.ReadFlag() )
@@ -236,28 +159,133 @@ internal sealed class Sps
 
 		if ( r.ReadFlag() ) // sps_extension_present_flag
 		{
-			var range = r.ReadFlag();
-			var multilayer = r.ReadFlag();
-			var threeD = r.ReadFlag();
-			var scc = r.ReadFlag();
-			var other = r.ReadBits(4);
-			sps.HasOtherExtensions = multilayer || threeD || scc || other != 0;
-			if ( range )
-			{
-				sps.TransformSkipRotationEnabled = r.ReadFlag();
-				sps.TransformSkipContextEnabled = r.ReadFlag();
-				sps.ImplicitRdpcmEnabled = r.ReadFlag();
-				sps.ExplicitRdpcmEnabled = r.ReadFlag();
-				sps.ExtendedPrecisionProcessing = r.ReadFlag();
-				sps.IntraSmoothingDisabled = r.ReadFlag();
-				sps.HighPrecisionOffsetsEnabled = r.ReadFlag();
-				sps.PersistentRiceAdaptationEnabled = r.ReadFlag();
-				sps.CabacBypassAlignmentEnabled = r.ReadFlag();
-			}
+			sps.ParseExtensions(r);
 		}
 
 		return sps;
 	}
+
+	/// <summary>Chroma format, picture size and conformance window</summary>
+	private void ParsePictureSize(BitReader r)
+	{
+		SpsId = r.ReadUe(15, "sps_seq_parameter_set_id");
+		ChromaFormatIdc = r.ReadUe(3, "chroma_format_idc");
+		if ( ChromaFormatIdc == 3 )
+		{
+			SeparateColourPlane = r.ReadFlag();
+		}
+
+		Width = r.ReadUe(1 << 16, "pic_width_in_luma_samples");
+		Height = r.ReadUe(1 << 16, "pic_height_in_luma_samples");
+		if ( Width == 0 || Height == 0 ||
+		     ( long ) Width * Height > MaxPixels )
+		{
+			throw new InvalidDataException($"Picture size {Width}x{Height} is not supported");
+		}
+
+		if ( r.ReadFlag() ) // conformance_window_flag
+		{
+			CropLeft = r.ReadUe(Width, "conf_win_left_offset") * SubWidthC;
+			CropRight = r.ReadUe(Width, "conf_win_right_offset") * SubWidthC;
+			CropTop = r.ReadUe(Height, "conf_win_top_offset") * SubHeightC;
+			CropBottom = r.ReadUe(Height, "conf_win_bottom_offset") * SubHeightC;
+			if ( CropLeft + CropRight >= Width ||
+			     CropTop + CropBottom >= Height )
+			{
+				throw new InvalidDataException("Conformance window is larger than the picture");
+			}
+		}
+	}
+
+	/// <summary>Coding and transform block sizes with their limits</summary>
+	private void ParseBlockSizes(BitReader r)
+	{
+		Log2MinCbSize = r.ReadUe(3, "log2_min_luma_coding_block_size_minus3") + 3;
+		Log2CtbSize = Log2MinCbSize +
+		                  r.ReadUe(3, "log2_diff_max_min_luma_coding_block_size");
+		Log2MinTbSize = r.ReadUe(3, "log2_min_luma_transform_block_size_minus2") + 2;
+		Log2MaxTbSize = Log2MinTbSize +
+		                    r.ReadUe(3, "log2_diff_max_min_luma_transform_block_size");
+		if ( Log2CtbSize is < 4 or > 6 || Log2MinTbSize >= Log2MinCbSize ||
+		     Log2MaxTbSize > Math.Min(Log2CtbSize, 5) )
+		{
+			throw new InvalidDataException("Invalid coding or transform block sizes");
+		}
+
+		if ( Width % ( 1 << Log2MinCbSize ) != 0 ||
+		     Height % ( 1 << Log2MinCbSize ) != 0 )
+		{
+			throw new InvalidDataException("Picture size is not a multiple of the minimum coding block");
+		}
+
+		var maxDepth = Log2CtbSize - Log2MinTbSize;
+		MaxTransformHierarchyDepthInter = r.ReadUe(maxDepth, "max_transform_hierarchy_depth_inter");
+		MaxTransformHierarchyDepthIntra = r.ReadUe(maxDepth, "max_transform_hierarchy_depth_intra");
+	}
+
+	/// <summary>pcm_sample_bit_depth and block size range</summary>
+	private void ParsePcm(BitReader r)
+	{
+		PcmBitDepthLuma = ( int ) r.ReadBits(4) + 1;
+		PcmBitDepthChroma = ( int ) r.ReadBits(4) + 1;
+		Log2MinPcmCbSize = r.ReadUe(2, "log2_min_pcm_luma_coding_block_size_minus3") + 3;
+		Log2MaxPcmCbSize = Log2MinPcmCbSize +
+		                       r.ReadUe(2, "log2_diff_max_min_pcm_luma_coding_block_size");
+		PcmLoopFilterDisabled = r.ReadFlag();
+		if ( PcmBitDepthLuma > BitDepthLuma ||
+		     PcmBitDepthChroma > BitDepthChroma ||
+		     Log2MaxPcmCbSize > Math.Min(Log2CtbSize, 5) )
+		{
+			throw new InvalidDataException("Invalid PCM parameters");
+		}
+	}
+
+	/// <summary>Short-term sets and the long-term table; only their length matters</summary>
+	private void ParseReferencePictureSets(BitReader r)
+	{
+		var numSets = r.ReadUe(64, "num_short_term_ref_pic_sets");
+		var sets = new List<StRefPicSet>(numSets);
+		for ( var i = 0; i < numSets; i++ )
+		{
+			sets.Add(StRefPicSet.Parse(r, i, sets, numSets));
+		}
+
+		ShortTermRefPicSets = sets;
+
+		LongTermRefPicsPresent = r.ReadFlag();
+		if ( LongTermRefPicsPresent )
+		{
+			NumLongTermRefPicsSps = r.ReadUe(32, "num_long_term_ref_pics_sps");
+			for ( var i = 0; i < NumLongTermRefPicsSps; i++ )
+			{
+				r.Skip(Log2MaxPocLsb + 1); // lt_ref_pic_poc_lsb_sps, used_by_curr_pic_lt_sps_flag
+			}
+		}
+	}
+
+	/// <summary>Range extension flags; other extensions are only noted</summary>
+	private void ParseExtensions(BitReader r)
+	{
+		var range = r.ReadFlag();
+		var multilayer = r.ReadFlag();
+		var threeD = r.ReadFlag();
+		var scc = r.ReadFlag();
+		var other = r.ReadBits(4);
+		HasOtherExtensions = multilayer || threeD || scc || other != 0;
+		if ( range )
+		{
+			TransformSkipRotationEnabled = r.ReadFlag();
+			TransformSkipContextEnabled = r.ReadFlag();
+			ImplicitRdpcmEnabled = r.ReadFlag();
+			ExplicitRdpcmEnabled = r.ReadFlag();
+			ExtendedPrecisionProcessing = r.ReadFlag();
+			IntraSmoothingDisabled = r.ReadFlag();
+			HighPrecisionOffsetsEnabled = r.ReadFlag();
+			PersistentRiceAdaptationEnabled = r.ReadFlag();
+			CabacBypassAlignmentEnabled = r.ReadFlag();
+		}
+	}
+
 
 	private const long MaxPixels = 1L << 28;
 

@@ -75,71 +75,25 @@ internal sealed class StRefPicSet
 		for ( var j = 0; j <= count; j++ )
 		{
 			usedByCurr[j] = r.ReadFlag();
-			useDelta[j] = true;
-			if ( !usedByCurr[j] )
-			{
-				useDelta[j] = r.ReadFlag();
-			}
+			useDelta[j] = usedByCurr[j] || r.ReadFlag();
 		}
 
-		var negative = reference.NumNegativePics;
-		var positive = reference.NumPositivePics;
-
+		var derivation = new Derivation(reference, deltaRps, usedByCurr, useDelta);
 		var s0 = new List<int>();
 		var used0 = new List<bool>();
-		for ( var j = positive - 1; j >= 0; j-- )
-		{
-			var poc = reference.DeltaPocS1[j] + deltaRps;
-			if ( poc < 0 && useDelta[negative + j] )
-			{
-				s0.Add(poc);
-				used0.Add(usedByCurr[negative + j]);
-			}
-		}
-
-		if ( deltaRps < 0 && useDelta[count] )
-		{
-			s0.Add(deltaRps);
-			used0.Add(usedByCurr[count]);
-		}
-
-		for ( var j = 0; j < negative; j++ )
-		{
-			var poc = reference.DeltaPocS0[j] + deltaRps;
-			if ( poc < 0 && useDelta[j] )
-			{
-				s0.Add(poc);
-				used0.Add(usedByCurr[j]);
-			}
-		}
-
 		var s1 = new List<int>();
 		var used1 = new List<bool>();
-		for ( var j = negative - 1; j >= 0; j-- )
-		{
-			var poc = reference.DeltaPocS0[j] + deltaRps;
-			if ( poc > 0 && useDelta[j] )
-			{
-				s1.Add(poc);
-				used1.Add(usedByCurr[j]);
-			}
-		}
+		var negative = reference.NumNegativePics;
 
-		if ( deltaRps > 0 && useDelta[count] )
-		{
-			s1.Add(deltaRps);
-			used1.Add(usedByCurr[count]);
-		}
+		// 7-61: the negative list walks the positive pictures backwards, then the new delta, then the negative ones
+		derivation.Add(s0, used0, reference.DeltaPocS1, negative, true, true);
+		derivation.AddSelf(s0, used0, true);
+		derivation.Add(s0, used0, reference.DeltaPocS0, 0, false, true);
 
-		for ( var j = 0; j < positive; j++ )
-		{
-			var poc = reference.DeltaPocS1[j] + deltaRps;
-			if ( poc > 0 && useDelta[negative + j] )
-			{
-				s1.Add(poc);
-				used1.Add(usedByCurr[negative + j]);
-			}
-		}
+		// 7-62: and the mirror image for the positive list
+		derivation.Add(s1, used1, reference.DeltaPocS0, 0, true, false);
+		derivation.AddSelf(s1, used1, false);
+		derivation.Add(s1, used1, reference.DeltaPocS1, negative, false, false);
 
 		if ( s0.Count > 16 || s1.Count > 16 )
 		{
@@ -150,5 +104,40 @@ internal sealed class StRefPicSet
 		{
 			DeltaPocS0 = [.. s0], UsedS0 = [.. used0], DeltaPocS1 = [.. s1], UsedS1 = [.. used1]
 		};
+	}
+
+	/// <summary>Inputs of the prediction from another set (7-61 and 7-62)</summary>
+	private readonly record struct Derivation(StRefPicSet Reference, int DeltaRps, bool[] UsedByCurr,
+		bool[] UseDelta)
+	{
+		/// <param name="source">Deltas of the reference set to shift by <see cref="DeltaRps" /></param>
+		/// <param name="flagOffset">Where the flags of this group start in the used/use_delta arrays</param>
+		public void Add(List<int> pocs, List<bool> used, int[] source, int flagOffset, bool backwards,
+			bool negative)
+		{
+			for ( var n = 0; n < source.Length; n++ )
+			{
+				var j = backwards ? source.Length - 1 - n : n;
+				var poc = source[j] + DeltaRps;
+				var keep = negative ? poc < 0 : poc > 0;
+				if ( keep && UseDelta[flagOffset + j] )
+				{
+					pocs.Add(poc);
+					used.Add(UsedByCurr[flagOffset + j]);
+				}
+			}
+		}
+
+		/// <summary>The entry for the reference picture itself, at the last flag index</summary>
+		public void AddSelf(List<int> pocs, List<bool> used, bool negative)
+		{
+			var last = Reference.NumDeltaPocs;
+			var keep = negative ? DeltaRps < 0 : DeltaRps > 0;
+			if ( keep && UseDelta[last] )
+			{
+				pocs.Add(DeltaRps);
+				used.Add(UsedByCurr[last]);
+			}
+		}
 	}
 }

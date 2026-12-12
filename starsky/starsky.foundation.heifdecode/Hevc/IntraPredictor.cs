@@ -64,100 +64,81 @@ internal static class IntraPredictor
 		}
 	}
 
-	/// <summary>Writes the predicted block into the plane</summary>
-	public static void Predict(int[] r, int log2, int mode, int cIdx, int bitDepth, ushort[] plane,
-		int stride, int x0, int y0)
+	/// <summary>Where the predicted block goes: a window into a sample plane</summary>
+	public readonly record struct Target(ushort[] Plane, int Stride, int X, int Y)
 	{
-		var n = 1 << log2;
-		var n2 = 2 * n;
-		var max = ( 1 << bitDepth ) - 1;
-		var edgeFilters = cIdx == 0 && n < 32;
+		public int Index(int dx, int dy) => ( ( Y + dy ) * Stride ) + X + dx;
+	}
 
-		int Left(int y) => r[n2 - 1 - y];
-		int Top(int x) => r[n2 + 1 + x];
-
+	/// <summary>Writes the predicted block into the plane</summary>
+	public static void Predict(int[] r, int log2, int mode, int cIdx, int bitDepth, Target target)
+	{
+		var edgeFilters = cIdx == 0 && log2 < 5;
 		switch ( mode )
 		{
 			case 0:
-				for ( var y = 0; y < n; y++ )
-				{
-					for ( var x = 0; x < n; x++ )
-					{
-						plane[( ( y0 + y ) * stride ) + x0 + x] = ( ushort ) ( ( ( ( n - 1 - x ) * Left(y) ) +
-						                                                          ( ( x + 1 ) * Top(n) ) +
-						                                                          ( ( n - 1 - y ) * Top(x) ) +
-						                                                          ( ( y + 1 ) * Left(n) ) + n ) >>
-						                                                        ( log2 + 1 ));
-					}
-				}
-
-				return;
+				Planar(r, log2, target);
+				break;
 			case 1:
-				var sum = n;
-				for ( var i = 0; i < n; i++ )
-				{
-					sum += Left(i) + Top(i);
-				}
+				Dc(r, log2, edgeFilters, target);
+				break;
+			default:
+				Angular(r, log2, mode, edgeFilters, bitDepth, target);
+				break;
+		}
+	}
 
-				var dc = sum >> ( log2 + 1 );
-				for ( var y = 0; y < n; y++ )
-				{
-					Array.Fill(plane, ( ushort ) dc, ( ( y0 + y ) * stride ) + x0, n);
-				}
+	private static void Planar(int[] r, int log2, Target t)
+	{
+		var n = 1 << log2;
+		var n2 = 2 * n;
+		for ( var y = 0; y < n; y++ )
+		{
+			for ( var x = 0; x < n; x++ )
+			{
+				var sum = ( ( n - 1 - x ) * r[n2 - 1 - y] ) + ( ( x + 1 ) * r[n2 + 1 + n] ) +
+				          ( ( n - 1 - y ) * r[n2 + 1 + x] ) + ( ( y + 1 ) * r[n2 - 1 - n] ) + n;
+				t.Plane[t.Index(x, y)] = ( ushort ) ( sum >> ( log2 + 1 ) );
+			}
+		}
+	}
 
-				if ( edgeFilters )
-				{
-					plane[( y0 * stride ) + x0] = ( ushort ) ( ( Left(0) + ( 2 * dc ) + Top(0) + 2 ) >> 2 );
-					for ( var x = 1; x < n; x++ )
-					{
-						plane[( y0 * stride ) + x0 + x] = ( ushort ) ( ( Top(x) + ( 3 * dc ) + 2 ) >> 2 );
-					}
-
-					for ( var y = 1; y < n; y++ )
-					{
-						plane[( ( y0 + y ) * stride ) + x0] = ( ushort ) ( ( Left(y) + ( 3 * dc ) + 2 ) >> 2 );
-					}
-				}
-
-				return;
+	private static void Dc(int[] r, int log2, bool edgeFilters, Target t)
+	{
+		var n = 1 << log2;
+		var n2 = 2 * n;
+		var sum = n;
+		for ( var i = 0; i < n; i++ )
+		{
+			sum += r[n2 - 1 - i] + r[n2 + 1 + i];
 		}
 
+		var dc = sum >> ( log2 + 1 );
+		for ( var y = 0; y < n; y++ )
+		{
+			Array.Fill(t.Plane, ( ushort ) dc, t.Index(0, y), n);
+		}
+
+		if ( !edgeFilters )
+		{
+			return;
+		}
+
+		t.Plane[t.Index(0, 0)] = ( ushort ) ( ( r[n2 - 1] + ( 2 * dc ) + r[n2 + 1] + 2 ) >> 2 );
+		for ( var i = 1; i < n; i++ )
+		{
+			t.Plane[t.Index(i, 0)] = ( ushort ) ( ( r[n2 + 1 + i] + ( 3 * dc ) + 2 ) >> 2 );
+			t.Plane[t.Index(0, i)] = ( ushort ) ( ( r[n2 - 1 - i] + ( 3 * dc ) + 2 ) >> 2 );
+		}
+	}
+
+	private static void Angular(int[] r, int log2, int mode, bool edgeFilters, int bitDepth, Target t)
+	{
+		var n = 1 << log2;
 		var angle = Angle[mode];
-		var refs = new int[( 3 * n ) + 2];
-		var o = n; // refs[o + k] is ref[k] for k in -n..2n
 		var vertical = mode >= 18;
-		for ( var k = 0; k <= n; k++ )
-		{
-			if ( k == 0 )
-			{
-				refs[o + k] = r[n2];
-			}
-			else
-			{
-				refs[o + k] = vertical ? Top(k - 1) : Left(k - 1);
-			}
-		}
-
-		if ( angle < 0 )
-		{
-			var last = ( n * angle ) >> 5;
-			if ( last < -1 )
-			{
-				var inv = InvAngle[mode - 11];
-				for ( var k = last; k <= -1; k++ )
-				{
-					var idx = -1 + ( ( ( k * inv ) + 128 ) >> 8 ); // sample index along the other edge
-					refs[o + k] = vertical ? Left(idx) : Top(idx);
-				}
-			}
-		}
-		else
-		{
-			for ( var k = n + 1; k <= n2; k++ )
-			{
-				refs[o + k] = vertical ? Top(k - 1) : Left(k - 1);
-			}
-		}
+		var refs = BuildAngularReferences(r, n, mode, vertical);
+		var offset = n; // refs[offset + k] is ref[k] for k in -n..2n
 
 		for ( var a = 0; a < n; a++ ) // a: row for vertical modes, column for horizontal
 		{
@@ -165,35 +146,77 @@ internal static class IntraPredictor
 			var iFact = ( ( a + 1 ) * angle ) & 31;
 			for ( var b = 0; b < n; b++ )
 			{
-				var value = iFact != 0
-					? ( ( ( 32 - iFact ) * refs[o + b + iIdx + 1] ) + ( iFact * refs[o + b + iIdx + 2] ) + 16 ) >> 5
-					: refs[o + b + iIdx + 1];
-				if ( vertical )
-				{
-					plane[( ( y0 + a ) * stride ) + x0 + b] = ( ushort ) value;
-				}
-				else
-				{
-					plane[( ( y0 + b ) * stride ) + x0 + a] = ( ushort ) value;
-				}
+				var first = refs[offset + b + iIdx + 1];
+				var value = iFact == 0
+					? first
+					: ( ( ( 32 - iFact ) * first ) + ( iFact * refs[offset + b + iIdx + 2] ) + 16 ) >> 5;
+				t.Plane[vertical ? t.Index(b, a) : t.Index(a, b)] = ( ushort ) value;
 			}
 		}
 
-		if ( edgeFilters && mode == 26 )
+		if ( edgeFilters && mode is 10 or 26 )
 		{
-			for ( var y = 0; y < n; y++ )
+			BoundaryFilter(r, n, mode == 26, bitDepth, t);
+		}
+	}
+
+	/// <summary>The edge column (mode 26) or row (mode 10) is smoothed towards the other reference edge</summary>
+	private static void BoundaryFilter(int[] r, int n, bool vertical, int bitDepth, Target t)
+	{
+		var n2 = 2 * n;
+		var max = ( 1 << bitDepth ) - 1;
+		for ( var i = 0; i < n; i++ )
+		{
+			if ( vertical )
 			{
-				plane[( ( y0 + y ) * stride ) + x0] =
-					( ushort ) Math.Clamp(Top(0) + ( ( Left(y) - r[n2] ) >> 1 ), 0, max);
+				t.Plane[t.Index(0, i)] = ( ushort ) Math.Clamp(r[n2 + 1] + ( ( r[n2 - 1 - i] - r[n2] ) >> 1 ), 0, max);
+			}
+			else
+			{
+				t.Plane[t.Index(i, 0)] = ( ushort ) Math.Clamp(r[n2 - 1] + ( ( r[n2 + 1 + i] - r[n2] ) >> 1 ), 0, max);
 			}
 		}
-		else if ( edgeFilters && mode == 10 )
+	}
+
+	/// <summary>ref[k] for k in -n..2n, stored at index n + k (8.4.4.2.6)</summary>
+	private static int[] BuildAngularReferences(int[] r, int n, int mode, bool vertical)
+	{
+		var n2 = 2 * n;
+		var angle = Angle[mode];
+		var refs = new int[( 3 * n ) + 2];
+		var o = n;
+		int Left(int y) => r[n2 - 1 - y];
+		int Top(int x) => r[n2 + 1 + x];
+
+		refs[o] = r[n2];
+		for ( var k = 1; k <= n; k++ )
 		{
-			for ( var x = 0; x < n; x++ )
-			{
-				plane[( y0 * stride ) + x0 + x] =
-					( ushort ) Math.Clamp(Left(0) + ( ( Top(x) - r[n2] ) >> 1 ), 0, max);
-			}
+			refs[o + k] = vertical ? Top(k - 1) : Left(k - 1);
 		}
+
+		if ( angle >= 0 )
+		{
+			for ( var k = n + 1; k <= n2; k++ )
+			{
+				refs[o + k] = vertical ? Top(k - 1) : Left(k - 1);
+			}
+
+			return refs;
+		}
+
+		var last = ( n * angle ) >> 5;
+		if ( last >= -1 )
+		{
+			return refs;
+		}
+
+		var inv = InvAngle[mode - 11];
+		for ( var k = last; k <= -1; k++ )
+		{
+			var idx = -1 + ( ( ( k * inv ) + 128 ) >> 8 ); // sample index along the other edge
+			refs[o + k] = vertical ? Left(idx) : Top(idx);
+		}
+
+		return refs;
 	}
 }

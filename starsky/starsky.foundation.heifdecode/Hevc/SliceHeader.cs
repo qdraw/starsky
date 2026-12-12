@@ -75,21 +75,7 @@ internal sealed record SliceHeader
 			throw new InvalidDataException($"PPS {ppsId} refers to missing SPS {pps.SpsId}");
 		}
 
-		var dependent = false;
-		var address = 0;
-		if ( !first )
-		{
-			if ( pps.DependentSliceSegmentsEnabled )
-			{
-				dependent = r.ReadFlag();
-			}
-
-			address = ( int ) r.ReadBits(CeilLog2(sps.PicSizeInCtbs));
-			if ( address >= sps.PicSizeInCtbs )
-			{
-				throw new InvalidDataException("slice_segment_address is outside the picture");
-			}
-		}
+		var (dependent, address) = ParseSegmentAddress(r, first, sps, pps);
 
 		SliceHeader header;
 		if ( dependent )
@@ -110,27 +96,61 @@ internal sealed record SliceHeader
 			SegmentAddress = address
 		};
 
-		var entryPoints = new List<long>();
-		if ( pps.TilesEnabled || pps.EntropyCodingSyncEnabled )
-		{
-			var count = r.ReadUe(sps.PicSizeInCtbs, "num_entry_point_offsets");
-			if ( count > 0 )
-			{
-				var length = r.ReadUe(31, "offset_len_minus1") + 1;
-				for ( var i = 0; i < count; i++ )
-				{
-					entryPoints.Add(( long ) r.ReadBits(length) + 1);
-				}
-			}
-		}
-
+		var entryPoints = ParseEntryPoints(r, sps, pps);
 		if ( pps.SliceSegmentHeaderExtensionPresent )
 		{
 			var length = r.ReadUe(256, "slice_segment_header_extension_length");
 			r.Skip(length * 8);
 		}
 
-		// byte_alignment(): a one bit, then zeros up to the next byte
+		SkipByteAlignment(r);
+
+		return header with { EntryPointOffsets = entryPoints, DataOffset = r.BytePosition };
+	}
+
+	private static (bool Dependent, int Address) ParseSegmentAddress(BitReader r, bool first, Sps sps, Pps pps)
+	{
+		if ( first )
+		{
+			return (false, 0);
+		}
+
+		var dependent = pps.DependentSliceSegmentsEnabled && r.ReadFlag();
+		var address = ( int ) r.ReadBits(CeilLog2(sps.PicSizeInCtbs));
+		if ( address >= sps.PicSizeInCtbs )
+		{
+			throw new InvalidDataException("slice_segment_address is outside the picture");
+		}
+
+		return (dependent, address);
+	}
+
+	private static List<long> ParseEntryPoints(BitReader r, Sps sps, Pps pps)
+	{
+		var entryPoints = new List<long>();
+		if ( !pps.TilesEnabled && !pps.EntropyCodingSyncEnabled )
+		{
+			return entryPoints;
+		}
+
+		var count = r.ReadUe(sps.PicSizeInCtbs, "num_entry_point_offsets");
+		if ( count == 0 )
+		{
+			return entryPoints;
+		}
+
+		var length = r.ReadUe(31, "offset_len_minus1") + 1;
+		for ( var i = 0; i < count; i++ )
+		{
+			entryPoints.Add(( long ) r.ReadBits(length) + 1);
+		}
+
+		return entryPoints;
+	}
+
+	/// <summary>byte_alignment(): a one bit, then zeros up to the next byte</summary>
+	private static void SkipByteAlignment(BitReader r)
+	{
 		if ( !r.ReadFlag() )
 		{
 			throw new InvalidDataException("byte_alignment() does not start with a one bit");
@@ -143,8 +163,6 @@ internal sealed record SliceHeader
 				throw new InvalidDataException("byte_alignment() has a one bit in its padding");
 			}
 		}
-
-		return header with { EntryPointOffsets = entryPoints, DataOffset = r.BytePosition };
 	}
 
 	private static SliceHeader ParseIndependent(BitReader r, NalHeader nal, Sps sps, Pps pps)
@@ -195,20 +213,7 @@ internal sealed record SliceHeader
 		}
 
 		var cuChromaQpOffset = pps.ChromaQpOffsetListEnabled && r.ReadFlag();
-		var deblockingOverride = pps.DeblockingFilterOverrideEnabled && r.ReadFlag();
-		var disabled = pps.DeblockingFilterDisabled;
-		var beta = pps.BetaOffsetDiv2;
-		var tc = pps.TcOffsetDiv2;
-		if ( deblockingOverride )
-		{
-			disabled = r.ReadFlag();
-			if ( !disabled )
-			{
-				beta = r.ReadSe(-6, 6, "slice_beta_offset_div2");
-				tc = r.ReadSe(-6, 6, "slice_tc_offset_div2");
-			}
-		}
-
+		var (disabled, beta, tc) = ParseDeblocking(r, pps);
 		var acrossSlices = pps.LoopFilterAcrossSlicesEnabled;
 		if ( pps.LoopFilterAcrossSlicesEnabled && ( saoLuma || saoChroma || !disabled ) )
 		{
@@ -231,6 +236,24 @@ internal sealed record SliceHeader
 			TcOffsetDiv2 = tc,
 			LoopFilterAcrossSlicesEnabled = acrossSlices
 		};
+	}
+
+	private static (bool Disabled, int Beta, int Tc) ParseDeblocking(BitReader r, Pps pps)
+	{
+		var overrideFlag = pps.DeblockingFilterOverrideEnabled && r.ReadFlag();
+		if ( !overrideFlag )
+		{
+			return (pps.DeblockingFilterDisabled, pps.BetaOffsetDiv2, pps.TcOffsetDiv2);
+		}
+
+		if ( r.ReadFlag() ) // slice_deblocking_filter_disabled_flag
+		{
+			return (true, pps.BetaOffsetDiv2, pps.TcOffsetDiv2);
+		}
+
+		var beta = r.ReadSe(-6, 6, "slice_beta_offset_div2");
+		var tc = r.ReadSe(-6, 6, "slice_tc_offset_div2");
+		return (false, beta, tc);
 	}
 
 	/// <summary>

@@ -1,3 +1,4 @@
+using starsky.foundation.platform.Models;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,11 +24,12 @@ public class HeifDecodeThumbnailGeneratorTests
 		return heif.Build();
 	}
 
-	private static HeifDecodeThumbnailGenerator CreateSut()
+	private static HeifDecodeThumbnailGenerator CreateSut(bool enabled = true)
 	{
 		var storage = new FakeIStorage(["/"], ["/test.heic", "/broken.heic", "/test.jpg"],
 			new List<byte[]> { ValidHeic(), new byte[64], new byte[8] });
-		return new HeifDecodeThumbnailGenerator(new FakeSelectorStorage(storage), new FakeIWebLogger());
+		return new HeifDecodeThumbnailGenerator(new FakeSelectorStorage(storage), new FakeIWebLogger(),
+			new AppSettings { HeifDecodeThumbnail = enabled });
 	}
 
 	[TestMethod]
@@ -35,6 +37,14 @@ public class HeifDecodeThumbnailGeneratorTests
 	{
 		var results = await CreateSut().GenerateThumbnail("/test.jpg", "hash", ThumbnailImageFormat.jpg,
 			[ThumbnailSize.Small]);
+		Assert.IsEmpty(results);
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_Disabled_ReturnsNothing()
+	{
+		var results = await CreateSut(false).GenerateThumbnail("/test.heic", "hash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small]);
 		Assert.IsEmpty(results);
 	}
 
