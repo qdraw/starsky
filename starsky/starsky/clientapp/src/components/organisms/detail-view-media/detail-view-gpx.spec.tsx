@@ -64,6 +64,44 @@ describe("DetailViewGpx", () => {
       </gpx>`;
     const xmlParser = new DOMParser();
 
+    async function renderAndExpectNoMap(data: XMLDocument | undefined) {
+      jest.spyOn(FetchXml, "default").mockReset();
+      const spyGet = jest.spyOn(FetchXml, "default").mockImplementationOnce(() =>
+        Promise.resolve({
+          statusCode: 200,
+          data
+        } as IConnectionDefault)
+      );
+      const spyMap = jest.spyOn(L, "map").mockClear();
+
+      const gpx = render(<DetailViewGpx></DetailViewGpx>);
+      await waitFor(() => expect(spyGet).toHaveBeenCalled());
+      // wait until loading is finished (preloader removed) so updateMap has run
+      await waitFor(() => expect(document.querySelector(".preloader")).toBeNull());
+
+      expect(spyMap).not.toHaveBeenCalled();
+      gpx.unmount();
+    }
+
+    it("does not create a map when the response has no data", async () => {
+      await renderAndExpectNoMap(undefined);
+    });
+
+    it("does not create a map when the gpx has no track points", async () => {
+      await renderAndExpectNoMap(
+        xmlParser.parseFromString('<gpx version="1.1"></gpx>', "text/xml")
+      );
+    });
+
+    it("does not create a map when the gpx has only two track points", async () => {
+      await renderAndExpectNoMap(
+        xmlParser.parseFromString(
+          '<gpx version="1.1"><trkpt lat="52" lon="13"></trkpt><trkpt lat="53" lon="13"></trkpt></gpx>',
+          "text/xml"
+        )
+      );
+    });
+
     it("draws one line per track segment", async () => {
       const multiSegment = `<gpx version="1.1"><trk>
         <trkseg><trkpt lat="52" lon="13"></trkpt><trkpt lat="52.1" lon="13"></trkpt></trkseg>
