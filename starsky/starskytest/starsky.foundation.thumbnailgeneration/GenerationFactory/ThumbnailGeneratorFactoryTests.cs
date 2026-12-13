@@ -31,6 +31,8 @@ public class ThumbnailGeneratorFactoryTests
 	[Timeout(5000, CooperativeCancellation = true)]
 	[DataRow("test.jpg", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.mp4", typeof(CompositeThumbnailGenerator))]
+	[DataRow("test.m4a", typeof(CompositeThumbnailGenerator))]
+	[DataRow("test.mp3", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.txt", typeof(NotSupportedFallbackThumbnailGenerator))]
 	[DataRow("test.arw", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.gif", typeof(CompositeThumbnailGenerator))]

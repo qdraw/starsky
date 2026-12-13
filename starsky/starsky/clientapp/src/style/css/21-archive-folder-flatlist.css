@@ -96,6 +96,9 @@
 .flatlistitem .icon.imageformat-m4a {
   background-image: url("../images/baseline-file-m4a-24px.svg");
 }
+.flatlistitem .icon.imageformat-mp3 {
+  background-image: url("../images/baseline-file-mp3-24px.svg");
+}
 .flatlistitem .icon.imageformat-gpx {
   background-image: url("../images/baseline-file-gpx-24px.svg");
 }

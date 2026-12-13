@@ -36,6 +36,7 @@ public class ThumbnailService(
 	private readonly Func<string?, bool> _delegateToCheckIfExtensionIsSupported = e =>
 		ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(e) ||
 		ExtensionRolesHelper.IsExtensionVideoSupported(e) ||
+		ExtensionRolesHelper.IsExtensionAudioSupported(e) ||
 		ExtensionRolesHelper.IsExtensionRawThumbnailSupported(e) ||
 		ExtensionRolesHelper.IsExtensionNativeSupported(e);
 

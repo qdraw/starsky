@@ -55,6 +55,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 		// audio
 		m4a = 53,
+		mp3 = 54,
 
 		// archives
 		zip = 60,
@@ -192,6 +193,11 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	private static readonly List<string> ExtensionM4A = ["m4a"];
 
 	/// <summary>
+	///     Audio-only MPEG layer 3, with or without ID3 tag
+	/// </summary>
+	private static readonly List<string> ExtensionMp3 = ["mp3"];
+
+	/// <summary>
 	///     Video with MTS stream
 	/// </summary>
 	private static readonly List<string> ExtensionMts = ["mts"];
@@ -235,6 +241,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 				{ ImageFormat.mp4, ExtensionMp4 },
 				{ ImageFormat.mts, ExtensionMts },
 				{ ImageFormat.m4a, ExtensionM4A },
+				{ ImageFormat.mp3, ExtensionMp3 },
 				{ ImageFormat.xmp, ExtensionXmp },
 				{ ImageFormat.webp, ExtensionWebp },
 				{ ImageFormat.psd, ExtensionPsd }
@@ -271,6 +278,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
 			extensionList.AddRange(ExtensionXmp);
 			extensionList.AddRange(ExtensionJsonSidecar);
 			extensionList.AddRange(ExtensionWebp);
@@ -296,6 +304,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
 			extensionList.AddRange(ExtensionWebp);
 			extensionList.AddRange(ExtensionPsd);
 			extensionList.AddRange(ExtensionRawSony);
@@ -369,7 +378,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		}
 	}
 
-	public static List<string> GetExtensionAudioSupportedList() => [.. ExtensionM4A];
+	public static List<string> GetExtensionAudioSupportedList() =>
+		[.. ExtensionM4A, .. ExtensionMp3];
 
 	/// <summary>
 	///     List of extension that are forced to use site car xmp files
@@ -410,6 +420,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
 			return extensionList;
 		}
 	}
@@ -793,7 +804,35 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			return ImageFormat.psd;
 		}
 
+		if ( GetImageFormatMp3(bytes) != null )
+		{
+			return ImageFormat.mp3;
+		}
+
 		return ImageFormat.unknown;
+	}
+
+	/// <summary>
+	///     ID3v2 tag, or a bare MPEG-1/2 layer 3 frame sync (FF FB, FF FA, FF F3, FF F2)
+	/// </summary>
+	private static ImageFormat? GetImageFormatMp3(byte[] bytes)
+	{
+		if ( bytes.Length < 3 )
+		{
+			return null;
+		}
+
+		if ( "ID3"u8.ToArray().SequenceEqual(bytes.Take(3)) )
+		{
+			return ImageFormat.mp3;
+		}
+
+		if ( bytes[0] == 0xFF && bytes[1] is 0xFB or 0xFA or 0xF3 or 0xF2 )
+		{
+			return ImageFormat.mp3;
+		}
+
+		return null;
 	}
 
 	private static ImageFormat? GetImageFormatPsd(byte[] bytes)

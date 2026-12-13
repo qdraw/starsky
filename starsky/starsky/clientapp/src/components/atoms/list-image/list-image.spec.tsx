@@ -87,6 +87,15 @@ describe("ListImageTest", () => {
     container.unmount();
   });
 
+  it.each([ImageFormat.m4a, ImageFormat.mp3])("%s loads a thumbnail", (imageFormat) => {
+    jest.spyOn(useIntersection, "default").mockReturnValue(true);
+    const container = render(<ListImage fileHash="abc123" imageFormat={imageFormat} filePath="" />);
+
+    expect(screen.queryByTestId("list-image-img-error")).toBeNull();
+    expect(screen.getByTestId("list-image-img")).toBeTruthy();
+    container.unmount();
+  });
+
   it("img-box--error null 2", () => {
     const element = render(
       <ListImage filePath={""} imageFormat={ImageFormat.jpg} fileHash={"null"} />

@@ -418,6 +418,46 @@ public sealed class ExtensionRolesHelperTest
 	}
 
 	[TestMethod]
+	public void Files_IsExtensionAudioSupported_Mp3()
+	{
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported("file.mp3"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported("FILE.MP3"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionVideoSupported("file.mp3"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.mp3"));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.MapFileTypesToExtension("file.mp3"));
+		Assert.Contains("mp3", ExtensionRolesHelper.ExtensionSyncSupportedList);
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_Id3Tag()
+	{
+		byte[] bytes = [.. "ID3"u8.ToArray(), 4, 0, 0, 0, 0, 0, 0x21];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	[DataRow(( byte ) 0xFB)]
+	[DataRow(( byte ) 0xFA)]
+	[DataRow(( byte ) 0xF3)]
+	[DataRow(( byte ) 0xF2)]
+	public void Files_GetImageFormat_Mp3_FrameSyncWithoutTag(byte second)
+	{
+		byte[] bytes = [0xFF, second, 0x90, 0x44, 0, 0, 0, 0];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_JpegIsNotMp3()
+	{
+		byte[] bytes = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.jpg,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
 	public void Files_MapFileTypesToExtension_M4a()
 	{
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.m4a,

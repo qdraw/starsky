@@ -8,6 +8,7 @@ using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Interfaces;
 using starsky.foundation.video.Process.Interfaces;
+using starsky.foundation.video.Process.Types;
 
 namespace starsky.foundation.thumbnailgeneration.GenerationFactory;
 
@@ -70,6 +71,18 @@ public class ThumbnailGeneratorFactory(
 		{
 			return new CompositeThumbnailGenerator(
 				[new FfmpegVideoThumbnailGenerator(selectorStorage, videoProcess, logger)], logger);
+		}
+
+		if ( ExtensionRolesHelper.IsExtensionAudioSupported(filePath) )
+		{
+			// Album art when the file has it, otherwise a waveform
+			return new CompositeThumbnailGenerator(
+			[
+				new FfmpegAudioThumbnailGenerator(selectorStorage, videoProcess, logger,
+					VideoProcessTypes.AudioCoverArt),
+				new FfmpegAudioThumbnailGenerator(selectorStorage, videoProcess, logger,
+					VideoProcessTypes.AudioWaveform)
+			], logger);
 		}
 
 		if ( ExtensionRolesHelper.IsExtensionRawThumbnailSupported(filePath) )
