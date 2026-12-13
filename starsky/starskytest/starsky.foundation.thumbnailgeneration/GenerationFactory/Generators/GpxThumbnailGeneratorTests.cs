@@ -214,4 +214,16 @@ public class GpxThumbnailGeneratorTests
 
 		Assert.IsTrue(result.All(p => p.Success));
 	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_TileClientWithoutAppSettings_RequestsTiles()
+	{
+		var tileClient = new FakeIOpenStreetMapTileClient();
+		var (generator, _) = Create(tileClient, null, 30);
+
+		await generator.GenerateThumbnail(SubPath, FileHash, ThumbnailImageFormat.jpg,
+			[ThumbnailSize.ExtraLarge]);
+
+		Assert.AreEqual(1, tileClient.CallCount);
+	}
 }

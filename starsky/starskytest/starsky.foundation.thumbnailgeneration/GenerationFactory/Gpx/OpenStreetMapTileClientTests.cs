@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
@@ -113,5 +114,38 @@ public class OpenStreetMapTileClientTests
 				{ Url(Tile1), new ByteArrayContent(new byte[OpenStreetMapTileClient.MaxTileBytes + 1]) }
 			}), new FakeIWebLogger());
 		Assert.IsNull(await large.GetTilesAsync([Tile1]));
+	}
+
+	[TestMethod]
+	public async Task GetTilesAsync_Offline_StopsRequestingAfterFirstFailures()
+	{
+		var provider = new CountingThrowingHttpProvider();
+		var client = new OpenStreetMapTileClient(provider, new FakeIWebLogger());
+
+		var tiles = Enumerable.Range(0, 12).Select(x => new MapTileKey(5, x, 1)).ToList();
+		Assert.IsNull(await client.GetTilesAsync(tiles));
+
+		// two run at once; the rest sees the backoff
+		Assert.IsLessThan(tiles.Count, provider.Calls);
+	}
+
+	private sealed class CountingThrowingHttpProvider : IHttpProvider
+	{
+		private int _calls;
+		public int Calls => _calls;
+
+		public async Task<HttpResponseMessage> GetAsync(string requestUri,
+			string? userAgent = null, bool followRedirects = true)
+		{
+			System.Threading.Interlocked.Increment(ref _calls);
+			await Task.Yield();
+			throw new HttpRequestException("no network");
+		}
+
+		public Task<HttpResponseMessage> PostAsync(string requestUri, HttpContent? content,
+			AuthenticationHeaderValue? authenticationHeaderValue = null)
+		{
+			throw new NotSupportedException();
+		}
 	}
 }

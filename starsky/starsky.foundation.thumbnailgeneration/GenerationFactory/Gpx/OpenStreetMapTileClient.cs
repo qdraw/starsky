@@ -55,8 +55,6 @@ public sealed class OpenStreetMapTileClient(IHttpProvider httpProvider, IWebLogg
 		{
 			if ( bytes == null )
 			{
-				Interlocked.Exchange(ref _skipUntilTicks,
-					DateTime.UtcNow.Add(BackoffAfterFailure).Ticks);
 				return null;
 			}
 
@@ -64,6 +62,15 @@ public sealed class OpenStreetMapTileClient(IHttpProvider httpProvider, IWebLogg
 		}
 
 		return output;
+	}
+
+	/// <summary>
+	///     Start the backoff right away, so the tiles that are still waiting are skipped
+	/// </summary>
+	private (MapTileKey, byte[]?) Failed(MapTileKey tile)
+	{
+		Interlocked.Exchange(ref _skipUntilTicks, DateTime.UtcNow.Add(BackoffAfterFailure).Ticks);
+		return (tile, null);
 	}
 
 	private async Task<(MapTileKey, byte[]?)> GetTileAsync(MapTileKey tile)
@@ -84,18 +91,18 @@ public sealed class OpenStreetMapTileClient(IHttpProvider httpProvider, IWebLogg
 			if ( response.StatusCode != HttpStatusCode.OK )
 			{
 				logger.LogInformation($"[OpenStreetMapTileClient] {response.StatusCode} for {url}");
-				return (tile, null);
+				return Failed(tile);
 			}
 
 			var bytes = await response.Content.ReadAsByteArrayAsync().WaitAsync(RequestTimeout);
-			return bytes.Length is 0 or > MaxTileBytes ? (tile, null) : (tile, bytes);
+			return bytes.Length is 0 or > MaxTileBytes ? Failed(tile) : (tile, bytes);
 		}
 		catch ( Exception exception ) when ( exception is HttpRequestException
 			or TimeoutException or OperationCanceledException )
 		{
 			logger.LogInformation(
 				$"[OpenStreetMapTileClient] offline or timeout, map is skipped: {exception.Message}");
-			return (tile, null);
+			return Failed(tile);
 		}
 		finally
 		{
