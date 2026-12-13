@@ -230,4 +230,30 @@ public sealed class ReadGpxFromFileTest
 		Assert.AreEqual(27, returnItem.DateTime.Minute);
 		Assert.AreEqual(22, returnItem.DateTime.Second);
 	}
+
+	[TestMethod]
+	public async Task ReadGpxSegmentsAsync_TwoSegments_ReturnsTwoLists()
+	{
+		const string xml = "<gpx xmlns=\"http://www.topografix.com/GPX/1/1\"><trk>" +
+						   "<trkseg><trkpt lat=\"52.1\" lon=\"5.1\"/><trkpt lat=\"52.2\" lon=\"5.2\"/></trkseg>" +
+						   "<trkseg><trkpt lat=\"53.1\" lon=\"6.1\"/></trkseg>" +
+						   "<trkseg/></trk></gpx>";
+
+		var result = await new ReadMetaGpx(new FakeIWebLogger())
+			.ReadGpxSegmentsAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)));
+
+		Assert.HasCount(2, result);
+		Assert.HasCount(2, result[0]);
+		Assert.HasCount(1, result[1]);
+		Assert.AreEqual(53.1, result[1][0].Latitude);
+	}
+
+	[TestMethod]
+	public async Task ReadGpxSegmentsAsync_InvalidXml_ReturnsEmpty()
+	{
+		var result = await new ReadMetaGpx(new FakeIWebLogger())
+			.ReadGpxSegmentsAsync(new MemoryStream("<gpx"u8.ToArray()));
+
+		Assert.IsEmpty(result);
+	}
 }

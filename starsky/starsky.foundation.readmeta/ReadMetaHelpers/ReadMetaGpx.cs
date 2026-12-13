@@ -150,6 +150,102 @@ public sealed class ReadMetaGpx
 	}
 
 	/// <summary>
+	///     Read the track points per segment (trkseg), so a line can be drawn per segment
+	/// </summary>
+	/// <param name="stream">gpx file, disposed after reading</param>
+	/// <returns>one list per segment, empty segments are skipped</returns>
+	public async Task<List<List<GeoListItem>>> ReadGpxSegmentsAsync(Stream stream)
+	{
+		var fileString = await StreamToStringHelper.StreamToStringAsync(stream);
+		try
+		{
+			return ParseGpxSegments(fileString);
+		}
+		catch ( Exception e ) when ( e is XmlException or FormatException )
+		{
+			_logger.LogInformation($"[ReadMetaGpx] segments exception for {e.Message}");
+			return [];
+		}
+	}
+
+	private static List<List<GeoListItem>> ParseGpxSegments(string fileString)
+	{
+		var gpxDoc = ParseXml(fileString);
+		var namespaceManager = new XmlNamespaceManager(gpxDoc.NameTable);
+		namespaceManager.AddNamespace("x", GpxXmlNameSpaceName);
+
+		var segments = new List<List<GeoListItem>>();
+		var segmentNodes = gpxDoc.SelectNodes("//x:trk/x:trkseg", namespaceManager);
+		if ( segmentNodes == null )
+		{
+			return segments;
+		}
+
+		foreach ( XmlElement segmentNode in segmentNodes )
+		{
+			var points = new List<GeoListItem>();
+			var pointNodes = segmentNode.SelectNodes("x:trkpt", namespaceManager);
+			if ( pointNodes == null )
+			{
+				continue;
+			}
+
+			foreach ( XmlElement pointNode in pointNodes )
+			{
+				points.Add(ParseTrackPoint(pointNode, string.Empty));
+			}
+
+			if ( points.Count > 0 )
+			{
+				segments.Add(points);
+			}
+		}
+
+		return segments;
+	}
+
+	private static GeoListItem ParseTrackPoint(XmlElement node, string title)
+	{
+		var longitude = double.Parse(node.GetAttribute("lon"),
+			NumberStyles.Currency, CultureInfo.InvariantCulture);
+		var latitude = double.Parse(node.GetAttribute("lat"),
+			NumberStyles.Currency, CultureInfo.InvariantCulture);
+
+		var dateTime = DateTime.MinValue;
+		var elevation = 0d;
+
+		foreach ( XmlElement childNode in node.ChildNodes )
+		{
+			if ( childNode.Name == "ele" )
+			{
+				elevation = double.Parse(childNode.InnerText, CultureInfo.InvariantCulture);
+			}
+
+			if ( childNode.Name != "time" )
+			{
+				continue;
+			}
+
+			// 2018-08-21T19:15:41Z or with fractional seconds (Komoot): 2026-11-09T12:27:22.001Z
+			DateTime.TryParseExact(childNode.InnerText, GpxDateTimeFormats,
+				CultureInfo.InvariantCulture,
+				DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+				out dateTime);
+
+			dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
+		}
+
+		return new GeoListItem
+		{
+			Title = title,
+			DateTime = dateTime,
+			Latitude = latitude,
+			Longitude = longitude,
+			Altitude = elevation
+		};
+	}
+
+	/// <summary>
 	///     Parse XML as XmlDocument
 	/// </summary>
 	/// <param name="fileString">input as string</param>
@@ -239,51 +335,7 @@ public sealed class ReadMetaGpx
 		var count = 0;
 		foreach ( XmlElement node in nodeList )
 		{
-			var longitudeString = node.GetAttribute("lon");
-			var latitudeString = node.GetAttribute("lat");
-
-			var longitude = double.Parse(longitudeString,
-				NumberStyles.Currency, CultureInfo.InvariantCulture);
-			var latitude = double.Parse(latitudeString,
-				NumberStyles.Currency, CultureInfo.InvariantCulture);
-
-			var dateTime = DateTime.MinValue;
-
-			var elevation = 0d;
-
-			foreach ( XmlElement childNode in node.ChildNodes )
-			{
-				if ( childNode.Name == "ele" )
-				{
-					elevation = double.Parse(childNode.InnerText, CultureInfo.InvariantCulture);
-				}
-
-				if ( childNode.Name != "time" )
-				{
-					continue;
-				}
-
-				var datetimeString = childNode.InnerText;
-
-				// 2018-08-21T19:15:41Z or with fractional seconds (Komoot): 2026-11-09T12:27:22.001Z
-				DateTime.TryParseExact(datetimeString,
-					GpxDateTimeFormats,
-					CultureInfo.InvariantCulture,
-					DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
-					out dateTime);
-
-				dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
-			}
-
-
-			geoList.Add(new GeoListItem
-			{
-				Title = title,
-				DateTime = dateTime,
-				Latitude = latitude,
-				Longitude = longitude,
-				Altitude = elevation
-			});
+			geoList.Add(ParseTrackPoint(node, title));
 
 			if ( returnAfter == count )
 			{

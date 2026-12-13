@@ -35,6 +35,7 @@ public class ThumbnailGeneratorFactoryTests
 	[DataRow("test.arw", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.gif", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.heic", typeof(CompositeThumbnailGenerator))]
+	[DataRow("test.gpx", typeof(CompositeThumbnailGenerator))]
 	public void GetGenerator_ReturnsCorrectGenerator(string filePath, Type expectedType)
 	{
 		// Act
