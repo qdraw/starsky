@@ -27,6 +27,7 @@ Key concepts
         - Native preview generator (platform-specific extractors)
         - Embedded RAW preview extractor (pulls JPEG previews embedded in RAW containers)
         - HEIC decoder (`HeifDecodeThumbnailGenerator`, managed fallback behind the native preview, see `heic-decoding.md`)
+        - GPX generator (`GpxThumbnailGenerator`, 2:3 image with one line per track segment of 10+ points; OpenStreetMap tiles as background when `GpxThumbnailOpenStreetMap` is on and the tile server is reachable, else white)
     - The factory returns a composite generator in some cases so multiple strategies can be attempted in order.
 - Shared pipeline
     - Common logic to preflight (skip already existing sizes), generate the largest needed image, then generate smaller sizes from that thumbnail.
