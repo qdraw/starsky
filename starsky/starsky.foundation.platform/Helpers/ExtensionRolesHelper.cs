@@ -744,10 +744,10 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		// on posix: 'od -t x1 -N 10 file.mp4'  
 		var pdf = "%PDF-"u8.ToArray(); // pdf
 
-		var simpleHeader = GetImageFormatSimpleHeader(bytes);
-		if ( simpleHeader != null )
+		var bmpGifPng = GetImageFormatBmpGifPng(bytes);
+		if ( bmpGifPng != null )
 		{
-			return simpleHeader.Value;
+			return bmpGifPng.Value;
 		}
 
 		var tiff = GetImageFormatRawTiff(bytes);
@@ -812,28 +812,21 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			return ImageFormat.psd;
 		}
 
-		if ( GetImageFormatMp3(bytes) != null )
-		{
-			return ImageFormat.mp3;
-		}
-
-		if ( GetImageFormatAac(bytes) != null )
-		{
-			return ImageFormat.aac;
-		}
-
-		if ( GetImageFormatWav(bytes) != null )
-		{
-			return ImageFormat.wav;
-		}
-
-		return ImageFormat.unknown;
+		return GetImageFormatAudio(bytes) ?? ImageFormat.unknown;
 	}
 
 	/// <summary>
-	///     Formats that are recognised by a short magic number at the start of the file
+	///     Audio formats that are recognised by header bytes (mp3, aac, wav)
 	/// </summary>
-	private static ImageFormat? GetImageFormatSimpleHeader(byte[] bytes)
+	private static ImageFormat? GetImageFormatAudio(byte[] bytes)
+	{
+		return GetImageFormatMp3(bytes) ?? GetImageFormatAac(bytes) ?? GetImageFormatWav(bytes);
+	}
+
+	/// <summary>
+	///     BMP, GIF and PNG: recognised by a short magic number at the start of the file
+	/// </summary>
+	private static ImageFormat? GetImageFormatBmpGifPng(byte[] bytes)
 	{
 		var bmp = "BM"u8.ToArray(); // BMP
 		var gif = "GIF"u8.ToArray(); // GIF
