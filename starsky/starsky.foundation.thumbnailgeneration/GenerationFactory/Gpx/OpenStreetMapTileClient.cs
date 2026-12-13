@@ -91,11 +91,16 @@ public sealed class OpenStreetMapTileClient(IHttpProvider httpProvider, IWebLogg
 			if ( response.StatusCode != HttpStatusCode.OK )
 			{
 				logger.LogInformation($"[OpenStreetMapTileClient] {response.StatusCode} for {url}");
-				return Failed(tile);
+				// Only a rate limit or server error says the server is struggling;
+				// other statuses (e.g. 404) are specific to this tile
+				return response.StatusCode == HttpStatusCode.TooManyRequests ||
+					   ( int ) response.StatusCode >= 500
+					? Failed(tile)
+					: (tile, null);
 			}
 
 			var bytes = await response.Content.ReadAsByteArrayAsync().WaitAsync(RequestTimeout);
-			return bytes.Length is 0 or > MaxTileBytes ? Failed(tile) : (tile, bytes);
+			return bytes.Length is 0 or > MaxTileBytes ? (tile, null) : (tile, bytes);
 		}
 		catch ( Exception exception ) when ( exception is HttpRequestException
 			or TimeoutException or OperationCanceledException )

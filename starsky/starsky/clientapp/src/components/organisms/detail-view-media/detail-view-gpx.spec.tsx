@@ -64,6 +64,58 @@ describe("DetailViewGpx", () => {
       </gpx>`;
     const xmlParser = new DOMParser();
 
+    it("draws one line per track segment", async () => {
+      const multiSegment = `<gpx version="1.1"><trk>
+        <trkseg><trkpt lat="52" lon="13"></trkpt><trkpt lat="52.1" lon="13"></trkpt></trkseg>
+        <trkseg><trkpt lat="53" lon="14"></trkpt><trkpt lat="53.1" lon="14"></trkpt></trkseg>
+      </trk></gpx>`;
+      const response: Promise<IConnectionDefault> = Promise.resolve({
+        statusCode: 200,
+        data: xmlParser.parseFromString(multiSegment, "text/xml")
+      } as IConnectionDefault);
+
+      jest.spyOn(FetchXml, "default").mockReset();
+      const spyGet = jest.spyOn(FetchXml, "default").mockImplementationOnce(() => response);
+
+      const div = document.createElement("div");
+      (window as unknown as { domNode: HTMLDivElement }).domNode = div;
+      document.body.appendChild(div);
+
+      jest.spyOn(L, "map").mockImplementationOnce(() => {
+        return {
+          ...(new MapMock("", {}) as unknown as L.Map),
+          dragging: { disable: jest.fn() },
+          touchZoom: { disable: jest.fn() },
+          doubleClickZoom: { disable: jest.fn() },
+          scrollWheelZoom: { disable: jest.fn() },
+          boxZoom: { disable: jest.fn() },
+          keyboard: { disable: jest.fn() },
+          tapHold: { disable: jest.fn() }
+        } as unknown as L.Map;
+      });
+
+      const polylineSpy = jest.spyOn(L, "polyline").mockImplementationOnce(() => {
+        return { addTo: jest.fn() } as unknown as L.Polyline;
+      });
+
+      const gpx = render(<DetailViewGpx></DetailViewGpx>);
+      await waitFor(() => expect(spyGet).toHaveBeenCalled());
+
+      expect(polylineSpy).toHaveBeenCalledTimes(1);
+      expect(polylineSpy.mock.calls[0][0]).toEqual([
+        [
+          [52, 13],
+          [52.1, 13]
+        ],
+        [
+          [53, 14],
+          [53.1, 14]
+        ]
+      ]);
+
+      gpx.unmount();
+    });
+
     it("renders with example GPX", async () => {
       const mockGetIConnectionDefault: Promise<IConnectionDefault> = Promise.resolve({
         statusCode: 200,
