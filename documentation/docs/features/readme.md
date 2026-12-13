@@ -16,6 +16,7 @@ Key features:
 
 - [Account Management, only useful for server version](accountmanagement.md)
 - [Publish to FTP and local targets](publish-remote.md)
+- [Audio Support - m4a and mp3 files with cover art or waveform thumbnails](audio.md)
 - [Bulk editing](bulk-editing.md)
 - [Export and Download - Create zip archives and download photos](export.md)
 - [Geo Features - GPS, GPX sync, and location data](geo.md)
