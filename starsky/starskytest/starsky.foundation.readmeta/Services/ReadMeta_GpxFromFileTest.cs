@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.database.Models;
 using starsky.foundation.readmeta.ReadMetaHelpers;
@@ -148,6 +149,40 @@ public sealed class ReadGpxFromFileTest
 		Assert.AreEqual(4.469364, result[0].Longitude, 0.000001);
 		Assert.AreEqual(-0.8, result[0].Altitude, 0.001);
 		Assert.AreEqual("Wandeling", result[0].Title);
+	}
+
+	[TestMethod]
+	public async Task ReadGpxFileAsync_DeclaredAndUndeclaredPrefix_StillReadsTrackPoints()
+	{
+		// foo: is declared, gpxtpx: is not; the declared one must not be treated as undeclared
+		const string gpx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+						   "<gpx version=\"1.1\" creator=\"Test\" " +
+						   "xmlns=\"http://www.topografix.com/GPX/1/1\" " +
+						   "xmlns:foo=\"http://example.com/foo\">" +
+						   "<trk><name>Wandeling</name><trkseg>" +
+						   "<trkpt lat=\"51.921321\" lon=\"4.469364\"><ele>-0.8</ele>" +
+						   "<time>2026-11-09T12:27:22Z</time><extensions>" +
+						   "<foo:bar>1</foo:bar>" +
+						   "<gpxtpx:speed>0.888</gpxtpx:speed>" +
+						   "</extensions></trkpt>" +
+						   "</trkseg></trk></gpx>";
+
+		var result = await new ReadMetaGpx(new FakeIWebLogger())
+			.ReadGpxFileAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(gpx)));
+
+		Assert.HasCount(1, result);
+		Assert.AreEqual(51.921321, result[0].Latitude, 0.000001);
+	}
+
+	[TestMethod]
+	public void GetTrkName_NullDoc_ReturnsEmpty()
+	{
+		var doc = new XmlDocument();
+		var namespaceManager = new XmlNamespaceManager(doc.NameTable);
+
+		var result = ReadMetaGpx.GetTrkName(null, namespaceManager);
+
+		Assert.AreEqual(string.Empty, result);
 	}
 
 	[TestMethod]

@@ -96,7 +96,7 @@ public sealed class ReadMetaGpx
 		return TimeZoneInfo.ConvertTimeFromUtc(dateTime, localTimeZone);
 	}
 
-	private static string GetTrkName(XmlNode? gpxDoc, XmlNamespaceManager namespaceManager)
+	internal static string GetTrkName(XmlNode? gpxDoc, XmlNamespaceManager namespaceManager)
 	{
 		var trkNodeList = gpxDoc?.SelectNodes("//x:trk", namespaceManager);
 		if ( trkNodeList == null )
@@ -175,11 +175,8 @@ public sealed class ReadMetaGpx
 		namespaceManager.AddNamespace("x", GpxXmlNameSpaceName);
 
 		var segments = new List<List<GeoListItem>>();
-		var segmentNodes = gpxDoc.SelectNodes("//x:trk/x:trkseg", namespaceManager);
-		if ( segmentNodes == null )
-		{
-			return segments;
-		}
+		// XmlNode.SelectNodes never returns null on a loaded document; it returns an empty list
+		var segmentNodes = gpxDoc.SelectNodes("//x:trk/x:trkseg", namespaceManager)!;
 
 		foreach ( XmlElement segmentNode in segmentNodes )
 		{
@@ -322,11 +319,8 @@ public sealed class ReadMetaGpx
 		var namespaceManager = new XmlNamespaceManager(gpxDoc.NameTable);
 		namespaceManager.AddNamespace("x", GpxXmlNameSpaceName);
 
-		var nodeList = gpxDoc.SelectNodes("//x:trkpt", namespaceManager);
-		if ( nodeList == null )
-		{
-			return new List<GeoListItem>();
-		}
+		// XmlNode.SelectNodes never returns null on a loaded document; it returns an empty list
+		var nodeList = gpxDoc.SelectNodes("//x:trkpt", namespaceManager)!;
 
 		geoList ??= new List<GeoListItem>();
 
