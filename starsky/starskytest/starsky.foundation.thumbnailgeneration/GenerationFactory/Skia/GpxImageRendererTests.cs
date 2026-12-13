@@ -4,7 +4,6 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SkiaSharp;
 using starskytest.FakeMocks;
 using starsky.foundation.readmeta.Models;
-using starsky.foundation.thumbnailgeneration.GenerationFactory.Gpx;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Skia;
 
 namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory.Skia;
@@ -16,7 +15,8 @@ public class GpxImageRendererTests
 	{
 		return Enumerable.Range(0, count).Select(i => new GeoListItem
 		{
-			Latitude = lat + i * 0.0001, Longitude = lonStart + i * 0.0002
+			Latitude = lat + i * 0.0001,
+			Longitude = lonStart + i * 0.0002
 		}).ToList();
 	}
 
@@ -63,7 +63,8 @@ public class GpxImageRendererTests
 	{
 		var points = Enumerable.Range(0, 10).Select(i => new GeoListItem
 		{
-			Latitude = 52, Longitude = 5 + i * 0.001
+			Latitude = 52,
+			Longitude = 5 + i * 0.001
 		}).ToList();
 
 		using var bitmap = GpxImageRenderer.Render([points], 100);
