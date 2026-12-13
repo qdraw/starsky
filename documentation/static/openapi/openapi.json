@@ -5238,6 +5238,31 @@
             "description": "For background task with lower priority e.g. thumbnails\nit skips the current task if the current process is too busy",
             "format": "double"
           },
+          "embeddedRawThumbnail": {
+            "type": "boolean",
+            "description": "Use the preview embedded in RAW (and JPEG) files as a source for thumbnails. On by\ndefault; set to false to skip it, e.g. to test the other generators locally.",
+            "nullable": true
+          },
+          "nativePreviewThumbnail": {
+            "type": "boolean",
+            "description": "Use the operating system preview (macOS) as a source for thumbnails. On by default;\nset to false to skip it, e.g. to test the other generators locally.",
+            "nullable": true
+          },
+          "rawDecodeThumbnail": {
+            "type": "boolean",
+            "description": "Decode the sensor data of RAW files (managed code, no embedded preview) to make\nthumbnails. Slower than reading the embedded preview, which stays the fallback for\nformats that cannot be decoded. On by default.",
+            "nullable": true
+          },
+          "heifDecodeThumbnail": {
+            "type": "boolean",
+            "description": "Decode HEIC/HEIF files with the managed HEVC decoder (starsky.foundation.heifdecode) to\nmake thumbnails, after the operating system preview failed. Useful on Linux and Docker,\nwhere no system decoder exists. On by default.",
+            "nullable": true
+          },
+          "gpxThumbnailOpenStreetMap": {
+            "type": "boolean",
+            "description": "Use OpenStreetMap (tile.openstreetmap.org) as background of GPX thumbnails. Tile\ncoordinates, so the rough location of the track, are sent to that server.\nWhen the server cannot be reached the background is white. Set to false to never\nmake a request. On by default.",
+            "nullable": true
+          },
           "thumbnailGenerationIntervalInMinutes": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "anyOf": [
