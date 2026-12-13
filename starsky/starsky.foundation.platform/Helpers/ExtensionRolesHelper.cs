@@ -722,24 +722,12 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	{
 		// see http://web.archive.org/web/20150524232918/http://www.mikekunz.com/image_file_header.html
 		// on posix: 'od -t x1 -N 10 file.mp4'  
-		var bmp = "BM"u8.ToArray(); // BMP
-		var gif = "GIF"u8.ToArray(); // GIF
-		var png = new byte[] { 137, 80, 78, 71 }; // PNG
 		var pdf = "%PDF-"u8.ToArray(); // pdf
 
-		if ( bmp.SequenceEqual(bytes.Take(bmp.Length)) )
+		var simpleHeader = GetImageFormatSimpleHeader(bytes);
+		if ( simpleHeader != null )
 		{
-			return ImageFormat.bmp;
-		}
-
-		if ( gif.SequenceEqual(bytes.Take(gif.Length)) )
-		{
-			return ImageFormat.gif;
-		}
-
-		if ( png.SequenceEqual(bytes.Take(png.Length)) )
-		{
-			return ImageFormat.png;
+			return simpleHeader.Value;
 		}
 
 		var tiff = GetImageFormatRawTiff(bytes);
@@ -810,6 +798,28 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		}
 
 		return ImageFormat.unknown;
+	}
+
+	/// <summary>
+	///     Formats that are recognised by a short magic number at the start of the file
+	/// </summary>
+	private static ImageFormat? GetImageFormatSimpleHeader(byte[] bytes)
+	{
+		var bmp = "BM"u8.ToArray(); // BMP
+		var gif = "GIF"u8.ToArray(); // GIF
+		var png = new byte[] { 137, 80, 78, 71 }; // PNG
+
+		if ( bmp.SequenceEqual(bytes.Take(bmp.Length)) )
+		{
+			return ImageFormat.bmp;
+		}
+
+		if ( gif.SequenceEqual(bytes.Take(gif.Length)) )
+		{
+			return ImageFormat.gif;
+		}
+
+		return png.SequenceEqual(bytes.Take(png.Length)) ? ImageFormat.png : null;
 	}
 
 	/// <summary>

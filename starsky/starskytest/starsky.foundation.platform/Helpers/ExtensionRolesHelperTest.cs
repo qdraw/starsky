@@ -450,6 +450,17 @@ public sealed class ExtensionRolesHelperTest
 	}
 
 	[TestMethod]
+	public void Files_GetImageFormat_Mp3_TooShortOrNoSync_IsUnknown()
+	{
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0xFB]));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0x00, 0x01, 0x02]));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0x01, 0xFB, 0x01, 0x02]));
+	}
+
+	[TestMethod]
 	public void Files_GetImageFormat_Mp3_JpegIsNotMp3()
 	{
 		byte[] bytes = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46];
