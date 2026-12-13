@@ -5,7 +5,7 @@
         <!-- SonarQube needs this -->
         <ProjectGuid>{3a9c5e71-84d2-4b6f-b1e0-6f2d9c4a8e35}</ProjectGuid>
         <DebugType>Full</DebugType>
-        <Version>0.9.10</Version>
+        <Version>0.9.11</Version>
         <Nullable>enable</Nullable>
         <RootNamespace>starsky.foundation.heifdecode</RootNamespace>
         <ImplicitUsings>disable</ImplicitUsings>
