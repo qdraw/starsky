@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using starsky.foundation.http.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Gpx;
 using starskytest.FakeMocks;
 
@@ -58,5 +61,57 @@ public class OpenStreetMapTileClientTests
 		var client = new OpenStreetMapTileClient(new FakeIHttpProvider(), new FakeIWebLogger());
 
 		Assert.IsNull(await client.GetTilesAsync([]));
+	}
+
+	private sealed class ThrowingHttpProvider(System.Exception exception) : IHttpProvider
+	{
+		public Task<HttpResponseMessage> GetAsync(string requestUri, string? userAgent = null,
+			bool followRedirects = true)
+		{
+			throw exception;
+		}
+
+		public Task<HttpResponseMessage> PostAsync(string requestUri, HttpContent? content,
+			AuthenticationHeaderValue? authenticationHeaderValue = null)
+		{
+			throw exception;
+		}
+	}
+
+	[TestMethod]
+	public async Task GetTilesAsync_Offline_ReturnsNull_AndBacksOff()
+	{
+		var client = new OpenStreetMapTileClient(
+			new ThrowingHttpProvider(new HttpRequestException("no network")),
+			new FakeIWebLogger());
+
+		Assert.IsNull(await client.GetTilesAsync([Tile1, Tile2]));
+		// within the backoff nothing is requested, so a working client would not matter
+		Assert.IsNull(await client.GetTilesAsync([Tile1]));
+	}
+
+	[TestMethod]
+	public async Task GetTilesAsync_Timeout_ReturnsNull()
+	{
+		var client = new OpenStreetMapTileClient(
+			new ThrowingHttpProvider(new TimeoutException()), new FakeIWebLogger());
+
+		Assert.IsNull(await client.GetTilesAsync([Tile1]));
+	}
+
+	[TestMethod]
+	public async Task GetTilesAsync_EmptyOrTooLargeBody_ReturnsNull()
+	{
+		var empty = new OpenStreetMapTileClient(new FakeIHttpProvider(
+			new Dictionary<string, HttpContent> { { Url(Tile1), new ByteArrayContent([]) } }),
+			new FakeIWebLogger());
+		Assert.IsNull(await empty.GetTilesAsync([Tile1]));
+
+		var large = new OpenStreetMapTileClient(new FakeIHttpProvider(
+			new Dictionary<string, HttpContent>
+			{
+				{ Url(Tile1), new ByteArrayContent(new byte[OpenStreetMapTileClient.MaxTileBytes + 1]) }
+			}), new FakeIWebLogger());
+		Assert.IsNull(await large.GetTilesAsync([Tile1]));
 	}
 }

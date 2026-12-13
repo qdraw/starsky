@@ -42,8 +42,15 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 > Within a version block the top are item is the newest
 
-## version 0.9.10 - 2026-12-10 {#0.9.10}
+## version 0.9.11 - 2026-12-? {#0.9.11}
 
+- [x] (Added) _Back-end_ _Front-end_ Thumbnails for GPX files: a landscape (3:2) image with one
+  line per track segment; segments with fewer than 10 points are ignored and a file without any
+  remaining segment keeps the GPX icon. The background is OpenStreetMap when the tile server can be
+  reached (at most about 20 tiles per image, with attribution), otherwise white. Setting
+  `app__GpxThumbnailOpenStreetMap` (default `true`) turns the map off; when on, the tile
+  coordinates (the rough location of the track) are sent to tile.openstreetmap.org. The list view
+  now loads the GPX thumbnail instead of always showing the icon
 - [x] (Added) _Back-end_ HEIC/HEIF thumbnails without an operating system decoder. A new managed
   decoder (`starsky.foundation.heifdecode`: HEIF container, HEVC intra pictures, grids, alpha,
   rotation and crop; no native dependencies) is the fallback behind the native preview, so HEIC
@@ -54,12 +61,12 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
   on very large images (for example a 37041x15677 panorama). Above 25 million pixels the image is
   now decoded at a reduced size (JPEG 1/2, 1/4 or 1/8) as long as it stays at least as large as the
   thumbnail; normal photos are still decoded at full size
-- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.405 (Runtime: 10.0.16)
 
+## version 0.9.10 - 2026-12-10 {#0.9.10}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.405 (Runtime: 10.0.16)
 - [x] (Added) _macOS app_ Language switcher in the connection settings (System default, English,
   Nederlands). The choice is passed to the web view as its language and the windows reopen to apply
-  it
-
 - [x] (Fixed) _Back-end_ Background queue and sign out: the batched queue loop no longer spins the
   CPU when the interval is 0, jobs without `MetaData` are no longer dropped as duplicates, stopping
   the app no longer throws on cancel, failed jobs now stop their activity, queue and service scopes
@@ -68,8 +75,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
   was not open; removed `memo` where function props made it ineffective
 - [x] (Fixed) _Back-end_ Folder listing failed with a JSON error when the database already contained
   Infinity or NaN for latitude, longitude, altitude, focal length or aperture. EF Core fills the
-  backing fields directly and skipped the setter check, so the values are now also made finite when
-  read
+  backing fields directly and skipped the setter check, so the values are now made finite when read
 - [x] (Breaking change) _Back-end_ Swagger (Swashbuckle) is replaced by Scalar and
   `Microsoft.AspNetCore.OpenApi`. The UI moved from `/swagger` to `/scalar`, the document from
   `/swagger/starsky/swagger.json` to `/openapi/starsky.json`. Settings are renamed:

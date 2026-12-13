@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -157,5 +158,60 @@ public class GpxThumbnailGeneratorTests
 			[ThumbnailSize.ExtraLarge]);
 
 		Assert.AreEqual(0, tileClient.CallCount);
+	}
+
+	private sealed class ThrowingStorage(byte[] content, bool throwOnRead, bool throwOnWrite)
+		: FakeIStorage([], [SubPath], [content])
+	{
+		public override Stream ReadStream(string path, int maxRead = -1)
+		{
+			return throwOnRead ? throw new IOException("read failed") : base.ReadStream(path, maxRead);
+		}
+
+		public override Task<bool> WriteStreamAsync(Stream stream, string path)
+		{
+			return throwOnWrite ? throw new IOException("write failed") : base.WriteStreamAsync(stream, path);
+		}
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_ReadFails_ReturnsFailure()
+	{
+		var storage = new ThrowingStorage([1], true, false);
+		var generator = new GpxThumbnailGenerator(new FakeSelectorStorage(storage),
+			new FakeIWebLogger());
+
+		var result = ( await generator.GenerateThumbnail(SubPath, FileHash,
+			ThumbnailImageFormat.jpg, [ThumbnailSize.ExtraLarge]) ).ToList();
+
+		Assert.DoesNotContain(p => p.Success, result);
+		Assert.Contains(p => p.ErrorMessage == "read failed", result);
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_WriteFails_ReturnsFailure()
+	{
+		var xml = "<?xml version=\"1.0\"?><gpx xmlns=\"http://www.topografix.com/GPX/1/1\"><trk>" +
+				  SegmentXml(30, 52) + "</trk></gpx>";
+		var storage = new ThrowingStorage(Encoding.UTF8.GetBytes(xml), false, true);
+		var generator = new GpxThumbnailGenerator(new FakeSelectorStorage(storage),
+			new FakeIWebLogger());
+
+		var result = ( await generator.GenerateThumbnail(SubPath, FileHash,
+			ThumbnailImageFormat.jpg, [ThumbnailSize.ExtraLarge]) ).ToList();
+
+		Assert.DoesNotContain(p => p.Success, result);
+		Assert.Contains(p => p.ErrorMessage == "write failed", result);
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_NoTileClient_WhiteBackground()
+	{
+		var (generator, _) = Create(null, new AppSettings(), 30);
+
+		var result = ( await generator.GenerateThumbnail(SubPath, FileHash,
+			ThumbnailImageFormat.jpg, [ThumbnailSize.ExtraLarge]) ).ToList();
+
+		Assert.IsTrue(result.All(p => p.Success));
 	}
 }
