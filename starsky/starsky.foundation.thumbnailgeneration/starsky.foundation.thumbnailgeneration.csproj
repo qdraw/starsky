@@ -15,8 +15,10 @@
         <ProjectReference Include="..\starsky.foundation.database\starsky.foundation.database.csproj"/>
         <ProjectReference Include="..\starsky.foundation.native\starsky.foundation.native.csproj"/>
         <ProjectReference Include="..\starsky.foundation.platform\starsky.foundation.platform.csproj"/>
+        <ProjectReference Include="..\starsky.foundation.http\starsky.foundation.http.csproj"/>
         <ProjectReference Include="..\starsky.foundation.heifdecode\starsky.foundation.heifdecode.csproj"/>
         <ProjectReference Include="..\starsky.foundation.rawdecode\starsky.foundation.rawdecode.csproj"/>
+        <ProjectReference Include="..\starsky.foundation.readmeta\starsky.foundation.readmeta.csproj"/>
         <ProjectReference Include="..\starsky.foundation.storage\starsky.foundation.storage.csproj"/>
         <ProjectReference Include="..\starsky.foundation.video\starsky.foundation.video.csproj"/>
     </ItemGroup>
