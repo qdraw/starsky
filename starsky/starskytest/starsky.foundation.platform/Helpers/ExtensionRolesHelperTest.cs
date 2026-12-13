@@ -418,6 +418,106 @@ public sealed class ExtensionRolesHelperTest
 	}
 
 	[TestMethod]
+	public void Files_IsExtensionAudioSupported_Mp3()
+	{
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported("file.mp3"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported("FILE.MP3"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionVideoSupported("file.mp3"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.mp3"));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.MapFileTypesToExtension("file.mp3"));
+		Assert.Contains("mp3", ExtensionRolesHelper.ExtensionSyncSupportedList);
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_Id3Tag()
+	{
+		byte[] bytes = [.. "ID3"u8.ToArray(), 4, 0, 0, 0, 0, 0, 0x21];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	[DataRow(( byte ) 0xFB)]
+	[DataRow(( byte ) 0xFA)]
+	[DataRow(( byte ) 0xF3)]
+	[DataRow(( byte ) 0xF2)]
+	public void Files_GetImageFormat_Mp3_FrameSyncWithoutTag(byte second)
+	{
+		byte[] bytes = [0xFF, second, 0x90, 0x44, 0, 0, 0, 0];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_TooShortOrNoSync_IsUnknown()
+	{
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0xFB]));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0x00, 0x01, 0x02]));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0x01, 0xFB, 0x01, 0x02]));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_JpegIsNotMp3()
+	{
+		byte[] bytes = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.jpg,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	[DataRow("aac", ExtensionRolesHelper.ImageFormat.aac)]
+	[DataRow("wav", ExtensionRolesHelper.ImageFormat.wav)]
+	public void Files_IsExtensionAudioSupported_AacAndWav(string ext,
+		ExtensionRolesHelper.ImageFormat format)
+	{
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported($"file.{ext}"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported($"FILE.{ext.ToUpperInvariant()}"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionVideoSupported($"file.{ext}"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported($"file.{ext}"));
+		Assert.AreEqual(format, ExtensionRolesHelper.MapFileTypesToExtension($"file.{ext}"));
+		Assert.Contains(ext, ExtensionRolesHelper.ExtensionSyncSupportedList);
+	}
+
+	[TestMethod]
+	[DataRow(( byte ) 0xF1)]
+	[DataRow(( byte ) 0xF9)]
+	[DataRow(( byte ) 0xF0)]
+	[DataRow(( byte ) 0xF8)]
+	public void Files_GetImageFormat_Aac_AdtsFrameSync(byte second)
+	{
+		byte[] bytes = [0xFF, second, 0x50, 0x80, 0x2A, 0x1F, 0xFC, 0xDE];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.aac,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Wav_RiffWave()
+	{
+		byte[] bytes = [.. "RIFF"u8.ToArray(), 0x24, 0, 0, 0, .. "WAVEfmt "u8.ToArray()];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.wav,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Wav_WebpIsStillWebp()
+	{
+		byte[] bytes = [.. "RIFF"u8.ToArray(), 0x24, 0, 0, 0, .. "WEBPVP8 "u8.ToArray()];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.webp,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Aac_TooShort_IsUnknown()
+	{
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0xF1]));
+	}
+
+	[TestMethod]
 	public void Files_MapFileTypesToExtension_M4a()
 	{
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.m4a,

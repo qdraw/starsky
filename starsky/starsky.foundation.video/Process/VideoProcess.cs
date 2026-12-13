@@ -33,21 +33,31 @@ public sealed class VideoProcess : IVideoProcess
 	public async Task<VideoResult> RunVideo(string subPath,
 		string beforeFileHash, VideoProcessTypes type)
 	{
-		switch ( type )
+		var ffmpegArguments = type switch
 		{
-			case VideoProcessTypes.Thumbnail:
-				const string ffmpegArguments = "-frames:v 1";
-				var (runResult, stream) = await RunFfmpeg(subPath, beforeFileHash, ffmpegArguments,
-					"image2");
-				var result =
-					await _thumbnailPost.PostPrepThumbnail(runResult, stream, subPath,
-						beforeFileHash);
-				await stream.DisposeAsync();
-				return result;
-			default:
-				return new VideoResult(false, subPath,
-					SelectorStorage.StorageServices.SubPath);
+			VideoProcessTypes.Thumbnail => "-frames:v 1",
+			// attached picture (covr / APIC); without a video stream ffmpeg has no output and fails
+			VideoProcessTypes.AudioCoverArt => "-an -frames:v 1",
+			// 3:2 landscape; mono first, otherwise a stereo file is drawn as two stacked waveforms
+			VideoProcessTypes.AudioWaveform =>
+				"-filter_complex \"aformat=channel_layouts=mono," +
+				"showwavespic=s=1536x1024:colors=0x4aa3ff,format=yuv420p\" -frames:v 1",
+			_ => null
+		};
+
+		if ( ffmpegArguments == null )
+		{
+			return new VideoResult(false, subPath,
+				SelectorStorage.StorageServices.SubPath);
 		}
+
+		var (runResult, stream) = await RunFfmpeg(subPath, beforeFileHash, ffmpegArguments,
+			"image2");
+		var result =
+			await _thumbnailPost.PostPrepThumbnail(runResult, stream, subPath,
+				beforeFileHash);
+		await stream.DisposeAsync();
+		return result;
 	}
 
 	public bool CleanTemporaryFile(string resultResultPath,

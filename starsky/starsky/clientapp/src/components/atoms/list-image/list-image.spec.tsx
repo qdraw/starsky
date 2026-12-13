@@ -87,6 +87,20 @@ describe("ListImageTest", () => {
     container.unmount();
   });
 
+  it.each([ImageFormat.m4a, ImageFormat.mp3, ImageFormat.aac, ImageFormat.wav])(
+    "%s loads a thumbnail",
+    (imageFormat) => {
+      jest.spyOn(useIntersection, "default").mockReturnValue(true);
+      const container = render(
+        <ListImage fileHash="abc123" imageFormat={imageFormat} filePath="" />
+      );
+
+      expect(screen.queryByTestId("list-image-img-error")).toBeNull();
+      expect(screen.getByTestId("list-image-img")).toBeTruthy();
+      container.unmount();
+    }
+  );
+
   it("gpx loads the thumbnail and falls back to the gpx icon on error", async () => {
     jest.spyOn(useIntersection, "default").mockReturnValue(true);
     const container = render(

@@ -84,6 +84,10 @@ const ListImage: React.FunctionComponent<IListImageProps> = memo((props) => {
     props.imageFormat !== ImageFormat.mp4 &&
     props.imageFormat !== ImageFormat.mjpeg &&
     props.imageFormat !== ImageFormat.mts &&
+    props.imageFormat !== ImageFormat.m4a &&
+    props.imageFormat !== ImageFormat.mp3 &&
+    props.imageFormat !== ImageFormat.aac &&
+    props.imageFormat !== ImageFormat.wav &&
     props.imageFormat !== ImageFormat.tiff &&
     props.imageFormat !== ImageFormat.arw &&
     props.imageFormat !== ImageFormat.dng &&

@@ -550,7 +550,7 @@ public class FakeIStorage : IStorage
 
 		// unescaped: (\/|\\)\w+.[a-z]{1,4}$
 		return Regex.IsMatch(filePath, $"^{Regex.Escape(parentFolder)}" +
-									   "(\\/|\\\\)\\w+.[a-z]{1,4}$");
+									   "(\\/|\\\\)\\w+.[a-z0-9]{1,4}$");
 	}
 
 	public DateTime SetLastWriteTime(string path, DateTime? dateTime = null)

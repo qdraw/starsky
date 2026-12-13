@@ -55,6 +55,9 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 		// audio
 		m4a = 53,
+		mp3 = 54,
+		aac = 55,
+		wav = 56,
 
 		// archives
 		zip = 60,
@@ -192,6 +195,21 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	private static readonly List<string> ExtensionM4A = ["m4a"];
 
 	/// <summary>
+	///     Audio-only MPEG layer 3, with or without ID3 tag
+	/// </summary>
+	private static readonly List<string> ExtensionMp3 = ["mp3"];
+
+	/// <summary>
+	///     Raw AAC stream (ADTS frames), not the MP4 container (that is m4a)
+	/// </summary>
+	private static readonly List<string> ExtensionAac = ["aac"];
+
+	/// <summary>
+	///     RIFF WAVE audio
+	/// </summary>
+	private static readonly List<string> ExtensionWav = ["wav"];
+
+	/// <summary>
 	///     Video with MTS stream
 	/// </summary>
 	private static readonly List<string> ExtensionMts = ["mts"];
@@ -235,6 +253,9 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 				{ ImageFormat.mp4, ExtensionMp4 },
 				{ ImageFormat.mts, ExtensionMts },
 				{ ImageFormat.m4a, ExtensionM4A },
+				{ ImageFormat.mp3, ExtensionMp3 },
+				{ ImageFormat.aac, ExtensionAac },
+				{ ImageFormat.wav, ExtensionWav },
 				{ ImageFormat.xmp, ExtensionXmp },
 				{ ImageFormat.webp, ExtensionWebp },
 				{ ImageFormat.psd, ExtensionPsd }
@@ -271,6 +292,9 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			extensionList.AddRange(ExtensionXmp);
 			extensionList.AddRange(ExtensionJsonSidecar);
 			extensionList.AddRange(ExtensionWebp);
@@ -296,6 +320,9 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			extensionList.AddRange(ExtensionWebp);
 			extensionList.AddRange(ExtensionPsd);
 			extensionList.AddRange(ExtensionRawSony);
@@ -369,7 +396,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		}
 	}
 
-	public static List<string> GetExtensionAudioSupportedList() => [.. ExtensionM4A];
+	public static List<string> GetExtensionAudioSupportedList() =>
+		[.. ExtensionM4A, .. ExtensionMp3, .. ExtensionAac, .. ExtensionWav];
 
 	/// <summary>
 	///     List of extension that are forced to use site car xmp files
@@ -410,6 +438,9 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			return extensionList;
 		}
 	}
@@ -711,24 +742,12 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	{
 		// see http://web.archive.org/web/20150524232918/http://www.mikekunz.com/image_file_header.html
 		// on posix: 'od -t x1 -N 10 file.mp4'  
-		var bmp = "BM"u8.ToArray(); // BMP
-		var gif = "GIF"u8.ToArray(); // GIF
-		var png = new byte[] { 137, 80, 78, 71 }; // PNG
 		var pdf = "%PDF-"u8.ToArray(); // pdf
 
-		if ( bmp.SequenceEqual(bytes.Take(bmp.Length)) )
+		var bmpGifPng = GetImageFormatBmpGifPng(bytes);
+		if ( bmpGifPng != null )
 		{
-			return ImageFormat.bmp;
-		}
-
-		if ( gif.SequenceEqual(bytes.Take(gif.Length)) )
-		{
-			return ImageFormat.gif;
-		}
-
-		if ( png.SequenceEqual(bytes.Take(png.Length)) )
-		{
-			return ImageFormat.png;
+			return bmpGifPng.Value;
 		}
 
 		var tiff = GetImageFormatRawTiff(bytes);
@@ -793,7 +812,90 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			return ImageFormat.psd;
 		}
 
-		return ImageFormat.unknown;
+		return GetImageFormatAudio(bytes) ?? ImageFormat.unknown;
+	}
+
+	/// <summary>
+	///     Audio formats that are recognised by header bytes (mp3, aac, wav)
+	/// </summary>
+	private static ImageFormat? GetImageFormatAudio(byte[] bytes)
+	{
+		return GetImageFormatMp3(bytes) ?? GetImageFormatAac(bytes) ?? GetImageFormatWav(bytes);
+	}
+
+	/// <summary>
+	///     BMP, GIF and PNG: recognised by a short magic number at the start of the file
+	/// </summary>
+	private static ImageFormat? GetImageFormatBmpGifPng(byte[] bytes)
+	{
+		var bmp = "BM"u8.ToArray(); // BMP
+		var gif = "GIF"u8.ToArray(); // GIF
+		var png = new byte[] { 137, 80, 78, 71 }; // PNG
+
+		if ( bmp.SequenceEqual(bytes.Take(bmp.Length)) )
+		{
+			return ImageFormat.bmp;
+		}
+
+		if ( gif.SequenceEqual(bytes.Take(gif.Length)) )
+		{
+			return ImageFormat.gif;
+		}
+
+		return png.SequenceEqual(bytes.Take(png.Length)) ? ImageFormat.png : null;
+	}
+
+	/// <summary>
+	///     ID3v2 tag, or a bare MPEG-1/2 layer 3 frame sync (FF FB, FF FA, FF F3, FF F2)
+	/// </summary>
+	private static ImageFormat? GetImageFormatMp3(byte[] bytes)
+	{
+		if ( bytes.Length < 3 )
+		{
+			return null;
+		}
+
+		if ( "ID3"u8.ToArray().SequenceEqual(bytes.Take(3)) )
+		{
+			return ImageFormat.mp3;
+		}
+
+		if ( bytes[0] == 0xFF && bytes[1] is 0xFB or 0xFA or 0xF3 or 0xF2 )
+		{
+			return ImageFormat.mp3;
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	///     ADTS frame sync: 12 bits set, layer 00 (FF F1, FF F9 and the CRC variants FF F0, FF F8).
+	///     Layer 00 keeps this apart from mp3 (layer 01)
+	/// </summary>
+	private static ImageFormat? GetImageFormatAac(byte[] bytes)
+	{
+		if ( bytes.Length < 3 )
+		{
+			return null;
+		}
+
+		return bytes[0] == 0xFF && bytes[1] is 0xF1 or 0xF9 or 0xF0 or 0xF8
+			? ImageFormat.aac
+			: null;
+	}
+
+	/// <summary>
+	///     RIFF container with the WAVE form type (webp is RIFF with WEBP)
+	/// </summary>
+	private static ImageFormat? GetImageFormatWav(byte[] bytes)
+	{
+		var riff = "RIFF"u8.ToArray();
+		var wave = "WAVE"u8.ToArray();
+
+		return riff.SequenceEqual(bytes.Take(riff.Length)) &&
+		       wave.SequenceEqual(bytes.Skip(8).Take(wave.Length))
+			? ImageFormat.wav
+			: null;
 	}
 
 	private static ImageFormat? GetImageFormatPsd(byte[] bytes)

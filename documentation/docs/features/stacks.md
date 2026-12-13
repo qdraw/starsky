@@ -20,7 +20,8 @@ The rule is simple: **same folder + same filename stem = same stack**.
 ```
 
 Any combination of extensions works: `.jpg + .raw`, `.jpg + .avi`, `.jpg + .xmp`, `.arw + .dng`,
-and so on. There is no fixed limit on how many files can be in one stack.
+and so on. This includes audio files: `voice.m4a` and `voice.mp3` form one stack. There is no
+fixed limit on how many files can be in one stack.
 
 ## What you see in the folder view
 

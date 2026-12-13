@@ -79,6 +79,39 @@ public class VideoProcessTests
 	}
 
 	[TestMethod]
+	[DataRow(VideoProcessTypes.AudioCoverArt)]
+	[DataRow(VideoProcessTypes.AudioWaveform)]
+	public async Task RunVideo_Audio_Success(VideoProcessTypes type)
+	{
+		const string subPath = "/test.mp4";
+		var fileHashService = new FileHash(_storage, new FakeIWebLogger());
+		var beforeFileHash = ( await fileHashService.GetHashCodeAsync(subPath,
+			ExtensionRolesHelper.ImageFormat.mp4) ).Key;
+
+		_ffMpegDownload.SetDownloadStatus(FfmpegDownloadStatus.Ok);
+		await _ffMpegDownload.DownloadFfMpeg();
+
+		var result = await _videoProcess.RunVideo(subPath, beforeFileHash, type);
+
+		Assert.IsTrue(result.IsSuccess);
+		Assert.AreEqual(SelectorStorage.StorageServices.Temporary, result.ResultPathType);
+		Assert.AreEqual($"{beforeFileHash}.jpg", result.ResultPath);
+	}
+
+	[TestMethod]
+	[DataRow(VideoProcessTypes.AudioCoverArt)]
+	[DataRow(VideoProcessTypes.AudioWaveform)]
+	public async Task RunVideo_Audio_FfmpegDownloadFailed(VideoProcessTypes type)
+	{
+		_ffMpegDownload.SetDownloadStatus(FfmpegDownloadStatus.DownloadBinariesFailed);
+
+		var result = await _videoProcess.RunVideo("test.m4a", "hash", type);
+
+		Assert.IsFalse(result.IsSuccess);
+		Assert.AreEqual("FFMpeg download failed", result.ErrorMessage);
+	}
+
+	[TestMethod]
 	public async Task RunVideo_Thumbnail_FfmpegDownloadFailed()
 	{
 		// Arrange
