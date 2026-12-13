@@ -129,6 +129,37 @@ public class VideoProcessTests
 	}
 
 	[TestMethod]
+	[DataRow(VideoProcessTypes.AudioCoverArt, false)]
+	[DataRow(VideoProcessTypes.AudioWaveform, true)]
+	[DataRow(VideoProcessTypes.Thumbnail, true)]
+	public async Task RunVideo_FfmpegFails_LogLevelDependsOnType(VideoProcessTypes type,
+		bool expectError)
+	{
+		if ( new AppSettings().IsWindows )
+		{
+			Assert.Inconclusive("This test is only applicable on Unix-based systems.");
+			return;
+		}
+
+		var logger = new FakeIWebLogger();
+		var selectorStorage = new FakeSelectorStorage(_storage);
+		_ffMpegDownload.StubScript = "#!/bin/bash\nexit 1";
+		var sut = new VideoProcess(selectorStorage, _ffMpegDownload,
+			new VideoProcessThumbnailPost(selectorStorage), logger,
+			new FullFilePathExistsService(selectorStorage, new AppSettings()));
+
+		var result = await sut.RunVideo("/test.mp4", "hash", type);
+
+		Assert.IsFalse(result.IsSuccess);
+		Assert.AreEqual("Generation failed", result.ErrorMessage);
+		Assert.AreEqual(!expectError,
+			logger.TrackedDebug.Any(p => p.Item2?.Contains("no embedded image") == true));
+		Assert.AreEqual(expectError,
+			logger.TrackedExceptions.Any(p =>
+				p.Item2?.Contains("Thumbnail generation Failed") == true));
+	}
+
+	[TestMethod]
 	[DataRow("test.mp4", SelectorStorage.StorageServices.Temporary, true)]
 	[DataRow("not-found", SelectorStorage.StorageServices.Temporary, false)]
 	[DataRow("not-found", SelectorStorage.StorageServices.Thumbnail, false)]

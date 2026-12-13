@@ -7,8 +7,12 @@ namespace starsky.foundation.video.Process;
 
 public class FfmpegRunner(string ffMpegPath, IWebLogger logger)
 {
+	/// <param name="fullFilePath">input file</param>
+	/// <param name="ffmpegInputArguments">passed to ffmpeg</param>
+	/// <param name="format">output format, e.g. image2</param>
+	/// <param name="failureIsExpected">a failure is a normal outcome (e.g. no cover art), so it is not logged as an error</param>
 	public async Task<(Stream, bool)> RunProcessAsync(string fullFilePath,
-		string ffmpegInputArguments, string format)
+		string ffmpegInputArguments, string format, bool failureIsExpected = false)
 	{
 		ArgumentNullException.ThrowIfNull(fullFilePath);
 
@@ -28,7 +32,8 @@ public class FfmpegRunner(string ffMpegPath, IWebLogger logger)
 
 			var result = await command.Task;
 
-			await LogInformationOrError(command, result, argumentsWithPipeEnd);
+			await LogInformationOrError(command, result, argumentsWithPipeEnd,
+				failureIsExpected);
 
 			memoryStream.Seek(0, SeekOrigin.Begin);
 
@@ -44,8 +49,16 @@ public class FfmpegRunner(string ffMpegPath, IWebLogger logger)
 	}
 
 	private async Task LogInformationOrError(Command command, CommandResult result,
-		string argumentsWithPipeEnd)
+		string argumentsWithPipeEnd, bool failureIsExpected)
 	{
+		if ( !result.Success && failureIsExpected )
+		{
+			// the ffmpeg banner is large, so it is not read here
+			logger.LogDebug($"[FfmpegRunProcessAsync] expected failure ~ ffmpeg " +
+							$"{argumentsWithPipeEnd}");
+			return;
+		}
+
 		if ( !result.Success )
 		{
 			var error = await command.StandardError.ReadToEndAsync();

@@ -44,7 +44,8 @@ public class FfmpegAudioThumbnailGenerator(
 		if ( !result.IsSuccess || result.ResultPath == null )
 		{
 			return ErrorGenerationResultModel.FailedResult(biggestThumbnailSize,
-				singleSubPath, fileHash, true, imageFormat, true, result.ErrorMessage!);
+				singleSubPath, fileHash, true, imageFormat,
+				processType != VideoProcessTypes.AudioCoverArt, result.ErrorMessage!);
 		}
 
 		var service = new ImageProviderFactory(selectorStorage, logger)

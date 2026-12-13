@@ -68,6 +68,41 @@ public class FfmpegAudioThumbnailGeneratorTests
 	}
 
 	[TestMethod]
+	public async Task GenerateThumbnail_CoverArtMissing_IsNotLoggedAsError()
+	{
+		var selectorStorage = new FakeSelectorStorage(new FakeIStorage([], ["/test.m4a"]));
+		var videoProcess = new FakeIVideoProcess(selectorStorage);
+		videoProcess.SetFailureResult("no cover");
+		var logger = new FakeIWebLogger();
+		var generator = new FfmpegAudioThumbnailGenerator(selectorStorage, videoProcess, logger,
+			VideoProcessTypes.AudioCoverArt);
+
+		var result = ( await generator.GenerateThumbnail("/test.m4a", "hash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+
+		Assert.DoesNotContain(r => r.Success, result);
+		Assert.DoesNotContain(r => r.ErrorLog, result);
+		Assert.IsEmpty(logger.TrackedExceptions);
+	}
+
+	[TestMethod]
+	public async Task GenerateThumbnail_WaveformFails_IsLoggedAsError()
+	{
+		var selectorStorage = new FakeSelectorStorage(new FakeIStorage([], ["/test.m4a"]));
+		var videoProcess = new FakeIVideoProcess(selectorStorage);
+		videoProcess.SetFailureResult("no waveform");
+		var logger = new FakeIWebLogger();
+		var generator = new FfmpegAudioThumbnailGenerator(selectorStorage, videoProcess, logger,
+			VideoProcessTypes.AudioWaveform);
+
+		var result = ( await generator.GenerateThumbnail("/test.m4a", "hash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+
+		Assert.Contains(r => r.ErrorLog, result);
+		Assert.IsNotEmpty(logger.TrackedExceptions);
+	}
+
+	[TestMethod]
 	public async Task Factory_CoverArtMissing_FallsBackToWaveform()
 	{
 		var selectorStorage = new FakeSelectorStorage(new FakeIStorage([], ["/test.mp3"]));
