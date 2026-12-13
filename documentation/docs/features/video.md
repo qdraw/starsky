@@ -10,7 +10,7 @@ Starsky can handle various video formats, though browser playback support depend
 
 - **Common Formats** - MP4, MOV, AVI, MKV, and more
 - **Codec Support** - H.264, H.265/HEVC, VP9, and others
-- **Audio Formats** - See [Audio Support](audio.md) for `.m4a` and `.mp3`
+- **Audio Formats** - See [Audio Support](audio.md) for `.m4a`, `.mp3`, `.aac` and `.wav`
 
 ---
 

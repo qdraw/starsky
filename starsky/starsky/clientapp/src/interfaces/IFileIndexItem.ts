@@ -78,6 +78,8 @@ export enum ImageFormat {
   mts = "mts",
   m4a = "m4a",
   mp3 = "mp3",
+  aac = "aac",
+  wav = "wav",
   // there is a sorting helper that filters out duplicates based on imageFormat
   // xmp / meta_json are the least important files
   xmp = "xmp",

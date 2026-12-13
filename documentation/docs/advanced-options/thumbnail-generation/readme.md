@@ -24,7 +24,7 @@ Key concepts
     - Chooses a generator based on file extension and capabilities:
         - SkiaSharp generator (Image files supported by SkiaSharp)
         - FfmpegVideo generator (video thumbnails)
-        - FfmpegAudio generator (`.m4a` and `.mp3`: embedded cover art first, otherwise a 3:2 landscape waveform rendered with ffmpeg `showwavespic`)
+        - FfmpegAudio generator (`.m4a`, `.mp3`, `.aac` and `.wav`: embedded cover art first, otherwise a 3:2 landscape waveform rendered with ffmpeg `showwavespic`)
         - Native preview generator (platform-specific extractors)
         - Embedded RAW preview extractor (pulls JPEG previews embedded in RAW containers)
     - The factory returns a composite generator in some cases so multiple strategies can be attempted in order.

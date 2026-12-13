@@ -99,6 +99,12 @@
 .flatlistitem .icon.imageformat-mp3 {
   background-image: url("../images/baseline-file-mp3-24px.svg");
 }
+.flatlistitem .icon.imageformat-aac {
+  background-image: url("../images/baseline-file-aac-24px.svg");
+}
+.flatlistitem .icon.imageformat-wav {
+  background-image: url("../images/baseline-file-wav-24px.svg");
+}
 .flatlistitem .icon.imageformat-gpx {
   background-image: url("../images/baseline-file-gpx-24px.svg");
 }

@@ -9,10 +9,12 @@ sound. Audio files get a thumbnail in the folder view and an audio player in the
 |---|---|---|
 | `.m4a` | MPEG-4 audio (AAC, Apple Lossless) | the `ftyp M4A` header |
 | `.mp3` | MPEG layer 3 | an `ID3` tag, or an MPEG frame sync at the start of the file |
+| `.aac` | raw AAC stream (ADTS), not the MP4 container | an ADTS frame sync at the start of the file |
+| `.wav` | RIFF WAVE (usually uncompressed PCM) | the `RIFF` ... `WAVE` header |
 
-Other audio formats (`.wav`, `.flac`, `.ogg`, ...) are not supported yet.
+Other audio formats (`.flac`, `.ogg`, ...) are not supported yet.
 
-Both types are picked up by [synchronization](synchronization.md) and by import, like any other
+All types are picked up by [synchronization](synchronization.md) and by import, like any other
 supported file. Metadata (for example tags and description) is read and written with ExifTool.
 
 ## Thumbnails
@@ -22,7 +24,8 @@ The thumbnail is created with FFmpeg and tries two sources, in this order:
 1. **Cover art**: the picture embedded in the file (the `covr` atom in `.m4a`, the attached
    picture in the `ID3` tag of an `.mp3`).
 2. **Waveform**: when there is no cover art, for example with a voice memo, a 3:2 landscape
-   image of the audio waveform is rendered.
+   image of the audio waveform is rendered. Raw `.aac` and `.wav` files cannot hold cover art,
+   so they always get the waveform.
 
 FFmpeg is downloaded automatically when it is not installed, the same as for
 [video thumbnails](video.md). Until the thumbnail is generated a file-type icon is shown.

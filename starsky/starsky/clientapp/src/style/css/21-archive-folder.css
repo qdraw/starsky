@@ -307,6 +307,14 @@ between 1 and 2 items
   background-image: url("../images/baseline-file-mp3-24px.svg");
 }
 
+.list-image-box > .box-content.isDirectory-false > .img-box--aac {
+  background-image: url("../images/baseline-file-aac-24px.svg");
+}
+
+.list-image-box > .box-content.isDirectory-false > .img-box--wav {
+  background-image: url("../images/baseline-file-wav-24px.svg");
+}
+
 .list-image-box > .box-content.isDirectory-false > .img-box--tiff {
   background-image: url("../images/baseline-file-tiff-24px.svg");
 }
@@ -422,6 +430,8 @@ between 1 and 2 items
   .list-image-box > .box-content.isDirectory-false > .img-box--mp4,
   .list-image-box > .box-content.isDirectory-false > .img-box--m4a,
   .list-image-box > .box-content.isDirectory-false > .img-box--mp3,
+  .list-image-box > .box-content.isDirectory-false > .img-box--aac,
+  .list-image-box > .box-content.isDirectory-false > .img-box--wav,
   .list-image-box > .box-content.isDirectory-false > .img-box--jpg,
   .list-image-box > .box-content.isDirectory-false > .img-box--heic,
   .list-image-box > .box-content.isDirectory-false > .img-box--gif,

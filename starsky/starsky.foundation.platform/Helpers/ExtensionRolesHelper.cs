@@ -56,6 +56,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		// audio
 		m4a = 53,
 		mp3 = 54,
+		aac = 55,
+		wav = 56,
 
 		// archives
 		zip = 60,
@@ -198,6 +200,16 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	private static readonly List<string> ExtensionMp3 = ["mp3"];
 
 	/// <summary>
+	///     Raw AAC stream (ADTS frames), not the MP4 container (that is m4a)
+	/// </summary>
+	private static readonly List<string> ExtensionAac = ["aac"];
+
+	/// <summary>
+	///     RIFF WAVE audio
+	/// </summary>
+	private static readonly List<string> ExtensionWav = ["wav"];
+
+	/// <summary>
 	///     Video with MTS stream
 	/// </summary>
 	private static readonly List<string> ExtensionMts = ["mts"];
@@ -242,6 +254,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 				{ ImageFormat.mts, ExtensionMts },
 				{ ImageFormat.m4a, ExtensionM4A },
 				{ ImageFormat.mp3, ExtensionMp3 },
+				{ ImageFormat.aac, ExtensionAac },
+				{ ImageFormat.wav, ExtensionWav },
 				{ ImageFormat.xmp, ExtensionXmp },
 				{ ImageFormat.webp, ExtensionWebp },
 				{ ImageFormat.psd, ExtensionPsd }
@@ -279,6 +293,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
 			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			extensionList.AddRange(ExtensionXmp);
 			extensionList.AddRange(ExtensionJsonSidecar);
 			extensionList.AddRange(ExtensionWebp);
@@ -305,6 +321,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
 			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			extensionList.AddRange(ExtensionWebp);
 			extensionList.AddRange(ExtensionPsd);
 			extensionList.AddRange(ExtensionRawSony);
@@ -379,7 +397,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	}
 
 	public static List<string> GetExtensionAudioSupportedList() =>
-		[.. ExtensionM4A, .. ExtensionMp3];
+		[.. ExtensionM4A, .. ExtensionMp3, .. ExtensionAac, .. ExtensionWav];
 
 	/// <summary>
 	///     List of extension that are forced to use site car xmp files
@@ -421,6 +439,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMjpeg);
 			extensionList.AddRange(ExtensionM4A);
 			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			return extensionList;
 		}
 	}
@@ -797,6 +817,16 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			return ImageFormat.mp3;
 		}
 
+		if ( GetImageFormatAac(bytes) != null )
+		{
+			return ImageFormat.aac;
+		}
+
+		if ( GetImageFormatWav(bytes) != null )
+		{
+			return ImageFormat.wav;
+		}
+
 		return ImageFormat.unknown;
 	}
 
@@ -843,6 +873,36 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		}
 
 		return null;
+	}
+
+	/// <summary>
+	///     ADTS frame sync: 12 bits set, layer 00 (FF F1, FF F9 and the CRC variants FF F0, FF F8).
+	///     Layer 00 keeps this apart from mp3 (layer 01)
+	/// </summary>
+	private static ImageFormat? GetImageFormatAac(byte[] bytes)
+	{
+		if ( bytes.Length < 3 )
+		{
+			return null;
+		}
+
+		return bytes[0] == 0xFF && bytes[1] is 0xF1 or 0xF9 or 0xF0 or 0xF8
+			? ImageFormat.aac
+			: null;
+	}
+
+	/// <summary>
+	///     RIFF container with the WAVE form type (webp is RIFF with WEBP)
+	/// </summary>
+	private static ImageFormat? GetImageFormatWav(byte[] bytes)
+	{
+		var riff = "RIFF"u8.ToArray();
+		var wave = "WAVE"u8.ToArray();
+
+		return riff.SequenceEqual(bytes.Take(riff.Length)) &&
+		       wave.SequenceEqual(bytes.Skip(8).Take(wave.Length))
+			? ImageFormat.wav
+			: null;
 	}
 
 	private static ImageFormat? GetImageFormatPsd(byte[] bytes)

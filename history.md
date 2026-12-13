@@ -46,6 +46,8 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 - [x] (Added) _Back-end_ _Front-end_ Support for `.mp3` audio files (extension, `ID3`/frame-sync header,
   icon and audio player) (PR #3572)
+- [x] (Added) _Back-end_ _Front-end_ Support for `.aac` (raw ADTS stream) and `.wav` audio files
+  (extension, header detection, icon, audio player and waveform thumbnail)
 - [x] (Added) _Back-end_ _Front-end_ Thumbnails for `.m4a` and `.mp3`: the embedded cover art, or when
   the file has none a 3:2 landscape waveform rendered with ffmpeg (PR #3572)
 - [x] (Added) _Back-end_ _Front-end_ Thumbnails for GPX files: a landscape (3:2) image with one

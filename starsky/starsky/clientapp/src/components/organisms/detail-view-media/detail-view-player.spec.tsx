@@ -19,6 +19,15 @@ describe("DetailViewPlayer", () => {
     expect(container.querySelector("source")?.getAttribute("type")).toBe("audio/mpeg");
   });
 
+  it.each([
+    [ImageFormat.aac, "audio/aac"],
+    [ImageFormat.wav, "audio/wav"]
+  ])("renders the audio player for %s with a %s source", (imageFormat, type) => {
+    const { container } = render(<DetailViewPlayer imageFormat={imageFormat} />);
+    expect(screen.getByTestId("audio-figure")).toBeTruthy();
+    expect(container.querySelector("source")?.getAttribute("type")).toBe(type);
+  });
+
   it("renders nothing for other formats", () => {
     const { container } = render(<DetailViewPlayer imageFormat={ImageFormat.jpg} />);
     expect(container.innerHTML).toBe("");
