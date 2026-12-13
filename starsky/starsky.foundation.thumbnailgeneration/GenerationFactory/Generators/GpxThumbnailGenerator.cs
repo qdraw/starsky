@@ -21,7 +21,7 @@ using starsky.foundation.thumbnailgeneration.Models;
 namespace starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 
 /// <summary>
-///     Draws the tracks of a gpx file as lines on a 2:3 image. The background is
+///     Draws the tracks of a gpx file as lines on a landscape 3:2 image. The background is
 ///     OpenStreetMap when the tile server can be reached (and it is not turned off), else white
 /// </summary>
 public class GpxThumbnailGenerator(
@@ -77,12 +77,12 @@ public class GpxThumbnailGenerator(
 				fileHash, true, imageFormat, false, NotEnoughPointsMessage);
 		}
 
-		var height = ThumbnailNameHelper.GetSize(biggestThumbnailSize);
+		var width = ThumbnailNameHelper.GetSize(biggestThumbnailSize);
 		var fileHashWithExtension = ThumbnailNameHelper.Combine(fileHash,
 			biggestThumbnailSize, imageFormat);
 		try
 		{
-			var view = GpxMapView.Create(segments, height);
+			var view = GpxMapView.Create(segments, width);
 			var tiles = await GetMapTilesAsync(view);
 			using var bitmap = GpxImageRenderer.Render(segments, view, tiles);
 			var outputStream = new MemoryStream();
@@ -102,7 +102,7 @@ public class GpxThumbnailGenerator(
 		{
 			FileHash = ThumbnailNameHelper.RemoveSuffix(fileHash),
 			IsNotFound = false,
-			SizeInPixels = height,
+			SizeInPixels = width,
 			Success = true,
 			ToGenerate = false,
 			SubPath = singleSubPath,

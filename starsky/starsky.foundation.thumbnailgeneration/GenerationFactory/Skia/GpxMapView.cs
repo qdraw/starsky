@@ -13,7 +13,7 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory.Skia;
 public sealed class GpxMapView
 {
 	/// <summary>
-	///     Width : height of the image (portrait)
+	///     Height : width of the image (landscape 3:2)
 	/// </summary>
 	public const double AspectRatio = 2d / 3d;
 
@@ -21,10 +21,10 @@ public sealed class GpxMapView
 	private const double MarginRatio = 0.08;
 
 	/// <summary>
-	///     Tiles are drawn at least this part of the image height, so one image needs at most
-	///     4 x 5 tiles
+	///     Tiles are drawn at least this part of the image width, so one image needs at most
+	///     5 x 4 tiles
 	/// </summary>
-	private const double MinTileHeightRatio = 0.25;
+	private const double MinTileWidthRatio = 0.25;
 
 	private const double MaxLatitude = 85.0511;
 
@@ -51,9 +51,9 @@ public sealed class GpxMapView
 	/// </summary>
 	public double TileSizeInPixels => PixelsPerWorldUnit / Math.Pow(2, TileZoom);
 
-	public static int WidthForHeight(int height)
+	public static int HeightForWidth(int width)
 	{
-		return Math.Max(1, ( int ) Math.Round(height * AspectRatio));
+		return Math.Max(1, ( int ) Math.Round(width * AspectRatio));
 	}
 
 	public static double ToWorldX(double longitude)
@@ -78,17 +78,17 @@ public sealed class GpxMapView
 	}
 
 	/// <summary>
-	///     Fit all points on a 2:3 image
+	///     Fit all points on a landscape 3:2 image
 	/// </summary>
 	/// <param name="segments">segments with at least one point</param>
-	/// <param name="height">height in pixels, the width follows from the ratio</param>
-	public static GpxMapView Create(List<List<GeoListItem>> segments, int height)
+	/// <param name="width">width in pixels (long side), the height follows from the ratio</param>
+	public static GpxMapView Create(List<List<GeoListItem>> segments, int width)
 	{
-		var width = WidthForHeight(height);
+		var height = HeightForWidth(width);
 		var points = segments.SelectMany(p => p).ToList();
 		if ( points.Count == 0 )
 		{
-			return new GpxMapView(width, height, height, 0, 0, 0);
+			return new GpxMapView(width, height, width, 0, 0, 0);
 		}
 
 		var xs = points.Select(p => ToWorldX(p.Longitude)).ToList();
@@ -96,7 +96,7 @@ public sealed class GpxMapView
 		var extentX = xs.Max() - xs.Min();
 		var extentY = ys.Max() - ys.Min();
 
-		var minTilePixels = height * MinTileHeightRatio;
+		var minTilePixels = width * MinTileWidthRatio;
 		// Highest zoom of the tile server; a single point or a tiny track stops here
 		var maxPixelsPerWorldUnit = minTilePixels * Math.Pow(2, MaxTileZoom + 1) * 0.999;
 

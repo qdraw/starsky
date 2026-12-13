@@ -42,10 +42,10 @@ public class GpxImageRendererTests
 		using var bitmap = GpxImageRenderer.Render(
 			[Line(52.0, 5.0, 20), Line(52.01, 5.01, 20)], 200);
 
-		Assert.AreEqual(133, bitmap.Width);
-		Assert.AreEqual(200, bitmap.Height);
+		Assert.AreEqual(200, bitmap.Width);
+		Assert.AreEqual(133, bitmap.Height);
 		Assert.AreEqual(SKColors.White, bitmap.GetPixel(0, 0));
-		Assert.AreEqual(SKColors.White, bitmap.GetPixel(132, 199));
+		Assert.AreEqual(SKColors.White, bitmap.GetPixel(199, 132));
 		Assert.IsTrue(HasNonWhitePixel(bitmap));
 	}
 

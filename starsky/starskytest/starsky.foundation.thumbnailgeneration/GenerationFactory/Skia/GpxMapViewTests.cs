@@ -21,10 +21,10 @@ public class GpxMapViewTests
 	}
 
 	[TestMethod]
-	public void WidthForHeight_IsTwoThirds()
+	public void HeightForWidth_IsTwoThirds()
 	{
-		Assert.AreEqual(667, GpxMapView.WidthForHeight(1000));
-		Assert.AreEqual(1333, GpxMapView.WidthForHeight(2000));
+		Assert.AreEqual(667, GpxMapView.HeightForWidth(1000));
+		Assert.AreEqual(1333, GpxMapView.HeightForWidth(2000));
 	}
 
 	[TestMethod]
@@ -81,6 +81,7 @@ public class GpxMapViewTests
 	{
 		var view = GpxMapView.Create([], 300);
 
-		Assert.AreEqual(200, view.Width);
+		Assert.AreEqual(300, view.Width);
+		Assert.AreEqual(200, view.Height);
 	}
 }

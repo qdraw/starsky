@@ -7,7 +7,7 @@ using starsky.foundation.thumbnailgeneration.GenerationFactory.Gpx;
 namespace starsky.foundation.thumbnailgeneration.GenerationFactory.Skia;
 
 /// <summary>
-///     Draws gpx track segments as lines on a white 2:3 image, optionally on top of
+///     Draws gpx track segments as lines on a white landscape 3:2 image, optionally on top of
 ///     OpenStreetMap tiles
 /// </summary>
 public static class GpxImageRenderer
@@ -25,10 +25,10 @@ public static class GpxImageRenderer
 	///     Draw one line per segment on a white background
 	/// </summary>
 	/// <param name="segments">list of segments with at least one point</param>
-	/// <param name="height">height in pixels, the width is 2/3 of it</param>
-	public static SKBitmap Render(List<List<GeoListItem>> segments, int height)
+	/// <param name="width">width in pixels, the height is 2/3 of it</param>
+	public static SKBitmap Render(List<List<GeoListItem>> segments, int width)
 	{
-		return Render(segments, GpxMapView.Create(segments, height), null);
+		return Render(segments, GpxMapView.Create(segments, width), null);
 	}
 
 	/// <summary>
@@ -41,7 +41,7 @@ public static class GpxImageRenderer
 	public static SKBitmap Render(List<List<GeoListItem>> segments, GpxMapView view,
 		IReadOnlyDictionary<MapTileKey, byte[]>? tiles)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(view.Height);
+		ArgumentOutOfRangeException.ThrowIfNegativeOrZero(view.Width);
 
 		var bitmap = new SKBitmap(view.Width, view.Height);
 		using var canvas = new SKCanvas(bitmap);
@@ -58,7 +58,7 @@ public static class GpxImageRenderer
 			Color = new SKColor(0x1A, 0x1A, 0x1A),
 			IsAntialias = true,
 			Style = SKPaintStyle.Stroke,
-			StrokeWidth = Math.Max(1f, view.Height * StrokeRatio),
+			StrokeWidth = Math.Max(1f, view.Width * StrokeRatio),
 			StrokeCap = SKStrokeCap.Round,
 			StrokeJoin = SKStrokeJoin.Round
 		};
@@ -124,7 +124,7 @@ public static class GpxImageRenderer
 	/// </summary>
 	private static void DrawAttribution(SKCanvas canvas, GpxMapView view)
 	{
-		var fontSize = Math.Max(8f, view.Height * 0.018f);
+		var fontSize = Math.Max(8f, view.Width * 0.018f);
 		using var font = new SKFont { Size = fontSize };
 		using var textPaint = new SKPaint { Color = new SKColor(0x33, 0x33, 0x33), IsAntialias = true };
 		var textWidth = font.MeasureText(Attribution);
