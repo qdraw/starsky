@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -22,6 +23,9 @@ public sealed class OpenStreetMapTileClient(IHttpProvider httpProvider, IWebLogg
 	: IOpenStreetMapTileClient
 {
 	internal const string UserAgent = "Starsky-GpxThumbnail/1.0 (+https://github.com/qdraw/starsky)";
+	[SuppressMessage("Sonar",
+		"S1075: Refactor your code not to use hardcoded absolute paths or URIs",
+		Justification = "The public OpenStreetMap tile server is the fixed source of the map")]
 	internal const string TileUrlFormat = "https://tile.openstreetmap.org/{0}/{1}/{2}.png";
 	internal const int MaxTileBytes = 1024 * 1024;
 
