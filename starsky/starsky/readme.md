@@ -217,6 +217,10 @@ and the desktop app other locations are used, see the matching getting-started p
     operating system preview fails (e.g. Linux and Docker). Slower than a native decoder; HEIC
     files with inter-coded frames, overlays or more than 10 bits fall back to no thumbnail
     _(default true)_
+71. `GpxThumbnailOpenStreetMap` - Use OpenStreetMap tiles as background of GPX thumbnails (landscape 3:2
+    image, one line per track segment). The tile coordinates, so the rough location of the
+    track, are sent to tile.openstreetmap.org. When that server is not reachable the background
+    is white; set to false to never make a request _(default true)_
 
 ### Appsettings.json example
 

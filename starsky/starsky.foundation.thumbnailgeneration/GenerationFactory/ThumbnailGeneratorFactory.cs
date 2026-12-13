@@ -6,6 +6,7 @@ using starsky.foundation.storage.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators.Interfaces;
+using starsky.foundation.thumbnailgeneration.GenerationFactory.Gpx;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Interfaces;
 using starsky.foundation.video.Process.Interfaces;
 using starsky.foundation.video.Process.Types;
@@ -20,6 +21,7 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory;
 /// <param name="videoProcess">video</param>
 /// <param name="nativePreviewThumbnailGenerator">native</param>
 /// <param name="embeddedRawThumbnailGenerator">embedded</param>
+/// <param name="openStreetMapTileClient">map background of gpx thumbnails (optional)</param>
 /// <param name="appSettings">
 ///     RawDecodeThumbnail turns on decoding of the sensor data, HeifDecodeThumbnail the managed HEIC
 ///     decoder (optional)
@@ -31,7 +33,8 @@ public class ThumbnailGeneratorFactory(
 	IVideoProcess videoProcess,
 	INativePreviewThumbnailGenerator nativePreviewThumbnailGenerator,
 	IEmbeddedRawThumbnailGenerator embeddedRawThumbnailGenerator,
-	AppSettings? appSettings = null) : IThumbnailGeneratorFactory
+	AppSettings? appSettings = null,
+	IOpenStreetMapTileClient? openStreetMapTileClient = null) : IThumbnailGeneratorFactory
 {
 	private readonly ImageProviderFactory _imageProviderFactory = new(selectorStorage, logger);
 
@@ -83,6 +86,12 @@ public class ThumbnailGeneratorFactory(
 				new FfmpegAudioThumbnailGenerator(selectorStorage, videoProcess, logger,
 					VideoProcessTypes.AudioWaveform)
 			], logger);
+		}
+
+		if ( ExtensionRolesHelper.IsExtensionForceGpx(filePath) )
+		{
+			return new CompositeThumbnailGenerator(
+				[new GpxThumbnailGenerator(selectorStorage, logger, openStreetMapTileClient, appSettings)], logger);
 		}
 
 		if ( ExtensionRolesHelper.IsExtensionRawThumbnailSupported(filePath) )

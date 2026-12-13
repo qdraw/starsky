@@ -232,6 +232,6 @@ public static class ServiceCollectionExtensions
 														 Regex.Escape(wildcard).Replace("\\*", ".*")
 															 .Replace("\\?", ".") + "$",
 			RegexOptions.IgnoreCase,
-			TimeSpan.FromMilliseconds(100));
+			TimeSpan.FromSeconds(1));
 	}
 }

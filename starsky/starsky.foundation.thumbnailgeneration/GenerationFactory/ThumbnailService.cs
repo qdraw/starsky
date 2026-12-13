@@ -37,6 +37,7 @@ public class ThumbnailService(
 		ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(e) ||
 		ExtensionRolesHelper.IsExtensionVideoSupported(e) ||
 		ExtensionRolesHelper.IsExtensionAudioSupported(e) ||
+		ExtensionRolesHelper.IsExtensionForceGpx(e) ||
 		ExtensionRolesHelper.IsExtensionRawThumbnailSupported(e) ||
 		ExtensionRolesHelper.IsExtensionNativeSupported(e);
 

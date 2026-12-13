@@ -816,6 +816,15 @@ public sealed class AppSettings
 	public bool? HeifDecodeThumbnail { get; set; } = true;
 
 	/// <summary>
+	///     Use OpenStreetMap (tile.openstreetmap.org) as background of GPX thumbnails. Tile
+	///     coordinates, so the rough location of the track, are sent to that server.
+	///     When the server cannot be reached the background is white. Set to false to never
+	///     make a request. On by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? GpxThumbnailOpenStreetMap { get; set; } = true;
+
+	/// <summary>
 	///     Background Task to run when the CPU is not busy
 	/// </summary>
 	[PackageTelemetry]
