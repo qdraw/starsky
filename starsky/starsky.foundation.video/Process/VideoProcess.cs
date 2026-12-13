@@ -51,8 +51,9 @@ public sealed class VideoProcess : IVideoProcess
 				SelectorStorage.StorageServices.SubPath);
 		}
 
+		// audio without embedded cover art is normal; the waveform generator is the fallback
 		var (runResult, stream) = await RunFfmpeg(subPath, beforeFileHash, ffmpegArguments,
-			"image2");
+			"image2", type == VideoProcessTypes.AudioCoverArt);
 		var result =
 			await _thumbnailPost.PostPrepThumbnail(runResult, stream, subPath,
 				beforeFileHash);
@@ -86,7 +87,7 @@ public sealed class VideoProcess : IVideoProcess
 	/// <returns></returns>
 	private async Task<(VideoResult, Stream)> RunFfmpeg(string subPath, string beforeFileHash,
 		string ffmpegInputArguments,
-		string outputFormat)
+		string outputFormat, bool failureIsExpected)
 	{
 		var downloadStatus = await _ffMpegDownload.DownloadFfMpeg();
 		if ( downloadStatus != FfmpegDownloadStatus.Ok &&
@@ -99,21 +100,28 @@ public sealed class VideoProcess : IVideoProcess
 
 		var (stream, success) = await RunProcessAsync(subPath, beforeFileHash,
 			ffmpegInputArguments,
-			outputFormat);
+			outputFormat, failureIsExpected);
 		if ( success )
 		{
 			return (new VideoResult(success, subPath), stream);
 		}
 
-		_logger.LogError(
-			$"[VideoProcess] ({subPath}) Thumbnail generation Failed");
+		if ( failureIsExpected )
+		{
+			_logger.LogDebug($"[VideoProcess] ({subPath}) no embedded image");
+		}
+		else
+		{
+			_logger.LogError(
+				$"[VideoProcess] ({subPath}) Thumbnail generation Failed");
+		}
 		return (
 			new VideoResult(false, subPath, SelectorStorage.StorageServices.SubPath,
 				"Generation failed"), Stream.Null);
 	}
 
 	private async Task<(Stream, bool)> RunProcessAsync(string subPath, string beforeFileHash,
-		string ffmpegInputArguments, string outputFormat)
+		string ffmpegInputArguments, string outputFormat, bool failureIsExpected)
 	{
 		var (_, fullFilePath, useTempStorageForInput, fileHashWithExtension) =
 			await _filePathExistsService.GetFullFilePath(subPath, beforeFileHash);
@@ -122,7 +130,7 @@ public sealed class VideoProcess : IVideoProcess
 		var ffmpegPath = _ffMpegDownload.GetSetFfMpegPath();
 		var runner = new FfmpegRunner(ffmpegPath, _logger);
 		var result = await runner.RunProcessAsync(fullFilePath,
-			ffmpegInputArguments, outputFormat);
+			ffmpegInputArguments, outputFormat, failureIsExpected);
 
 		_filePathExistsService.CleanTemporaryFile(fileHashWithExtension, useTempStorageForInput);
 		return result;

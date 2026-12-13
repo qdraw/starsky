@@ -137,6 +137,31 @@ public class FfmpegStreamToStreamRunnerTests
 	}
 
 	[TestMethod]
+	[DataRow(true, 0, 1)]
+	[DataRow(false, 1, 0)]
+	public async Task Ffmpeg_RunProcessAsync_FailureIsExpected_LogLevel(bool expected,
+		int errorCount, int debugCount)
+	{
+		if ( new AppSettings().IsWindows )
+		{
+			Assert.Inconclusive("This test is only applicable on Unix-based systems.");
+			return;
+		}
+
+		var readFile = await SetupFakeFfmpegExecutable(1);
+		await CreateStubFile(_ffmpegExePosix, "#!/bin/bash\nexit 1");
+		var logger = new FakeIWebLogger();
+		var sut = new FfmpegRunner(_ffmpegExe, logger);
+
+		var (stream, result) = await sut.RunProcessAsync(readFile, "-1", "image2", expected);
+
+		Assert.IsFalse(result);
+		Assert.HasCount(errorCount, logger.TrackedExceptions);
+		Assert.HasCount(debugCount, logger.TrackedDebug);
+		await stream.DisposeAsync();
+	}
+
+	[TestMethod]
 	public async Task Ffmpeg_RunProcessAsync_WithInvalidFfmpegPath()
 	{
 		var readFile = await SetupFakeFfmpegExecutable(2);
