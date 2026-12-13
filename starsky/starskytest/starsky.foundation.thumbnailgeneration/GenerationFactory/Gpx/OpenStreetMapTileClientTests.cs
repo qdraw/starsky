@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
@@ -40,7 +41,7 @@ public class OpenStreetMapTileClientTests
 	}
 
 	[TestMethod]
-	public async Task GetTilesAsync_OneMissing_ReturnsNull_AndBacksOff()
+	public async Task GetTilesAsync_OneMissing404_ReturnsNull_WithoutBackoff()
 	{
 		var provider = new FakeIHttpProvider(new Dictionary<string, HttpContent>
 		{
@@ -48,12 +49,30 @@ public class OpenStreetMapTileClientTests
 		});
 		var client = new OpenStreetMapTileClient(provider, new FakeIWebLogger());
 
+		// a 404 is specific to that tile, so it does not stop other maps
+		Assert.IsNull(await client.GetTilesAsync([Tile2]));
+
+		var result = await client.GetTilesAsync([Tile1]);
+		Assert.IsNotNull(result);
+		Assert.AreSequenceEqual(new byte[] { 1, 2 }, result[Tile1]);
+	}
+
+	[TestMethod]
+	[DataRow(HttpStatusCode.TooManyRequests)]
+	[DataRow(HttpStatusCode.InternalServerError)]
+	[DataRow(HttpStatusCode.ServiceUnavailable)]
+	public async Task GetTilesAsync_ServerStruggling_ReturnsNull_AndBacksOff(
+		HttpStatusCode statusCode)
+	{
+		var provider = new StatusHttpProvider(statusCode);
+		var client = new OpenStreetMapTileClient(provider, new FakeIWebLogger());
+
 		Assert.IsNull(await client.GetTilesAsync([Tile1, Tile2]));
 
 		// Second call must not touch the network
-		var calls = provider.UrlCalled.Count;
+		var calls = provider.Calls;
 		Assert.IsNull(await client.GetTilesAsync([Tile1]));
-		Assert.HasCount(calls, provider.UrlCalled);
+		Assert.AreEqual(calls, provider.Calls);
 	}
 
 	[TestMethod]
@@ -140,6 +159,25 @@ public class OpenStreetMapTileClientTests
 			System.Threading.Interlocked.Increment(ref _calls);
 			await Task.Yield();
 			throw new HttpRequestException("no network");
+		}
+
+		public Task<HttpResponseMessage> PostAsync(string requestUri, HttpContent? content,
+			AuthenticationHeaderValue? authenticationHeaderValue = null)
+		{
+			throw new NotSupportedException();
+		}
+	}
+
+	private sealed class StatusHttpProvider(HttpStatusCode statusCode) : IHttpProvider
+	{
+		private int _calls;
+		public int Calls => _calls;
+
+		public Task<HttpResponseMessage> GetAsync(string requestUri, string? userAgent = null,
+			bool followRedirects = true)
+		{
+			System.Threading.Interlocked.Increment(ref _calls);
+			return Task.FromResult(new HttpResponseMessage(statusCode));
 		}
 
 		public Task<HttpResponseMessage> PostAsync(string requestUri, HttpContent? content,
