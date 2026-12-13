@@ -182,6 +182,7 @@ public sealed class ThumbnailController : Controller
 
 		var isThumbnailSupported =
 			ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(sourcePath) ||
+			ExtensionRolesHelper.IsExtensionRawThumbnailSupported(sourcePath) ||
 			ExtensionRolesHelper.IsExtensionForceGpx(sourcePath);
 		switch ( isThumbnailSupported )
 		{
