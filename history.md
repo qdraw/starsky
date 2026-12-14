@@ -42,7 +42,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 > Within a version block the top are item is the newest
 
-## version 0.9.11 - 2026-12-? {#0.9.11}
+## version 0.9.11 - 2026-12-14 {#0.9.11}
 
 - [x] (Fixed) _Front-end_ Pasting text into the tags, description or title field of the sidebar left
   the Overwrite and Add buttons disabled (PR #3579)
