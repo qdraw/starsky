@@ -215,6 +215,37 @@ describe("FormControl", () => {
       component.unmount();
     });
 
+    it("limitLengthPaste - fires an input event so parents see the pasted text", () => {
+      const onInput = jest.fn();
+      const component = render(
+        <FormControl contentEditable={true} maxlength={100} onInput={onInput} name="test">
+          a
+        </FormControl>
+      );
+      const formControl = component.container.getElementsByClassName("form-control")[0];
+      const range = document.createRange();
+      range.selectNodeContents(formControl);
+      range.collapse(false);
+      const spy = jest.spyOn(globalThis, "getSelection").mockReturnValue({
+        rangeCount: 1,
+        getRangeAt: () => range,
+        removeAllRanges: jest.fn(),
+        addRange: jest.fn()
+      } as unknown as Selection);
+
+      act(() => {
+        fireEvent(
+          formControl,
+          createEvent.paste(formControl, { clipboardData: { getData: () => "b" } })
+        );
+      });
+      spy.mockRestore();
+
+      expect(formControl.textContent).toBe("ab");
+      expect(onInput).toHaveBeenCalledTimes(1);
+      component.unmount();
+    });
+
     describe("paste as plain text", () => {
       const renderAndPaste = (text: string) => {
         const component = render(

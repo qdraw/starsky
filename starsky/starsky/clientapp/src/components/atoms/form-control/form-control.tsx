@@ -62,6 +62,9 @@ const FormControl: React.FunctionComponent<IFormControlProps> = ({ onBlur, onFoc
       return;
     }
     insertPlainText(text);
+    // The default paste is prevented, so the browser fires no input event itself;
+    // without it parents (e.g. the sidebar Add/Overwrite buttons) never see the new text.
+    element.currentTarget.dispatchEvent(new Event("input", { bubbles: true }));
   };
 
   const propsClassName = props.className ?? "";

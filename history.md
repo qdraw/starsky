@@ -44,6 +44,8 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.11 - 2026-12-? {#0.9.11}
 
+- [x] (Fixed) _Front-end_ Pasting text into the tags, description or title field of the sidebar left
+  the Overwrite and Add buttons disabled, because the manual plain-text paste fired no `input` event
 - [x] (Added) _Back-end_ _Front-end_ Support for `.mp3` audio files (extension, `ID3`/frame-sync header,
   icon and audio player) (PR #3572)
 - [x] (Added) _Back-end_ _Front-end_ Support for `.aac` (raw ADTS stream) and `.wav` audio files

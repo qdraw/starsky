@@ -53,6 +53,7 @@ describe('Search -from upload - update tags (32)', () => {
   const cleanText = 'ABC'
 
   const secondAddedText = 'test'
+  const pastedText = 'pasted, tags'
 
   it('update and overwrite first image (32)', () => {
     if (!config.isEnabled) return
@@ -140,6 +141,38 @@ describe('Search -from upload - update tags (32)', () => {
       cy.get(`[data-filepath="/starsky-end2end-test/${fileName1}"] .tags`)
         .should('contain.text', secondAddedText)
     })
+
+  it('pasting tags enables the Overwrite and Add buttons (32)', () => {
+    if (!config.isEnabled) return
+
+    visitAndWaitForSearch()
+
+    cy.get('.folder > div:nth-child(1)').invoke('attr', 'data-filepath')
+      .should('equal', `/starsky-end2end-test/${fileName1}`)
+
+    cy.get('.item.item--select').click()
+    cy.get(`[data-filepath="/starsky-end2end-test/${fileName1}"] button`).click()
+
+    cy.get('.item.item--labels').click()
+
+    cy.get('[data-test=overwrite]').should('not.exist')
+    cy.get('[data-test=add]').should('not.exist')
+
+    // a paste is handled manually by the app, so the browser fires no input event
+    cy.get('[data-name=tags]').clear().click().then($el => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.setData('Text', pastedText)
+      $el[0].dispatchEvent(new ClipboardEvent('paste', {
+        clipboardData: dataTransfer,
+        bubbles: true,
+        cancelable: true
+      }))
+    })
+
+    cy.get('[data-name=tags]').should('have.text', pastedText)
+    cy.get('[data-test=overwrite]').should('not.be.disabled')
+    cy.get('[data-test=add]').should('not.be.disabled')
+  })
 
   it('clean text afterwards to something different (32)', () => {
     if (!config.isEnabled) return

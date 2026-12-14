@@ -211,6 +211,46 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
       });
     });
 
+    it("pasting tags enables the Overwrite and Add buttons (regression)", () => {
+      const component = render(<ArchiveSidebarLabelEditAddOverwrite />);
+
+      const tags = screen
+        .queryAllByTestId("form-control")
+        .find((p) => p.getAttribute("data-name") === "tags") as HTMLElement;
+
+      expect(screen.queryByTestId("add")).toBeNull();
+      expect(screen.queryByTestId("overwrite")).toBeNull();
+
+      const range = document.createRange();
+      range.selectNodeContents(tags);
+      const selection = {
+        rangeCount: 1,
+        getRangeAt: () => range,
+        removeAllRanges: jest.fn(),
+        addRange: jest.fn()
+      };
+      const selectionSpy = jest
+        .spyOn(globalThis, "getSelection")
+        .mockReturnValue(selection as unknown as Selection);
+
+      // a paste is handled manually (default prevented), so no browser input event follows
+      const pasteEvent = createEvent.paste(tags, {
+        clipboardData: { getData: () => "pasted, tags" }
+      });
+      act(() => {
+        fireEvent(tags, pasteEvent);
+      });
+      selectionSpy.mockRestore();
+
+      expect(tags.textContent).toBe("pasted, tags");
+      expect(screen.getByTestId("add")).not.toBeDisabled();
+      expect(screen.getByTestId("overwrite")).not.toBeDisabled();
+
+      act(() => {
+        component.unmount();
+      });
+    });
+
     it("click append", async () => {
       const connectionDefault: IConnectionDefault = {
         statusCode: 200,
