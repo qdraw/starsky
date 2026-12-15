@@ -248,11 +248,7 @@ public sealed class UploadController : Controller
 			_logger.LogInformation(
 				$"[UploadController] delete {tempImportPaths[i]} is {deleteStatus}");
 
-			var parentPath = Directory.GetParent(tempImportPaths[i])?.FullName;
-			if ( !string.IsNullOrEmpty(parentPath) && parentPath != _appSettings.TempFolder )
-			{
-				_iHostStorage.FolderDelete(parentPath);
-			}
+			DeleteParentFolder(tempImportPaths[i]);
 
 			metaResultsList.Add(await _metaExifThumbnailService.AddMetaThumbnail(subPath,
 				fileIndexResultsList[i].FileIndexItem!.FileHash!));
@@ -308,8 +304,19 @@ public sealed class UploadController : Controller
 	private void DeleteTempFileWithFolder(string tempPath)
 	{
 		_iHostStorage.FileDelete(tempPath);
+		DeleteParentFolder(tempPath);
+	}
+
+	/// <summary>
+	///     Every temp file has its own 'stream_' folder; never remove the temp folder itself
+	/// </summary>
+	internal void DeleteParentFolder(string tempPath)
+	{
 		var parentPath = Directory.GetParent(tempPath)?.FullName;
-		if ( !string.IsNullOrEmpty(parentPath) && parentPath != _appSettings.TempFolder )
+		// TempFolder ends with a directory separator, the parent does not
+		if ( !string.IsNullOrEmpty(parentPath) &&
+			 Path.TrimEndingDirectorySeparator(parentPath) !=
+			 Path.TrimEndingDirectorySeparator(_appSettings.TempFolder) )
 		{
 			_iHostStorage.FolderDelete(parentPath);
 		}

@@ -491,4 +491,108 @@ public sealed class ChunkedUploadHelperTest
 			Directory.Delete(folder, true);
 		}
 	}
+
+	[TestMethod]
+	public async Task StoreChunkAsync_BiggerThanMaxChunk_ChunkTooLarge()
+	{
+		var (_, folder) = CreateTemp();
+		try
+		{
+			var result = await ChunkedUploadHelper.StoreChunkAsync(folder,
+				new ChunkInfo { Index = 0, Total = 1 }, Bytes(1, 2, 3),
+				TestContext.CancellationToken, 2);
+
+			Assert.AreEqual(ChunkedUploadStatus.TooLarge, result?.Status);
+			Assert.AreEqual("chunk too large", result?.Message);
+			Assert.IsTrue(Directory.Exists(folder));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_MissingChunk_Corrupt()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var chunkFolder = Path.Combine(folder, "chunks_missing");
+			Directory.CreateDirectory(chunkFolder);
+			await File.WriteAllBytesAsync(Path.Combine(chunkFolder, "000000.part"), [1],
+				TestContext.CancellationToken);
+
+			var result = await ChunkedUploadHelper.MergeAsync(settings, chunkFolder, 2,
+				"a.jpg", null, new string('a', 64), TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.Corrupt, result.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task MergeAsync_MergedLargerThanMax_TooLarge()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var chunkFolder = Path.Combine(folder, "chunks_toolarge");
+			Directory.CreateDirectory(chunkFolder);
+			await File.WriteAllBytesAsync(Path.Combine(chunkFolder, "000000.part"), [1, 2, 3],
+				TestContext.CancellationToken);
+
+			var result = await ChunkedUploadHelper.MergeAsync(settings, chunkFolder, 1,
+				"a.jpg", null, new string('a', 64), TestContext.CancellationToken, 2);
+
+			Assert.AreEqual(ChunkedUploadStatus.TooLarge, result.Status);
+			Assert.IsEmpty(Directory.GetDirectories(folder, "stream_*"));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public void RemoveStaleChunkFolders_TempFolderMissing_NoException()
+	{
+		ChunkedUploadHelper.RemoveStaleChunkFolders(new AppSettings
+		{
+			TempFolder = Path.Combine(Path.GetTempPath(), "missing_" + Guid.NewGuid().ToString("N"))
+		});
+	}
+
+	[TestMethod]
+	public void CleanupFolder_NotDeletable_NoException()
+	{
+		var (_, folder) = CreateTemp();
+		var locked = Path.Combine(folder, "locked");
+		Directory.CreateDirectory(locked);
+		var file = Path.Combine(locked, "a.part");
+		File.WriteAllBytes(file, [1]);
+		try
+		{
+			if ( OperatingSystem.IsWindows() )
+			{
+				// an open file can not be deleted on Windows
+				using var _ = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None);
+				ChunkedUploadHelper.CleanupFolder(locked);
+			}
+			else
+			{
+				File.SetUnixFileMode(locked, UnixFileMode.None);
+				ChunkedUploadHelper.CleanupFolder(locked);
+				File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite |
+											 UnixFileMode.UserExecute);
+			}
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
 }

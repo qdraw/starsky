@@ -315,4 +315,79 @@ public sealed class ZipExpandHelperTest
 			ZipExpandHelper.ValidateEntrySize(read.Entries[0], alreadyWritten, maxEntry,
 				maxTotal));
 	}
+
+	[TestMethod]
+	public async Task ExpandAsync_TempFolderIsAFile_IoExceptionIsNotWrapped()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a => AddEntry(a, "a.jpg", [1]));
+			var fileAsFolder = Path.Combine(folder, "file_as_folder");
+			await File.WriteAllBytesAsync(fileAsFolder, [1], TestContext.CancellationToken);
+			settings.TempFolder = fileAsFolder;
+
+			await Assert.ThrowsAsync<IOException>(async () =>
+				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_UnexpectedException_WrappedAsInvalidData()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a => AddEntry(a, "a.jpg", [1]));
+			settings.TempFolder = "bad\0folder"; // null character in the path
+
+			await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
+				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_CleanupNotPossible_StillThrowsOriginal()
+	{
+		if ( OperatingSystem.IsWindows() )
+		{
+			Assert.Inconclusive("uses unix file permissions");
+		}
+
+		var (settings, folder) = CreateTemp();
+		var locked = Path.Combine(folder, "stream_locked");
+		try
+		{
+			var zip = CreateZip(folder, a => AddEntry(a, "a.jpg", [1]));
+			Directory.CreateDirectory(locked);
+			var lockedFile = Path.Combine(locked, "x.jpg");
+			await File.WriteAllBytesAsync(lockedFile, [1], TestContext.CancellationToken);
+			File.SetUnixFileMode(locked, UnixFileMode.None);
+
+			// the second path does not exist: cleanup meets the locked folder, the error stays
+			await Assert.ThrowsAsync<FileNotFoundException>(async () =>
+				await ZipExpandHelper.ExpandAsync([lockedFile, zip,
+					Path.Combine(folder, "missing.zip")], settings, TestContext.CancellationToken));
+		}
+		finally
+		{
+			File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite |
+										 UnixFileMode.UserExecute);
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public void DeleteWithParent_RootPath_NoParentNoException()
+	{
+		ZipExpandHelper.DeleteWithParent(Path.GetPathRoot(Path.GetTempPath())!);
+	}
 }

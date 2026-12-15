@@ -186,12 +186,13 @@ public static class ChunkedUploadHelper
 	///     Writes the chunk to disk
 	/// </summary>
 	/// <returns>null when stored, otherwise the result to return to the client</returns>
-	private static async Task<ChunkedUploadResult?> StoreChunkAsync(string folder, ChunkInfo chunk,
-		Stream chunkBody, CancellationToken cancellationToken)
+	internal static async Task<ChunkedUploadResult?> StoreChunkAsync(string folder, ChunkInfo chunk,
+		Stream chunkBody, CancellationToken cancellationToken,
+		long maxChunkBytes = MaxChunkBytes)
 	{
 		// The total is enforced while storing, otherwise 1000 chunks of 100 MB would
 		// fill the disk before the merge rejects the file
-		var allowed = Math.Min(MaxChunkBytes,
+		var allowed = Math.Min(maxChunkBytes,
 			MaxTotalBytes - StoredBytesExcept(folder, chunk.Index));
 
 		// write to a temp name so a half-written chunk never counts as received
@@ -208,14 +209,14 @@ public static class ChunkedUploadHelper
 				{
 					fileStream.Close();
 					File.Delete(writingPath);
-					if ( allowed < MaxChunkBytes )
+					if ( allowed < maxChunkBytes )
 					{
 						// the upload can never fit: free the disk space now
 						CleanupFolder(folder);
 					}
 
 					return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge,
-						allowed < MaxChunkBytes ? "file too large" : "chunk too large");
+						allowed < maxChunkBytes ? "file too large" : "chunk too large");
 				}
 			}
 
@@ -233,9 +234,10 @@ public static class ChunkedUploadHelper
 		}
 	}
 
-	private static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
+	internal static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
 		string folder, int total, string fileName, long? expectedFileSize,
-		string expectedSha256, CancellationToken cancellationToken)
+		string expectedSha256, CancellationToken cancellationToken,
+		long maxTotalBytes = MaxTotalBytes)
 	{
 		// Only one concurrent request can win this rename, the others see Incomplete
 		var mergingFolder = folder + "_merging";
@@ -279,7 +281,7 @@ public static class ChunkedUploadHelper
 					while ( ( read = await input.ReadAsync(buffer, cancellationToken) ) > 0 )
 					{
 						written += read;
-						if ( written > MaxTotalBytes )
+						if ( written > maxTotalBytes )
 						{
 							throw new InvalidDataException("merged file too large");
 						}
@@ -385,7 +387,7 @@ public static class ChunkedUploadHelper
 		return slug + ( validExtension ? extension : ".unknown" );
 	}
 
-	private static void RemoveStaleChunkFolders(AppSettings appSettings)
+	internal static void RemoveStaleChunkFolders(AppSettings appSettings)
 	{
 		try
 		{
@@ -397,13 +399,13 @@ public static class ChunkedUploadHelper
 				}
 			}
 		}
-		catch ( IOException )
+		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException )
 		{
 			// best effort only
 		}
 	}
 
-	private static void CleanupFolder(string folder)
+	internal static void CleanupFolder(string folder)
 	{
 		try
 		{
@@ -412,7 +414,7 @@ public static class ChunkedUploadHelper
 				Directory.Delete(folder, true);
 			}
 		}
-		catch ( IOException )
+		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException )
 		{
 			// best effort only
 		}

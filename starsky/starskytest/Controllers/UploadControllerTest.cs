@@ -578,4 +578,23 @@ public sealed class UploadControllerTest
 
 		Assert.AreEqual(400, actionResult?.StatusCode);
 	}
+
+	[TestMethod]
+	[DataRow("/other", "/sub/a.jpg", false)] // own folder is removed
+	[DataRow("/sub", "/sub/a.jpg", true)] // the temp folder itself is kept
+	[DataRow("/other", "/", true)] // no parent folder
+	public void DeleteParentFolder_OnlyRemovesFolderBesideTempFolder(string tempFolder,
+		string tempPath, bool folderStays)
+	{
+		var storage = new FakeIStorage(["/", "/sub"]);
+		var settings = new AppSettings { TempFolder = tempFolder };
+		var controller = new UploadController(_import, settings,
+			new FakeSelectorStorage(storage), _query,
+			new FakeIRealtimeConnectionsService(), new FakeIWebLogger(),
+			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService());
+
+		controller.DeleteParentFolder(tempPath);
+
+		Assert.AreEqual(folderStays, storage.ExistFolder("/sub"));
+	}
 }

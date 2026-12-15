@@ -223,7 +223,7 @@ public static class ZipExpandHelper
 		return candidate;
 	}
 
-	private static void DeleteWithParent(string filePath)
+	internal static void DeleteWithParent(string filePath)
 	{
 		try
 		{
@@ -240,7 +240,7 @@ public static class ZipExpandHelper
 				Directory.Delete(parent, true);
 			}
 		}
-		catch ( IOException )
+		catch ( Exception ex ) when ( ex is IOException or UnauthorizedAccessException )
 		{
 			// best effort only
 		}
