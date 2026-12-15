@@ -102,9 +102,9 @@ export app__AddOpenApi="true"
 export app__AddOpenApiExport="true"
 export app__AddOpenApiExportExitAfter="true"
 dotnet run --no-launch-profile
-cd ../../
-cd starsky-tools/build-tools/
-npm run nuget-package-list
+cp starsky/starsky/bin/Debug/net*.0/temp/starsky.json documentation/static/openapi/openapi.json
+cd documentation
+node scripts/openapi.js
 ```
 
 > [webapp-update-openapi-dotnet.yml](https://github.com/qdraw/starsky/actions/workflows/webapp-update-openapi-dotnet.yml)
@@ -117,7 +117,7 @@ Bootstrap the client app with the latest Vite version
 
 ```bash
 cd starsky-tools/build-tools/
-npm run clientapp-create-react-app-update
+npm run clientapp-vite-update
 ```
 
 > [clientapp-update-dependencies-vite.yml](https://github.com/qdraw/starsky/actions/workflows/clientapp-update-dependencies-vite.yml)
@@ -231,7 +231,7 @@ Build docker images for testing
 
 [![webapp-unstable-docker-buildx](https://github.com/qdraw/starsky/actions/workflows/webapp-unstable-docker-buildx.yml/badge.svg)](https://github.com/qdraw/starsky/actions/workflows/webapp-unstable-docker-buildx.yml)
 
-> [webapp-unstable-docker-buildx.yml](https://github.com/qdraw/starsky/actions/workflows/starsky-docker-buildx.yml)
+> [webapp-unstable-docker-buildx.yml](https://github.com/qdraw/starsky/actions/workflows/webapp-unstable-docker-buildx.yml)
 
 ## Starsky .NET (Ubuntu)
 

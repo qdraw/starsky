@@ -205,7 +205,7 @@ services:
     # ...
     volumes:
       # Map originals to the volume below:
-      - "originals:/app/storageFolder"     
+      - "originals:/app/pictures"     
 
 volumes:
   originals:

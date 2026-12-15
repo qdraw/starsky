@@ -62,41 +62,42 @@ you want to use.
 The app won't be able to see folders that have not been mounted. That's an important security
 feature.
 
-##### /app/storageFolder #####
+##### /app/pictures #####
 
-The *storageFolder* folder contains your original photo and video files.
+The *pictures* folder (set with `app__storageFolder: "/app/pictures"` in the example `docker-compose.yml`)
+contains your original photo and video files.
 
 `~/Pictures` will be mounted by default, where `~` is a shortcut for your home directory:
 e.g. /home/username on Linux, /Users/username on Mac, or C:\Users\username on Windows.
 
 ```yaml
 volumes:
-  # "/host/folder:/app/storageFolder"  # example
-  - "~/Pictures:/app/storageFolder"
+  # "/host/folder:/app/pictures"  # example
+  - "~/Pictures:/app/pictures"
 ```
 
 You
 may [mount any folder accessible from the host](https://docs.docker.com/compose/compose-file/compose-file-v3/#short-syntax-3)
 instead, including network drives. Additional directories can
-be mounted as subfolders of `/app/storageFolder`:
+be mounted as subfolders of `/app/pictures`:
 
 ```yaml
 volumes:
-  - "/home/username/Pictures:/app/storageFolder"
-  - "/example/friends:/app/storageFolder/friends"
-  - "/mnt/photos:/app/storageFolder/media"
+  - "/home/username/Pictures:/app/pictures"
+  - "/example/friends:/app/pictures/friends"
+  - "/mnt/photos:/app/pictures/media"
 ```
 
 On Windows, prefix the host path with the drive letter and use `/` instead of `\` as separator:
 
 ```yaml
 volumes:
-  - "D:/Example/Pictures:/app/storageFolder"
+  - "D:/Example/Pictures:/app/pictures"
 ```
 
 > **TL;DR**<br />
 > If *read-only mode* is enabled, all features that require write permission to the
-*originals/storageFolder* folder
+*originals/pictures* folder
 > are disabled, uploading and deleting files. Set `app__ReadOnlyFolders__0` to `"/"`
 > in `docker-compose.yml` for this.
 > You
@@ -104,15 +105,16 @@ volumes:
 can [mount a folder with the `:ro` flag](https://docs.docker.com/compose/compose-file/compose-file-v3/#short-syntax-3)
 > to make Docker block write operations as well.
 
-##### /app/thumbnailTempFolder #####
+##### /app/storage #####
 
-Thumbnails files are created in the *thumbnailTempFolder* folder:
+The thumbnails are created in the *thumbnailTempFolder* folder. In our example this is set to
+`/app/storage/thumbnails` with `app__thumbnailTempFolder`:
 
-- a *storage* folder mount must always be configured in your `docker-compose.yml` file so that you
-  do not lose these files after a restart or upgrade
-- never configure the *thumbnailTempFolder* folder to be inside the *thumbnailTempFolder* folder
+- a *storage* folder mount (`./storage:/app/storage`) must always be configured in your
+  `docker-compose.yml` file so that you do not lose these files after a restart or upgrade
+- never configure the *thumbnailTempFolder* folder to be inside the *pictures* folder
   unless the name starts with a `.` to indicate that it is hidden
-- we recommend placing the *thumbnailTempFolder* folder on
+- we recommend placing the *storage* folder on
   a [local SSD drive](../troubleshooting/performance.md#storage) for best performance
 - mounting [symbolic links](https://en.wikipedia.org/wiki/Symbolic_link) or using them inside the
   *thumbnailTempFolder* folder is currently not supported
@@ -147,7 +149,7 @@ yet support it, you can still use `docker-compose`.*
 
 Now open the Web UI by navigating to http://localhost:6470/. You should see a registration screen.
 You may change it on the [account settings page](../../features/accountmanagement.md).
-Enabling [public mode](../configuration/config-options.md) will disable authentication.
+Registration of new accounts can be closed with `app__IsAccountRegisterOpen: "false"` (see [config options](../configuration/config-options.md)).
 
 > **Info**<br />
 > It can be helpful

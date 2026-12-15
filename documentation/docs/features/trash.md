@@ -10,8 +10,9 @@ _Screenshot from: internal database_
 
 ## Settings
 
-- `useSystemTrash` (`app__UseSystemTrash`): force the system trash on (`true`) or off (`false`). By default
-  (not set) the app detects whether the system trash is supported on the platform.
+- `useSystemTrash` (`app__UseSystemTrash`): force the system trash on (`true`) or off (`false`). The shipped
+  `appsettings.json` sets it to `true`; without that key (for example a custom config) the internal trash is used.
+  The system trash is only used on macOS and Windows, and not when running as root or in a non-interactive session.
 
 ## How it works
 

@@ -10,7 +10,7 @@ Starsky can automatically detect changes to your photo library:
 
 - **Real-time Detection** - Notices when files are added, modified, or deleted
 - **DiskWatcher** - Background service that monitors file system changes
-- **Fast Performance** - Optimized to check for duplicate events and filter them (max 20 seconds)
+- **Fast Performance** - Optimized to check for duplicate events and filter them (10 seconds by default, see `UseDiskWatcherIntervalInMilliseconds`)
 - **Database Updates** - Automatically updates the database when changes are detected
 
 ### Manual Synchronization
@@ -53,7 +53,7 @@ Starsky stores metadata in the actual image files:
 The DiskWatcher service provides automatic synchronization:
 
 - **Event Detection** - Monitors create, modify, delete, and rename events
-- **Duplicate Filtering** - Filters out duplicate events within 20 seconds
+- **Duplicate Filtering** - Filters out duplicate events within 10 seconds by default (`UseDiskWatcherIntervalInMilliseconds`)
 - **Performance Optimized** - Major rewrite in v0.5.x for better performance
 - **Background Operation** - Runs continuously without blocking other operations
 
@@ -187,7 +187,7 @@ Restore from backup without losing metadata:
 - Initial sync of large libraries may take time
 - Use `starskySynchronizeCli` for first-time indexing
 - Enable DiskWatcher after initial sync completes
-- Monitor performance and adjust buffer sizes if needed
+- Monitor performance and adjust `UseDiskWatcherIntervalInMilliseconds` if needed
 
 ---
 
@@ -202,7 +202,7 @@ Restore from backup without losing metadata:
 
 ### Performance Issues
 
-- Increase DiskWatcher buffer size (v0.7.2+)
+- Increase `UseDiskWatcherIntervalInMilliseconds` to filter more duplicate events
 - Reduce number of monitored directories
 - Schedule intensive syncs during off-hours
 - Check disk I/O performance

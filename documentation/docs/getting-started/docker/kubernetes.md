@@ -61,9 +61,9 @@ spec:
         app: starsky
     spec:
       securityContext:
-        runAsUser: 1654
-        runAsGroup: 1654
-        fsGroup: 1654
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
       containers:
         - name: starsky
           image: ghcr.io/qdraw/starsky:latest

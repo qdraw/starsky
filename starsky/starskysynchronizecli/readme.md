@@ -75,7 +75,7 @@ When you start this application at first please update the `appsettings.json`
 ### To the help dialog:
 
 ```sh
-./starskysynccli --help
+./starskysynchronizecli --help
 ```
 
 ### The Sync --Help window:

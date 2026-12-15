@@ -132,8 +132,7 @@ Each cloud import provider can be configured independently:
           "Credentials": {
             "RefreshToken": "",
             "AppKey": "",
-            "AppSecret": "",
-            "ExpiresAt": null
+            "AppSecret": ""
           }
         }
       ]
@@ -159,7 +158,7 @@ export app__CloudImport__Providers__0__Credentials__AppSecret=""
 
 ### Filter on extensions
 
-You can also configure which file extensions to include or exclude during the import process.
+You can also configure which file extensions to import. This is an include list: an empty list means no filter, and extensions are matched case-insensitively with or without a leading dot.
 
 ```json
 {

@@ -51,7 +51,7 @@ xcodebuild test \
   CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 ```
 
-Expected output: `** TEST SUCCEEDED **` (57 tests, 0 failures).
+Expected output: `** TEST SUCCEEDED **` (all tests passing).
 
 ### Bundled backend
 
@@ -137,11 +137,11 @@ Private key saved to ~/Library/Preferences/Sparkle/Sparkle_private_key
 Public key (add to Info.plist): <base64-string>
 ```
 
-Open [`starsky/Info.plist`](starsky/Info.plist) and set:
+In [`project.yml`](project.yml) set the build setting `SPARKLE_PUBLIC_ED_KEY` to your public key
+(`Info.plist` reads it as `$(SPARKLE_PUBLIC_ED_KEY)`):
 
-```xml
-<key>SUPublicEDKey</key>
-<string>PASTE_PUBLIC_KEY_HERE</string>
+```yaml
+SPARKLE_PUBLIC_ED_KEY: "PASTE_PUBLIC_KEY_HERE"
 ```
 
 ### 2. Set your Apple Developer Team ID
@@ -189,7 +189,7 @@ Watch the `build_mac_native`, `build_mac_arm64`, and `build_mac_x64` jobs after 
 After your first signed build, generate an appcast XML file and host it at the `SUFeedURL` configured in [`starsky/Info.plist`](starsky/Info.plist):
 
 ```
-https://qdraw.nl/special/starsky/appcast-macos.xml
+https://qdraw.nl/special/starsky/appcast-macos/
 ```
 
 Use `sparkle-generate-appcast` (included in the Sparkle distribution):

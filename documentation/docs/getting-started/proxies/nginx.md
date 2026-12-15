@@ -9,10 +9,10 @@ This [tutorial](https://www.serverlab.ca/tutorials/linux/web-servers-linux/how-t
 ```
   http {
     server {
-      listen 80 ssl;
-      listen [::]:80 ssl;
+      listen 443 ssl;
+      listen [::]:443 ssl;
       server_name example.com;
-      client_max_body_size 500M;
+      client_max_body_size 100M; # larger files are uploaded in chunks
   
       # With SSL via Let's Encrypt
       ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem; # managed by Certbot
@@ -25,14 +25,14 @@ This [tutorial](https://www.serverlab.ca/tutorials/linux/web-servers-linux/how-t
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header Host $host;
   
-        proxy_pass http://localhost:2342;
+        proxy_pass http://localhost:4000; # use the PORT you configured, Starsky defaults to 4000
   
         proxy_buffering off;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         
-        client_max_body_size 500M;
+        client_max_body_size 100M; # larger files are uploaded in chunks
       }
     }
   }

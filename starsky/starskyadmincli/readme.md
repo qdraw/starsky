@@ -66,6 +66,7 @@ What is the username/email?
 Do you want to
 2. remove account
 3. Toggle User Role
+4. Setup Dropbox
 ```
 
 > Please note. When you toggle a User Role, in the web interface you need to logout and login again

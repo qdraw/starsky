@@ -73,12 +73,12 @@ bash pm2-install-latest-release.sh
 
 ## 3. Run the launchctl script
 
-The following script will create a systemd service file and enable it.
-you can change the port. The anywhere flag will bind it to all ip's. The default is localhost.
+The following script will create a launchctl plist file and enable it.
+You can change the port (default 5000). The anywhere flag will bind it to all ip's. The default is localhost.
 
 ```bash
 cd /opt/starsky/starsky
-bash service-deploy-systemd.sh --anywhere --port 4000
+bash service-deploy-launchctl-mac-os.sh --anywhere --port 4000
 ```
 
 This script will create an plist file in the following location:

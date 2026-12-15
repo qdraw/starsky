@@ -60,14 +60,12 @@ and allows you to work with database data as strongly-typed .NET objects.
 EF Core supports multiple database providers. It offers improved performance and greater
 flexibility compared to its predecessor, Entity Framework.
 
-### Pomelo.EntityFrameworkCore.MySql
+### Microting.EntityFrameworkCore.MySql
 
-Pomelo.EntityFrameworkCore.MySql is a popular open-source database provider
-for Microsoft's Entity Framework Core (EF Core) that allows you to work with MySQL databases in
-.NET applications. It provides a high-performance and scalable ADO.NET provider for EF Core,
-which is based on the official MySQL Connector/NET. With Pomelo.EntityFrameworkCore.MySql,
-you can interact with MySQL databases using LINQ, and map database data to strongly-typed .NET objects.
-This provider also supports advanced features like bulk operations, transactions, and more.
+Microting.EntityFrameworkCore.MySql is an open-source database provider
+for Microsoft's Entity Framework Core (EF Core) that allows you to work with MySQL and MariaDB
+databases in .NET applications. It is a maintained fork of Pomelo.EntityFrameworkCore.MySql.
+You can interact with the database using LINQ, and map database data to strongly-typed .NET objects.
 
 ### SQLite
 
