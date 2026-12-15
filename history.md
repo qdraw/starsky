@@ -52,6 +52,8 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
   size). The client app uses it automatically for large files. Header `overwrite: true` replaces
   an existing file, by default the new file gets a suffix (`_1`, `_2`) (PR #3581)
 - [x] (Added) _Back-end_ Chunked upload and zip expansion for the import endpoint (PR #3581)
+- [x] (Changed) _Back-end_ The single-request upload and import endpoints are limited to 100 MB
+  (was 320 MB), larger files use the chunk endpoints (PR #3581)
 - [x] (Changed) _End2end_ Cypress upgraded to v16 and a new end-to-end test for chunked upload
   (PR #3581)
 

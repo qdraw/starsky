@@ -42,6 +42,29 @@ At the very least you will need to adapt `server_name` and the `ssl_certificate`
 
 [View "Pitfalls and Common Mistakes" ›](https://www.nginx.com/nginx-wiki/build/dirhtml/start/topics/tutorials/config_pitfalls/)
 
+### Proxy with a 100 MB request limit ###
+
+Starsky uploads large files in multiple requests (`POST /api/upload/chunk`): the web interface
+sends chunks of 50 MB, the server accepts at most 100 MB (100,000,000 bytes) per request and
+merges them after the last chunk (verified with a SHA-256 checksum, up to 20 GB per file).
+So the proxy does not need to allow large request bodies; a limit of 100 MB works.
+The single-request endpoints (`/api/upload` and `/api/import`) are limited to 100 MB as well,
+larger files must use the chunk endpoints.
+
+```
+  server {
+    # ...
+    client_max_body_size 100M;
+
+    location / {
+      # ...
+      proxy_request_buffering off; # stream the chunk to Starsky instead of buffering it in NGINX
+    }
+  }
+```
+
+The server keeps unfinished uploads for 24 hours, at most 10 per user.
+
 ### Running the proxy in a different container or host ###
 
 Starsky only trusts the `X-Forwarded-For`/`X-Forwarded-Proto` headers when they come directly

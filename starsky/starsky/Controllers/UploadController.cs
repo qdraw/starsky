@@ -80,8 +80,8 @@ public sealed class UploadController : Controller
 	/// <returns>the ImportIndexItem of the imported files </returns>
 	[HttpPost("/api/upload")]
 	[DisableFormValueModelBinding]
-	[RequestFormLimits(MultipartBodyLengthLimit = 320_000_000)]
-	[RequestSizeLimit(320_000_000)] // in bytes, 305MB
+	[RequestFormLimits(MultipartBodyLengthLimit = ChunkedUploadHelper.MaxChunkBytes)]
+	[RequestSizeLimit(ChunkedUploadHelper.MaxChunkBytes)] // 100 MB, larger files use the chunk endpoint
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 200)] // yes
 	[ProducesResponseType(typeof(string), 400)]
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 404)]

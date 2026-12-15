@@ -67,8 +67,8 @@ public sealed class ImportController : Controller
 	[HttpPost("/api/import")]
 	[DisableFormValueModelBinding]
 	[Produces("application/json")]
-	[RequestFormLimits(MultipartBodyLengthLimit = 320_000_000)]
-	[RequestSizeLimit(320_000_000)] // in bytes, 305MB
+	[RequestFormLimits(MultipartBodyLengthLimit = ChunkedUploadHelper.MaxChunkBytes)]
+	[RequestSizeLimit(ChunkedUploadHelper.MaxChunkBytes)] // 100 MB, larger files use the chunk endpoint
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 200)] // yes
 	[ProducesResponseType(typeof(List<ImportIndexItem>),
 		206)] // When all items are already imported
