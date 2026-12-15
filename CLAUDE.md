@@ -138,3 +138,7 @@ These are copied at build time from `starsky/osx-arm64/` and `starsky/osx-x64/`.
  > Documentation output must be written to `documentation/docs` relative to the repository root.
  > Folders with `__do_not_edit_this__folder` are auto-copied from their source locations by `documentation/scripts/prestart.js` every time the docs site starts. 
  > edit the source files instead.
+## History (`history.md`)
+
+- Every row in `history.md` must end with the pull request number, e.g. `(PR #3581)`. Look it up
+  with `gh pr list --head <branch>` (or `gh pr view`) before adding the row.

@@ -47,7 +47,7 @@ describe("Collections / stacked files (80)", () => {
       if (index < max) {
         waitUntilBothIndexed(index, max);
       } else {
-        expect(hasJpg && hasMp4, "both jpg and mp4 should be indexed before proceeding").to.be.true;
+        expect(hasJpg && hasMp4, "both jpg and mp4 should be indexed before proceeding").to.eq(true);
       }
     });
   }
