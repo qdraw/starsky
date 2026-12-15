@@ -168,6 +168,7 @@ public sealed class UploadController : Controller
 		return await UploadTempPaths([chunk.MergedFilePath!], parentDirectory);
 	}
 
+	[SuppressMessage("Usage", "S6932: Use model binding instead of accessing the raw request data")]
 	private async Task<IActionResult> UploadTempPaths(List<string> tempImportPaths,
 		string parentDirectory)
 	{

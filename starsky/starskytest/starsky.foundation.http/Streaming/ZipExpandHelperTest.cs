@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -184,6 +185,88 @@ public sealed class ZipExpandHelperTest
 
 			await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
 				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_MissingZip_ThrowsIoException()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var other = Path.Combine(folder, "other.jpg");
+			await Assert.ThrowsAsync<FileNotFoundException>(async () =>
+				await ZipExpandHelper.ExpandAsync([other, Path.Combine(folder, "missing.zip")],
+					settings, TestContext.CancellationToken));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_Cancelled_ThrowsOperationCanceled()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a => AddEntry(a, "a.jpg", [1]));
+			using var cts = new CancellationTokenSource();
+			await cts.CancelAsync();
+
+			await Assert.ThrowsAsync<OperationCanceledException>(async () =>
+				await ZipExpandHelper.ExpandAsync([zip], settings, cts.Token));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_ZipOutsideStreamFolder_ParentKept()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a => AddEntry(a, "a.jpg", [1]));
+			var plainFolder = Path.Combine(folder, "plain");
+			Directory.CreateDirectory(plainFolder);
+			var plainZip = Path.Combine(plainFolder, "photos.zip");
+			File.Move(zip, plainZip);
+
+			await ZipExpandHelper.ExpandAsync([plainZip], settings, TestContext.CancellationToken);
+
+			Assert.IsFalse(File.Exists(plainZip));
+			Assert.IsTrue(Directory.Exists(plainFolder));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_RejectedAfterExtractingEntry_RemovesExtractedFiles()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a =>
+			{
+				AddEntry(a, "a.jpg", [1, 2]);
+				AddEntry(a, "bomb.jpg", new byte[20 * 1024 * 1024], CompressionLevel.SmallestSize);
+			});
+
+			await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
+				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
+
+			Assert.IsEmpty(Directory.GetDirectories(folder, "stream_*"));
 		}
 		finally
 		{

@@ -41,6 +41,12 @@ describe("EncodeFileNameHeader", () => {
   });
 });
 
+describe("EncodeFileNameHeader lone surrogate", () => {
+  it("falls back to ascii with underscores", () => {
+    expect(atob(EncodeFileNameHeader("a\uD800b.jpg"))).toBe("a_b.jpg");
+  });
+});
+
 describe("PostChunkedFile", () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -308,5 +314,66 @@ describe("PostSingleFormData chunk switch", () => {
       },
       jest.fn()
     );
+  });
+});
+
+describe("PostChunkedFile restarts", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("gives up and returns the last answer when every run needs a restart", async () => {
+    const spy = jest.spyOn(FetchPost, "default").mockResolvedValue({ statusCode: 202, data: {} });
+
+    const result = await PostChunkedFile("/api/upload", "/folder", fakeFile(10), undefined, 0);
+
+    expect(result.statusCode).toBe(202);
+    expect(spy.mock.calls.length).toBeGreaterThan(1);
+  });
+});
+
+describe("PostChunkedFile without Blob.arrayBuffer", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  function blobWithoutArrayBuffer(): File {
+    const blob = new Blob([new Uint8Array([1, 2, 3])]);
+    Object.defineProperty(blob, "arrayBuffer", { value: undefined });
+    return {
+      name: "a.jpg",
+      size: 3,
+      type: "image/jpeg",
+      slice: () => blob
+    } as unknown as File;
+  }
+
+  it("reads the chunk with FileReader", async () => {
+    const spy = jest
+      .spyOn(FetchPost, "default")
+      .mockResolvedValueOnce({ statusCode: 200, data: [] });
+
+    const result = await PostChunkedFile(
+      "/api/upload",
+      "/folder",
+      blobWithoutArrayBuffer(),
+      undefined,
+      0
+    );
+
+    expect(result.statusCode).toBe(200);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects when FileReader fails", async () => {
+    jest.spyOn(FileReader.prototype, "readAsArrayBuffer").mockImplementation(function (
+      this: FileReader
+    ) {
+      setTimeout(() => this.onerror?.(new ProgressEvent("error") as ProgressEvent<FileReader>));
+    });
+
+    await expect(
+      PostChunkedFile("/api/upload", "/folder", blobWithoutArrayBuffer(), undefined, 0)
+    ).rejects.toThrow("read failed");
   });
 });

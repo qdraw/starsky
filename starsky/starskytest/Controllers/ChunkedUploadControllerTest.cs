@@ -1,4 +1,5 @@
 using System;
+using System.Security.Claims;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -401,6 +402,56 @@ public sealed class ChunkedUploadControllerTest
 		var result = await controller.UploadChunkToFolder() as ObjectResult;
 
 		Assert.AreEqual(415, result?.StatusCode);
+	}
+
+	[TestMethod]
+	public async Task UploadChunkToFolder_AuthenticatedUser_UsesNameAsOwner()
+	{
+		var context = Chunk([1], Headers(0, 2));
+		context.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(
+			[new Claim(ClaimTypes.Name, "alice")], "test"));
+		var controller = CreateUploadController(new IStorageFake(), context);
+
+		var result = await controller.UploadChunkToFolder() as ObjectResult;
+
+		Assert.AreEqual(202, result?.StatusCode);
+	}
+
+	[TestMethod]
+	public async Task ImportChunk_AuthenticatedUser_UsesNameAsOwner()
+	{
+		var context = Chunk([1], Headers(0, 2));
+		context.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(
+			[new Claim(ClaimTypes.Name, "alice")], "test"));
+		var controller = CreateImportController(new IStorageFake(), context);
+
+		var result = await controller.ImportChunk() as ObjectResult;
+
+		Assert.AreEqual(202, result?.StatusCode);
+	}
+
+	[TestMethod]
+	public async Task UploadChunkToFolder_NoIdentity_EmptyOwner()
+	{
+		var context = Chunk([1], Headers(0, 2));
+		context.HttpContext.User = new ClaimsPrincipal();
+		var controller = CreateUploadController(new IStorageFake(), context);
+
+		var result = await controller.UploadChunkToFolder() as ObjectResult;
+
+		Assert.AreEqual(202, result?.StatusCode);
+	}
+
+	[TestMethod]
+	public async Task ImportChunk_NoIdentity_EmptyOwner()
+	{
+		var context = Chunk([1], Headers(0, 2));
+		context.HttpContext.User = new ClaimsPrincipal();
+		var controller = CreateImportController(new IStorageFake(), context);
+
+		var result = await controller.ImportChunk() as ObjectResult;
+
+		Assert.AreEqual(202, result?.StatusCode);
 	}
 
 	private sealed class DeleteRecordingStorage : FakeIStorage

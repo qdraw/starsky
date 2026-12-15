@@ -373,4 +373,80 @@ public sealed class ChunkedUploadHelperTest
 			Directory.Delete(folder, true);
 		}
 	}
+
+	[TestMethod]
+	[DataRow("con.jpg", "con_file.jpg")]
+	[DataRow("NUL.png", "NUL_file.png")]
+	[DataRow("photo.a-b", "photo.unknown")]
+	[DataRow("photo.", "photo.unknown")]
+	[DataRow("photo", "photo.unknown")]
+	[DataRow("photo.averyveryverylongextension", "photo.unknown")]
+	public void SafeFileName_Cases(string input, string expected)
+	{
+		Assert.AreEqual(expected, ChunkedUploadHelper.SafeFileName(input));
+	}
+
+	[TestMethod]
+	public void SafeFileName_Null_RandomNameWithUnknownExtension()
+	{
+		Assert.EndsWith(".unknown", ChunkedUploadHelper.SafeFileName(null));
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_ChunkLockedByOtherRequest_Incomplete()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg" },
+				TestContext.CancellationToken);
+			var chunkFolder = Directory.GetDirectories(folder, "chunks_*").Single();
+
+			// the same chunk is being written by a retry
+			await using var locked = new FileStream(
+				Path.Combine(chunkFolder, "000001.part.writing"), FileMode.Create,
+				FileAccess.Write, FileShare.None);
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(2),
+				new ChunkInfo { UploadId = "upload_1234", Index = 1, Total = 2, FileName = "a.jpg" },
+				TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.Incomplete, result.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_AlreadyMerging_Incomplete()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg" },
+				TestContext.CancellationToken);
+			var chunkFolder = Directory.GetDirectories(folder, "chunks_*").Single();
+
+			// another request won the rename of the folder
+			Directory.CreateDirectory(chunkFolder + "_merging");
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(2),
+				new ChunkInfo
+				{
+					UploadId = "upload_1234",
+					Index = 1,
+					Total = 2,
+					FileName = "a.jpg",
+					ExpectedSha256 = new string('a', 64)
+				}, TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.Incomplete, result.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
 }

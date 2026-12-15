@@ -113,13 +113,14 @@ public static class ChunkedUploadHelper
 		}
 
 		// only count the parts that belong to this total, older attempts can leave others
-		var received = Enumerable.Range(0, chunk.Total)
+		var total = BoundedTotal(chunk.Total);
+		var received = Enumerable.Range(0, total)
 			.Count(i => File.Exists(Path.Combine(folder, $"{i:D6}.part")));
-		if ( received < chunk.Total )
+		if ( received < total )
 		{
 			return new ChunkedUploadResult
 			{
-				Status = ChunkedUploadStatus.Incomplete, Received = received, Total = chunk.Total
+				Status = ChunkedUploadStatus.Incomplete, Received = received, Total = total
 			};
 		}
 
@@ -131,8 +132,17 @@ public static class ChunkedUploadHelper
 				"'file-sha256' header is required on the last chunk");
 		}
 
-		return await MergeAsync(appSettings, folder, chunk.Total, chunk.FileName,
+		return await MergeAsync(appSettings, folder, total, chunk.FileName,
 			chunk.ExpectedFileSize, chunk.ExpectedSha256, cancellationToken);
+	}
+
+	/// <summary>
+	///     The total comes from a request header: never loop further than the maximum
+	///     (Validate already rejects larger values)
+	/// </summary>
+	private static int BoundedTotal(int total)
+	{
+		return Math.Clamp(total, 1, MaxChunks);
 	}
 
 	private static ChunkedUploadResult? Validate(ChunkInfo chunk)
@@ -240,7 +250,7 @@ public static class ChunkedUploadHelper
 
 		try
 		{
-			var parts = Enumerable.Range(0, total)
+			var parts = Enumerable.Range(0, BoundedTotal(total))
 				.Select(i => Path.Combine(mergingFolder, $"{i:D6}.part")).ToList();
 			if ( parts.Exists(p => !File.Exists(p)) )
 			{
