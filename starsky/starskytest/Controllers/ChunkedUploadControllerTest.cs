@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.Controllers;
 using starsky.foundation.http.Streaming;
+using starsky.foundation.database.Models;
 using starsky.foundation.platform.Models;
 using starskytest.FakeCreateAn;
 using starskytest.FakeMocks;
@@ -362,6 +363,35 @@ public sealed class ChunkedUploadControllerTest
 		var result = await controller.UploadChunkToFolder() as ObjectResult;
 
 		Assert.AreEqual(422, result?.StatusCode);
+	}
+
+	[TestMethod]
+	public async Task Upload_RejectedFile_TempFileDeleted()
+	{
+		var fake = new IStorageFake { Import = { RejectWithStatus = ImportStatus.FileError } };
+		var hostStorage = new DeleteRecordingStorage();
+
+		var controller = CreateUploadController(fake,
+			Chunk([1, 2], WithSha(Headers(0, 1, "wrong.exe"), 1, 2)), hostStorage);
+		await controller.UploadChunkToFolder();
+
+		Assert.HasCount(1, fake.Import.PreflightCalls);
+		CollectionAssert.Contains(hostStorage.DeletedFiles, fake.Import.PreflightCalls[0][0]);
+	}
+
+	private sealed class DeleteRecordingStorage : FakeIStorage
+	{
+		public DeleteRecordingStorage() : base(["/", "/test"])
+		{
+		}
+
+		public List<string> DeletedFiles { get; } = [];
+
+		public override bool FileDelete(string path)
+		{
+			DeletedFiles.Add(path);
+			return base.FileDelete(path);
+		}
 	}
 
 	[TestMethod]

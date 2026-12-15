@@ -28,8 +28,22 @@ public class FakeIImportRecordingPreflight : IImport
 			PreflightContents.Add(System.IO.File.ReadAllBytes(path));
 		}
 
-		return Task.FromResult(new List<ImportIndexItem>());
+		var result = new List<ImportIndexItem>();
+		if ( RejectWithStatus != null )
+		{
+			result.AddRange(fullFilePathsList.ConvertAll(path => new ImportIndexItem
+			{
+				FilePath = path, Status = RejectWithStatus.Value
+			}));
+		}
+
+		return Task.FromResult(result);
 	}
+
+	/// <summary>
+	///     When set, Preflight answers every file with this status (e.g. FileError)
+	/// </summary>
+	public ImportStatus? RejectWithStatus { get; set; }
 
 	public Task<List<ImportIndexItem>> Importer(IEnumerable<string> inputFullPathList,
 		ImportSettingsModel importSettings)

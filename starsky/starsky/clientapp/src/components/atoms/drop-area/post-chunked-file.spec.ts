@@ -30,8 +30,14 @@ describe("EncodeFileNameHeader", () => {
     expect(atob(EncodeFileNameHeader("a b.jpg"))).toBe("a b.jpg");
   });
 
-  it("replaces non latin1 characters so fetch does not throw", () => {
-    expect(atob(EncodeFileNameHeader("é日本.jpg"))).toBe("___.jpg");
+  it("keeps non latin1 characters as utf-8 bytes, the header itself stays ascii", () => {
+    const encoded = EncodeFileNameHeader("é日本.jpg");
+    expect(encoded).toMatch(/^[A-Za-z0-9+/=]+$/);
+    const percent = Array.from(
+      atob(encoded),
+      (c) => "%" + (c.codePointAt(0) ?? 0).toString(16).padStart(2, "0")
+    ).join("");
+    expect(decodeURIComponent(percent)).toBe("é日本.jpg");
   });
 });
 

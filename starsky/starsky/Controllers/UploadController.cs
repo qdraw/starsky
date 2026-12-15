@@ -188,6 +188,8 @@ public sealed class UploadController : Controller
 		{
 			if ( fileIndexResultsList[i].Status != ImportStatus.Ok )
 			{
+				// rejected files would otherwise stay in the temp folder (up to 20 GB when chunked)
+				DeleteTempFileWithFolder(tempImportPaths[i]);
 				continue;
 			}
 
@@ -257,6 +259,16 @@ public sealed class UploadController : Controller
 		}
 
 		return Json(fileIndexResultsList);
+	}
+
+	private void DeleteTempFileWithFolder(string tempPath)
+	{
+		_iHostStorage.FileDelete(tempPath);
+		var parentPath = Directory.GetParent(tempPath)?.FullName;
+		if ( !string.IsNullOrEmpty(parentPath) && parentPath != _appSettings.TempFolder )
+		{
+			_iHostStorage.FolderDelete(parentPath);
+		}
 	}
 
 	/// <summary>

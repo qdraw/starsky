@@ -27,11 +27,22 @@ const MaxUploadRuns = 2;
 
 /**
  * The server derives the name from this header; non-latin1 characters would make fetch throw,
- * so send a base64 encoded ascii version (the server slugifies the name anyway)
+ * so send the UTF-8 bytes base64 encoded (the server decodes and slugifies the name, so
+ * 'fotó' becomes 'foto' just like on the normal upload)
  */
 export function EncodeFileNameHeader(name: string): string {
-  // eslint-disable-next-line no-control-regex
-  return btoa(name.replaceAll(/[^\x20-\x7E]/g, "_"));
+  try {
+    // percent-encoding is UTF-8; turn every %XX back into one byte (as a latin1 char) for btoa
+    return btoa(
+      encodeURIComponent(name).replaceAll(/%([\dA-F]{2})/g, (_, hex: string) =>
+        String.fromCodePoint(Number.parseInt(hex, 16))
+      )
+    );
+  } catch {
+    // lone surrogates cannot be encoded
+    // eslint-disable-next-line no-control-regex
+    return btoa(name.replaceAll(/[^\x20-\x7E]/g, "_"));
+  }
 }
 
 /**
