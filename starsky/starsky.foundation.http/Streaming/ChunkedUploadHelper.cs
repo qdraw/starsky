@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -113,9 +115,8 @@ public static class ChunkedUploadHelper
 		}
 
 		// only count the parts that belong to this total, older attempts can leave others
-		var total = BoundedTotal(chunk.Total);
-		var received = Enumerable.Range(0, total)
-			.Count(i => File.Exists(Path.Combine(folder, $"{i:D6}.part")));
+		var total = chunk.Total;
+		var received = StoredPartIndexes(folder).Count(i => i < total);
 		if ( received < total )
 		{
 			return new ChunkedUploadResult
@@ -137,12 +138,16 @@ public static class ChunkedUploadHelper
 	}
 
 	/// <summary>
-	///     The total comes from a request header: never loop further than the maximum
-	///     (Validate already rejects larger values)
+	///     Indexes of the stored chunks, sorted. Driven by the files on disk instead of a loop
+	///     up to the total, because the total comes from a request header.
 	/// </summary>
-	private static int BoundedTotal(int total)
+	private static List<int> StoredPartIndexes(string folder)
 	{
-		return Math.Clamp(total, 1, MaxChunks);
+		return Directory.GetFiles(folder, "??????.part")
+			.Select(p => Path.GetFileNameWithoutExtension(p))
+			.Where(n => int.TryParse(n, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+			.Select(n => int.Parse(n, CultureInfo.InvariantCulture))
+			.Order().ToList();
 	}
 
 	private static ChunkedUploadResult? Validate(ChunkInfo chunk)
@@ -250,9 +255,9 @@ public static class ChunkedUploadHelper
 
 		try
 		{
-			var parts = Enumerable.Range(0, BoundedTotal(total))
-				.Select(i => Path.Combine(mergingFolder, $"{i:D6}.part")).ToList();
-			if ( parts.Exists(p => !File.Exists(p)) )
+			var indexes = StoredPartIndexes(mergingFolder).Where(i => i < total).ToList();
+			var parts = indexes.Select(i => Path.Combine(mergingFolder, $"{i:D6}.part")).ToList();
+			if ( indexes.Count != total )
 			{
 				// total changed during upload or a chunk is missing: let the client restart
 				return ChunkedUploadResult.Fail(ChunkedUploadStatus.Corrupt,
