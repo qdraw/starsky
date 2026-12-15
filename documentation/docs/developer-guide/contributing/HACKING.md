@@ -42,7 +42,7 @@ what you need to know to get started hacking on Starsky.
 
 5. Use **types**, avoid `any`, write **tests**.
 
-6. **Document for users** in `API.md`
+6. **Document for users** in `documentation/docs`
 
 7. **Document for other devs** in comments, xml comments, jsdoc, commits, PRs.
    Say _why_ more than _what_, the _what_ is your code!
@@ -70,7 +70,7 @@ Non-microsoft nuget packages are updated manually.
 ### Deps: upgrading clientApp
 
 Twice a month a new react bolierplate is created with the following command:
-`starsky-tools/build-tools/clientapp-create-react-app-update.js`
+`starsky-tools/build-tools/clientapp-vite-update.js`
 
 ### Deps: native desktop clients
 
