@@ -25,6 +25,16 @@
         "start"
       ],
       "port": 3000
+    },
+    {
+      "name": "clientapp",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "starsky/starsky/clientapp",
+        "start"
+      ],
+      "port": 3000
     }
   ]
 }
