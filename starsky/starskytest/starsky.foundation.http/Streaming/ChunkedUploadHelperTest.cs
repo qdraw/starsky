@@ -303,4 +303,17 @@ public sealed class ChunkedUploadHelperTest
 		Assert.IsFalse(name.Contains('/'));
 		Assert.EndsWith(".JPG", name);
 	}
+
+	[TestMethod]
+	[DataRow("con.jpg", "con_file.jpg")]
+	[DataRow("NUL.JPG", "NUL_file.JPG")]
+	[DataRow("Com1.jpg", "Com1_file.jpg")]
+	[DataRow("lpt9.mp4", "lpt9_file.mp4")]
+	[DataRow("../../aux.jpg", "aux_file.jpg")]
+	[DataRow("console.jpg", "console.jpg")]
+	[DataRow("com10.jpg", "com10.jpg")]
+	public void SafeFileName_WindowsDeviceName_Renamed(string input, string expected)
+	{
+		Assert.AreEqual(expected, ChunkedUploadHelper.SafeFileName(input));
+	}
 }

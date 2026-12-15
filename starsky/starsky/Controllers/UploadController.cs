@@ -69,6 +69,8 @@ public sealed class UploadController : Controller
 	///     Upload to specific folder (does not check if already has been imported)
 	///     Use the header 'to' to determine the location to where to upload
 	///     Add header 'filename' when uploading direct without form
+	///     Add header 'overwrite: true' to replace an existing file with the same name;
+	///     by default the new file gets a suffix (_1, _2 ...)
 	///     (ActionResult UploadToFolder)
 	/// </summary>
 	/// <response code="200">done</response>
@@ -115,6 +117,8 @@ public sealed class UploadController : Controller
 	///     with the headers 'to', 'upload-id', 'chunk-index' (0-based), 'chunk-total' and 'filename'.
 	///     The header 'file-sha256' (hex) is required on the last chunk to verify the merged file;
 	///     the optional header 'file-size' is verified as well.
+	///     The optional header 'overwrite: true' (read on the last chunk) replaces an existing file
+	///     with the same name; by default the new file gets a suffix (_1, _2 ...).
 	///     When the last chunk has arrived the file is merged and the normal upload runs.
 	/// </summary>
 	/// <response code="200">done</response>
@@ -183,6 +187,9 @@ public sealed class UploadController : Controller
 			return StatusCode(415, "no supported files found");
 		}
 
+		var overwriteExisting = bool.TryParse(Request.Headers["overwrite"].ToString(),
+			out var overwrite) && overwrite;
+
 		var fileIndexResultsList = await _import.Preflight(tempImportPaths,
 			new ImportSettingsModel { IndexMode = false });
 		// fail/pass, right type, string=subPath, string?2= error reason
@@ -200,6 +207,13 @@ public sealed class UploadController : Controller
 			var tempFileStream = _iHostStorage.ReadStream(tempImportPaths[i]);
 
 			var fileName = Path.GetFileName(tempImportPaths[i]);
+
+			// Names come from the client or from a zip archive, so by default a photo
+			// that is already there is never replaced; the client has to ask for it
+			if ( !overwriteExisting )
+			{
+				fileName = UniqueFileName(parentDirectory, fileName);
+			}
 
 			// subPath is always unix style
 			var subPath = PathHelper.AddSlash(parentDirectory) + fileName;
@@ -263,6 +277,25 @@ public sealed class UploadController : Controller
 		}
 
 		return Json(fileIndexResultsList);
+	}
+
+	/// <summary>
+	///     Adds _1, _2 ... until no file or temp file with this name exists in the folder
+	/// </summary>
+	internal string UniqueFileName(string parentDirectory, string fileName)
+	{
+		var folder = parentDirectory == "/" ? "/" : PathHelper.AddSlash(parentDirectory);
+		var candidate = fileName;
+		var name = Path.GetFileNameWithoutExtension(fileName);
+		var extension = Path.GetExtension(fileName);
+		for ( var counter = 1;
+			 _iStorage.ExistFile(folder + candidate) ||
+			 _iStorage.ExistFile(folder + candidate + ".tmp"); counter++ )
+		{
+			candidate = $"{name}_{counter}{extension}";
+		}
+
+		return candidate;
 	}
 
 	private void DeleteTempFileWithFolder(string tempPath)

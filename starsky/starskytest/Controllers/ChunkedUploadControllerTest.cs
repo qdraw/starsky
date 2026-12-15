@@ -406,4 +406,21 @@ public sealed class ChunkedUploadControllerTest
 		Assert.AreEqual(415, result?.StatusCode);
 		Assert.IsEmpty(fake.Import.PreflightCalls);
 	}
+
+	[TestMethod]
+	[DataRow("/test", "a.jpg", "a.jpg")]
+	[DataRow("/", "a.jpg", "a.jpg")]
+	[DataRow("/test", "exists.jpg", "exists_1.jpg")]
+	[DataRow("/test", "taken.jpg", "taken_2.jpg")]
+	[DataRow("/test", "pending.jpg", "pending_1.jpg")]
+	public void UniqueFileName_NeverReturnsExistingName(string folder, string name,
+		string expected)
+	{
+		var storage = new FakeIStorage(["/", "/test"],
+			["/test/exists.jpg", "/test/taken.jpg", "/test/taken_1.jpg", "/test/pending.jpg.tmp"]);
+		var controller = CreateUploadController(new IStorageFake(),
+			Chunk([1], Headers(0, 1)), storage);
+
+		Assert.AreEqual(expected, controller.UniqueFileName(folder, name));
+	}
 }

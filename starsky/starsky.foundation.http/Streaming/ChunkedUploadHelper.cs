@@ -315,6 +315,15 @@ public static class ChunkedUploadHelper
 		return true;
 	}
 
+	private static readonly Regex WindowsDeviceNameRegex = new(
+		@"^(con|prn|aux|nul|com[0-9]|lpt[0-9])\z",
+		RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(100));
+
+	internal static bool IsWindowsDeviceName(string nameWithoutExtension)
+	{
+		return WindowsDeviceNameRegex.IsMatch(nameWithoutExtension);
+	}
+
 	internal static string SafeFileName(string? fileName)
 	{
 		var name = Path.GetFileName(fileName ?? string.Empty);
@@ -323,6 +332,12 @@ public static class ChunkedUploadHelper
 		if ( string.IsNullOrEmpty(slug) )
 		{
 			slug = Base32.Encode(FileHash.GenerateRandomBytes(8));
+		}
+
+		if ( IsWindowsDeviceName(slug) )
+		{
+			// 'con.jpg' or 'nul.jpg' open a device instead of a file on Windows
+			slug += "_file";
 		}
 
 		var extension = Path.GetExtension(name);
