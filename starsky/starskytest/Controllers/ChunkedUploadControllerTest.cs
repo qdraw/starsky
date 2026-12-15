@@ -379,6 +379,30 @@ public sealed class ChunkedUploadControllerTest
 		Assert.Contains(fake.Import.PreflightCalls[0][0], hostStorage.DeletedFiles);
 	}
 
+	[TestMethod]
+	public async Task UploadChunkToFolder_InvalidFileSizeHeader_BadRequest()
+	{
+		var headers = Headers(0, 1);
+		headers["file-size"] = "abc";
+		var controller = CreateUploadController(new IStorageFake(), Chunk([1], headers));
+
+		var result = await controller.UploadChunkToFolder() as ObjectResult;
+
+		Assert.AreEqual(400, result?.StatusCode);
+	}
+
+	[TestMethod]
+	public async Task UploadChunkToFolder_ZipWithoutSupportedFiles_Unsupported()
+	{
+		var zip = CreateZip(("readme.txt", [1, 2], CompressionLevel.Fastest));
+		var controller = CreateUploadController(new IStorageFake(),
+			Chunk(zip, WithSha(Headers(0, 1, "photos.zip"), zip)));
+
+		var result = await controller.UploadChunkToFolder() as ObjectResult;
+
+		Assert.AreEqual(415, result?.StatusCode);
+	}
+
 	private sealed class DeleteRecordingStorage : FakeIStorage
 	{
 		public DeleteRecordingStorage() : base(["/", "/test"])

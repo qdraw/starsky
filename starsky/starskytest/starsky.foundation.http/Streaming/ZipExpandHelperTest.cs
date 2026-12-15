@@ -142,4 +142,52 @@ public sealed class ZipExpandHelperTest
 	{
 		return Directory.GetFiles(folder, pattern, SearchOption.AllDirectories).Length;
 	}
+
+	[TestMethod]
+	public async Task ExpandAsync_FolderAndHiddenEntries_Skipped()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a =>
+			{
+				a.CreateEntry("photos/"); // folder entry
+				AddEntry(a, ".hidden.jpg", [1]);
+				AddEntry(a, "keep.jpg", [2]);
+			});
+
+			var result = await ZipExpandHelper.ExpandAsync([zip], settings,
+				TestContext.CancellationToken);
+
+			Assert.HasCount(1, result);
+			Assert.EndsWith("keep.jpg", result[0]);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_TooManyEntries_Rejected()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a =>
+			{
+				for ( var i = 0; i <= ZipExpandHelper.MaxEntries; i++ )
+				{
+					a.CreateEntry($"{i}.jpg", CompressionLevel.NoCompression);
+				}
+			});
+
+			await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
+				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
 }

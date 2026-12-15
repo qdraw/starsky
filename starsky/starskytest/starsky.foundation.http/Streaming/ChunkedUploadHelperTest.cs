@@ -313,4 +313,64 @@ public sealed class ChunkedUploadHelperTest
 	{
 		Assert.AreEqual(expected, ChunkedUploadHelper.SafeFileName(input));
 	}
+
+	[TestMethod]
+	[DataRow(-1L)]
+	[DataRow(ChunkedUploadHelper.MaxTotalBytes + 1)]
+	public async Task AddChunkAsync_InvalidFileSize_TooLarge(long size)
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo
+				{
+					UploadId = "upload_1234",
+					Index = 0,
+					Total = 1,
+					FileName = "a.jpg",
+					ExpectedFileSize = size
+				}, TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.TooLarge, result.Status);
+			Assert.IsEmpty(Directory.GetDirectories(folder, "chunks_*"));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public void SafeFileName_OnlyInvalidCharacters_UsesRandomName()
+	{
+		var result = ChunkedUploadHelper.SafeFileName("!!!.jpg");
+
+		Assert.EndsWith(".jpg", result);
+		Assert.IsGreaterThan(".jpg".Length, result.Length);
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_StaleChunkFolder_IsRemoved()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var stale = Path.Combine(folder, "chunks_stale");
+			Directory.CreateDirectory(stale);
+			Directory.SetLastWriteTimeUtc(stale, DateTime.UtcNow.AddDays(-2));
+
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo
+				{
+					UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg"
+				}, TestContext.CancellationToken);
+
+			Assert.IsFalse(Directory.Exists(stale));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
 }
