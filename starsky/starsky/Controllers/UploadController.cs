@@ -113,7 +113,8 @@ public sealed class UploadController : Controller
 	///     Upload in multiple requests, for proxies with a request limit (e.g. Cloudflare 100 MB).
 	///     Send every chunk (max 100 MB) as the raw body (content-type application/octet-stream)
 	///     with the headers 'to', 'upload-id', 'chunk-index' (0-based), 'chunk-total' and 'filename'.
-	///     Optional headers: 'file-size' and 'file-sha256' to verify the merged file.
+	///     The header 'file-sha256' (hex) is required on the last chunk to verify the merged file;
+	///     the optional header 'file-size' is verified as well.
 	///     When the last chunk has arrived the file is merged and the normal upload runs.
 	/// </summary>
 	/// <response code="200">done</response>

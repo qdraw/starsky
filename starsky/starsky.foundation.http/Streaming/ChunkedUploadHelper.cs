@@ -40,6 +40,9 @@ public static class ChunkedUploadHelper
 		return !string.IsNullOrEmpty(uploadId) && UploadIdRegex.IsMatch(uploadId);
 	}
 
+	private static readonly Regex Sha256HexRegex = new("^[a-fA-F0-9]{64}$",
+		RegexOptions.None, TimeSpan.FromMilliseconds(100));
+
 	private static string ChunkFolder(AppSettings appSettings, string uploadId)
 	{
 		return Path.Combine(appSettings.TempFolder, "chunks_" + uploadId);
@@ -61,6 +64,14 @@ public static class ChunkedUploadHelper
 		{
 			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
 				"invalid chunk index or total");
+		}
+
+		// A malformed value is rejected on any chunk, so the client finds out early
+		if ( !string.IsNullOrWhiteSpace(expectedSha256) &&
+			 !Sha256HexRegex.IsMatch(expectedSha256.Trim()) )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
+				"'file-sha256' must be 64 hexadecimal characters");
 		}
 
 		if ( expectedFileSize is < 0 or > MaxTotalBytes )
@@ -114,13 +125,21 @@ public static class ChunkedUploadHelper
 			};
 		}
 
+		// Required to verify the merged file. Checked before the merge, so the stored
+		// chunks stay and the client can resend this last chunk with the header.
+		if ( string.IsNullOrWhiteSpace(expectedSha256) )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
+				"'file-sha256' header is required on the last chunk");
+		}
+
 		return await MergeAsync(appSettings, uploadId, total, fileName, expectedFileSize,
 			expectedSha256, cancellationToken);
 	}
 
 	private static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
 		string uploadId, int total, string fileName, long? expectedFileSize,
-		string? expectedSha256, CancellationToken cancellationToken)
+		string expectedSha256, CancellationToken cancellationToken)
 	{
 		var folder = ChunkFolder(appSettings, uploadId);
 
@@ -186,8 +205,7 @@ public static class ChunkedUploadHelper
 					"file size does not match");
 			}
 
-			if ( !string.IsNullOrWhiteSpace(expectedSha256) &&
-				 !string.Equals(Convert.ToHexString(hash.Hash!), expectedSha256.Trim(),
+			if ( !string.Equals(Convert.ToHexString(hash.Hash!), expectedSha256.Trim(),
 					 StringComparison.OrdinalIgnoreCase) )
 			{
 				CleanupFolder(outputFolder);

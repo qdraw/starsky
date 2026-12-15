@@ -78,9 +78,66 @@ public sealed class ChunkedUploadHelperTest
 		var (settings, folder) = CreateTemp();
 		try
 		{
+			var sha = Convert.ToHexString(SHA256.HashData(new byte[] { 1, 2 }));
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 0, 1, "a.jpg", 99, null, TestContext.CancellationToken);
+				"upload_1234", 0, 1, "a.jpg", 99, sha, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.Corrupt, result.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	[DataRow(null)]
+	[DataRow("")]
+	[DataRow("  ")]
+	public async Task AddChunkAsync_LastChunkWithoutChecksum_BadRequestAndChunkKept(string? sha)
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
+				"upload_1234", 0, 1, "a.jpg", null, sha, TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
+			Assert.IsNull(result.MergedFilePath);
+			Assert.HasCount(1, Directory.GetFiles(Path.Combine(folder, "chunks_upload_1234"), "*.part"));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_NotLastChunkWithoutChecksum_Incomplete()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
+				"upload_1234", 0, 2, "a.jpg", null, null, TestContext.CancellationToken);
+			Assert.AreEqual(ChunkedUploadStatus.Incomplete, result.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	[DataRow("zz")]
+	[DataRow("abc123")]
+	public async Task AddChunkAsync_MalformedChecksum_BadRequest(string sha)
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
+				"upload_1234", 0, 2, "a.jpg", null, sha, TestContext.CancellationToken);
+			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
 		}
 		finally
 		{

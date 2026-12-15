@@ -115,6 +115,13 @@ public sealed class ChunkedUploadControllerTest
 		return ms.ToArray();
 	}
 
+	private static Dictionary<string, string> WithSha(Dictionary<string, string> headers,
+		params byte[] data)
+	{
+		headers["file-sha256"] = Sha(data);
+		return headers;
+	}
+
 	private static string Sha(byte[] data)
 	{
 		return Convert.ToHexString(SHA256.HashData(data));
@@ -158,7 +165,7 @@ public sealed class ChunkedUploadControllerTest
 		// last chunk first: order must not matter
 		var r1 = await CreateImportController(fake, Chunk(part2, Headers(1, 2)))
 			.ImportChunk() as ObjectResult;
-		var r2 = await CreateImportController(fake, Chunk(part1, Headers(0, 2)))
+		var r2 = await CreateImportController(fake, Chunk(part1, WithSha(Headers(0, 2), 1, 2, 3, 4, 5)))
 			.ImportChunk();
 
 		Assert.AreEqual(202, r1?.StatusCode);
@@ -197,6 +204,35 @@ public sealed class ChunkedUploadControllerTest
 	}
 
 	[TestMethod]
+	public async Task Import_LastChunkWithoutChecksum_BadRequest_ThenResendWorks()
+	{
+		var fake = new IStorageFake();
+
+		var missing = await CreateImportController(fake, Chunk([1, 2], Headers(0, 1)))
+			.ImportChunk() as ObjectResult;
+		Assert.AreEqual(400, missing?.StatusCode);
+		Assert.IsEmpty(fake.Import.PreflightCalls);
+
+		// the stored chunk is kept: sending it again with the checksum completes the upload
+		var resend = await CreateImportController(fake,
+			Chunk([1, 2], WithSha(Headers(0, 1), 1, 2))).ImportChunk();
+		Assert.IsInstanceOfType<JsonResult>(resend);
+		Assert.HasCount(1, fake.Import.PreflightCalls);
+	}
+
+	[TestMethod]
+	public async Task Import_MalformedChecksum_BadRequest()
+	{
+		var headers = Headers(0, 2);
+		headers["file-sha256"] = "not-a-hash";
+
+		var result = await CreateImportController(new IStorageFake(), Chunk([1], headers))
+			.ImportChunk() as ObjectResult;
+
+		Assert.AreEqual(400, result?.StatusCode);
+	}
+
+	[TestMethod]
 	public async Task Import_InvalidUploadId_BadRequest()
 	{
 		var controller = CreateImportController(new IStorageFake(),
@@ -218,7 +254,7 @@ public sealed class ChunkedUploadControllerTest
 
 		await CreateImportController(fake, Chunk(zip[..half], Headers(0, 2, "photos.zip")))
 			.ImportChunk();
-		await CreateImportController(fake, Chunk(zip[half..], Headers(1, 2, "photos.zip")))
+		await CreateImportController(fake, Chunk(zip[half..], WithSha(Headers(1, 2, "photos.zip"), zip)))
 			.ImportChunk();
 
 		Assert.HasCount(1, fake.Import.PreflightCalls);
@@ -232,7 +268,7 @@ public sealed class ChunkedUploadControllerTest
 		var fake = new IStorageFake();
 		var zip = CreateZip(("bomb.jpg", new byte[20 * 1024 * 1024], CompressionLevel.SmallestSize));
 
-		var result = await CreateImportController(fake, Chunk(zip, Headers(0, 1, "bomb.zip")))
+		var result = await CreateImportController(fake, Chunk(zip, WithSha(Headers(0, 1, "bomb.zip"), zip)))
 			.ImportChunk() as ObjectResult;
 
 		Assert.AreEqual(415, result?.StatusCode);
@@ -246,7 +282,7 @@ public sealed class ChunkedUploadControllerTest
 		var fake = new IStorageFake();
 		var zip = CreateZip(("readme.txt", [1], CompressionLevel.Fastest));
 
-		var result = await CreateImportController(fake, Chunk(zip, Headers(0, 1, "x.zip")))
+		var result = await CreateImportController(fake, Chunk(zip, WithSha(Headers(0, 1, "x.zip"), zip)))
 			.ImportChunk() as ObjectResult;
 
 		Assert.AreEqual(415, result?.StatusCode);
@@ -297,10 +333,22 @@ public sealed class ChunkedUploadControllerTest
 		var fake = new IStorageFake();
 
 		await CreateUploadController(fake, Chunk([1, 2, 3], Headers(0, 2))).UploadChunkToFolder();
-		await CreateUploadController(fake, Chunk([4, 5], Headers(1, 2))).UploadChunkToFolder();
+		await CreateUploadController(fake, Chunk([4, 5], WithSha(Headers(1, 2), 1, 2, 3, 4, 5))).UploadChunkToFolder();
 
 		Assert.HasCount(1, fake.Import.PreflightCalls);
 		Assert.AreSequenceEqual(new byte[] { 1, 2, 3, 4, 5 }, fake.Import.PreflightContents[0]);
+	}
+
+	[TestMethod]
+	public async Task Upload_LastChunkWithoutChecksum_BadRequest()
+	{
+		var fake = new IStorageFake();
+
+		var result = await CreateUploadController(fake, Chunk([1, 2], Headers(0, 1)))
+			.UploadChunkToFolder() as ObjectResult;
+
+		Assert.AreEqual(400, result?.StatusCode);
+		Assert.IsEmpty(fake.Import.PreflightCalls);
 	}
 
 	[TestMethod]
@@ -308,6 +356,7 @@ public sealed class ChunkedUploadControllerTest
 	{
 		var headers = Headers(0, 1);
 		headers["file-size"] = "999";
+		headers["file-sha256"] = Sha([1, 2]);
 		var controller = CreateUploadController(new IStorageFake(), Chunk([1, 2], headers));
 
 		var result = await controller.UploadChunkToFolder() as ObjectResult;
@@ -321,7 +370,7 @@ public sealed class ChunkedUploadControllerTest
 		var fake = new IStorageFake();
 		var zip = CreateZip(("bomb.jpg", new byte[20 * 1024 * 1024], CompressionLevel.SmallestSize));
 
-		var result = await CreateUploadController(fake, Chunk(zip, Headers(0, 1, "bomb.zip")))
+		var result = await CreateUploadController(fake, Chunk(zip, WithSha(Headers(0, 1, "bomb.zip"), zip)))
 			.UploadChunkToFolder() as ObjectResult;
 
 		Assert.AreEqual(415, result?.StatusCode);
