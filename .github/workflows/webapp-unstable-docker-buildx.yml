@@ -54,7 +54,7 @@ jobs:
 
       - name: Extract metadata Github Actions (tags, labels) for Docker
         id: meta
-        uses: docker/metadata-action@38d2f68abb9955e8b30af2ace5aec695a04d87ba
+        uses: docker/metadata-action@01ed1929589cb9e989fddceac0e29eb4f95e62e5
         with:
           images: |
             ghcr.io/${{ github.repository }}-unstable-nightly
