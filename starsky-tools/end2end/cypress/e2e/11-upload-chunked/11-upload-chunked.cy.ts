@@ -14,13 +14,52 @@ const fileNameRetry = 'chunked-retry.jpg'
 const fileNameRestart = 'chunked-restart.jpg'
 const allFileNames = [fileNameHappy, fileNameRetry, fileNameRestart]
 
-function deleteTestFiles () {
-  // API-based cleanup: does not depend on what the UI selected
+/**
+ * move-to-trash only queues the work, so right after it the items are not in the trash yet and
+ * the delete answers OperationNotSupported. Poll instead of waiting a fixed time.
+ */
+function deleteUntilTrashed (filePaths: string, index = 0, max = 10) {
   cy.request({
     failOnStatusCode: false,
     method: 'DELETE',
     url: '/starsky/api/delete',
-    qs: { f: allFileNames.map((name) => `${config.mkdirPath}/${name}`).join(';') }
+    qs: { f: filePaths }
+  }).then((response) => {
+    const items: Array<{ status: string }> = Array.isArray(response.body) ? response.body : []
+    const notTrashedYet = items.some((item) => item.status === 'OperationNotSupported')
+    if (!notTrashedYet || index + 1 >= max) return
+    cy.wait(1000)
+    deleteUntilTrashed(filePaths, index + 1, max)
+  })
+}
+
+/**
+ * Remove the test files. Only items in the trash can be deleted for good, so first move them
+ * to the trash. With the system trash on, move-to-trash does not tag the items, so switch it
+ * off for a moment and put the setting back afterwards (same approach as suite 50).
+ * API-based: does not depend on what the UI selected, and files left by an earlier run are removed.
+ */
+function deleteTestFiles () {
+  const filePaths = allFileNames.map((name) => `${config.mkdirPath}/${name}`).join(';')
+  let useSystemTrashBefore: boolean | undefined
+
+  cy.request({ url: config.apiEnvEndpoint, method: 'GET' }).then((response) => {
+    useSystemTrashBefore = response.body.useSystemTrash
+    cy.request({ url: config.apiEnvEndpoint, method: 'POST', form: true, body: { useSystemTrash: false } })
+  })
+
+  cy.request({
+    failOnStatusCode: false,
+    method: 'POST',
+    url: '/starsky/api/trash/move-to-trash',
+    form: true,
+    body: { f: filePaths }
+  })
+  deleteUntilTrashed(filePaths)
+
+  cy.then(() => {
+    if (useSystemTrashBefore === undefined) return
+    cy.request({ url: config.apiEnvEndpoint, method: 'POST', form: true, body: { useSystemTrash: useSystemTrashBefore } })
   })
 }
 
@@ -174,9 +213,11 @@ describe('Upload in chunks (11)', () => {
     cy.get('.modal-exit-button').click()
   })
 
-  it('Clean up the uploaded files (11)', () => {
+  // after() also runs when a test failed, so the big files never stay behind
+  after('Clean up the uploaded files (11)', () => {
     if (!config.isEnabled) return
 
+    cy.sendAuthenticationHeader()
     deleteTestFiles()
   })
 })
