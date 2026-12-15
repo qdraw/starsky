@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using build;
 using Serilog;
 using static SimpleExec.Command;
@@ -40,10 +42,13 @@ public static class OpenApiHelper
 		Log.Information("Next: build web app for the OpenAPI export");
 		Run("dotnet", $"build --nologo --configuration {configurationName}", webAppFolder);
 
-		Log.Information("Next: export OpenAPI definitions");
+		// Port 4000 (dev server) is often in use, so pick a free one for this run
+		var port = GetFreePort();
+		Log.Information("Next: export OpenAPI definitions on port {Port}", port);
 		Run("dotnet", $"run --no-build --no-launch-profile --configuration {configurationName}",
 			webAppFolder, env =>
 			{
+				env["ASPNETCORE_URLS"] = $"http://127.0.0.1:{port}";
 				env["app__AddOpenApi"] = "true";
 				env["app__AddOpenApiExport"] = "true";
 				env["app__AddOpenApiExportExitAfter"] = "true";
@@ -70,6 +75,21 @@ public static class OpenApiHelper
 		Log.Information("Copied {Source} to {Target}", exported, target);
 
 		Run(NodeBaseCommand, "scripts/openapi.js", Path.Combine(repositoryRoot, "documentation"));
+	}
+
+	static int GetFreePort()
+	{
+		// Port 0 lets the OS choose; released again before the web app binds to it
+		var listener = new TcpListener(IPAddress.Loopback, 0);
+		listener.Start();
+		try
+		{
+			return ( ( IPEndPoint ) listener.LocalEndpoint ).Port;
+		}
+		finally
+		{
+			listener.Stop();
+		}
 	}
 
 	static string[] FindExports(string binConfigurationFolder) =>

@@ -13,11 +13,11 @@ The Timezone Shift feature in Starsky lets you quickly correct the date and time
 ## How It Works
 
 1. **Select your photos** in the archive view.
-2. Click the **“Shift photo time”** option in the menu.
+2. Click the **“Shift Photo Time”** option in the menu.
 3. The Timezone Shift window opens. Choose one of two modes:
     - **Fixed Offset**: Enter how much to shift the time (for example, +3 hours if your camera was set to the wrong timezone).
     - **Timezone Conversion**: Select the original and correct timezone (for example, from “Europe/Amsterdam” to “Europe/London”).
-4. Click **“Generate Preview”** to see how the change will affect a sample photo.
+4. Click **“Preview”** to see how the change will affect a sample photo.
 5. If you’re happy with the preview, click **“Apply Shift”** to update all selected photos.
 6. The app will show you which files were updated, and if there were any issues.
 

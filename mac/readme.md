@@ -146,7 +146,9 @@ SPARKLE_PUBLIC_ED_KEY: "PASTE_PUBLIC_KEY_HERE"
 
 ### 2. Set your Apple Developer Team ID
 
-In [`project.yml`](project.yml), replace the empty `DEVELOPMENT_TEAM` value:
+In [`project.yml`](project.yml), `DEVELOPMENT_TEAM` for the app target is set to the maintainer's
+team ID (`LHZ4426ABB`). If you build and sign with your own Apple Developer account, replace it with
+your 10-character Team ID. The `Debug` configuration leaves it empty and signs ad hoc (`-`).
 
 ```yaml
 DEVELOPMENT_TEAM: "XXXXXXXXXX"   # your 10-character Team ID
@@ -259,15 +261,26 @@ mac/
 ├── ExportOptions.plist        Developer ID export settings for notarization
 ├── starsky/
 │   ├── App/
-│   │   ├── AppDelegate.swift          startup / shutdown / menu bar
-│   │   └── ApplicationInfo.swift      version string from bundle
+│   │   ├── main.swift                  entry point
+│   │   ├── AppDelegate.swift           thin NSApplicationDelegate adapter / menu bar
+│   │   ├── AppCore.swift               startup, shutdown and coordination logic (testable)
+│   │   └── ApplicationInfo.swift       version string from bundle
 │   ├── Models/                        Codable data types
+│   ├── Presentation/                  presenters and window manager protocol
 │   ├── Services/
+│   │   ├── ApplicationPaths.swift      app data / log / temp locations
 │   │   ├── BackendService.swift        manages the bundled ASP.NET Core process
+│   │   ├── DailyFileLogger.swift       daily log files
+│   │   ├── DownloadCoordinator.swift   WKDownload delegate per window
+│   │   ├── FileDownloadService.swift   downloads files for remote editing
 │   │   ├── FileWatcherService.swift    watches settings.json for live changes
+│   │   ├── LanguageService.swift       resolves the language handed to the web UI
 │   │   ├── MountWatcherService.swift   shells out to starskymountwatchercli
 │   │   ├── MountWatcherServiceProtocol.swift  protocol + MountWatcherStatus enum
+│   │   ├── NavigationService.swift     navigation decisions for the web view
 │   │   ├── PortFinder.swift            finds a free TCP port
+│   │   ├── RemoteUrlValidator.swift    validates the remote-mode URL
+│   │   ├── RoutePersistenceService.swift  remembers the last route
 │   │   ├── SettingsService.swift       reads/writes DesktopSettings
 │   │   └── UpdateService.swift         Sparkle auto-update wrapper
 │   ├── Windows/                       NSWindowController subclasses + WKWebView

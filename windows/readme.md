@@ -94,6 +94,12 @@ starsky-win-x64-desktop.exe --installto "D:\Apps\Starsky"
 | Ctrl+Shift+R / F5 | Reload all windows |
 | Ctrl+E | Edit current file in editor |
 | Ctrl+Shift+K | Open application settings |
+| Ctrl+W | Close window |
+| Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
+| Ctrl+X / Ctrl+C / Ctrl+V | Cut / copy / paste |
+| Ctrl+A | Select all |
+| Ctrl+0 / Ctrl+= / Ctrl+- | Actual size / zoom in / zoom out |
+| F11 | Toggle full screen |
 | F12 | Open WebView2 Developer Tools |
 
 ## Architecture

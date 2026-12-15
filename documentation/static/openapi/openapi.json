@@ -2415,6 +2415,105 @@
         }
       }
     },
+    "/api/import/chunk": {
+      "post": {
+        "tags": [
+          "Import"
+        ],
+        "summary": "Import in multiple requests, for proxies with a request limit (e.g. Cloudflare 100 MB).\nSend every chunk (max 100 MB) as the raw body (content-type application/octet-stream)\nwith the headers 'upload-id', 'chunk-index' (0-based), 'chunk-total' and 'filename'.\nThe header 'file-sha256' (hex) is required on the last chunk to verify the merged file;\nthe optional header 'file-size' is verified as well.\nWhen the last chunk has arrived the file is merged and the normal import runs.",
+        "responses": {
+          "200": {
+            "description": "done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportIndexItem"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "chunk stored, waiting for the other chunks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkedUploadResult"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "file already imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportIndexItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid headers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "chunk or file too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too many unfinished uploads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Wrong input (e.g. wrong extension type)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportIndexItem"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "merged file is not complete or does not match size/checksum",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/import/fromUrl": {
       "post": {
         "tags": [
@@ -4607,7 +4706,7 @@
         "tags": [
           "Upload"
         ],
-        "summary": "Upload to specific folder (does not check if already has been imported)\nUse the header 'to' to determine the location to where to upload\nAdd header 'filename' when uploading direct without form\n(ActionResult UploadToFolder)",
+        "summary": "Upload to specific folder (does not check if already has been imported)\nUse the header 'to' to determine the location to where to upload\nAdd header 'filename' when uploading direct without form\nAdd header 'overwrite: true' to replace an existing file with the same name;\nby default the new file gets a suffix (_1, _2 ...)\n(ActionResult UploadToFolder)",
         "responses": {
           "200": {
             "description": "done",
@@ -4654,6 +4753,105 @@
                   "items": {
                     "$ref": "#/components/schemas/ImportIndexItem"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/upload/chunk": {
+      "post": {
+        "tags": [
+          "Upload"
+        ],
+        "summary": "Upload in multiple requests, for proxies with a request limit (e.g. Cloudflare 100 MB).\nSend every chunk (max 100 MB) as the raw body (content-type application/octet-stream)\nwith the headers 'to', 'upload-id', 'chunk-index' (0-based), 'chunk-total' and 'filename'.\nThe header 'file-sha256' (hex) is required on the last chunk to verify the merged file;\nthe optional header 'file-size' is verified as well.\nThe optional header 'overwrite: true' (read on the last chunk) replaces an existing file\nwith the same name; by default the new file gets a suffix (_1, _2 ...).\nWhen the last chunk has arrived the file is merged and the normal upload runs.",
+        "responses": {
+          "200": {
+            "description": "done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportIndexItem"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "chunk stored, waiting for the other chunks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkedUploadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "missing or invalid headers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "folder not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportIndexItem"
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "chunk or file too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "too many unfinished uploads",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Wrong input (e.g. wrong extension type)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportIndexItem"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "merged file is not complete or does not match size/checksum",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -5745,6 +5943,50 @@
             "type": "string"
           }
         }
+      },
+      "ChunkedUploadResult": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ChunkedUploadStatus"
+          },
+          "received": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "format": "int32"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "mergedFilePath": {
+            "type": "string",
+            "description": "Only set when Status is Complete; the merged file in the temp folder",
+            "nullable": true
+          }
+        }
+      },
+      "ChunkedUploadStatus": {
+        "type": "integer"
       },
       "CloudImportProviderSettings": {
         "type": "object",

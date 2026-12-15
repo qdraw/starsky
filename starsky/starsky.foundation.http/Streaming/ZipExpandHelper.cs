@@ -171,11 +171,13 @@ public static class ZipExpandHelper
 		return skip ? null : safeName;
 	}
 
-	private static void ValidateEntrySize(ZipArchiveEntry entry, long totalWritten)
+	internal static void ValidateEntrySize(ZipArchiveEntry entry, long totalWritten,
+		long maxEntryBytes = MaxEntryUncompressedBytes,
+		long maxTotalBytes = MaxTotalUncompressedBytes)
 	{
 		// declared sizes can be forged, so these are only an early exit
-		if ( entry.Length > MaxEntryUncompressedBytes ||
-			 totalWritten + entry.Length > MaxTotalUncompressedBytes )
+		if ( entry.Length > maxEntryBytes ||
+			 totalWritten + entry.Length > maxTotalBytes )
 		{
 			throw new InvalidDataException("zip is too large when extracted");
 		}
@@ -188,7 +190,7 @@ public static class ZipExpandHelper
 		}
 	}
 
-	private static async Task<long> CopyWithLimitAsync(Stream input, Stream output, long limit,
+	internal static async Task<long> CopyWithLimitAsync(Stream input, Stream output, long limit,
 		CancellationToken cancellationToken)
 	{
 		var buffer = new byte[BufferSize];

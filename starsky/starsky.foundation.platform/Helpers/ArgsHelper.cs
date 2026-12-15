@@ -350,14 +350,6 @@ public sealed class ArgsHelper
 				_console.WriteLine("-p, -s, -g == you need to select one of those tags");
 				_console.WriteLine(
 					"--index or -i == parameter: (bool) ; enable indexing, default true");
-				_console.WriteLine(
-					"--thumbnail or -t == parameter: (bool) ; enable thumbnail, default false");
-				_console.WriteLine(
-					"--clean or -x == parameter: (bool) ; enable checks in thumbnail-temp-folder" +
-					" if thumbnails are needed, delete unused files");
-				_console.WriteLine(
-					"--orphanfolder or -o == To delete files without a parent folder " +
-					"(heavy cpu usage), default false");
 				_console.WriteLine("--verbose or -v == verbose, more detailed info");
 				_console.WriteLine(
 					"--databasetype or -d == Overwrite EnvironmentVariable for DatabaseType");

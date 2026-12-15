@@ -449,4 +449,46 @@ public sealed class ChunkedUploadHelperTest
 			Directory.Delete(folder, true);
 		}
 	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_LastChunkWithoutChecksum_BadRequestAndChunksKept()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo
+				{
+					UploadId = "upload_nosha", Index = 0, Total = 1, FileName = "a.jpg"
+				}, TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
+			Assert.HasCount(1, Directory.GetDirectories(folder, "chunks_*"));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_MalformedChecksum_BadRequest()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo
+				{
+					UploadId = "upload_badsha", Index = 0, Total = 1, FileName = "a.jpg",
+					ExpectedSha256 = "xyz"
+				}, TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
 }

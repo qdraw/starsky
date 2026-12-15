@@ -273,4 +273,46 @@ public sealed class ZipExpandHelperTest
 			Directory.Delete(folder, true);
 		}
 	}
+
+	[TestMethod]
+	public async Task CopyWithLimitAsync_OverLimit_Throws()
+	{
+		using var input = new MemoryStream(new byte[100]);
+		using var output = new MemoryStream();
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
+			await ZipExpandHelper.CopyWithLimitAsync(input, output, 99,
+				TestContext.CancellationToken));
+	}
+
+	[TestMethod]
+	public async Task CopyWithLimitAsync_AtLimit_ReturnsWritten()
+	{
+		using var input = new MemoryStream(new byte[100]);
+		using var output = new MemoryStream();
+
+		var written = await ZipExpandHelper.CopyWithLimitAsync(input, output, 100,
+			TestContext.CancellationToken);
+
+		Assert.AreEqual(100, written);
+	}
+
+	[TestMethod]
+	[DataRow(1, 100, 0)] // entry larger than the entry limit
+	[DataRow(100, 5, 4)] // total with already written bytes larger than the total limit
+	public void ValidateEntrySize_TooLarge_Throws(long maxEntry, long maxTotal, long alreadyWritten)
+	{
+		using var stream = new MemoryStream();
+		using ( var archive = new ZipArchive(stream, ZipArchiveMode.Create, true) )
+		{
+			AddEntry(archive, "a.jpg", [1, 2, 3]);
+		}
+
+		stream.Position = 0;
+		using var read = new ZipArchive(stream, ZipArchiveMode.Read);
+
+		Assert.ThrowsExactly<InvalidDataException>(() =>
+			ZipExpandHelper.ValidateEntrySize(read.Entries[0], alreadyWritten, maxEntry,
+				maxTotal));
+	}
 }

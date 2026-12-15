@@ -14,6 +14,7 @@ public sealed class ChunkedUploadResponseTest
 	[DataRow(ChunkedUploadStatus.TooManyUploads, 429)]
 	[DataRow(ChunkedUploadStatus.Corrupt, 422)]
 	[DataRow(ChunkedUploadStatus.BadRequest, 400)]
+	[DataRow(ChunkedUploadStatus.Complete, 400)]
 	public void ToActionResult_MapsStatus(ChunkedUploadStatus status, int expected)
 	{
 		var result = ChunkedUploadResponse.ToActionResult(new TestController(),
