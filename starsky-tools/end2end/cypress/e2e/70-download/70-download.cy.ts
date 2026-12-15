@@ -25,6 +25,19 @@ describe("Download files (70)", () => {
 
     checkIfExistAndCreate(config);
 
+    // leftovers of other suites (e.g. 60 moves these same files into child_folder) are
+    // detected as duplicates by hash, so the upload would be skipped and never show in the root
+    cy.request({
+      failOnStatusCode: false,
+      method: "DELETE",
+      url: "/starsky/api/delete",
+      qs: {
+        f: [filePath1, filePath2, filePath3]
+          .flatMap((fp) => [fp, fp.replace("/starsky-end2end-test/", "/starsky-end2end-test/child_folder/")])
+          .join(";"),
+      },
+    });
+
     cy.fileRequest(fileName1, "/starsky-end2end-test", "image/jpeg");
     cy.fileRequest(fileName2, "/starsky-end2end-test", "image/jpeg");
     cy.fileRequest(fileName3, "/starsky-end2end-test", "image/jpeg");
@@ -46,7 +59,9 @@ describe("Download files (70)", () => {
       }
       cy.wait(1500);
       index++;
-      if (index < max) waitUntilUploaded(index, max);
+      // fail here instead of silently continuing; later tests then fail with a vague message
+      expect(index, "uploaded files are indexed in the root folder").to.be.lessThan(max);
+      waitUntilUploaded(index, max);
     });
   }
 
