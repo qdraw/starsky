@@ -133,8 +133,9 @@ public static class ChunkedUploadHelper
 				"'file-sha256' header is required on the last chunk");
 		}
 
-		return await MergeAsync(appSettings, folder, total, chunk.FileName,
-			chunk.ExpectedFileSize, chunk.ExpectedSha256, cancellationToken);
+		return await MergeAsync(appSettings, folder, total,
+			new MergeExpectation(chunk.FileName, chunk.ExpectedFileSize, chunk.ExpectedSha256),
+			cancellationToken);
 	}
 
 	/// <summary>
@@ -234,11 +235,18 @@ public static class ChunkedUploadHelper
 		}
 	}
 
+	/// <summary>
+	///     What the merged file must look like; grouped to keep the parameter list short
+	/// </summary>
+	internal sealed record MergeExpectation(string FileName, long? FileSize, string Sha256);
+
 	internal static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
-		string folder, int total, string fileName, long? expectedFileSize,
-		string expectedSha256, CancellationToken cancellationToken,
-		long maxTotalBytes = MaxTotalBytes)
+		string folder, int total, MergeExpectation expectation,
+		CancellationToken cancellationToken, long maxTotalBytes = MaxTotalBytes)
 	{
+		var fileName = expectation.FileName;
+		var expectedFileSize = expectation.FileSize;
+		var expectedSha256 = expectation.Sha256;
 		// Only one concurrent request can win this rename, the others see Incomplete
 		var mergingFolder = folder + "_merging";
 		try

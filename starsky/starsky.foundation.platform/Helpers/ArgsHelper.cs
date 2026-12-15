@@ -16,6 +16,7 @@ namespace starsky.foundation.platform.Helpers;
 public sealed class ArgsHelper
 {
 	private const string PathCommandLineArgLong = "--path";
+	private const string PathParameterHelp = "--path or -p == parameter: (string) ; ";
 
 	/// <summary>
 	///     name of the env__ (__=:) use this order as 'LongNameList' and 'ShortNameList'
@@ -265,7 +266,7 @@ public sealed class ArgsHelper
 				_console.WriteLine("recursive is enabled by default");
 				break;
 			case AppSettings.StarskyAppType.MetaThumbnail:
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
+				_console.WriteLine(PathParameterHelp +
 								   "'full path', only child items of the database folder are supported," +
 								   "search and replace first part of the filename, '/', use '-p' for current directory ");
 				_console.WriteLine(
@@ -283,7 +284,7 @@ public sealed class ArgsHelper
 				break;
 			case AppSettings.StarskyAppType.Geo:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
+				_console.WriteLine(PathParameterHelp +
 								   "without addition is current directory, full path (all locations are supported) ");
 				_console.WriteLine(
 					"--subpath or -s == parameter: (string) ; relative path in the database ");
@@ -299,14 +300,14 @@ public sealed class ArgsHelper
 			case AppSettings.StarskyAppType.WebHtml:
 				// When this change please update ./readme.md
 				_console.WriteLine(
-					"--path or -p == parameter: (string) ; full path (select a folder), " +
+					PathParameterHelp + "full path (select a folder), " +
 					"use '-p' for current directory");
 				_console.WriteLine("--name or -n == parameter: (string) ; name of blog item ");
 				_console.WriteLine(
 					"--profile: (string) ; name of profile to select (default to first)");
 				break;
 			case AppSettings.StarskyAppType.WebFtp:
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
+				_console.WriteLine(PathParameterHelp +
 								   "full path of a folder or zip file to upload, " +
 								   "use '-p' for current directory");
 				_console.WriteLine(
@@ -314,7 +315,7 @@ public sealed class ArgsHelper
 				break;
 			case AppSettings.StarskyAppType.Importer:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; full path");
+				_console.WriteLine(PathParameterHelp + "full path");
 				_console.WriteLine(
 					"                can be an folder or file, use '-p' for current directory");
 				_console.WriteLine("                for multiple items use dot comma (;) " +
@@ -353,7 +354,7 @@ public sealed class ArgsHelper
 				break;
 			case AppSettings.StarskyAppType.Sync:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
+				_console.WriteLine(PathParameterHelp +
 								   "'full path', only child items of the database folder are supported," +
 								   "search and replace first part of the filename, '/', use '-p' for current directory ");
 				_console.WriteLine(

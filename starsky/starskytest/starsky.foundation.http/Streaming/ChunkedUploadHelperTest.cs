@@ -524,7 +524,8 @@ public sealed class ChunkedUploadHelperTest
 				TestContext.CancellationToken);
 
 			var result = await ChunkedUploadHelper.MergeAsync(settings, chunkFolder, 2,
-				"a.jpg", null, new string('a', 64), TestContext.CancellationToken);
+				new ChunkedUploadHelper.MergeExpectation("a.jpg", null, new string('a', 64)),
+				TestContext.CancellationToken);
 
 			Assert.AreEqual(ChunkedUploadStatus.Corrupt, result.Status);
 		}
@@ -546,7 +547,8 @@ public sealed class ChunkedUploadHelperTest
 				TestContext.CancellationToken);
 
 			var result = await ChunkedUploadHelper.MergeAsync(settings, chunkFolder, 1,
-				"a.jpg", null, new string('a', 64), TestContext.CancellationToken, 2);
+				new ChunkedUploadHelper.MergeExpectation("a.jpg", null, new string('a', 64)),
+				TestContext.CancellationToken, 2);
 
 			Assert.AreEqual(ChunkedUploadStatus.TooLarge, result.Status);
 			Assert.IsEmpty(Directory.GetDirectories(folder, "stream_*"));
@@ -560,10 +562,10 @@ public sealed class ChunkedUploadHelperTest
 	[TestMethod]
 	public void RemoveStaleChunkFolders_TempFolderMissing_NoException()
 	{
-		ChunkedUploadHelper.RemoveStaleChunkFolders(new AppSettings
-		{
-			TempFolder = Path.Combine(Path.GetTempPath(), "missing_" + Guid.NewGuid().ToString("N"))
-		});
+		var missing = Path.Combine(Path.GetTempPath(), "missing_" + Guid.NewGuid().ToString("N"));
+		ChunkedUploadHelper.RemoveStaleChunkFolders(new AppSettings { TempFolder = missing });
+
+		Assert.IsFalse(Directory.Exists(missing));
 	}
 
 	[TestMethod]
@@ -581,11 +583,13 @@ public sealed class ChunkedUploadHelperTest
 				// an open file can not be deleted on Windows
 				using var _ = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None);
 				ChunkedUploadHelper.CleanupFolder(locked);
+				Assert.IsTrue(File.Exists(file));
 			}
 			else
 			{
 				File.SetUnixFileMode(locked, UnixFileMode.None);
 				ChunkedUploadHelper.CleanupFolder(locked);
+				Assert.IsTrue(Directory.Exists(locked));
 				File.SetUnixFileMode(locked, UnixFileMode.UserRead | UnixFileMode.UserWrite |
 											 UnixFileMode.UserExecute);
 			}

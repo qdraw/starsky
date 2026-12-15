@@ -386,6 +386,9 @@ public sealed class ZipExpandHelperTest
 	[TestMethod]
 	public void DeleteWithParent_RootPath_NoParentNoException()
 	{
-		ZipExpandHelper.DeleteWithParent(Path.GetPathRoot(Path.GetTempPath())!);
+		var root = Path.GetPathRoot(Path.GetTempPath())!;
+		ZipExpandHelper.DeleteWithParent(root);
+
+		Assert.IsTrue(Directory.Exists(root));
 	}
 }
