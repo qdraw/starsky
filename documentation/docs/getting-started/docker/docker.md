@@ -43,6 +43,7 @@ docker run -d \
     -e DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE="false" \
     --add-host=host.docker.internal:host-gateway \
     -e app__databaseConnection="Server=host.docker.internal;port=6499;database=starsky_db;uid=starsky_sql;pwd=change__this__password__please_this_unsafe" \
+    -e app__thumbnailTempFolder="/app/storage/thumbnails" \
     -v /app/storage \
     -v ~/Pictures:/app/pictures \
     qdraw/starsky
@@ -95,7 +96,7 @@ To restore a existing database run the following command:
 Read more about this in the MariaDB documentation
 
 ```
-docker exec -i mariadb mysql -uroot -pchange__this__root__password__please_this_unsafe starsky < $HOME/__starsky__temp.sql
+docker exec -i mariadb mysql -uroot -pchange__this__root__password__please_this_unsafe starsky_db < $HOME/__starsky__temp.sql
 ```
 
 :: Note
@@ -116,8 +117,10 @@ docker run -d \
 -e app__storageFolder="/app/pictures" \
 -e DOTNET_USE_POLLING_FILE_WATCHER="true" \
 -e DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE="false" \
+-e app__thumbnailTempFolder="/app/storage/thumbnails" \
+-e app__databaseConnection="Data Source=/app/storage/starsky.db" \
 -v /app/storage \
--v /Pictures:/app/pictures \
+-v ~/Pictures:/app/pictures \
 qdraw/starsky
 ```
 

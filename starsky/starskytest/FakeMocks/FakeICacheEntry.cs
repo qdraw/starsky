@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Primitives;
@@ -25,7 +25,8 @@ public class FakeICacheEntry : ICacheEntry
 		new List<IChangeToken>();
 
 	public IList<PostEvictionCallbackRegistration>
-		PostEvictionCallbacks { get; } =
+		PostEvictionCallbacks
+	{ get; } =
 		new List<PostEvictionCallbackRegistration>();
 
 	public CacheItemPriority Priority { get; set; }

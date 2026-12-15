@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
@@ -155,7 +155,7 @@ public sealed class Mp4FileHasher(IStorage iStorage, IWebLogger logger)
 			logger.LogInformation(isSeekable
 				? "Mp4FileHasher.ProcessSeekableStreamAsync invalid payload size"
 				: "Mp4FileHasher.ProcessNonSeekableStreamAsync invalid payload size");
-			return ( false, string.Empty );
+			return (false, string.Empty);
 		}
 
 		if ( atom.Type == "mdat" )
@@ -167,7 +167,7 @@ public sealed class Mp4FileHasher(IStorage iStorage, IWebLogger logger)
 
 			// non-seekable: hash immediately from current position
 			var hash = await HashMdatAtomAsync(stream, md5, buffer, payloadSize);
-			return ( false, hash );
+			return (false, hash);
 		}
 
 		// non-mdat atoms
@@ -180,7 +180,7 @@ public sealed class Mp4FileHasher(IStorage iStorage, IWebLogger logger)
 		// Continue scanning rather than aborting so that the mdat atom that follows is found.
 		logger.LogDebug(
 			$"Mp4FileHasher: zero-payload '{atom.Type}' spacer atom encountered — continuing");
-		return ( true, string.Empty );
+		return (true, string.Empty);
 	}
 
 	private async Task<(bool shouldContinue, string immediateResult)> HandleMdatSeekableAsync(
@@ -192,12 +192,12 @@ public sealed class Mp4FileHasher(IStorage iStorage, IWebLogger logger)
 	{
 		mdats.Add(atom);
 		if ( !await TrySkipAtomOrAbortAsync(stream, buffer, payloadSize,
-			    "ProcessSeekableStreamAsync_mdat") )
+				"ProcessSeekableStreamAsync_mdat") )
 		{
-			return ( false, string.Empty );
+			return (false, string.Empty);
 		}
 
-		return ( true, string.Empty );
+		return (true, string.Empty);
 	}
 
 	private async Task<(bool shouldContinue, string immediateResult)> HandleNonMdatSkipAsync(
@@ -211,10 +211,10 @@ public sealed class Mp4FileHasher(IStorage iStorage, IWebLogger logger)
 			: "ProcessNonSeekableStreamAsync_non_mdat";
 		if ( await TrySkipAtomOrAbortAsync(stream, buffer, payloadSize, tag) )
 		{
-			return ( true, string.Empty );
+			return (true, string.Empty);
 		}
 
-		return ( false, string.Empty );
+		return (false, string.Empty);
 	}
 
 
@@ -452,7 +452,10 @@ public sealed class Mp4FileHasher(IStorage iStorage, IWebLogger logger)
 		headerSize = 16;
 		return new Mp4Atom
 		{
-			Size = atomSize, Type = type, DataOffset = stream.Position, HeaderSize = headerSize
+			Size = atomSize,
+			Type = type,
+			DataOffset = stream.Position,
+			HeaderSize = headerSize
 		};
 
 		// Normal atom with 32-bit size

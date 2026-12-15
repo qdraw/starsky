@@ -111,27 +111,27 @@ public sealed class FileIndexItemJsonParserTest
 	public async Task ReadTest_OldFormat_Unsupported()
 	{
 		const string input = "{\n  \"FilePath\": \"/test.jpg\",\n " +
-		                     " \"FileName\": \"test.jpg\",\n  \"FileHash\": " +
-		                     "\"Test\",\n  \"FileCollectionName\": \"test\",\n  " +
-		                     "\"ParentDirectory\": \"/\",\n  " +
-		                     "\"IsDirectory\": false,\n  \"Tags\": \"test\",\n  " +
-		                     "\"Status\": \"ExifWriteNotSupported\"," +
-		                     "\n  \"Description\": \"Description\",\n  " +
-		                     "\"Title\": \"Title\",\n  \"DateTime\": " +
-		                     "\"2020-01-01T00:00:00\",\n  " +
-		                     "\"AddToDatabase\": \"2020-01-01T00:00:00\",\n  \"LastEdited\": " +
-		                     "\"2020-01-01T00:00:00\",\n  \"Latitude\": 50,\n  " +
-		                     "\"Longitude\": 5,\n  \"LocationAltitude\": 1,\n " +
-		                     " \"LocationCity\": \"LocationCity\",\n  " +
-		                     "\"LocationState\": \"LocationState\",\n " +
-		                     " \"LocationCountry\": \"LocationCountry\",\n  " +
-		                     "\"ColorClass\": 2,\n  \"Orientation\": \"Rotate180\",\n " +
-		                     " \"ImageWidth\": 100,\n  \"ImageHeight\": 140,\n  " +
-		                     "\"ImageFormat\": \"jpg\",\n  \"CollectionPaths\": [],\n" +
-		                     "  \"Aperture\": 1,\n  \"ShutterSpeed\": \"10\",\n  " +
-		                     "\"IsoSpeed\": 1200,\n  \"Software\": \"starsky\",\n " +
-		                     " \"MakeModel\": \"test|test|\",\n  \"Make\": \"test\",\n  " +
-		                     "\"Model\": \"test\",\n  \"FocalLength\": 200\n}";
+							 " \"FileName\": \"test.jpg\",\n  \"FileHash\": " +
+							 "\"Test\",\n  \"FileCollectionName\": \"test\",\n  " +
+							 "\"ParentDirectory\": \"/\",\n  " +
+							 "\"IsDirectory\": false,\n  \"Tags\": \"test\",\n  " +
+							 "\"Status\": \"ExifWriteNotSupported\"," +
+							 "\n  \"Description\": \"Description\",\n  " +
+							 "\"Title\": \"Title\",\n  \"DateTime\": " +
+							 "\"2020-01-01T00:00:00\",\n  " +
+							 "\"AddToDatabase\": \"2020-01-01T00:00:00\",\n  \"LastEdited\": " +
+							 "\"2020-01-01T00:00:00\",\n  \"Latitude\": 50,\n  " +
+							 "\"Longitude\": 5,\n  \"LocationAltitude\": 1,\n " +
+							 " \"LocationCity\": \"LocationCity\",\n  " +
+							 "\"LocationState\": \"LocationState\",\n " +
+							 " \"LocationCountry\": \"LocationCountry\",\n  " +
+							 "\"ColorClass\": 2,\n  \"Orientation\": \"Rotate180\",\n " +
+							 " \"ImageWidth\": 100,\n  \"ImageHeight\": 140,\n  " +
+							 "\"ImageFormat\": \"jpg\",\n  \"CollectionPaths\": [],\n" +
+							 "  \"Aperture\": 1,\n  \"ShutterSpeed\": \"10\",\n  " +
+							 "\"IsoSpeed\": 1200,\n  \"Software\": \"starsky\",\n " +
+							 " \"MakeModel\": \"test|test|\",\n  \"Make\": \"test\",\n  " +
+							 "\"Model\": \"test\",\n  \"FocalLength\": 200\n}";
 		var fakeStorage = new FakeIStorage();
 		var jsonSubPath = "/.starsky." + "test.jpg" + ".json";
 
@@ -149,27 +149,27 @@ public sealed class FileIndexItemJsonParserTest
 	public async Task ReadTest_FromCopiedText()
 	{
 		const string input = "{ \"item\": {\n  \"FilePath\": \"/test.jpg\",\n " +
-		                     " \"FileName\": \"test.jpg\",\n  \"FileHash\": " +
-		                     "\"Test\",\n  \"FileCollectionName\": \"test\",\n  " +
-		                     "\"ParentDirectory\": \"/\",\n  " +
-		                     "\"IsDirectory\": false,\n  \"Tags\": \"test\",\n  " +
-		                     "\"Status\": \"ExifWriteNotSupported\"," +
-		                     "\n  \"Description\": \"Description\",\n  " +
-		                     "\"Title\": \"Title\",\n  \"DateTime\": " +
-		                     "\"2020-01-01T00:00:00\",\n  " +
-		                     "\"AddToDatabase\": \"2020-01-01T00:00:00\",\n  \"LastEdited\": " +
-		                     "\"2020-01-01T00:00:00\",\n  \"Latitude\": 50,\n  " +
-		                     "\"Longitude\": 5,\n  \"LocationAltitude\": 1,\n " +
-		                     " \"LocationCity\": \"LocationCity\",\n  " +
-		                     "\"LocationState\": \"LocationState\",\n " +
-		                     " \"LocationCountry\": \"LocationCountry\",\n  " +
-		                     "\"ColorClass\": 2,\n  \"Orientation\": \"Rotate180\",\n " +
-		                     " \"ImageWidth\": 100,\n  \"ImageHeight\": 140,\n  " +
-		                     "\"ImageFormat\": \"jpg\",\n  \"CollectionPaths\": [],\n" +
-		                     "  \"Aperture\": 1,\n  \"ShutterSpeed\": \"10\",\n  " +
-		                     "\"IsoSpeed\": 1200,\n  \"Software\": \"starsky\",\n " +
-		                     " \"MakeModel\": \"test|test|\",\n  \"Make\": \"test\",\n  " +
-		                     "\"Model\": \"test\",\n  \"FocalLength\": 200\n}}";
+							 " \"FileName\": \"test.jpg\",\n  \"FileHash\": " +
+							 "\"Test\",\n  \"FileCollectionName\": \"test\",\n  " +
+							 "\"ParentDirectory\": \"/\",\n  " +
+							 "\"IsDirectory\": false,\n  \"Tags\": \"test\",\n  " +
+							 "\"Status\": \"ExifWriteNotSupported\"," +
+							 "\n  \"Description\": \"Description\",\n  " +
+							 "\"Title\": \"Title\",\n  \"DateTime\": " +
+							 "\"2020-01-01T00:00:00\",\n  " +
+							 "\"AddToDatabase\": \"2020-01-01T00:00:00\",\n  \"LastEdited\": " +
+							 "\"2020-01-01T00:00:00\",\n  \"Latitude\": 50,\n  " +
+							 "\"Longitude\": 5,\n  \"LocationAltitude\": 1,\n " +
+							 " \"LocationCity\": \"LocationCity\",\n  " +
+							 "\"LocationState\": \"LocationState\",\n " +
+							 " \"LocationCountry\": \"LocationCountry\",\n  " +
+							 "\"ColorClass\": 2,\n  \"Orientation\": \"Rotate180\",\n " +
+							 " \"ImageWidth\": 100,\n  \"ImageHeight\": 140,\n  " +
+							 "\"ImageFormat\": \"jpg\",\n  \"CollectionPaths\": [],\n" +
+							 "  \"Aperture\": 1,\n  \"ShutterSpeed\": \"10\",\n  " +
+							 "\"IsoSpeed\": 1200,\n  \"Software\": \"starsky\",\n " +
+							 " \"MakeModel\": \"test|test|\",\n  \"Make\": \"test\",\n  " +
+							 "\"Model\": \"test\",\n  \"FocalLength\": 200\n}}";
 
 		var fakeStorage = new FakeIStorage();
 		var jsonSubPath = "/.starsky." + "test.jpg" + ".json";

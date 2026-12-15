@@ -8,13 +8,13 @@ on:
   push:
     branches: [ master ]
     paths:
-    - '.github/workflows/starsky-docker-buildx.yml'
+    - '.github/workflows/webapp-unstable-docker-buildx.yml'
     - 'starsky/**'
     
   pull_request:
     branches: [ master ]
     paths:
-    - '.github/workflows/starsky-docker-buildx.yml'
+    - '.github/workflows/webapp-unstable-docker-buildx.yml'
     - 'starsky/Dockerfile'
     
   workflow_dispatch:
@@ -54,7 +54,7 @@ jobs:
 
       - name: Extract metadata Github Actions (tags, labels) for Docker
         id: meta
-        uses: docker/metadata-action@1ec73021df0717d8bef7700a897c064453280439
+        uses: docker/metadata-action@01ed1929589cb9e989fddceac0e29eb4f95e62e5
         with:
           images: |
             ghcr.io/${{ github.repository }}-unstable-nightly

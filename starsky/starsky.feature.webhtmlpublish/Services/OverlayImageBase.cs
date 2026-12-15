@@ -34,9 +34,9 @@ public abstract class OverlayImageBase : IOverlayImage
 		AppSettingsPublishProfiles profile)
 	{
 		var result = profile.Folder + GenerateSlugHelper.GenerateSlug(
-			                            Path.GetFileNameWithoutExtension(sourceFilePath), true)
-		                            + profile.Append +
-		                            profile.GetExtensionWithDot(sourceFilePath);
+										Path.GetFileNameWithoutExtension(sourceFilePath), true)
+									+ profile.Append +
+									profile.GetExtensionWithDot(sourceFilePath);
 		return result;
 	}
 
@@ -45,7 +45,7 @@ public abstract class OverlayImageBase : IOverlayImage
 		AppSettingsPublishProfiles profile)
 	{
 		var result = PathHelper.AddBackslash(outputParentFullFilePathFolder) +
-		             FilePathOverlayImage(sourceFilePath, profile);
+					 FilePathOverlayImage(sourceFilePath, profile);
 		return result;
 	}
 
@@ -127,7 +127,7 @@ public abstract class OverlayImageBase : IOverlayImage
 	{
 		using ( var sourceImageStream = _thumbnailStorage.ReadStream(fileHashWithExtension) )
 		using ( var overlayImageStream =
-		       HostFileSystem.ReadStream(profile.Path) ) // for example a logo
+			   HostFileSystem.ReadStream(profile.Path) ) // for example a logo
 		{
 			return await ResizeOverlayImageShared(sourceImageStream, overlayImageStream,
 				profile, outputFullFilePath);

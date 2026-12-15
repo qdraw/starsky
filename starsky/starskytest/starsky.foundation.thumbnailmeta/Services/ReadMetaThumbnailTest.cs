@@ -166,7 +166,7 @@ public sealed class MetaExifThumbnailServiceTest
 		var result = await new MetaExifThumbnailService(new AppSettings(), selectorStorage,
 				new FakeIOffsetDataMetaExifThumbnail(), new FakeIWriteMetaThumbnailService(),
 				logger)
-			.AddMetaThumbnail(new List<(string, string)> { ( "/not_found.jpg", "hash" ) });
+			.AddMetaThumbnail(new List<(string, string)> { ("/not_found.jpg", "hash") });
 
 		Assert.IsFalse(result.FirstOrDefault().Item1);
 	}

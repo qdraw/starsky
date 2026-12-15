@@ -426,7 +426,7 @@ public sealed class StorageSubPathFilesystem : IStorage
 		catch ( IOException exception )
 		{
 			_logger.LogError($"[CreateDirectory] IOException caught, " +
-			                 $"{path} - {inputFileFullPath}", exception);
+							 $"{path} - {inputFileFullPath}", exception);
 			return false;
 		}
 	}

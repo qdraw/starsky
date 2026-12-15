@@ -798,6 +798,45 @@ public sealed class AppSettings
 	public double CpuUsageMaxPercentage { get; set; } = 75;
 
 	/// <summary>
+	///     Use the preview embedded in RAW (and JPEG) files as a source for thumbnails. On by
+	///     default; set to false to skip it, e.g. to test the other generators locally.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? EmbeddedRawThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Use the operating system preview (macOS) as a source for thumbnails. On by default;
+	///     set to false to skip it, e.g. to test the other generators locally.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? NativePreviewThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Decode the sensor data of RAW files (managed code, no embedded preview) to make
+	///     thumbnails. Slower than reading the embedded preview, which stays the fallback for
+	///     formats that cannot be decoded. On by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? RawDecodeThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Decode HEIC/HEIF files with the managed HEVC decoder (starsky.foundation.heifdecode) to
+	///     make thumbnails, after the operating system preview failed. Useful on Linux and Docker,
+	///     where no system decoder exists. On by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? HeifDecodeThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Use OpenStreetMap (tile.openstreetmap.org) as background of GPX thumbnails. Tile
+	///     coordinates, so the rough location of the track, are sent to that server.
+	///     When the server cannot be reached the background is white. Set to false to never
+	///     make a request. On by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? GpxThumbnailOpenStreetMap { get; set; } = true;
+
+	/// <summary>
 	///     Background Task to run when the CPU is not busy
 	/// </summary>
 	[PackageTelemetry]

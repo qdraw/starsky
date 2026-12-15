@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
@@ -110,7 +110,7 @@ public class PublishRemoteController(
 		var (isValidProfile, _) =
 			publishPreflight.IsProfileValid(publishProfileName);
 		if ( isValidProfile &&
-		     remotePublishService.IsPublishEnabled(publishProfileName) )
+			 remotePublishService.IsPublishEnabled(publishProfileName) )
 		{
 			return Json(true);
 		}

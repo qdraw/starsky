@@ -25,7 +25,7 @@ public sealed class DecodingExceptionTest
 		info.AddValue("Source", "");
 
 		var ctor = typeof(DecodingException).GetConstructors(BindingFlags.Instance |
-		                                                     BindingFlags.NonPublic)
+															 BindingFlags.NonPublic)
 			.FirstOrDefault();
 
 		if ( ctor == null )

@@ -85,7 +85,8 @@ public sealed class NotificationQueryErrorTest
 			.Options;
 		var context = new DbUpdateExceptionApplicationDbContext(options)
 		{
-			MinCount = 1, InnerException = new SqliteException("t", 19, 19)
+			MinCount = 1,
+			InnerException = new SqliteException("t", 19, 19)
 		};
 
 		// Act
@@ -153,7 +154,8 @@ public sealed class NotificationQueryErrorTest
 			.Options;
 		var context = new DbUpdateExceptionApplicationDbContext(options)
 		{
-			MinCount = 1, InnerException = new AggregateException("test")
+			MinCount = 1,
+			InnerException = new AggregateException("test")
 		};
 
 		// Act

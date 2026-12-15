@@ -44,16 +44,16 @@ public class RemotePublishService(
 			{
 				case RemoteCredentialType.Ftp:
 					if ( ftpService.Run(parentDirectoryOrZipFile, profileId, slug,
-						    copyContent).IsSuccess )
+							copyContent).IsSuccess )
 					{
 						success = true;
 					}
 
 					break;
 				case RemoteCredentialType.LocalFileSystem:
-					if ( localFileSystemService.Run(parentDirectoryOrZipFile, 
-						    profileId, slug,
-						    copyContent).IsSuccess )
+					if ( localFileSystemService.Run(parentDirectoryOrZipFile,
+							profileId, slug,
+							copyContent).IsSuccess )
 					{
 						success = true;
 					}
@@ -81,7 +81,7 @@ public class RemotePublishService(
 
 		var isPublish = profile.Value
 			.Any(p => p.ContentType ==
-			          TemplateContentType.PublishRemote);
+					  TemplateContentType.PublishRemote);
 
 		return isPublish;
 	}

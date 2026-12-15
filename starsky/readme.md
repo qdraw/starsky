@@ -135,7 +135,7 @@ git clone "https://github.com/qdraw/starsky.git"
 2. On your laptop (x86/x64 machine). Get the `dotnet` 10.0 SDK (see `global.json` for the exact version). To get the 'Build apps -
    SDK' .NET Core from https://www.microsoft.com/net/download
 
-3. Compile the Starsky-installation on your x86/x64 machine first. The Nuke build script with
+3. Compile the Starsky-installation on your x86/x64 machine first. The Fallout (formerly Nuke) build script with
    parameters can be used to build for this runtime.
 
 _Using bash_
@@ -286,7 +286,7 @@ If you prefer a Powershell script, you could use `pm2-warmup.ps1`
 The scripts that are used to create a full build. (Linux has `libunwind8` and `gettext` as
 dependency)
 
-The Nuke script (build.sh/build.ps1) provide options to build for specific runtimes.
+The Fallout (formerly Nuke) script (build.sh/build.ps1) provide options to build for specific runtimes.
 
 ### To build server app for macOS
 

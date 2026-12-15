@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.Metrics;
 using System.IO;
@@ -109,10 +109,10 @@ public sealed class ImportControllerTest
 		};
 
 		await importController.IndexPost();
-		
+
 		// Controller should set 415 and log a debug message
 		Assert.AreEqual(415, importController.Response.StatusCode);
-		Assert.Contains(t => (t.Item2 ?? string.Empty).Contains("Wrong input"), fakeLogger.TrackedDebug, "Logger should contain 'Wrong input' debug entry");
+		Assert.Contains(t => ( t.Item2 ?? string.Empty ).Contains("Wrong input"), fakeLogger.TrackedDebug, "Logger should contain 'Wrong input' debug entry");
 	}
 
 	[TestMethod]

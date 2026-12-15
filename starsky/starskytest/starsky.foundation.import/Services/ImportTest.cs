@@ -168,7 +168,8 @@ public sealed class ImportTest
 	{
 		var appSettings = new AppSettings
 		{
-			Verbose = true, ImportIgnore = ["test"]
+			Verbose = true,
+			ImportIgnore = ["test"]
 		};
 		var importService = new Import(new FakeSelectorStorage(_iStorageFake), appSettings,
 			new FakeIImportQuery(),
@@ -201,7 +202,8 @@ public sealed class ImportTest
 
 		var appSettings = new AppSettings
 		{
-			Verbose = true, ImportIgnore = [directoryName]
+			Verbose = true,
+			ImportIgnore = [directoryName]
 		};
 		var importService = new Import(new FakeSelectorStorage(fakeStorage), appSettings,
 			new FakeIImportQuery(),
@@ -233,7 +235,8 @@ public sealed class ImportTest
 
 		var appSettings = new AppSettings
 		{
-			Verbose = true, ImportIgnore = [directoryPath]
+			Verbose = true,
+			ImportIgnore = [directoryPath]
 		};
 		var importService = new Import(new FakeSelectorStorage(fakeStorage), appSettings,
 			new FakeIImportQuery(),
@@ -659,7 +662,7 @@ public sealed class ImportTest
 
 		// create a temp folder
 		if ( !new StorageHostFullPathFilesystem(new FakeIWebLogger()).ExistFolder(appSettings
-			    .DependenciesFolder) )
+				.DependenciesFolder) )
 		{
 			new StorageHostFullPathFilesystem(new FakeIWebLogger()).CreateDirectory(appSettings
 				.DependenciesFolder);
@@ -685,11 +688,11 @@ public sealed class ImportTest
 		// map the state and country
 
 		const string admin1CodesAscii = "NL.07\tNorth Holland\tNorth Holland\t2749879\r\n" +
-		                                "NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
-		                                "NL.05\tLimburg\tLimburg\t2751596\r\n" +
-		                                "NL.03\tGelderland\tGelderland\t2755634\r\n" +
-		                                "AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n" +
-		                                "NL.15\tOverijssel\tOverijssel\t2748838\n";
+										"NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
+										"NL.05\tLimburg\tLimburg\t2751596\r\n" +
+										"NL.03\tGelderland\tGelderland\t2755634\r\n" +
+										"AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n" +
+										"NL.15\tOverijssel\tOverijssel\t2748838\n";
 
 		new StorageHostFullPathFilesystem(new FakeIWebLogger()).WriteStream(
 			StringToStreamHelper.StringToStream(admin1CodesAscii),
@@ -799,9 +802,9 @@ public sealed class ImportTest
 			new ImportSettingsModel());
 
 		Assert.HasCount(1, result);
-		Assert.AreEqual(1, result[0].FileIndexItem?.SidecarExtensionsList.Count);
+		Assert.AreEqual(1, result[0].FileIndexItem?.GetSidecarExtensionsList().Count);
 
-		var sidecarExtList = result[0].FileIndexItem?.SidecarExtensionsList.ToList();
+		var sidecarExtList = result[0].FileIndexItem?.GetSidecarExtensionsList().ToList();
 		Assert.AreEqual("xmp", sidecarExtList?[0]);
 	}
 
@@ -947,7 +950,7 @@ public sealed class ImportTest
 		// AddToDatabase is Used by the importer History agent
 
 		Assert.IsTrue(result[0].FileIndexItem?.AddToDatabase >=
-		              DateTime.UtcNow.AddMinutes(-10));
+					  DateTime.UtcNow.AddMinutes(-10));
 		Assert.IsGreaterThanOrEqualTo(DateTime.UtcNow.AddMinutes(-10), result[0].AddToDatabase);
 	}
 
@@ -1222,7 +1225,7 @@ public sealed class ImportTest
 				Array.Empty<byte>(),
 				Array.Empty<byte>()
 			}
-			// instead of new byte[0]
+		// instead of new byte[0]
 		);
 
 		var importService = new Import(new FakeSelectorStorage(storage), appSettings,

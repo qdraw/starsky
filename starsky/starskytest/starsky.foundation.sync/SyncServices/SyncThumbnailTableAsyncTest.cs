@@ -54,7 +54,7 @@ public class SyncThumbnailTableAsyncTest
 	{
 		var builderDb = new DbContextOptionsBuilder<ApplicationDbContext>();
 		builderDb.UseInMemoryDatabase(nameof(SyncThumbnailTableAsyncTest) +
-		                              "invalid_data");
+									  "invalid_data");
 		var options = builderDb.Options;
 		var dbContext = new ApplicationDbContext(options);
 
@@ -157,5 +157,5 @@ public class SyncThumbnailTableAsyncTest
 		Assert.IsEmpty(result);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

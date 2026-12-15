@@ -47,7 +47,9 @@ public sealed class OverlayImageTest
 		var written = await Overlay(storage).ResizeOverlayImageLarge("/test.jpg", "/out_large.jpg",
 			new AppSettingsPublishProfiles
 			{
-				SourceMaxWidth = 100, OverlayMaxWidth = 1, Path = "/test.jpg"
+				SourceMaxWidth = 100,
+				OverlayMaxWidth = 1,
+				Path = "/test.jpg"
 			});
 
 		Assert.IsTrue(written);
@@ -62,7 +64,9 @@ public sealed class OverlayImageTest
 			ThumbnailSize.Large, "/out_thumb.jpg",
 			new AppSettingsPublishProfiles
 			{
-				SourceMaxWidth = 100, OverlayMaxWidth = 1, Path = "/test.jpg"
+				SourceMaxWidth = 100,
+				OverlayMaxWidth = 1,
+				Path = "/test.jpg"
 			});
 
 		Assert.IsTrue(written);

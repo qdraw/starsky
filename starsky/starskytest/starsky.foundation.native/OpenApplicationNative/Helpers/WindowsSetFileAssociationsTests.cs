@@ -23,7 +23,7 @@ public partial class WindowsSetFileAssociationsTests
 	private const string FileTypeDescription = "Starsky Test File";
 
 	[SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global")]
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestInitialize]
 	public void TestInitialize()
@@ -92,8 +92,8 @@ public partial class WindowsSetFileAssociationsTests
 			}
 
 			Console.WriteLine($"Registry key not found " +
-			                  $"(attempt {attempt + 1})," +
-			                  $" waiting for registry to update");
+							  $"(attempt {attempt + 1})," +
+							  $" waiting for registry to update");
 
 			await Task.Delay(250, TestContext.CancellationTokenSource.Token);
 

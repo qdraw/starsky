@@ -30,6 +30,10 @@ Export multiple photos at once by creating zip archives:
 - **Download Sidecar** - Download XMP sidecar files (e.g., `image.xmp`)
 - **Cache Control** - Optional client-side caching for faster subsequent downloads
 
+API: `/api/download-photo` returns the thumbnail by default (`isThumbnail=true`) and caches the
+response (`cache=true`); set `isThumbnail=false` to download the original. `/api/export/create-zip`
+creates a zip archive; its `thumbnail` option defaults to `false` and `collections` to `true`.
+
 ### Download from Search Results
 
 Export photos directly from search results:

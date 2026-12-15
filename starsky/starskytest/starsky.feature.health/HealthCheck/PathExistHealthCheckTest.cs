@@ -73,5 +73,5 @@ public sealed class PathExistHealthCheckTest
 			new PathExistHealthCheck(null!, new FakeIWebLogger()));
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

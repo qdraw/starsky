@@ -53,7 +53,8 @@ The `publishProfiles` are executed during runtime.
 Starksy WebHtml Cli ~ Help:
 --help or -h == help (this window)
 --path or -p == parameter: (string) ; fullpath (select a folder), use '-p' for current directory
---name or -n == parameter: (string) ; name of blogitem
+--name or -n == parameter: (string) ; name of blog item
+--profile: (string) ; name of profile to select (default to first)
 --verbose or -v == verbose, more detailed info
   use -v -help to show settings:
 ```

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using starsky.foundation.worker.Interfaces;
 
 namespace starsky.foundation.worker.Backends.Interfaces;

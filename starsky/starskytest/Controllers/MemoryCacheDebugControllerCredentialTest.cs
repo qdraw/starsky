@@ -22,7 +22,9 @@ public sealed class MemoryCacheDebugControllerCredentialTest
 		// UserManager.CachedCredential stores the full Credential (hash + salt) in this cache
 		memoryCache.Set("any-key", new Credential
 		{
-			Identifier = "user@example.test", Secret = "PBKDF2-HASH-VALUE", Extra = "SALT-VALUE"
+			Identifier = "user@example.test",
+			Secret = "PBKDF2-HASH-VALUE",
+			Extra = "SALT-VALUE"
 		});
 		memoryCache.Set("other-debug-key", "visible debug value");
 

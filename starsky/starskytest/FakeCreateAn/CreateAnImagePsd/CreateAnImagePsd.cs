@@ -9,7 +9,7 @@ namespace starskytest.FakeCreateAn.CreateAnImagePsd;
 
 public class CreateAnImagePsd
 {
-	public readonly ImmutableArray<byte> Bytes = [..Array.Empty<byte>()];
+	public readonly ImmutableArray<byte> Bytes = [.. Array.Empty<byte>()];
 
 	public CreateAnImagePsd()
 	{
@@ -22,7 +22,7 @@ public class CreateAnImagePsd
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImagePsd", "test.psd");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

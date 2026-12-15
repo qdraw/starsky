@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using starsky.foundation.platform.Models;
 using starsky.foundation.worker.Backends.Interfaces;
 using starsky.foundation.worker.Interfaces;

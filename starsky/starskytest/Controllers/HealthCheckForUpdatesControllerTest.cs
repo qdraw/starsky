@@ -163,7 +163,8 @@ public sealed class HealthCheckForUpdatesControllerTest
 		);
 
 		var controller = new HealthCheckForUpdatesController(fakeService,
-			service2) { ControllerContext = { HttpContext = new DefaultHttpContext() } };
+			service2)
+		{ ControllerContext = { HttpContext = new DefaultHttpContext() } };
 		var actionResult = await controller
 			.SpecificVersionReleaseInfo("1.0.0") as JsonResult;
 
@@ -180,7 +181,8 @@ public sealed class HealthCheckForUpdatesControllerTest
 		);
 
 		var controller = new HealthCheckForUpdatesController(fakeService,
-			service2) { ControllerContext = { HttpContext = new DefaultHttpContext() } };
+			service2)
+		{ ControllerContext = { HttpContext = new DefaultHttpContext() } };
 		var actionResult = await controller
 			.SpecificVersionReleaseInfo() as JsonResult;
 
@@ -197,7 +199,8 @@ public sealed class HealthCheckForUpdatesControllerTest
 		);
 
 		var controller = new HealthCheckForUpdatesController(fakeService,
-			service2) { ControllerContext = { HttpContext = new DefaultHttpContext() } };
+			service2)
+		{ ControllerContext = { HttpContext = new DefaultHttpContext() } };
 		controller.ModelState.AddModelError("Key", "ErrorMessage");
 
 		var result = await controller

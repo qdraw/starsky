@@ -36,6 +36,8 @@ docker run -d \
   -e app__storageFolder="/app/pictures" \
   -e app__useDiskWatcher="false" \
   -e DOTNET_USE_POLLING_FILE_WATCHER="true" \
+  -e app__thumbnailTempFolder="/app/storage/thumbnails" \
+  -e app__databaseConnection="Data Source=/app/storage/starsky.db" \
   -v /app/storage \
   -v ~/Pictures:/app/pictures \
   qdraw/starsky

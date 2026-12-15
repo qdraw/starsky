@@ -24,18 +24,18 @@ public class DropboxSetup(IConsole console, IHttpClientHelper httpClientHelper)
 	{
 		console.WriteLine("Dropbox Setup:");
 		console.WriteLine("Go to: https://www.dropbox.com/developers/apps/create" +
-		                  "\n\n-   Scoped access (1 option)" +
-		                  "\n-   Select: Full Dropbox\n\n" +
-		                  "In the next screen you will see and need this:\n" +
-		                  "App key\n" +
-		                  "App secret");
+						  "\n\n-   Scoped access (1 option)" +
+						  "\n-   Select: Full Dropbox\n\n" +
+						  "In the next screen you will see and need this:\n" +
+						  "App key\n" +
+						  "App secret");
 
 		console.WriteLine("In the Permissions tab, select the following scopes:\n" +
-		                  "\nfiles.metadata.write\n" +
-		                  "files.content.write\n" +
-		                  "files.content.read\n" +
-		                  "The next should follow \n" +
-		                  "files.metadata.read\n");
+						  "\nfiles.metadata.write\n" +
+						  "files.content.write\n" +
+						  "files.content.read\n" +
+						  "The next should follow \n" +
+						  "files.metadata.read\n");
 		console.WriteLine("\nPress submit to save!:\n");
 
 		console.WriteLine("Dropbox App Key: ");
@@ -73,7 +73,8 @@ public class DropboxSetup(IConsole console, IHttpClientHelper httpClientHelper)
 			DropboxApiDomain + "/oauth2/token",
 			new FormUrlEncodedContent(new Dictionary<string, string>
 			{
-				["code"] = code!, ["grant_type"] = "authorization_code"
+				["code"] = code!,
+				["grant_type"] = "authorization_code"
 			}), new AuthenticationHeaderValue("Basic", authHeader));
 
 		var token = JsonSerializer.Deserialize<DropboxTokenResponse>(response.Value)!;

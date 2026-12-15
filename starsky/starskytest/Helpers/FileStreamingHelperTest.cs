@@ -102,7 +102,7 @@ public sealed class FileStreamingHelperTest
 		catch ( Exception exception )
 		{
 			Console.WriteLine("Failed to create image stream, try to recreate the image" +
-			                  " for the test. " + exception.Message);
+							  " for the test. " + exception.Message);
 			var createAnImage = new CreateAnImage();
 			return new FileStream(createAnImage.FullFilePath, FileMode.Open);
 		}

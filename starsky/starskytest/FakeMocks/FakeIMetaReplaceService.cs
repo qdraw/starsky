@@ -40,7 +40,10 @@ public class FakeIMetaReplaceService : IMetaReplaceService
 		var replaceItem = replace ?? string.Empty;
 		Data.Add(new FakeIMetaReplaceServiceData
 		{
-			f = f, fieldName = fieldName, search = search, replace = replaceItem
+			f = f,
+			fieldName = fieldName,
+			search = search,
+			replace = replaceItem
 		});
 
 		return Task.FromResult(MetaReplaceService.SearchAndReplace(

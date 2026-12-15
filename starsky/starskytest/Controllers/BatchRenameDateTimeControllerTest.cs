@@ -38,7 +38,8 @@ public class BatchRenameDateTimeControllerDatetimeRepairTest
 			Collections = true,
 			CorrectionRequest = new ExifTimezoneBasedCorrectionRequest
 			{
-				RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+				RecordedTimezoneId = "UTC",
+				CorrectTimezoneId = "Europe/Amsterdam"
 			}
 		};
 
@@ -111,7 +112,9 @@ public class BatchRenameDateTimeControllerDatetimeRepairTest
 
 		var request = new FilenameDatetimeRepairRequest<ExifTimezoneBasedCorrectionRequest>
 		{
-			FilePaths = ["/test/image.jpg"], Collections = true, CorrectionRequest = null!
+			FilePaths = ["/test/image.jpg"],
+			Collections = true,
+			CorrectionRequest = null!
 		};
 
 		// Act
@@ -146,7 +149,8 @@ public class BatchRenameDateTimeControllerDatetimeRepairTest
 			Collections = true,
 			CorrectionRequest = new ExifTimezoneBasedCorrectionRequest
 			{
-				RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+				RecordedTimezoneId = "UTC",
+				CorrectTimezoneId = "Europe/Amsterdam"
 			}
 		};
 
@@ -234,7 +238,9 @@ public class BatchRenameDateTimeControllerDatetimeRepairTest
 
 		var request = new FilenameDatetimeRepairRequest<ExifCustomOffsetCorrectionRequest>
 		{
-			FilePaths = ["/test/image.jpg"], Collections = true, CorrectionRequest = null!
+			FilePaths = ["/test/image.jpg"],
+			Collections = true,
+			CorrectionRequest = null!
 		};
 
 		// Act
@@ -327,7 +333,9 @@ public class BatchRenameDateTimeControllerDatetimeRepairTest
 		var controller = CreateController();
 		var request = new FilenameDatetimeRepairRequest<ExifCustomOffsetCorrectionRequest>
 		{
-			FilePaths = ["/test/file.jpg"], CorrectionRequest = null!, Collections = false
+			FilePaths = ["/test/file.jpg"],
+			CorrectionRequest = null!,
+			Collections = false
 		};
 		var result = controller.PreviewCustomOffsetDatetimeRepair(request);
 		Assert.IsInstanceOfType<BadRequestObjectResult>(result.Result);
@@ -348,7 +356,7 @@ public class BatchRenameDateTimeControllerDatetimeRepairTest
 		var result = controller.PreviewCustomOffsetDatetimeRepair(request);
 		Assert.IsInstanceOfType<OkObjectResult>(result.Result);
 	}
-	
+
 	[TestMethod]
 	public async Task ExecuteTimezoneDatetimeRepairAsync_InvalidModel()
 	{

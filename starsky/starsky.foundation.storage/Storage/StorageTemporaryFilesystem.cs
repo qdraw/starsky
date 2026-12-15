@@ -202,7 +202,7 @@ public sealed class StorageTemporaryFilesystem : IStorage
 		{
 			return false;
 		}
-		
+
 		try
 		{
 			Directory.CreateDirectory(inputFileFullPath);
@@ -211,7 +211,7 @@ public sealed class StorageTemporaryFilesystem : IStorage
 		catch ( IOException exception )
 		{
 			_logger.LogError($"[CreateDirectory] IOException caught, " +
-			                 $"{path} - {inputFileFullPath}", exception);
+							 $"{path} - {inputFileFullPath}", exception);
 			return false;
 		}
 	}

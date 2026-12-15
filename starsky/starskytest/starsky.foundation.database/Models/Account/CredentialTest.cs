@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.database.Models.Account;
 
 namespace starskytest.starsky.foundation.database.Models.Account;

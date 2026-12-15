@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -19,7 +19,7 @@ public sealed class RabbitMqQueueBackend(
 {
 	private readonly object _sync = new();
 	private readonly IRabbitMqChannelAdapter _adapter = adapter ??
-	                                                    new RabbitMqChannelAdapter(appSettings);
+														new RabbitMqChannelAdapter(appSettings);
 	private readonly int _pollIntervalInMilliseconds =
 		Math.Max(100, appSettings.Queue.DatabasePollIntervalInMilliseconds);
 
@@ -32,7 +32,7 @@ public sealed class RabbitMqQueueBackend(
 				return _adapter.GetMessageCount(queueName);
 			}
 		}
-		catch ( Exception exception ) when (exception is BrokerUnreachableException or OperationInterruptedException)
+		catch ( Exception exception ) when ( exception is BrokerUnreachableException or OperationInterruptedException )
 		{
 			logger.LogWarning(exception,
 				$"[RabbitMqQueueBackend] Unable to read queue depth for queue {queueName}");

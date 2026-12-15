@@ -17,7 +17,7 @@ namespace starskytest.starsky.foundation.import.Services;
 [TestClass]
 public sealed class ImportIndexJsonServiceTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task ExportAsync_IncludesStructureAndData()
@@ -137,7 +137,7 @@ public sealed class ImportIndexJsonServiceTest
 	public async Task ExportAsync_WithDirectory_CreatesDirectory()
 	{
 		var tempDirectory = $"{Path.GetTempPath()}" +
-		                    $"tmp-{Guid.NewGuid():N}";
+							$"tmp-{Guid.NewGuid():N}";
 
 		var outputPath = Path.Combine(tempDirectory, "import-index.json");
 		var fakeStorage = new FakeIStorage();

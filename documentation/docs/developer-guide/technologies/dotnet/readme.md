@@ -33,16 +33,16 @@ cd starsky
 dotnet run --project starskytest/starskytest.csproj
 ```
 
-## Nuke build tools
+## Fallout build tools
 
 Write automation tools and CI/CD pipelines in plain C# and with access to all .NET libraries.
-Nuke is a build automation system with first-class support for C# and .NET.
+Fallout (formerly NUKE) is a build automation system with first-class support for C# and .NET.
 It is designed to be used in any kind of software project, including .NET, .NET Core,
 Xamarin, Unity, and many more.
 
 The first argument for me was; you develop your build pipelines in real C#!
 A killer feature for a C# developer, because it helps you to start very quickly with all the tools you know.
-On top of that, NUKE provides extensions for all major .NET IDE; Rider,
+On top of that, Fallout provides extensions for all major .NET IDE; Rider,
 Visual Studio, Visual Studio Code which let you run a target with its dependencies or without,
 start a debugging session directly from the target from the hit of a shortcut.
 
@@ -60,14 +60,12 @@ and allows you to work with database data as strongly-typed .NET objects.
 EF Core supports multiple database providers. It offers improved performance and greater
 flexibility compared to its predecessor, Entity Framework.
 
-### Pomelo.EntityFrameworkCore.MySql
+### Microting.EntityFrameworkCore.MySql
 
-Pomelo.EntityFrameworkCore.MySql is a popular open-source database provider
-for Microsoft's Entity Framework Core (EF Core) that allows you to work with MySQL databases in
-.NET applications. It provides a high-performance and scalable ADO.NET provider for EF Core,
-which is based on the official MySQL Connector/NET. With Pomelo.EntityFrameworkCore.MySql,
-you can interact with MySQL databases using LINQ, and map database data to strongly-typed .NET objects.
-This provider also supports advanced features like bulk operations, transactions, and more.
+Microting.EntityFrameworkCore.MySql is an open-source database provider
+for Microsoft's Entity Framework Core (EF Core) that allows you to work with MySQL and MariaDB
+databases in .NET applications. It is a maintained fork of Pomelo.EntityFrameworkCore.MySql.
+You can interact with the database using LINQ, and map database data to strongly-typed .NET objects.
 
 ### SQLite
 

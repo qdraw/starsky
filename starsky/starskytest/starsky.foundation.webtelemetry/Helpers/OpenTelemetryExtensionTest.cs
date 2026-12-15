@@ -23,9 +23,9 @@ public class OpenTelemetryExtensionTest
 
 		// Act
 		services.AddOpenTelemetryMonitoring(appSettings);
-		
+
 		// should not crash
-		
+
 		Assert.IsNull(appSettings.OpenTelemetry);
 	}
 
@@ -59,7 +59,7 @@ public class OpenTelemetryExtensionTest
 		var meterProvider = serviceProvider.GetRequiredService<MeterProvider>();
 		Assert.IsNotNull(meterProvider);
 	}
-	
+
 	[TestMethod]
 	public void ConfiguresTelemetryBuilder_Skip_WhenTraces()
 	{
@@ -90,7 +90,7 @@ public class OpenTelemetryExtensionTest
 		var meterProvider = serviceProvider.GetRequiredService<MeterProvider>();
 		Assert.IsNotNull(meterProvider);
 	}
-	
+
 	[TestMethod]
 	public void ConfiguresTelemetryBuilder_Skip_WhenMetrics()
 	{
@@ -128,48 +128,48 @@ public class OpenTelemetryExtensionTest
 		var context = new DefaultHttpContext { Request = { Path = "/test" } };
 		Assert.IsTrue(OpenTelemetryExtension.FilterPath(context));
 	}
-	
+
 	[TestMethod]
 	public void FilterPathTestSkipHealth()
 	{
 		var context = new DefaultHttpContext { Request = { Path = "/api/health" } };
 		Assert.IsFalse(OpenTelemetryExtension.FilterPath(context));
 	}
-	
+
 	[TestMethod]
 	public void FilterPathTestSkipRealtime()
 	{
 		var context = new DefaultHttpContext { Request = { Path = "/realtime" } };
 		Assert.IsFalse(OpenTelemetryExtension.FilterPath(context));
 	}
-	
+
 	[TestMethod]
 	public void FilterPathTestHitRealtimeFail()
 	{
 		var context = new DefaultHttpContext
 		{
 			Request = { Path = "/realtime" },
-			Response = { StatusCode = 500}
+			Response = { StatusCode = 500 }
 		};
 		Assert.IsTrue(OpenTelemetryExtension.FilterPath(context));
 	}
-	
+
 	[TestMethod]
 	public void FilterPathTestSkipTraceApi()
 	{
 		var context = new DefaultHttpContext { Request = { Path = "/api/open-telemetry/trace" } };
 		Assert.IsFalse(OpenTelemetryExtension.FilterPath(context));
 	}
-	
+
 	[TestMethod]
 	public void FilterPathTestSkipIndexAuthApi()
 	{
 		var context = new DefaultHttpContext
 		{
 			Request = { Path = "/api/index" },
-			Response = { StatusCode = 401}
+			Response = { StatusCode = 401 }
 		};
-		
+
 		Assert.IsFalse(OpenTelemetryExtension.FilterPath(context));
 	}
 

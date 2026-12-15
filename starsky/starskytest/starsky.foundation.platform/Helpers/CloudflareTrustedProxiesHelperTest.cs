@@ -20,7 +20,8 @@ public sealed class CloudflareTrustedProxiesHelperTest
 	{
 		var appSettings = new AppSettings
 		{
-			TrustedProxies = new List<string> { "172.17.0.1" }, TrustedProxiesCloudflare = false
+			TrustedProxies = new List<string> { "172.17.0.1" },
+			TrustedProxiesCloudflare = false
 		};
 
 		var result = CloudflareTrustedProxiesHelper.GetTrustedProxies(appSettings);
@@ -34,7 +35,8 @@ public sealed class CloudflareTrustedProxiesHelperTest
 	{
 		var appSettings = new AppSettings
 		{
-			TrustedProxies = new List<string> { "172.17.0.1" }, TrustedProxiesCloudflare = true
+			TrustedProxies = new List<string> { "172.17.0.1" },
+			TrustedProxiesCloudflare = true
 		};
 
 		var result = CloudflareTrustedProxiesHelper.GetTrustedProxies(appSettings);
@@ -50,7 +52,8 @@ public sealed class CloudflareTrustedProxiesHelperTest
 	{
 		var appSettings = new AppSettings
 		{
-			TrustedProxies = new List<string> { "173.245.48.0/20" }, TrustedProxiesCloudflare = true
+			TrustedProxies = new List<string> { "173.245.48.0/20" },
+			TrustedProxiesCloudflare = true
 		};
 
 		var result = CloudflareTrustedProxiesHelper.GetTrustedProxies(appSettings);

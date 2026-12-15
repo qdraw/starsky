@@ -28,7 +28,7 @@ Select one or more photos in the archive.
 
 ### 2. Open Batch Rename
 
-Open the **More** menu and choose **Rename by date and time**.
+Open the **More** menu and choose **Rename filename by date and time**.
 
 > The option only appears when files are selected and is disabled in read-only mode.
 
@@ -82,7 +82,7 @@ Patterns consist of **placeholders** that are replaced per file.
 
 | Placeholder | Description                               |
 | ----------- | ----------------------------------------- |
-| `{seqn}`    | Sequence number                           |
+| `{seqn}`    | Sequence number, added as `-N` only when duplicate names occur; use `\\` to escape a token                           |
 
 ---
 

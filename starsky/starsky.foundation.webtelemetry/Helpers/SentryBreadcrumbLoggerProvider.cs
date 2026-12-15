@@ -56,10 +56,10 @@ internal sealed class SentryBreadcrumbLoggerProvider : ILoggerProvider
 		{
 			return logLevel switch
 			{
-				LogLevel.Critical => ( BreadcrumbTypes.Error, BreadcrumbLevel.Fatal ),
-				LogLevel.Error => ( BreadcrumbTypes.Error, BreadcrumbLevel.Error ),
-				LogLevel.Warning => ( BreadcrumbTypes.Warning, BreadcrumbLevel.Warning ),
-				_ => ( BreadcrumbTypes.Info, BreadcrumbLevel.Info )
+				LogLevel.Critical => (BreadcrumbTypes.Error, BreadcrumbLevel.Fatal),
+				LogLevel.Error => (BreadcrumbTypes.Error, BreadcrumbLevel.Error),
+				LogLevel.Warning => (BreadcrumbTypes.Warning, BreadcrumbLevel.Warning),
+				_ => (BreadcrumbTypes.Info, BreadcrumbLevel.Info)
 			};
 		}
 	}

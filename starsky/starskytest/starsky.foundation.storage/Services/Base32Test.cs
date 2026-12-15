@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.storage.Exceptions;
 using starsky.foundation.storage.Services;

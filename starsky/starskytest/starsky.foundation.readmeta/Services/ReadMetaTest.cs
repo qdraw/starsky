@@ -298,5 +298,5 @@ public sealed class ReadMetaTest
 		Assert.AreEqual("test_hash", result[0].FileHash);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

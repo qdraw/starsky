@@ -72,7 +72,7 @@ internal class ResizeThumbnailFromSourceImageHelper(
 		{
 			// resize the image and save it to the output stream
 			using ( var inputStream = GetStorage(subPathType).ReadStream(subPath) )
-			using ( var image = SkiaImageHelper.DecodeAutoOrient(inputStream) )
+			using ( var image = SkiaImageHelper.DecodeAutoOrient(inputStream, width) )
 			using ( var resized = SkiaImageHelper.ResizeLongSide(image, width) )
 			{
 				SkiaImageHelper.Encode(resized, imageFormat, outputStream);

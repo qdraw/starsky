@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using starsky.foundation.platform.Enums;
@@ -23,10 +24,25 @@ public class FakeIVideoProcess(ISelectorStorage selectorStorage) : IVideoProcess
 	private VideoResult _result = new(true, string.Empty,
 		SelectorStorage.StorageServices.Thumbnail, "Mocked");
 
+	/// <summary>
+	///     Every type that was requested, in order
+	/// </summary>
+	public List<VideoProcessTypes> RequestedTypes { get; } = [];
+
+	/// <summary>
+	///     These types fail, all others use the configured result
+	/// </summary>
+	public HashSet<VideoProcessTypes> FailingTypes { get; } = [];
+
 	public async Task<VideoResult> RunVideo(string subPath, string? beforeFileHash,
 		VideoProcessTypes type)
 	{
 		ArgumentNullException.ThrowIfNull(beforeFileHash);
+		RequestedTypes.Add(type);
+		if ( FailingTypes.Contains(type) )
+		{
+			return new VideoResult { IsSuccess = false, ErrorMessage = $"{type} Mocked" };
+		}
 
 		var thumbnailName = ThumbnailNameHelper.Combine(beforeFileHash, ThumbnailSize.ExtraLarge,
 			ThumbnailImageFormat.jpg);
@@ -44,7 +60,7 @@ public class FakeIVideoProcess(ISelectorStorage selectorStorage) : IVideoProcess
 		SelectorStorage.StorageServices? resultResultPathType)
 	{
 		return _temporaryStorage.ExistFile(resultResultPath) &&
-		       _temporaryStorage.FileDelete(resultResultPath);
+			   _temporaryStorage.FileDelete(resultResultPath);
 	}
 
 	public void SetSuccessResult()

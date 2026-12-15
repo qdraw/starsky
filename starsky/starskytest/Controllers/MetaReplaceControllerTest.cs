@@ -164,7 +164,9 @@ public sealed class MetaReplaceControllerTest
 	{
 		var item = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test09.jpg", ParentDirectory = "/", Tags = "7test"
+			FileName = "test09.jpg",
+			ParentDirectory = "/",
+			Tags = "7test"
 		});
 
 		await _iStorage.WriteStreamAsync(new MemoryStream([.. CreateAnImage.Bytes]),
@@ -414,6 +416,6 @@ internal sealed class TestMetaPreflight : IMetaPreflight
 			changed[p] = ["tags"];
 		}
 
-		return ( list, changed );
+		return (list, changed);
 	}
 }

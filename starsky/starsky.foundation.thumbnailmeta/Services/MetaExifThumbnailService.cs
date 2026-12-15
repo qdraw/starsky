@@ -89,7 +89,7 @@ public sealed class MetaExifThumbnailService : IMetaExifThumbnailService
 				var result = await fileHashService.GetHashCodeAsync(subPath,
 					null);
 				return !result.Value
-					? [( false, false, subPath, "hash not found" )]
+					? [(false, false, subPath, "hash not found")]
 					: [await AddMetaThumbnail(subPath, result.Key)];
 			}
 		}
@@ -106,17 +106,17 @@ public sealed class MetaExifThumbnailService : IMetaExifThumbnailService
 	{
 		if ( !_iStorage.ExistFile(subPath) )
 		{
-			return ( false, false, subPath, "not found" );
+			return (false, false, subPath, "not found");
 		}
 
 		var first50BytesStream = _iStorage.ReadStream(subPath, 50);
 		var imageFormat = new ExtensionRolesHelper(_logger).GetImageFormat(first50BytesStream);
 
 		if ( imageFormat != ExtensionRolesHelper.ImageFormat.jpg &&
-		     imageFormat != ExtensionRolesHelper.ImageFormat.tiff )
+			 imageFormat != ExtensionRolesHelper.ImageFormat.tiff )
 		{
 			_logger.LogDebug($"[AddMetaThumbnail] {subPath} is not a jpg or tiff file");
-			return ( false, false, subPath, $"{subPath} is not a jpg or tiff file" );
+			return (false, false, subPath, $"{subPath} is not a jpg or tiff file");
 		}
 
 		if ( string.IsNullOrEmpty(fileHash) )
@@ -127,17 +127,17 @@ public sealed class MetaExifThumbnailService : IMetaExifThumbnailService
 			if ( !result.Value )
 			{
 				_logger.LogError("[MetaExifThumbnail] hash failed");
-				return ( false, true, subPath, "hash failed" );
+				return (false, true, subPath, "hash failed");
 			}
 
 			fileHash = result.Key;
 		}
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.TinyMeta,
-				    _appSettings.ThumbnailImageFormat)) )
+				ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.TinyMeta,
+					_appSettings.ThumbnailImageFormat)) )
 		{
-			return ( true, true, subPath, "already exist" );
+			return (true, true, subPath, "already exist");
 		}
 
 		var (exifThumbnailDir, sourceWidth, sourceHeight, rotation) =
@@ -145,11 +145,11 @@ public sealed class MetaExifThumbnailService : IMetaExifThumbnailService
 		var offsetData = _offsetDataMetaExifThumbnail.ParseOffsetData(exifThumbnailDir, subPath);
 		if ( !offsetData.Success )
 		{
-			return ( false, true, subPath, offsetData.Reason );
+			return (false, true, subPath, offsetData.Reason);
 		}
 
-		return ( await _writeMetaThumbnailService.WriteAndCropFile(fileHash, offsetData,
+		return (await _writeMetaThumbnailService.WriteAndCropFile(fileHash, offsetData,
 			sourceWidth,
-			sourceHeight, rotation, subPath), true, subPath, null );
+			sourceHeight, rotation, subPath), true, subPath, null);
 	}
 }

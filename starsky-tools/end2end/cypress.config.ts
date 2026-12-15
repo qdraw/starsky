@@ -112,23 +112,30 @@ export default defineConfig({
   ],
   e2e: {
     async setupNodeEvents (on, config) {
+      // CYPRESS_* / cypress_* variables only fill env, but these public values are read with Cypress.expose()
+      for (const key of ['name', 'configFolder', 'configEnv']) {
+        if (config.env[key] !== undefined && config.expose[key] === undefined) {
+          config.expose[key] = config.env[key]
+        }
+      }
+
       if (process.env.CYPRESS_BASE_URL && process.env.cypress_name && process.env.cypress_AUTH_USER && process.env.cypress_AUTH_PASS) {
         console.log('ignored due existing env names =>', process.env.CYPRESS_BASE_URL, process.env.cypress_name, process.env.cypress_AUTH_USER, 'cypress_AUTH_PASS')
         disableRateLimitingForRun(on, config)
-        return
+        return config
       }
       console.log('running file based settings')
 
       // accept a configEnv value or use development by default
-      const file = config.env.configEnv || 'local'
-      const folder = config.env.configFolder || 'starsky'
+      const file = config.expose.configEnv || config.env.configEnv || 'local'
+      const folder = config.expose.configFolder || config.env.configFolder || 'starsky'
 
       // Add Cypress linting to build process
       // on('file:preprocessor', cypressEslint());
 
       const updatedConfig = getConfigurationByFile(file, folder)
       disableRateLimitingForRun(on, { ...config, ...updatedConfig, env: { ...config.env, ...updatedConfig.env } })
-      return updatedConfig
+      return { ...updatedConfig, expose: { ...config.expose, ...updatedConfig.expose } }
     },
     excludeSpecPattern: '*.json'
   }

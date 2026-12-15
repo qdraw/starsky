@@ -86,7 +86,7 @@ In versions older than 0.7.0 the `Structure` was set to: This changed is changed
    directory separators
 3) The `AddMemoryCache` setting is ignored in the console/cli applications
 4) The setting: `ExifToolImportXmpCreate` is used to create at import time a xmp file based on the
-   raw image (default: false)
+   raw image (default: true)
 
 ### Structure configuation options:
 

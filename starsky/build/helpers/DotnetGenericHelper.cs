@@ -2,10 +2,10 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using build;
-using Nuke.Common.ProjectModel;
-using Nuke.Common.Tools.DotNet;
+using Fallout.Solutions;
+using Fallout.Common.Tools.DotNet;
 using Serilog;
-using static Nuke.Common.Tools.DotNet.DotNetTasks;
+using static Fallout.Common.Tools.DotNet.DotNetTasks;
 using static build.Build;
 
 namespace helpers;
@@ -85,8 +85,10 @@ public static class DotnetGenericHelper
 			Log.Information(exception, "-- {ExceptionMessage} -- continue", exception.Message);
 		}
 
-		Environment.SetEnvironmentVariable("app__DependenciesFolder", string.Empty);
-		Environment.SetEnvironmentVariable("app__FfmpegSkipPreflightCheck", string.Empty);
+		// null removes the variable; an empty string stays set on Unix and later
+		// child processes fail to parse the empty bool value
+		Environment.SetEnvironmentVariable("app__DependenciesFolder", null);
+		Environment.SetEnvironmentVariable("app__FfmpegSkipPreflightCheck", null);
 
 		Log.Information("   genericDepsFullPath: {GenericDepsFullPath}", genericDepsFullPath);
 		Log.Information("DownloadDependencies done");

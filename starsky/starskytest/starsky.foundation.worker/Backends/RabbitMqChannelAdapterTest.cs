@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Models;
@@ -84,7 +84,8 @@ public sealed class RabbitMqChannelAdapterTest
 
 		fakeClient.NextResult = new RabbitMqGetResult
 		{
-			DeliveryTag = 42, Body = Encoding.UTF8.GetBytes("abc")
+			DeliveryTag = 42,
+			Body = Encoding.UTF8.GetBytes("abc")
 		};
 		var result = adapter.TryGet("queue");
 		Assert.IsNotNull(result);

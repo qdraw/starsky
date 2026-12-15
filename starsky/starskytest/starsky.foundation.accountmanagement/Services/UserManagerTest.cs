@@ -464,8 +464,8 @@ public sealed class UserManagerTest
 			}, new FakeIWebLogger(), _memoryCache);
 
 		foreach ( var user in await _dbContext.Users.Include(p => p.Credentials)
-			         .Where(p => p.Credentials != null && p.Credentials.Count != 0)
-			         .ToListAsync(TestContext.CancellationTokenSource.Token) )
+					 .Where(p => p.Credentials != null && p.Credentials.Count != 0)
+					 .ToListAsync(TestContext.CancellationTokenSource.Token) )
 		{
 			await userManager.RemoveUser("email",
 				user.Credentials!.FirstOrDefault()!.Identifier!);
@@ -1085,7 +1085,7 @@ public sealed class UserManagerTest
 		const string id = "4859353904354";
 
 		foreach ( var user in await _dbContext.Users.ToListAsync(TestContext.CancellationTokenSource
-			         .Token) )
+					 .Token) )
 		{
 			_dbContext.Users.Remove(user);
 		}

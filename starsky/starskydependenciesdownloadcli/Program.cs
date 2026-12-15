@@ -31,8 +31,16 @@ public static class Program
 		RegisterDependencies.Configure(services);
 		var serviceProvider = services.BuildServiceProvider();
 		var appSettings = serviceProvider.GetRequiredService<AppSettings>();
+		appSettings.Verbose = ArgsHelper.NeedVerbose(args);
 		// need to set because it skips geo download background service
 		appSettings.ApplicationType = AppSettings.StarskyAppType.DependenciesDownload;
+
+		if ( ArgsHelper.NeedHelp(args) )
+		{
+			new ArgsHelper(appSettings, serviceProvider.GetRequiredService<IConsole>())
+				.NeedHelpShowDialog();
+			return;
+		}
 
 		services.AddOpenTelemetryMonitoring(appSettings);
 		services.AddTelemetryLogging(appSettings);

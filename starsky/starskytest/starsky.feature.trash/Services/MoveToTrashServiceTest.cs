@@ -75,7 +75,7 @@ public class MoveToTrashServiceTest
 
 		Assert.HasCount(1, trashService2.InTrash);
 		var expected = appSettings.StorageFolder +
-		               path.Replace('/', Path.DirectorySeparatorChar);
+					   path.Replace('/', Path.DirectorySeparatorChar);
 		Assert.AreEqual(expected, trashService2.InTrash.FirstOrDefault());
 	}
 
@@ -112,7 +112,7 @@ public class MoveToTrashServiceTest
 
 		Assert.HasCount(1, trashService2.InTrash);
 		var expected = appSettings.StorageFolder +
-		               dirPath.Replace('/', Path.DirectorySeparatorChar);
+					   dirPath.Replace('/', Path.DirectorySeparatorChar);
 		Assert.AreEqual(expected, trashService2.InTrash.FirstOrDefault());
 	}
 
@@ -235,7 +235,8 @@ public class MoveToTrashServiceTest
 		var trashService = new FakeITrashService { IsSupported = false };
 		var appSettings = new AppSettings
 		{
-			UseSystemTrash = false, DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
+			UseSystemTrash = false,
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
 		}; // see supported
 
 		var builderDb = new DbContextOptionsBuilder<ApplicationDbContext>();
@@ -296,7 +297,8 @@ public class MoveToTrashServiceTest
 		var trashService = new FakeITrashService { IsSupported = false };
 		var appSettings = new AppSettings
 		{
-			UseSystemTrash = false, DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
+			UseSystemTrash = false,
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
 		}; // see supported
 
 		var builderDb = new DbContextOptionsBuilder<ApplicationDbContext>();
@@ -404,7 +406,8 @@ public class MoveToTrashServiceTest
 		const string path = "/trash/payload.jpg";
 		var appSettings = new AppSettings
 		{
-			UseSystemTrash = true, DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
+			UseSystemTrash = true,
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase
 		};
 
 		var builderDb = new DbContextOptionsBuilder<ApplicationDbContext>();
@@ -485,7 +488,7 @@ public class MoveToTrashServiceTest
 			// system trash should have been called and DB row removed
 			Assert.HasCount(1, trashService.InTrash);
 			var expected = appSettings.StorageFolder +
-			               path.Replace('/', Path.DirectorySeparatorChar);
+						   path.Replace('/', Path.DirectorySeparatorChar);
 			Assert.AreEqual(expected, trashService.InTrash.FirstOrDefault());
 
 			var removed = await fakeQuery.GetObjectByFilePathAsync(path);

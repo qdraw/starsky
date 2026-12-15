@@ -158,6 +158,27 @@ public sealed class FileWatcherServiceTests : IDisposable
         try { File.Delete(path); } catch { /* best-effort */ }
     }
 
+    [TestMethod]
+    public async Task UploadFileAsync_SendsOverwriteHeader_SoTheEditReplacesTheOriginal()
+    {
+        var handler = new FakeHttpMessageHandler(HttpStatusCode.OK, "[]");
+        using var http = new HttpClient(handler);
+        using var sut = new FileWatcherService(NullLogger<FileWatcherService>.Instance, http);
+        sut.Start();
+        sut.SetUploadContext("http://localhost:5000", null);
+
+        var path = Path.Combine(ApplicationPaths.TempFolder, $"test-{Guid.NewGuid()}.jpg");
+        await File.WriteAllBytesAsync(path, [0xFF, 0xD8, 0xFF, 0xE0], TestContext.CancellationToken);
+
+        // Wait for watcher debounce + background upload to complete
+        await Task.Delay(1200, TestContext.CancellationToken);
+
+        try { File.Delete(path); } catch { /* best-effort */ }
+
+        Assert.IsNotEmpty(handler.RequestHeaders, "no upload request was sent");
+        Assert.AreEqual("true", handler.RequestHeaders[0]["overwrite"]);
+    }
+
     public void Dispose()
     {
         try { _sut.Dispose(); } catch { /* best-effort */ }

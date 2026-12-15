@@ -192,7 +192,8 @@ public class FfMpegDownloadTest
 			new FfMpegDownload(new FakeSelectorStorage(), appSettings, logger,
 				new FakeIFfMpegDownloadIndex(new FfmpegBinariesContainer
 				{
-					Success = true, Data = new FfmpegBinariesIndex { Binaries = [] }
+					Success = true,
+					Data = new FfmpegBinariesIndex { Binaries = [] }
 				}),
 				new FakeIFfMpegDownloadBinaries(FfmpegDownloadStatus
 					.DownloadBinariesFailedMissingFileName),
@@ -480,7 +481,8 @@ public class FfMpegDownloadTest
 	{
 		var appSettings = new AppSettings
 		{
-			DependenciesFolder = "test", FfmpegPath = "/usr/local/bin/ffmpeg"
+			DependenciesFolder = "test",
+			FfmpegPath = "/usr/local/bin/ffmpeg"
 		};
 
 		var logger = new FakeIWebLogger();

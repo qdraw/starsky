@@ -17,6 +17,7 @@ namespace starsky.foundation.platform.Helpers;
 public sealed class ArgsHelper
 {
 	private const string PathCommandLineArgLong = "--path";
+	private const string PathParameterHelp = "--path or -p == parameter: (string) ; ";
 
 	/// <summary>
 	///     name of the env__ (__=:) use this order as 'LongNameList' and 'ShortNameList'
@@ -118,6 +119,13 @@ public sealed class ArgsHelper
 	// -n --name
 	// -x --clean
 	// --colorclass (no shorthand)
+	// --output (no shorthand) importer console output mode
+	// --camera (no shorthand) importer
+	// --provider (no shorthand) importer cloud import
+	// --profile (no shorthand) webhtml / webftp
+	// --runtime (no shorthand) dependencies download
+	// --install, --uninstall, --status (no shorthand) mount watcher
+	// --password (no shorthand) admin
 	// --importindex-export-json (no shorthand)
 	// --importindex-import-json (no shorthand)
 
@@ -287,11 +295,13 @@ public sealed class ArgsHelper
 					"--subpathrelative or -g == Overwrite sub-path to use relative days to select a folder" +
 					", use for example '1' to select yesterday. (structure is required for this)");
 				_console.WriteLine("-p, -s, -g == on of those are required for this feature");
+				_console.WriteLine(
+					"--clean or -x == remove orphaned thumbnails (default false)");
 
 				_console.WriteLine("recursive is enabled by default");
 				break;
 			case AppSettings.StarskyAppType.MetaThumbnail:
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
+				_console.WriteLine(PathParameterHelp +
 								   "'full path', only child items of the database folder are supported," +
 								   "search and replace first part of the filename, '/', use '-p' for current directory ");
 				_console.WriteLine(
@@ -309,7 +319,7 @@ public sealed class ArgsHelper
 				break;
 			case AppSettings.StarskyAppType.Geo:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
+				_console.WriteLine(PathParameterHelp +
 								   "without addition is current directory, full path (all locations are supported) ");
 				_console.WriteLine(
 					"--subpath or -s == parameter: (string) ; relative path in the database ");
@@ -325,19 +335,22 @@ public sealed class ArgsHelper
 			case AppSettings.StarskyAppType.WebHtml:
 				// When this change please update ./readme.md
 				_console.WriteLine(
-					"--path or -p == parameter: (string) ; full path (select a folder), " +
+					PathParameterHelp + "full path (select a folder), " +
 					"use '-p' for current directory");
 				_console.WriteLine("--name or -n == parameter: (string) ; name of blog item ");
 				_console.WriteLine(
 					"--profile: (string) ; name of profile to select (default to first)");
 				break;
 			case AppSettings.StarskyAppType.WebFtp:
+				_console.WriteLine(PathParameterHelp +
+								   "full path of a folder or zip file to upload, " +
+								   "use '-p' for current directory");
 				_console.WriteLine(
 					"--profile: (string) ; name of profile to select (default to first)");
 				break;
 			case AppSettings.StarskyAppType.Importer:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; full path");
+				_console.WriteLine(PathParameterHelp + "full path");
 				_console.WriteLine(
 					"                can be an folder or file, use '-p' for current directory");
 				_console.WriteLine("                for multiple items use dot comma (;) " +
@@ -368,13 +381,15 @@ public sealed class ArgsHelper
 					"CloudImport Providers, used for example with Dropbox, " +
 					"skips local import");
 				_console.WriteLine(
+					"--output == parameter: (string) ; console output mode, default 'default'");
+				_console.WriteLine(
 					"--importindex-export-json == parameter: (string) ; full path of output json file");
 				_console.WriteLine(
 					"--importindex-import-json == parameter: (string) ; full path of input json file");
 				break;
 			case AppSettings.StarskyAppType.Sync:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
+				_console.WriteLine(PathParameterHelp +
 								   "'full path', only child items of the database folder are supported," +
 								   "search and replace first part of the filename, '/', use '-p' for current directory ");
 				_console.WriteLine(
@@ -385,25 +400,14 @@ public sealed class ArgsHelper
 				_console.WriteLine("-p, -s, -g == you need to select one of those tags");
 				_console.WriteLine(
 					"--index or -i == parameter: (bool) ; enable indexing, default true");
+				break;
+			case AppSettings.StarskyAppType.DependenciesDownload:
 				_console.WriteLine(
-					"--thumbnail or -t == parameter: (bool) ; enable thumbnail, default false");
-				_console.WriteLine(
-					"--clean or -x == parameter: (bool) ; enable checks in thumbnail-temp-folder" +
-					" if thumbnails are needed, delete unused files");
-				_console.WriteLine(
-					"--orphanfolder or -o == To delete files without a parent folder " +
-					"(heavy cpu usage), default false");
-				_console.WriteLine("--verbose or -v == verbose, more detailed info");
-				_console.WriteLine(
-					"--databasetype or -d == Overwrite EnvironmentVariable for DatabaseType");
-				_console.WriteLine(
-					"--basepath or -b == Overwrite EnvironmentVariable for StorageFolder");
-				_console.WriteLine(
-					"--connection or -c == Overwrite EnvironmentVariable for DatabaseConnection");
-				_console.WriteLine(
-					"--thumbnailtempfolder or -f == Overwrite EnvironmentVariable for ThumbnailTempFolder");
-				_console.WriteLine(
-					"--exiftoolpath or -e == Overwrite EnvironmentVariable for ExifToolPath");
+					"--runtime == parameter: (string) ; comma separated runtime ids to download " +
+					"dependencies for, for example 'osx-arm64,linux-x64'");
+				break;
+			case AppSettings.StarskyAppType.DemoSeed:
+				_console.WriteLine("Downloads and indexes demo data, no extra arguments");
 				break;
 			case AppSettings.StarskyAppType.MountWatcher:
 				_console.WriteLine(
@@ -414,6 +418,24 @@ public sealed class ArgsHelper
 		}
 
 		_console.WriteLine("--verbose or -v == verbose, more detailed info");
+		_console.WriteLine(
+			"--databasetype or -d == Overwrite EnvironmentVariable for DatabaseType");
+		_console.WriteLine(
+			"--basepath or -b == Overwrite EnvironmentVariable for StorageFolder");
+		_console.WriteLine(
+			"--connection or -c == Overwrite EnvironmentVariable for DatabaseConnection");
+		_console.WriteLine(
+			"--thumbnailtempfolder or -f == Overwrite EnvironmentVariable for ThumbnailTempFolder");
+		_console.WriteLine(
+			"--exiftoolpath or -e == Overwrite EnvironmentVariable for ExifToolPath");
+		_console.WriteLine(
+			"--tempfolder or -tf == Overwrite EnvironmentVariable for TempFolder");
+		_console.WriteLine(
+			"--dependencies or -dep == Overwrite EnvironmentVariable for DependenciesFolder");
+		_console.WriteLine(
+			"--appsettingspath or -asp == Path to an extra appsettings.json file");
+		_console.WriteLine(
+			"--appsettingslocalpath or -aspl == Path to an extra local appsettings.json file");
 		_console.WriteLine("  use -v -help to show settings: ");
 
 		if ( !_appSettings.IsVerbose() )

@@ -20,7 +20,7 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
     - name: Set up Node.js
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version: 22.x
       
@@ -29,7 +29,7 @@ jobs:
       run: npm run app-version-update
 
     - name: Commit changes
-      uses: EndBug/add-and-commit@2e8640b8161bd8a76539f99910712ac36a66f4ff
+      uses: EndBug/add-and-commit@959af500a092f0b6e99a3fb18a0e8c0d2790d78c
       with:
         author_name: Application Version Update Bot
         author_email: qdraw@users.noreply.github.com

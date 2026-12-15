@@ -37,7 +37,7 @@ public class CloudImportScheduledService(
 		}
 
 		logger.LogInformation($"[CloudImportScheduledService] Starting scheduled sync for " +
-		                      $"{enabledProviders.Count} provider(s)");
+							  $"{enabledProviders.Count} provider(s)");
 
 		// Start a task for each enabled provider
 		foreach ( var provider in enabledProviders )

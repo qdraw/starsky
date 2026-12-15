@@ -1,10 +1,8 @@
 // Get current environment folder
-export const envFolder = Cypress.env().configFolder
-  ? Cypress.env().configFolder
-  : "starsky";
+export const envFolder: string = Cypress.expose("configFolder") ?? "starsky";
 
 // Get current environment name
-export const envName = Cypress.env().name;
+export const envName = Cypress.expose("name") as string;
 
 // checkStatusCode
 declare global {
@@ -79,22 +77,26 @@ function sendAuthenticationHeader() {
       }
     }
 
-    cy.request({
-      method: "POST",
-      url: Cypress.config().baseUrl + "/starsky/api/account/login",
-      form: false,
-      followRedirect: false,
-      headers: {
-        "X-XSRF-TOKEN": afCookie,
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: `Email=${Cypress.env("AUTH_USER")}&Password=${Cypress.env(
-        "AUTH_PASS"
-      )}`,
-      failOnStatusCode: false,
-    }).then(() => {
-      // expect(res.status).to.eq(200)
-    });
+    // read the credentials and send the request in one chain, so they are not kept outside it
+    cy.env(["AUTH_USER", "AUTH_PASS"], { timeout: 10000 }).then(
+      ({ AUTH_USER, AUTH_PASS }) => {
+        cy.request({
+          method: "POST",
+          url: Cypress.config().baseUrl + "/starsky/api/account/login",
+          form: false,
+          followRedirect: false,
+          headers: {
+            "X-XSRF-TOKEN": afCookie,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            Email: AUTH_USER,
+            Password: AUTH_PASS,
+          }).toString(),
+          failOnStatusCode: false,
+        });
+      }
+    );
   });
 }
 
@@ -176,6 +178,9 @@ function fileRequest(fileName: string, to: string, imageType: string, apiPrefix 
       xhr.open("POST", `${apiPrefix}/api/upload`);
       xhr.setRequestHeader("accept", "application/json");
       xhr.setRequestHeader("to", to);
+      // the fixtures have fixed names that the tests look for; without this header
+      // the server stores a file that is already there under a new name (_1, _2 ...)
+      xhr.setRequestHeader("overwrite", "true");
       xhr.onload = () => resolve();
       xhr.onerror = () => reject(new Error(`Upload failed: ${fileName}`));
       xhr.send(data);

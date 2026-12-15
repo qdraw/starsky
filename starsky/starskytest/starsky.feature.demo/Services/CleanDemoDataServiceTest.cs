@@ -261,10 +261,10 @@ public class CleanDemoDataServiceTest
 		};
 
 		var content = "{" +
-		              "\"Copy\": {" +
-		              "\"1000/20211117_091926_dsc00514_e_kl1k.jpg\": true" +
-		              "}" +
-		              "}";
+					  "\"Copy\": {" +
+					  "\"1000/20211117_091926_dsc00514_e_kl1k.jpg\": true" +
+					  "}" +
+					  "}";
 		var fakeIHttpClientHelper = new FakeIHttpProvider(new Dictionary<string, HttpContent>
 		{
 			{ "https://qdraw.nl/_settings.json", new StringContent(content) },
@@ -345,10 +345,10 @@ public class CleanDemoDataServiceTest
 	public void Deserialize_Success()
 	{
 		var input = "{" +
-		            "\"Copy\": {" +
-		            "\"1000/20211117_091926_dsc00514_e_kl1k.jpg\": true" +
-		            "}" +
-		            "}";
+					"\"Copy\": {" +
+					"\"1000/20211117_091926_dsc00514_e_kl1k.jpg\": true" +
+					"}" +
+					"}";
 		var result = CleanDemoDataService.Deserialize(input,
 			new FakeIWebLogger(), new FakeIStorage(), string.Empty);
 

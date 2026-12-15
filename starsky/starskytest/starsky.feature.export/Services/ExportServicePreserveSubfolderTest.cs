@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -511,7 +511,7 @@ public class ExportServicePreserveSubfolderTest
 	{
 		Assert.IsEmpty(ExportService.FindCommonAncestorPath([]));
 	}
-	
+
 	[TestMethod]
 	public void GetRelativePathFromStorage_NoContent()
 	{

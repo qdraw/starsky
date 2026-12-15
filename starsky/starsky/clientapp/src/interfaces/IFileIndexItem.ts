@@ -34,7 +34,6 @@ export interface IFileIndexItem {
   imageWidth?: number;
   imageHeight?: number;
   size?: number;
-  sidecarExtensionsList?: string[];
   collectionPaths?: string[];
   addToDatabase?: string;
   artist?: string;
@@ -78,6 +77,9 @@ export enum ImageFormat {
   mjpeg = "mjpeg",
   mts = "mts",
   m4a = "m4a",
+  mp3 = "mp3",
+  aac = "aac",
+  wav = "wav",
   // there is a sorting helper that filters out duplicates based on imageFormat
   // xmp / meta_json are the least important files
   xmp = "xmp",

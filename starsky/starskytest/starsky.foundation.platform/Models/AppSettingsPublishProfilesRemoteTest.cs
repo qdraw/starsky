@@ -300,12 +300,12 @@ public class AppSettingsPublishProfilesRemoteTest
 
 		var all = remote.ListAll();
 		Assert.HasCount(4, all);
-		Assert.AreEqual(( RemoteCredentialType.Ftp, "ftp://dion:dion@default.example.com/" ),
+		Assert.AreEqual((RemoteCredentialType.Ftp, "ftp://dion:dion@default.example.com/"),
 			all[0]);
-		Assert.AreEqual(( RemoteCredentialType.Ftp, "ftp://dion:dion@profile1.example.com/" ),
+		Assert.AreEqual((RemoteCredentialType.Ftp, "ftp://dion:dion@profile1.example.com/"),
 			all[1]);
-		Assert.AreEqual(( RemoteCredentialType.LocalFileSystem, "/default/path" ), all[2]);
-		Assert.AreEqual(( RemoteCredentialType.LocalFileSystem, "/profile1/path" ), all[3]);
+		Assert.AreEqual((RemoteCredentialType.LocalFileSystem, "/default/path"), all[2]);
+		Assert.AreEqual((RemoteCredentialType.LocalFileSystem, "/profile1/path"), all[3]);
 
 		// Simulate console output
 		var outputLines = all.Select(x => $"{x.Item1}: {x.Item2}").ToList();

@@ -448,7 +448,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.Thumbnail, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.Thumbnail,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("Thumbnail", console.WrittenLines[0]);
@@ -462,7 +463,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.MetaThumbnail, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.MetaThumbnail,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("MetaThumbnail", console.WrittenLines[0]);
@@ -475,7 +477,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.Admin, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.Admin,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("Admin", console.WrittenLines[0]);
@@ -500,7 +503,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.WebHtml, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.WebHtml,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("WebHtml", console.WrittenLines[0]);
@@ -608,10 +612,10 @@ public sealed class ArgsHelperTest
 			$"{appSettings.OpenTelemetry.LogsEndpoint}")));
 		Assert.IsTrue(console.WrittenLines.Exists(p =>
 			p.Contains($"OpenTelemetry TracesEndpoint: " +
-			           $"{appSettings.OpenTelemetry.TracesEndpoint}")));
+					   $"{appSettings.OpenTelemetry.TracesEndpoint}")));
 		Assert.IsTrue(console.WrittenLines.Exists(p =>
 			p.Contains($"OpenTelemetry MetricsEndpoint: " +
-			           $"{appSettings.OpenTelemetry.MetricsEndpoint}")));
+					   $"{appSettings.OpenTelemetry.MetricsEndpoint}")));
 	}
 
 	[TestMethod]

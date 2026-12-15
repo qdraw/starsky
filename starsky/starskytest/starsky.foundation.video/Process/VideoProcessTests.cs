@@ -81,6 +81,39 @@ public class VideoProcessTests
 	}
 
 	[TestMethod]
+	[DataRow(VideoProcessTypes.AudioCoverArt)]
+	[DataRow(VideoProcessTypes.AudioWaveform)]
+	public async Task RunVideo_Audio_Success(VideoProcessTypes type)
+	{
+		const string subPath = "/test.mp4";
+		var fileHashService = new FileHash(_storage, new FakeIWebLogger());
+		var beforeFileHash = ( await fileHashService.GetHashCodeAsync(subPath,
+			ExtensionRolesHelper.ImageFormat.mp4) ).Key;
+
+		_ffMpegDownload.SetDownloadStatus(FfmpegDownloadStatus.Ok);
+		await _ffMpegDownload.DownloadFfMpeg();
+
+		var result = await _videoProcess.RunVideo(subPath, beforeFileHash, type);
+
+		Assert.IsTrue(result.IsSuccess);
+		Assert.AreEqual(SelectorStorage.StorageServices.Temporary, result.ResultPathType);
+		Assert.AreEqual($"{beforeFileHash}.jpg", result.ResultPath);
+	}
+
+	[TestMethod]
+	[DataRow(VideoProcessTypes.AudioCoverArt)]
+	[DataRow(VideoProcessTypes.AudioWaveform)]
+	public async Task RunVideo_Audio_FfmpegDownloadFailed(VideoProcessTypes type)
+	{
+		_ffMpegDownload.SetDownloadStatus(FfmpegDownloadStatus.DownloadBinariesFailed);
+
+		var result = await _videoProcess.RunVideo("test.m4a", "hash", type);
+
+		Assert.IsFalse(result.IsSuccess);
+		Assert.AreEqual("FFMpeg download failed", result.ErrorMessage);
+	}
+
+	[TestMethod]
 	public async Task RunVideo_Thumbnail_FfmpegDownloadFailed()
 	{
 		// Arrange
@@ -95,6 +128,38 @@ public class VideoProcessTests
 		// Assert
 		Assert.IsFalse(result.IsSuccess);
 		Assert.AreEqual("FFMpeg download failed", result.ErrorMessage);
+	}
+
+	[TestMethod]
+	[DataRow(VideoProcessTypes.AudioCoverArt, false)]
+	[DataRow(VideoProcessTypes.AudioWaveform, true)]
+	[DataRow(VideoProcessTypes.Thumbnail, true)]
+	public async Task RunVideo_FfmpegFails_LogLevelDependsOnType(VideoProcessTypes type,
+		bool expectError)
+	{
+		if ( new AppSettings().IsWindows )
+		{
+			Assert.Inconclusive("This test is only applicable on Unix-based systems.");
+			return;
+		}
+
+		var logger = new FakeIWebLogger();
+		var selectorStorage = new FakeSelectorStorage(_storage);
+		_ffMpegDownload.StubScript = "#!/bin/bash\nexit 1";
+		var sut = new VideoProcess(selectorStorage, _ffMpegDownload,
+			new VideoProcessThumbnailPost(selectorStorage), logger,
+			new FullFilePathExistsService(selectorStorage,
+				new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings())));
+
+		var result = await sut.RunVideo("/test.mp4", "hash", type);
+
+		Assert.IsFalse(result.IsSuccess);
+		Assert.AreEqual("Generation failed", result.ErrorMessage);
+		Assert.AreEqual(!expectError,
+			logger.TrackedDebug.Any(p => p.Item2?.Contains("no embedded image") == true));
+		Assert.AreEqual(expectError,
+			logger.TrackedExceptions.Any(p =>
+				p.Item2?.Contains("Thumbnail generation Failed") == true));
 	}
 
 	[TestMethod]

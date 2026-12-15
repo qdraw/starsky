@@ -66,7 +66,9 @@ public static class RateLimitPolicies
 	{
 		return new FixedWindowRateLimiterOptions
 		{
-			PermitLimit = permitLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0
+			PermitLimit = permitLimit,
+			Window = TimeSpan.FromMinutes(1),
+			QueueLimit = 0
 		};
 	}
 }

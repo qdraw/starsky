@@ -14,7 +14,7 @@ public class FakeDiagnosticsService : IDiagnosticsService
 	{
 		_items[item.Key] = item;
 	}
-	
+
 	public Task<DiagnosticsItem?> GetItem(DiagnosticsType key)
 	{
 		return Task.FromResult(_items.TryGetValue(key.ToString(), out var item) ? item : null);

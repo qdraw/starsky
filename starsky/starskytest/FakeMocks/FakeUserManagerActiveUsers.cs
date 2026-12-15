@@ -101,11 +101,13 @@ public class FakeUserManagerActiveUsers : IUserManager
 			// this user is rejected
 			"reject" => new ValidateResult
 			{
-				Success = false, Error = ValidateResultError.CredentialNotFound
+				Success = false,
+				Error = ValidateResultError.CredentialNotFound
 			},
 			"lockout" => new ValidateResult
 			{
-				Success = false, Error = ValidateResultError.Lockout
+				Success = false,
+				Error = ValidateResultError.Lockout
 			},
 			_ => new ValidateResult { Success = true }
 		};

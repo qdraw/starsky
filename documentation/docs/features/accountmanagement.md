@@ -13,9 +13,10 @@ This account will be an admin account. (*)
 
 The account register page is public visible when there are no users in the database.
 
-When there are users in the database, the account register page is not visible.
+When there are users in the database, the account register page is not visible, unless
+`app__IsAccountRegisterOpen` is set to `true`.
 
-At the moment email addresses are not checked for validity. In future versions this will be added.
+The email address must be valid and the password needs at least 8 characters.
 
 ![Account register](../assets/account_register_v050.jpg)
 

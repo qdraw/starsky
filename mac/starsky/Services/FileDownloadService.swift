@@ -362,6 +362,9 @@ class FileDownloadService: @unchecked Sendable {
         req.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
         req.setValue(parentDir, forHTTPHeaderField: "to")
         req.setValue(filename, forHTTPHeaderField: "filename")
+        // An edited file replaces the original on the server. Without this header the server
+        // keeps the original and stores the edit under a new name (_1, _2 ...)
+        req.setValue("true", forHTTPHeaderField: "overwrite")
         if !cookies.isEmpty {
             req.setValue(cookies.map { "\($0.name)=\($0.value)" }.joined(separator: "; "), forHTTPHeaderField: "Cookie")
         }

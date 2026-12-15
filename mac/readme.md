@@ -51,7 +51,7 @@ xcodebuild test \
   CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 ```
 
-Expected output: `** TEST SUCCEEDED **` (57 tests, 0 failures).
+Expected output: `** TEST SUCCEEDED **` (all tests passing).
 
 ### Bundled backend
 
@@ -137,16 +137,18 @@ Private key saved to ~/Library/Preferences/Sparkle/Sparkle_private_key
 Public key (add to Info.plist): <base64-string>
 ```
 
-Open [`starsky/Info.plist`](starsky/Info.plist) and set:
+In [`project.yml`](project.yml) set the build setting `SPARKLE_PUBLIC_ED_KEY` to your public key
+(`Info.plist` reads it as `$(SPARKLE_PUBLIC_ED_KEY)`):
 
-```xml
-<key>SUPublicEDKey</key>
-<string>PASTE_PUBLIC_KEY_HERE</string>
+```yaml
+SPARKLE_PUBLIC_ED_KEY: "PASTE_PUBLIC_KEY_HERE"
 ```
 
 ### 2. Set your Apple Developer Team ID
 
-In [`project.yml`](project.yml), replace the empty `DEVELOPMENT_TEAM` value:
+In [`project.yml`](project.yml), `DEVELOPMENT_TEAM` for the app target is set to the maintainer's
+team ID (`LHZ4426ABB`). If you build and sign with your own Apple Developer account, replace it with
+your 10-character Team ID. The `Debug` configuration leaves it empty and signs ad hoc (`-`).
 
 ```yaml
 DEVELOPMENT_TEAM: "XXXXXXXXXX"   # your 10-character Team ID
@@ -189,7 +191,7 @@ Watch the `build_mac_native`, `build_mac_arm64`, and `build_mac_x64` jobs after 
 After your first signed build, generate an appcast XML file and host it at the `SUFeedURL` configured in [`starsky/Info.plist`](starsky/Info.plist):
 
 ```
-https://qdraw.nl/special/starsky/appcast-macos.xml
+https://qdraw.nl/special/starsky/appcast-macos/
 ```
 
 Use `sparkle-generate-appcast` (included in the Sparkle distribution):
@@ -259,15 +261,26 @@ mac/
 ├── ExportOptions.plist        Developer ID export settings for notarization
 ├── starsky/
 │   ├── App/
-│   │   ├── AppDelegate.swift          startup / shutdown / menu bar
-│   │   └── ApplicationInfo.swift      version string from bundle
+│   │   ├── main.swift                  entry point
+│   │   ├── AppDelegate.swift           thin NSApplicationDelegate adapter / menu bar
+│   │   ├── AppCore.swift               startup, shutdown and coordination logic (testable)
+│   │   └── ApplicationInfo.swift       version string from bundle
 │   ├── Models/                        Codable data types
+│   ├── Presentation/                  presenters and window manager protocol
 │   ├── Services/
+│   │   ├── ApplicationPaths.swift      app data / log / temp locations
 │   │   ├── BackendService.swift        manages the bundled ASP.NET Core process
+│   │   ├── DailyFileLogger.swift       daily log files
+│   │   ├── DownloadCoordinator.swift   WKDownload delegate per window
+│   │   ├── FileDownloadService.swift   downloads files for remote editing
 │   │   ├── FileWatcherService.swift    watches settings.json for live changes
+│   │   ├── LanguageService.swift       resolves the language handed to the web UI
 │   │   ├── MountWatcherService.swift   shells out to starskymountwatchercli
 │   │   ├── MountWatcherServiceProtocol.swift  protocol + MountWatcherStatus enum
+│   │   ├── NavigationService.swift     navigation decisions for the web view
 │   │   ├── PortFinder.swift            finds a free TCP port
+│   │   ├── RemoteUrlValidator.swift    validates the remote-mode URL
+│   │   ├── RoutePersistenceService.swift  remembers the last route
 │   │   ├── SettingsService.swift       reads/writes DesktopSettings
 │   │   └── UpdateService.swift         Sparkle auto-update wrapper
 │   ├── Windows/                       NSWindowController subclasses + WKWebView

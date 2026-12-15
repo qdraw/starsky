@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
@@ -55,7 +55,9 @@ public sealed class IndexControllerTest
 			// There must be a parent folder
 			await _query.AddItemAsync(new FileIndexItem
 			{
-				FileName = "homecontrollertest", ParentDirectory = "", IsDirectory = true
+				FileName = "homecontrollertest",
+				ParentDirectory = "",
+				IsDirectory = true
 			});
 		}
 	}

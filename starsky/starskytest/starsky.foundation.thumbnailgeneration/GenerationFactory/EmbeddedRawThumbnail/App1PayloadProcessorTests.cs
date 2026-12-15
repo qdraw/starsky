@@ -12,7 +12,7 @@ namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory.E
 [TestClass]
 public class App1PayloadProcessorTests
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task Process_TooShortPayload_ReturnsFalse()
@@ -447,7 +447,8 @@ public class TryExtractBestPreviewTests
 		// set best such that best.Offset + best.Length > originalStream.Length to trigger early false
 		PreviewCandidate best = new()
 		{
-			Offset = ( uint ) ( originalStream.Length - 10 ), Length = 1024
+			Offset = ( uint ) ( originalStream.Length - 10 ),
+			Length = 1024
 		};
 		using var outMs = new MemoryStream();
 

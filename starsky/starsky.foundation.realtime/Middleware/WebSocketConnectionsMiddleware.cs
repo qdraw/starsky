@@ -92,14 +92,15 @@ public sealed class WebSocketConnectionsMiddleware(RequestDelegate _,
 		}
 	}
 
-	private static async Task SendWelcomeMessageAsync(WebSocketConnection webSocketConnection,
+	private async Task SendWelcomeMessageAsync(WebSocketConnection webSocketConnection,
 		CancellationToken requestAborted)
 	{
 		try
 		{
 			await Task.Delay(150, requestAborted);
 			var welcomeMessage = new ApiNotificationResponseModel<HeartbeatModel>(
-				new HeartbeatModel(null)) { Type = ApiNotificationType.Welcome };
+				new HeartbeatModel(null))
+			{ Type = ApiNotificationType.Welcome };
 			await webSocketConnection.SendAsync(JsonSerializer.Serialize(
 				welcomeMessage, DefaultJsonSerializer.CamelCaseNoEnters), requestAborted);
 		}
@@ -110,6 +111,15 @@ public sealed class WebSocketConnectionsMiddleware(RequestDelegate _,
 		catch ( OperationCanceledException )
 		{
 			// client disconnected before the welcome message could be sent
+		}
+		catch ( Exception exception )
+		{
+			// This runs from an async void event handler (NewConnection += async ...).
+			// An exception that escapes there is thrown on the thread pool and takes the
+			// whole process down, e.g. ObjectDisposedException when the socket was already
+			// disposed. A missing welcome message is harmless, so log and continue.
+			_logger.LogInformation(exception,
+				"[WebSocketConnectionsMiddleware] Could not send welcome message");
 		}
 	}
 
@@ -149,6 +159,6 @@ public sealed class WebSocketConnectionsMiddleware(RequestDelegate _,
 		}
 
 		return Uri.TryCreate(origin, UriKind.Absolute, out var originUri) &&
-		       string.Equals(originUri.Host, requestHost, StringComparison.OrdinalIgnoreCase);
+			   string.Equals(originUri.Host, requestHost, StringComparison.OrdinalIgnoreCase);
 	}
 }

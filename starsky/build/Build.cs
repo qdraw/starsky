@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using helpers;
-using Nuke.Common;
-using Nuke.Common.CI;
-using Nuke.Common.ProjectModel;
+using Fallout.Common;
+using Fallout.Common.CI;
+using Fallout.Solutions;
 using Serilog;
 
 // ReSharper disable once CheckNamespace
@@ -26,7 +26,7 @@ namespace build;
 	"S6664: Reduce the number of Information logging calls within this code block",
 	Justification = "Not production code.")]
 [ShutdownDotNetAfterServerBuild]
-public sealed class Build : NukeBuild
+public sealed class Build : FalloutBuild
 {
 	public const string GenericRuntimeName = "generic-netcore";
 
@@ -115,6 +115,14 @@ public sealed class Build : NukeBuild
 	[Parameter("Is SonarQube Disabled")] readonly bool NoSonar;
 
 	/// <summary>
+	///     --open-api
+	///     Opt-in: exports the OpenAPI definitions to documentation/static/openapi
+	///     and regenerates the docs (also done by the webapp-update-openapi-dotnet pipeline)
+	/// </summary>
+	[Parameter("Export OpenAPI definitions to the documentation (opt-in)")]
+	readonly bool OpenApi;
+
+	/// <summary>
 	///     --no-cloudflare-check
 	///     Skips checking (and auto-updating) Cloudflare's published IP ranges used by
 	///     CloudflareTrustedProxiesHelper. Needs internet access; the target already skips
@@ -198,6 +206,7 @@ public sealed class Build : NukeBuild
 		.DependsOn(BuildNetCoreRuntimeSpecific)
 		.DependsOn(CoverageReport)
 		.DependsOn(CheckCloudflareIpRanges)
+		.DependsOn(OpenApiExport)
 		.DependsOn(Zip);
 
 	/// <summary>
@@ -217,6 +226,17 @@ public sealed class Build : NukeBuild
 
 			CloudflareIpRangesHelper.CheckAndUpdate(
 				WorkingDirectory.GetSolutionParentFolder());
+		});
+
+	/// <summary>
+	///     Only runs with --open-api; builds the web app itself, so no front-end
+	///     (Client) or test run is needed
+	/// </summary>
+	Target OpenApiExport => p => p
+		.Executes(() =>
+		{
+			ShowSettingsInfo();
+			OpenApiHelper.Generate(Configuration, !OpenApi);
 		});
 
 	Target SonarBuildTest => p => p
@@ -419,6 +439,10 @@ public sealed class Build : NukeBuild
 		Log.Information(NoDependencies
 			? "External dependencies: disabled"
 			: "External dependencies: enabled");
+
+		Log.Information(OpenApi
+			? "OpenAPI export: enabled"
+			: "OpenAPI export: disabled");
 
 		Log.Information(IsReadyToRunEnabled()
 			? "ReadyToRun faster startup: enabled"

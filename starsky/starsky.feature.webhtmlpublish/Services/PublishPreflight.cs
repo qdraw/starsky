@@ -79,7 +79,7 @@ public class PublishPreflight : IPublishPreflight
 		var suggestedInput = Path.GetFileName(inputPath);
 
 		_console.WriteLine("\nWhat is the name of the item? (for: " + suggestedInput +
-		                   " press Enter)\n ");
+						   " press Enter)\n ");
 		name = _console.ReadLine();
 
 		if ( string.IsNullOrEmpty(name) )
@@ -131,15 +131,15 @@ public class PublishPreflight : IPublishPreflight
 			}
 
 			if ( profile.ContentType == TemplateContentType.Html
-			     && !new ParseRazor(_hostStorage, _logger).Exist(profile.Template) )
+				 && !new ParseRazor(_hostStorage, _logger).Exist(profile.Template) )
 			{
 				errors.Add($"View Path {profile.Template} should exists");
 				continue;
 			}
 
 			if ( !_hostStorage.ExistFile(profile.Path) &&
-			     profile.ContentType is TemplateContentType.Jpeg
-				     or TemplateContentType.OnlyFirstJpeg )
+				 profile.ContentType is TemplateContentType.Jpeg
+					 or TemplateContentType.OnlyFirstJpeg )
 			{
 				errors.Add($"Image Path {profile.Path} should exists");
 			}

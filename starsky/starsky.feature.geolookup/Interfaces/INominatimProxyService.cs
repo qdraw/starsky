@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using starsky.feature.geolookup.Models;
 
 namespace starsky.feature.geolookup.Interfaces;

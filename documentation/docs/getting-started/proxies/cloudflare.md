@@ -91,6 +91,17 @@ Pick one of:
 - **Authenticated Origin Pulls** — Cloudflare presents a client certificate on every request to
   the origin; reject connections that don't present it.
 
+## Upload limit of 100 MB
+
+Cloudflare (Free and Pro plans) accepts at most 100 MB per request. Starsky works around this:
+the web interface splits large files into chunks of 50 MB and sends them to
+`POST /api/upload/chunk`. The server stores the chunks (max 100 MB each), merges them after the
+last one and checks the SHA-256 checksum. No extra Cloudflare configuration is needed.
+
+The single-request endpoints (`/api/upload` and `/api/import`) accept at most 100 MB too, so
+clients must use `/api/upload/chunk` for larger files. Unfinished uploads are removed
+after 24 hours, and one user can have at most 10 at the same time.
+
 ### Why Use a Proxy? ###
 
 If you install Starsky on a public server outside your home network, **always run it behind a

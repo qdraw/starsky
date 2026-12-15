@@ -9,7 +9,8 @@ public class FakeIRemotePublishService(bool publishEnabled = true) : IRemotePubl
 {
 	public FtpPublishManifestModel? ManifestResult { get; set; } = new()
 	{
-		Slug = "test-slug", Copy = new Dictionary<string, bool> { { "test.jpg", true } }
+		Slug = "test-slug",
+		Copy = new Dictionary<string, bool> { { "test.jpg", true } }
 	};
 
 	public bool RunResult { get; set; } = true;

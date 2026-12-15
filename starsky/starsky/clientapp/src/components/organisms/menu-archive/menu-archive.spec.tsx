@@ -331,6 +331,7 @@ describe("MenuArchive", () => {
 
       const state = {
         subPath: "/",
+        isReadOnly: false,
         fileIndexItems: [
           {
             status: IExifStatus.Ok,
@@ -356,14 +357,15 @@ describe("MenuArchive", () => {
 
       expect(mkdir).toBeTruthy();
 
-      console.log(mkdir.innerHTML);
-
       // need async
       await act(async () => {
         await mkdir?.click();
       });
 
-      waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), { timeout: 3000, interval: 50 });
+      await waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), {
+        timeout: 3000,
+        interval: 50
+      });
 
       component.unmount();
     });
@@ -418,6 +420,7 @@ describe("MenuArchive", () => {
 
       const state = {
         subPath: "/",
+        isReadOnly: false,
         fileIndexItems: [
           {
             status: IExifStatus.Ok,
@@ -450,7 +453,10 @@ describe("MenuArchive", () => {
         key: "Enter"
       });
 
-      waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), { timeout: 3000, interval: 50 });
+      await waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), {
+        timeout: 3000,
+        interval: 50
+      });
 
       component.unmount();
     });

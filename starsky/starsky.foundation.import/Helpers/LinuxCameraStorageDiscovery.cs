@@ -71,7 +71,7 @@ internal class LinuxCameraStorageDiscovery(IStorage hostStorage, IWebLogger logg
 
 		var relativePath = normalizedPath[normalizedBase.Length..].TrimStart('/');
 		var depth = relativePath.Count(c => c == '/') +
-		            ( string.IsNullOrEmpty(relativePath) ? 0 : 1 );
+					( string.IsNullOrEmpty(relativePath) ? 0 : 1 );
 
 		return depth > 0 && depth <= maxDepth;
 	}

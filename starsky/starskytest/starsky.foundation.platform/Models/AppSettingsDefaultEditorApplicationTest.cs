@@ -24,7 +24,7 @@ public class AppSettingsDefaultEditorApplicationTest
 		var json = JsonSerializer.Serialize(myClass, DefaultJsonSerializer.CamelCaseNoEnters);
 
 		const string expected = "{\"imageFormats\":[\"bmp\"]," +
-		                        "\"applicationPath\":\"C:\\\\Program Files\\\\MyApp\\\\MyApp.exe\"}";
+								"\"applicationPath\":\"C:\\\\Program Files\\\\MyApp\\\\MyApp.exe\"}";
 		Assert.AreEqual(expected, json);
 	}
 
@@ -33,7 +33,7 @@ public class AppSettingsDefaultEditorApplicationTest
 	{
 		// Create an instance of MyClass
 		const string input = "{\"imageFormats\":[\"bmp\"]," +
-		                     "\"applicationPath\":\"C:\\\\Program Files\\\\MyApp\\\\MyApp.exe\"}";
+							 "\"applicationPath\":\"C:\\\\Program Files\\\\MyApp\\\\MyApp.exe\"}";
 
 		// Serialize the object to JSON
 		var json = JsonSerializer.Deserialize<AppSettingsDefaultEditorApplication>(input,

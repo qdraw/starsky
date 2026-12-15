@@ -47,7 +47,7 @@ public class FfMpegPreflightRunCheckTests
 	public void CleanUpFfMpegPreflightRunCheckTests()
 	{
 		if ( _hostFileSystemStorage.ExistFolder(
-			    _ffmpegExePath.GetExeParentFolder(_currentArchitecture)) )
+				_ffmpegExePath.GetExeParentFolder(_currentArchitecture)) )
 		{
 			try
 			{
@@ -77,7 +77,7 @@ public class FfMpegPreflightRunCheckTests
 	private async Task CreateFile(int exitCode, string echoName, bool enableChmod = true)
 	{
 		if ( _hostFileSystemStorage.ExistFolder(
-			    _ffmpegExePath.GetExeParentFolder(_currentArchitecture)) )
+				_ffmpegExePath.GetExeParentFolder(_currentArchitecture)) )
 		{
 			_hostFileSystemStorage.FolderDelete(
 				_ffmpegExePath.GetExeParentFolder(_currentArchitecture));

@@ -17,7 +17,7 @@ public class MacOsOpenUrlTests
 	private const string ConsoleApp = "/System/Applications/Utilities/Console.app";
 	private const string ConsoleName = "Console";
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void OpenDefault_NonMacOS()

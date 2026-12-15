@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics.Metrics;
 using System.IO;
 using System.Text.Json;
@@ -85,19 +85,20 @@ public class ImportBackgroundJobHandlerTests
 		services.AddSingleton<IMeterFactory, FakeIMeterFactory>();
 		services.AddSingleton<UpdateBackgroundQueuedMetrics>();
 		services.AddMemoryCache();
-		
+
 		var serviceProvider = services.BuildServiceProvider();
 		var scopeFactory = serviceProvider.GetRequiredService<IServiceScopeFactory>();
 		var storage = serviceProvider.GetRequiredService<IStorage>();
-		await storage.WriteStreamAsync( new MemoryStream(
-			[..FakeCreateAn.CreateAnImage.Bytes]), "/test.jpg");
+		await storage.WriteStreamAsync(new MemoryStream(
+			[.. FakeCreateAn.CreateAnImage.Bytes]), "/test.jpg");
 
 		var handler =
 			new ImportBackgroundJobHandler(scopeFactory, new FakeIWebLogger(), new AppSettings());
 
 		var payload = new ImportBackgroundPayload
 		{
-			TempImportPaths = ["/test.jpg"], ImportSettings = new ImportSettingsModel()
+			TempImportPaths = ["/test.jpg"],
+			ImportSettings = new ImportSettingsModel()
 		};
 		var json = JsonSerializer.Serialize(payload);
 

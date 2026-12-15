@@ -76,13 +76,13 @@ public class DiskStorageHealthCheck(DiskStorageOptions? options, IWebLogger logg
 					string.Equals(d.Name, driveName, StringComparison.OrdinalIgnoreCase));
 
 			return driveInfo != null
-				? ( true, driveInfo.AvailableFreeSpace / 1024 / 1024 )
-				: ( false, 0L );
+				? (true, driveInfo.AvailableFreeSpace / 1024 / 1024)
+				: (false, 0L);
 		}
 		catch ( Exception ex )
 		{
 			logger.LogError(ex, "[DiskStorageHealthCheck] Error retrieving Windows drive info");
-			return ( false, 0L );
+			return (false, 0L);
 		}
 	}
 
@@ -92,16 +92,16 @@ public class DiskStorageHealthCheck(DiskStorageOptions? options, IWebLogger logg
 		{
 			if ( !Directory.Exists(path) )
 			{
-				return ( false, 0L );
+				return (false, 0L);
 			}
 
 			var drive = new DriveInfo(path);
-			return ( true, drive.AvailableFreeSpace / 1024 / 1024 );
+			return (true, drive.AvailableFreeSpace / 1024 / 1024);
 		}
 		catch ( Exception exception )
 		{
 			logger.LogError(exception, "[DiskStorageHealthCheck] Error retrieving Unix disk info");
-			return ( false, 0L );
+			return (false, 0L);
 		}
 	}
 }

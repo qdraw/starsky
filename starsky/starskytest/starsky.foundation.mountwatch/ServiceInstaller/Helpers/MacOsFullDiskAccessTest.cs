@@ -51,18 +51,18 @@ public sealed class MacOsFullDiskAccessTest
 	{
 		var selector = CreateSelectorWithFiles(true);
 		var logger = new FakeIWebLogger();
-		var sut = new TestMacOsFullDiskAccess(selector, logger, 
+		var sut = new TestMacOsFullDiskAccess(selector, logger,
 			false, () => OSPlatform.OSX);
 		var result = sut.CheckMacOsFullDiskAccessOnStartup();
 		Assert.IsTrue(result);
 	}
-	
+
 	[TestMethod]
 	public void CheckMacOsFullDiskAccessOnStartup_Mac_VolumesNotFound_ReturnsFalse()
 	{
 		var selector = CreateSelectorWithFiles(false);
 		var logger = new FakeIWebLogger();
-		var sut = new TestMacOsFullDiskAccess(selector, logger, 
+		var sut = new TestMacOsFullDiskAccess(selector, logger,
 			false, () => OSPlatform.OSX);
 		var result = sut.CheckMacOsFullDiskAccessOnStartup();
 		Assert.IsFalse(result);
@@ -74,20 +74,21 @@ public sealed class MacOsFullDiskAccessTest
 	{
 		var selector = CreateSelectorWithFiles(true, true);
 		var logger = new FakeIWebLogger();
-		var sut = new TestMacOsFullDiskAccess(selector, logger, 
+		var sut = new TestMacOsFullDiskAccess(selector, logger,
 			true, () => OSPlatform.OSX);
 		var result = sut.CheckMacOsFullDiskAccessOnStartup();
 		Assert.IsFalse(result);
 	}
-	
+
 	[TestMethod]
 	public void
 		CheckMacOsFullDiskAccessOnStartup_Mac_VolumesNotReadable_OpenReturnsFalse2_ReturnsFalse()
 	{
 		var selector = CreateSelectorWithFiles(true, true);
 		var logger = new FakeIWebLogger();
-		var sut = new MacOsFullDiskAccess(selector, logger, 
-			 () => OSPlatform.OSX) { OpenCmd = "invalid_command_to_simulate_failure" };
+		var sut = new MacOsFullDiskAccess(selector, logger,
+			 () => OSPlatform.OSX)
+		{ OpenCmd = "invalid_command_to_simulate_failure" };
 		var result = sut.CheckMacOsFullDiskAccessOnStartup();
 		Assert.IsFalse(result);
 	}

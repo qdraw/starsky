@@ -83,7 +83,8 @@ public sealed class ImportIndexItemModelTest
 	{
 		var item = new ImportIndexItem
 		{
-			FileHash = "old-hash", FileIndexItem = new FileIndexItem { FileHash = null }
+			FileHash = "old-hash",
+			FileIndexItem = new FileIndexItem { FileHash = null }
 		};
 
 		var result = item.GetFileHashWithUpdate();

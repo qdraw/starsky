@@ -33,7 +33,7 @@ public class FakeIDropboxClient : IDropboxClient
 
 	public Task<ListFolderResult> ListFolderAsync(string path)
 	{
-		if (ListFolderAsyncFunc != null)
+		if ( ListFolderAsyncFunc != null )
 		{
 			return ListFolderAsyncFunc(path);
 		}
@@ -59,7 +59,7 @@ public class FakeIDropboxClient : IDropboxClient
 
 	public Task<DeleteResult> DeleteV2Async(string path, string? parentRev = null)
 	{
-		if (DeleteV2AsyncFunc != null)
+		if ( DeleteV2AsyncFunc != null )
 		{
 			return DeleteV2AsyncFunc(path);
 		}

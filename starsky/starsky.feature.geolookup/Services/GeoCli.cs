@@ -222,7 +222,7 @@ public sealed class GeoCli
 	{
 		// update thumbs to avoid unnecessary re-generation
 		foreach ( var item in fileIndexList.GroupBy(i => i.FilePath).Select(g => g.First())
-			         .ToList() )
+					 .ToList() )
 		{
 			var fileHashService = new FileHash(_storage, _logger);
 			var newThumb =

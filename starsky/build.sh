@@ -10,7 +10,7 @@ SCRIPT_DIR=$(cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd)
 ###########################################################################
 
 BUILD_PROJECT_FILE="$SCRIPT_DIR/build/_build.csproj"
-TEMP_DIRECTORY="$SCRIPT_DIR//.nuke/temp"
+TEMP_DIRECTORY="$SCRIPT_DIR//.fallout/temp"
 
 # for CI installs
 DOTNET_GLOBAL_FILE="$SCRIPT_DIR//global.json"
@@ -23,7 +23,6 @@ export DOTNET_CLI_TELEMETRY_OPTOUT=1
 export DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
 export DOTNET_MULTILEVEL_LOOKUP=0
 export DOTNET_NOLOGO=1
-export NUKE_TELEMETRY_OPTOUT=true
 
 DOTNET_MAC_OS_PKG_X64="https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/sdk-SDK_VERSION-macos-x64-installer"
 DOTNET_MAC_OS_PKG_ARM64="https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/sdk-SDK_VERSION-macos-arm64-installer"
@@ -67,7 +66,7 @@ function install_dotnet_via_website_pkg {
      RESULT5=$(echo $RESULT4 | sed 's/ *$//g')
      URL=${RESULT4%$'\r'}
       
-      INSTALLER_DIR="$SCRIPT_DIR/.nuke/temp/installer/"
+      INSTALLER_DIR="$SCRIPT_DIR/.fallout/temp/installer/"
       if [[ "$URL" == https* && "$URL" == *.pkg* ]]; then 
           echo "next download from: "$URL
           echo "   afterwards you will be asked for a password to install dotnet"

@@ -61,7 +61,7 @@ public class ParseDateTimeFromFileNameHelper(AppSettingsStructureModel settingsS
 		// For the situation that the image has no exif date and there is an appendix used (in the config)
 		if ( !string.IsNullOrWhiteSpace(fileName) && structuredFileName.Length >= fileName.Length )
 		{
-			 structuredFileName = structuredFileName.Substring(0, fileName.Length - 1);
+			structuredFileName = structuredFileName.Substring(0, fileName.Length - 1);
 
 			DateTime.TryParseExact(fileName,
 				structuredFileName,
@@ -80,7 +80,7 @@ public class ParseDateTimeFromFileNameHelper(AppSettingsStructureModel settingsS
 			var numericPattern = new Regex("[^0-9]", RegexOptions.None,
 				TimeSpan.FromMilliseconds(1000));
 			var fileName2 = numericPattern.Replace(fileName, string.Empty);
-			
+
 			DateTime.TryParseExact(fileName2,
 				structuredFileName,
 				CultureInfo.InvariantCulture,

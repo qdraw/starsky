@@ -218,6 +218,37 @@ Patching appsettings with `appsettings.patch.json` can also be used in this feat
 
 When enabled, imported files are copied to the configured storage folder using the fixed filename structure above. Use this to keep an immutable backup of original camera imports.
 
+## Large files and zip archives
+
+Files up to 100 MB are sent in one request to `POST /api/upload` or `POST /api/import`. Larger
+files (up to 20 GB) are sent in chunks of at most 100 MB to `POST /api/upload/chunk` or
+`POST /api/import/chunk`; the web interface does this automatically for files above 50 MB.
+
+Headers for the chunk endpoints (the body is the raw chunk, `application/octet-stream`):
+
+| Header        | Description                                                                          |
+|---------------|--------------------------------------------------------------------------------------|
+| `upload-id`   | Unique id (8-64 characters: letters, digits, `_` or `-`) shared by all chunks of a file |
+| `chunk-index` | 0-based number of this chunk                                                         |
+| `chunk-total` | Total number of chunks (max 1000)                                                    |
+| `filename`    | Name of the file                                                                     |
+| `file-sha256` | Hex SHA-256 of the whole file, required on the last chunk                            |
+| `file-size`   | Optional size of the whole file in bytes, verified after merging                     |
+| `to`          | Upload only: the folder to upload to                                                 |
+| `overwrite`   | Upload only: `true` replaces an existing file with the same name                     |
+
+A chunk that is stored returns `202`; the last chunk returns the normal upload/import result. A
+merged file with the wrong size or checksum returns `422`. Unfinished uploads are removed after
+24 hours and one user can have at most 10 at the same time.
+
+By default an uploaded file that already exists in the folder is not replaced: the new file gets a
+suffix (`_1`, `_2`). Send the header `overwrite: true` to `/api/upload` or `/api/upload/chunk` to
+replace it.
+
+Uploaded and imported `.zip` files are expanded and the supported files inside are processed.
+Limits: 10,000 entries, 10 GB in total, 2 GB per file and a compression ratio of at most 100:1.
+Archives that exceed these limits, or contain no supported files, return `415`.
+
 ## Mount watcher
 See [Mount Watcher CLI to Auto Import](mountwatchercli.md)
 

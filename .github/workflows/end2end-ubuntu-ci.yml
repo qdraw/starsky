@@ -111,8 +111,13 @@ jobs:
         run:  |
           systemctl --user -l status starsky
 
+      - name: Setup Node.js (Cypress 16 needs Node 22, 24 or 26+)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
       - name: Run Cypress tests
-        uses: cypress-io/github-action@0ed14f5d30c4ad6e5e8ffb6f57dbb69150137a3f
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601
         env:
           CYPRESS_BASE_URL: http://localhost:4000
           cypress_name: local

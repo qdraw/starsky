@@ -1,7 +1,7 @@
 {
     "baseUrl": "http://localhost:4000",
+    "expose": { "name": "local" },
     "env": {
-      "name": "local",
       "AUTH_USER": "demo@qdraw.nl",
       "AUTH_PASS": "demo@qdraw.nl"
     }

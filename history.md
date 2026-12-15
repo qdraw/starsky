@@ -41,13 +41,57 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 ## List of versions
 
 > Within a version block the top are item is the newest
+>
+> Always end every history row with the pull request number, for example `(PR #3581)`
 
-## version 0.9.10 - _(Unreleased)_ - 2026-?-? {#0.9.10}
+## version 0.9.12 - 2026-12-15 {#0.9.12}
 
+- [x] (Added) _Back-end_ _Front-end_ Chunked upload for proxies with a request limit (for example
+  Cloudflare 100 MB): `POST /api/upload/chunk` receives a file in multiple requests (max 100 MB
+  each) and merges it after the last chunk, verified with a SHA-256 checksum (and optional file
+  size). The client app uses it automatically for large files. Header `overwrite: true` replaces
+  an existing file, by default the new file gets a suffix (`_1`, `_2`) (PR #3581)
+- [x] (Added) _Back-end_ Chunked upload and zip expansion for the import endpoint (PR #3581)
+- [x] (Changed) _Back-end_ The single-request upload and import endpoints are limited to 100 MB
+  (was 320 MB), larger files use the chunk endpoints (PR #3581)
+- [x] (Changed) _End2end_ Cypress upgraded to v16 and a new end-to-end test for chunked upload
+  (PR #3581)
+
+## version 0.9.11 - 2026-12-14 {#0.9.11}
+
+- [x] (Fixed) _Front-end_ Pasting text into the tags, description or title field of the sidebar left
+  the Overwrite and Add buttons disabled (PR #3579)
+- [x] (Added) _Back-end_ _Front-end_ Support for `.mp3` audio files (extension, `ID3`/frame-sync header,
+  icon and audio player) (PR #3572)
+- [x] (Added) _Back-end_ _Front-end_ Support for `.aac` (raw ADTS stream) and `.wav` audio files
+  (extension, header detection, icon, audio player and waveform thumbnail)
+- [x] (Added) _Back-end_ _Front-end_ Thumbnails for `.m4a` and `.mp3`: the embedded cover art, or when
+  the file has none a 3:2 landscape waveform rendered with ffmpeg (PR #3572)
+- [x] (Added) _Back-end_ _Front-end_ Thumbnails for GPX files: a landscape (3:2) image with one
+  line per track segment; segments with fewer than 10 points are ignored and a file without any
+  remaining segment keeps the GPX icon. The background is OpenStreetMap when the tile server can be
+  reached (at most about 20 tiles per image, with attribution), otherwise white. Setting
+  `app__GpxThumbnailOpenStreetMap` (default `true`) turns the map off; when on, the tile
+  coordinates (the rough location of the track) are sent to tile.openstreetmap.org. The list view
+  now loads the GPX thumbnail instead of always showing the icon (PR #3571)
+- [x] (Fixed) _Front-end_ GPX detail view draws one line per track segment (`trkseg`) instead of
+  connecting the end of a segment to the start of the next one (PR #3571)
+- [x] (Added) _Back-end_ HEIC/HEIF thumbnails without an operating system decoder. A new managed
+  decoder (`starsky.foundation.heifdecode`: HEIF container, HEVC intra pictures, grids, alpha,
+  rotation and crop; no native dependencies) is the fallback behind the native preview, so HEIC
+  photos now get thumbnails on Linux and Docker. Setting `app__HeifDecodeThumbnail` (default
+  `true`) turns it off. Overlays, 4:4:4 and more than 10 bit are not supported and give no
+  thumbnail. Includes 4:2:2 files, such as macOS screenshots saved as HEIC (PR #3569)
+- [x] (Fixed) _Back-end_ Thumbnail generation failed with "Unable to allocate pixels for the bitmap"
+  on very large images (for example a 37041x15677 panorama). Above 25 million pixels the image is
+  now decoded at a reduced size (JPEG 1/2, 1/4 or 1/8) as long as it stays at least as large as the
+  thumbnail; normal photos are still decoded at full size (PR #3561)
+
+## version 0.9.10 - 2026-12-10 {#0.9.10}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.405 (Runtime: 10.0.16)
 - [x] (Added) _macOS app_ Language switcher in the connection settings (System default, English,
   Nederlands). The choice is passed to the web view as its language and the windows reopen to apply
-  it
-
 - [x] (Fixed) _Back-end_ Background queue and sign out: the batched queue loop no longer spins the
   CPU when the interval is 0, jobs without `MetaData` are no longer dropped as duplicates, stopping
   the app no longer throws on cancel, failed jobs now stop their activity, queue and service scopes
@@ -56,8 +100,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
   was not open; removed `memo` where function props made it ineffective
 - [x] (Fixed) _Back-end_ Folder listing failed with a JSON error when the database already contained
   Infinity or NaN for latitude, longitude, altitude, focal length or aperture. EF Core fills the
-  backing fields directly and skipped the setter check, so the values are now also made finite when
-  read
+  backing fields directly and skipped the setter check, so the values are now made finite when read
 - [x] (Breaking change) _Back-end_ Swagger (Swashbuckle) is replaced by Scalar and
   `Microsoft.AspNetCore.OpenApi`. The UI moved from `/swagger` to `/scalar`, the document from
   `/swagger/starsky/swagger.json` to `/openapi/starsky.json`. Settings are renamed:

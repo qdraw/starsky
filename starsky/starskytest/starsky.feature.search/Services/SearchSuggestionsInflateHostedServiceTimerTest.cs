@@ -44,14 +44,15 @@ public class SearchSuggestionsInflateHostedServiceTimerTest : DatabaseTest
 
 			var hostedService =
 				new SearchSuggestionsInflateHostedService(scopeFactory, memoryCache, logger,
-					appSettings) { Interval = new TimeSpan(0, 0, 1) };
+					appSettings)
+				{ Interval = new TimeSpan(0, 0, 1) };
 
 			await hostedService.StartAsync(CancellationToken.None);
 			await WaitForLogCountAsync(logger, 2, TimeSpan.FromSeconds(4));
 			await hostedService.StopAsync(CancellationToken.None);
 
 			if ( memoryCache.TryGetValue(nameof(SearchSuggestionsService),
-				    out var objectFileFolders) )
+					out var objectFileFolders) )
 			{
 				var allSuggestions = objectFileFolders as List<KeyValuePair<string, int>> ?? [];
 				var result = allSuggestions.FirstOrDefault(p => p.Key == "test");

@@ -198,7 +198,7 @@ public static class ProcessTaskQueue
 		IServiceScopeFactory? scopeFactory = null)
 	{
 		logger.LogInformation($"Queued Hosted Service {taskQueue.GetType().Name} is " +
-		                      $"starting on {Environment.MachineName}");
+							  $"starting on {Environment.MachineName}");
 
 		while ( !cancellationToken.IsCancellationRequested )
 		{

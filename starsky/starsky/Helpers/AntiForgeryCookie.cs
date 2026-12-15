@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Http;
 namespace starsky.Helpers;
 
 [SuppressMessage("Usage", "S3330:Make sure creating " +
-                          "this cookie without the HttpOnly flag is safe",
+						  "this cookie without the HttpOnly flag is safe",
 	Justification = "As Designed used by front-end")]
 [SuppressMessage("Usage", "S2092:Make sure creating " +
-                          "without setting the 'Secure' property is safe here.",
+						  "without setting the 'Secure' property is safe here.",
 	Justification = "As Designed used by front-end")]
 public sealed class AntiForgeryCookie(IAntiforgery antiForgery)
 {

@@ -34,7 +34,7 @@ public class TestForNonAuthorizeAttributesTest
 
 		var name = getEverythingBeforeLastDotRegex.Match(fullName).Value;
 		var assembly = typeof(T).Assembly;
-		return ( assembly, name );
+		return (assembly, name);
 	}
 
 	[SuppressMessage("Usage",

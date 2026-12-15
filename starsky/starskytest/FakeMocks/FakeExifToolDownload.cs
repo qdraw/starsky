@@ -19,8 +19,8 @@ public class FakeExifToolDownload : IExifToolDownload
 
 		var result = new List<bool>();
 		foreach ( var architecture in architectures.Where(p => p !=
-		                                                       DotnetRuntimeNames
-			                                                       .GenericRuntimeName) )
+															   DotnetRuntimeNames
+																   .GenericRuntimeName) )
 		{
 			var isWindows = DotnetRuntimeNames.IsWindows(architecture);
 			await DownloadExifTool(isWindows);

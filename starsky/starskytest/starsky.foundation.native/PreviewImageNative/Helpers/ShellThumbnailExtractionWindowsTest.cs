@@ -15,7 +15,7 @@ namespace starskytest.starsky.foundation.native.PreviewImageNative.Helpers;
 [TestClass]
 public class ShellThumbnailExtractionWindowsTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static async Task<(string, string)> CreateTempImage(string testName,
 		bool corrupt = false, bool doubleSlash = false)
@@ -38,7 +38,7 @@ public class ShellThumbnailExtractionWindowsTest
 		}
 
 		var tempOutputPath = Path.Combine(tempFolder, $"{testName}_output.bmp");
-		return ( tempInputPath, tempOutputPath );
+		return (tempInputPath, tempOutputPath);
 	}
 
 	[TestMethod]
@@ -53,8 +53,8 @@ public class ShellThumbnailExtractionWindowsTest
 	{
 		var result = ShellThumbnailExtractionWindows.IsSupported();
 		var expectedResult = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
-		                     RuntimeInformation.OSArchitecture ==
-		                     System.Runtime.InteropServices.Architecture.X64;
+							 RuntimeInformation.OSArchitecture ==
+							 System.Runtime.InteropServices.Architecture.X64;
 		Assert.AreEqual(expectedResult, result);
 	}
 
@@ -210,12 +210,12 @@ public class ShellThumbnailExtractionWindowsTest
 		if ( ShellThumbnailExtractionWindows.IsSupported() )
 		{
 			Assert.Inconclusive("This test is only valid on " +
-			                    "unsupported platforms (Linux, MacOS).");
+								"unsupported platforms (Linux, MacOS).");
 		}
 
 		if ( RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
-		     RuntimeInformation.OSArchitecture ==
-		     System.Runtime.InteropServices.Architecture.Arm64 )
+			 RuntimeInformation.OSArchitecture ==
+			 System.Runtime.InteropServices.Architecture.Arm64 )
 		{
 			Assert.Inconclusive("This test is only valid on Windows x64.");
 		}
@@ -244,7 +244,9 @@ public class ShellThumbnailExtractionWindowsTest
 		// Arrange
 		var bmp = new ShellThumbnailExtractionWindows.BITMAP
 		{
-			bmWidth = 3, bmHeight = 2, bmWidthBytes = 3
+			bmWidth = 3,
+			bmHeight = 2,
+			bmWidthBytes = 3
 		};
 
 		// Pixel data for a 3x2 image (2 rows, 3 pixels each)

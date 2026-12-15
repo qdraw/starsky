@@ -70,9 +70,9 @@ public class ImportCli
 			if ( !ArgsHelper.NeedRecursive(args) )
 			{
 				_logger.LogInformation("Camera storage detection " +
-				                       "recommends -r or --recursive to be enabled. " +
-				                       "If not you only importing from the root " +
-				                       "of the camera storage.");
+									   "recommends -r or --recursive to be enabled. " +
+									   "If not you only importing from the root " +
+									   "of the camera storage.");
 			}
 
 			var cameraPaths = _cameraStorageDetector.FindCameraStorages().ToList();
@@ -100,11 +100,11 @@ public class ImportCli
 		if ( _appSettings.IsVerbose() )
 		{
 			_console.WriteLine($"Options: DeleteAfter: {importSettings.DeleteAfter}, " +
-			                   $"RecursiveDirectory {importSettings.RecursiveDirectory}, " +
-			                   $"ColorClass (overwrite) {importSettings.ColorClass}, " +
-			                   $"Structure {_appSettings.Structure}, " +
-			                   $"IndexMode {importSettings.IndexMode}" +
-			                   $"Source {importSettings.Origin}");
+							   $"RecursiveDirectory {importSettings.RecursiveDirectory}, " +
+							   $"ColorClass (overwrite) {importSettings.ColorClass}, " +
+							   $"Structure {_appSettings.Structure}, " +
+							   $"IndexMode {importSettings.IndexMode}" +
+							   $"Source {importSettings.Origin}");
 		}
 
 		var stopWatch = Stopwatch.StartNew();
@@ -153,9 +153,9 @@ public class ImportCli
 				? item.FilePath
 				: "";
 			_console.WriteLine($"{item.Id};{item.Status};" +
-			                   $"{item.SourceFullFilePath};" +
-			                   $"{filePath};" +
-			                   $"{item.GetFileHashWithUpdate()}");
+							   $"{item.SourceFullFilePath};" +
+							   $"{filePath};" +
+							   $"{item.GetFileHashWithUpdate()}");
 		}
 	}
 }

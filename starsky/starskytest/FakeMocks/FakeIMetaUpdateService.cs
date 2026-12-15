@@ -8,7 +8,8 @@ namespace starskytest.FakeMocks;
 public class FakeIMetaUpdateService : IMetaUpdateService
 {
 	public List<Dictionary<string, List<string>>>
-		ChangedFileIndexItemNameContent { get; set; } =
+		ChangedFileIndexItemNameContent
+	{ get; set; } =
 		new();
 
 	public Task<List<FileIndexItem>> UpdateAsync(

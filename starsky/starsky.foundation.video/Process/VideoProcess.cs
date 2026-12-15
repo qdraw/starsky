@@ -33,21 +33,32 @@ public sealed class VideoProcess : IVideoProcess
 	public async Task<VideoResult> RunVideo(string subPath,
 		string beforeFileHash, VideoProcessTypes type)
 	{
-		switch ( type )
+		var ffmpegArguments = type switch
 		{
-			case VideoProcessTypes.Thumbnail:
-				const string ffmpegArguments = "-frames:v 1";
-				var (runResult, stream) = await RunFfmpeg(subPath, beforeFileHash, ffmpegArguments,
-					"image2");
-				var result =
-					await _thumbnailPost.PostPrepThumbnail(runResult, stream, subPath,
-						beforeFileHash);
-				await stream.DisposeAsync();
-				return result;
-			default:
-				return new VideoResult(false, subPath,
-					SelectorStorage.StorageServices.SubPath);
+			VideoProcessTypes.Thumbnail => "-frames:v 1",
+			// attached picture (covr / APIC); without a video stream ffmpeg has no output and fails
+			VideoProcessTypes.AudioCoverArt => "-an -frames:v 1",
+			// 3:2 landscape; mono first, otherwise a stereo file is drawn as two stacked waveforms
+			VideoProcessTypes.AudioWaveform =>
+				"-filter_complex \"aformat=channel_layouts=mono," +
+				"showwavespic=s=1536x1024:colors=0x4aa3ff,format=yuv420p\" -frames:v 1",
+			_ => null
+		};
+
+		if ( ffmpegArguments == null )
+		{
+			return new VideoResult(false, subPath,
+				SelectorStorage.StorageServices.SubPath);
 		}
+
+		// audio without embedded cover art is normal; the waveform generator is the fallback
+		var (runResult, stream) = await RunFfmpeg(subPath, beforeFileHash, ffmpegArguments,
+			"image2", type == VideoProcessTypes.AudioCoverArt);
+		var result =
+			await _thumbnailPost.PostPrepThumbnail(runResult, stream, subPath,
+				beforeFileHash);
+		await stream.DisposeAsync();
+		return result;
 	}
 
 	public bool CleanTemporaryFile(string resultResultPath,
@@ -76,34 +87,41 @@ public sealed class VideoProcess : IVideoProcess
 	/// <returns></returns>
 	private async Task<(VideoResult, Stream)> RunFfmpeg(string subPath, string beforeFileHash,
 		string ffmpegInputArguments,
-		string outputFormat)
+		string outputFormat, bool failureIsExpected)
 	{
 		var downloadStatus = await _ffMpegDownload.DownloadFfMpeg();
 		if ( downloadStatus != FfmpegDownloadStatus.Ok &&
-		     downloadStatus != FfmpegDownloadStatus.OkAlreadyExists )
+			 downloadStatus != FfmpegDownloadStatus.OkAlreadyExists )
 		{
 			_logger.LogDebug("[VideoProcess] FFMpeg download failed");
-			return ( new VideoResult(false, null,
-				null, "FFMpeg download failed"), Stream.Null );
+			return (new VideoResult(false, null,
+				null, "FFMpeg download failed"), Stream.Null);
 		}
 
 		var (stream, success) = await RunProcessAsync(subPath, beforeFileHash,
 			ffmpegInputArguments,
-			outputFormat);
+			outputFormat, failureIsExpected);
 		if ( success )
 		{
-			return ( new VideoResult(success, subPath), stream );
+			return (new VideoResult(success, subPath), stream);
 		}
 
-		_logger.LogError(
-			$"[VideoProcess] ({subPath}) Thumbnail generation Failed");
+		if ( failureIsExpected )
+		{
+			_logger.LogDebug($"[VideoProcess] ({subPath}) no embedded image");
+		}
+		else
+		{
+			_logger.LogError(
+				$"[VideoProcess] ({subPath}) Thumbnail generation Failed");
+		}
 		return (
 			new VideoResult(false, subPath, SelectorStorage.StorageServices.SubPath,
-				"Generation failed"), Stream.Null );
+				"Generation failed"), Stream.Null);
 	}
 
 	private async Task<(Stream, bool)> RunProcessAsync(string subPath, string beforeFileHash,
-		string ffmpegInputArguments, string outputFormat)
+		string ffmpegInputArguments, string outputFormat, bool failureIsExpected)
 	{
 		var (_, fullFilePath, useTempStorageForInput, fileHashWithExtension) =
 			await _filePathExistsService.GetFullFilePath(subPath, beforeFileHash);
@@ -112,7 +130,7 @@ public sealed class VideoProcess : IVideoProcess
 		var ffmpegPath = _ffMpegDownload.GetSetFfMpegPath();
 		var runner = new FfmpegRunner(ffmpegPath, _logger);
 		var result = await runner.RunProcessAsync(fullFilePath,
-			ffmpegInputArguments, outputFormat);
+			ffmpegInputArguments, outputFormat, failureIsExpected);
 
 		_filePathExistsService.CleanTemporaryFile(fileHashWithExtension, useTempStorageForInput);
 		return result;

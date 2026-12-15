@@ -93,7 +93,7 @@ public sealed class NotificationQueryTest
 
 			// and remove it afterward
 			foreach ( var notificationsItem in await context.Notifications.ToListAsync(TestContext
-				         .CancellationTokenSource.Token) )
+						 .CancellationTokenSource.Token) )
 			{
 				context.Notifications.Remove(notificationsItem);
 			}
@@ -276,7 +276,8 @@ public sealed class NotificationQueryTest
 		var epoch = ( ( DateTimeOffset ) cutoff.AddMinutes(-10) ).ToUnixTimeSeconds();
 		dbContext.Notifications.Add(new NotificationItem
 		{
-			DateTime = cutoff.AddMinutes(-10), DateTimeEpoch = epoch
+			DateTime = cutoff.AddMinutes(-10),
+			DateTimeEpoch = epoch
 		});
 		await dbContext.SaveChangesAsync(TestContext.CancellationTokenSource.Token);
 

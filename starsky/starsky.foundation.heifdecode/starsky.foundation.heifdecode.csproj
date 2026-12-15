@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <!-- SonarQube needs this -->
+        <ProjectGuid>{3a9c5e71-84d2-4b6f-b1e0-6f2d9c4a8e35}</ProjectGuid>
+        <DebugType>Full</DebugType>
+        <Version>0.9.12</Version>
+        <Nullable>enable</Nullable>
+        <RootNamespace>starsky.foundation.heifdecode</RootNamespace>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <!-- Pure managed code on purpose: no package or project references -->
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="starskytest" />
+    </ItemGroup>
+
+    <PropertyGroup Condition=" '$(noSonar)' == 'true' ">
+        <SonarQubeExclude>true</SonarQubeExclude>
+    </PropertyGroup>
+</Project>

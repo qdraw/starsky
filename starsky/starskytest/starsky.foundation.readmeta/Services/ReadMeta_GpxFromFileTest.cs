@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Xml;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.database.Models;
 using starsky.foundation.readmeta.ReadMetaHelpers;
@@ -131,14 +132,14 @@ public sealed class ReadGpxFromFileTest
 	{
 		// TrailTrackr/Komoot style: gpxtpx: is used but never declared
 		const string gpx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
-		                   "<gpx version=\"1.1\" creator=\"TrailTrackr\" " +
-		                   "xmlns=\"http://www.topografix.com/GPX/1/1\">" +
-		                   "<trk><name>Wandeling</name><trkseg>" +
-		                   "<trkpt lat=\"51.921321\" lon=\"4.469364\"><ele>-0.8</ele>" +
-		                   "<time>2026-11-09T12:27:22Z</time><extensions>" +
-		                   "<gpxtpx:TrackPointExtension><gpxtpx:speed>0.888</gpxtpx:speed>" +
-		                   "</gpxtpx:TrackPointExtension></extensions></trkpt>" +
-		                   "</trkseg></trk></gpx>";
+						   "<gpx version=\"1.1\" creator=\"TrailTrackr\" " +
+						   "xmlns=\"http://www.topografix.com/GPX/1/1\">" +
+						   "<trk><name>Wandeling</name><trkseg>" +
+						   "<trkpt lat=\"51.921321\" lon=\"4.469364\"><ele>-0.8</ele>" +
+						   "<time>2026-11-09T12:27:22Z</time><extensions>" +
+						   "<gpxtpx:TrackPointExtension><gpxtpx:speed>0.888</gpxtpx:speed>" +
+						   "</gpxtpx:TrackPointExtension></extensions></trkpt>" +
+						   "</trkseg></trk></gpx>";
 
 		var result = await new ReadMetaGpx(new FakeIWebLogger())
 			.ReadGpxFileAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(gpx)));
@@ -151,11 +152,45 @@ public sealed class ReadGpxFromFileTest
 	}
 
 	[TestMethod]
+	public async Task ReadGpxFileAsync_DeclaredAndUndeclaredPrefix_StillReadsTrackPoints()
+	{
+		// foo: is declared, gpxtpx: is not; the declared one must not be treated as undeclared
+		const string gpx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
+						   "<gpx version=\"1.1\" creator=\"Test\" " +
+						   "xmlns=\"http://www.topografix.com/GPX/1/1\" " +
+						   "xmlns:foo=\"http://example.com/foo\">" +
+						   "<trk><name>Wandeling</name><trkseg>" +
+						   "<trkpt lat=\"51.921321\" lon=\"4.469364\"><ele>-0.8</ele>" +
+						   "<time>2026-11-09T12:27:22Z</time><extensions>" +
+						   "<foo:bar>1</foo:bar>" +
+						   "<gpxtpx:speed>0.888</gpxtpx:speed>" +
+						   "</extensions></trkpt>" +
+						   "</trkseg></trk></gpx>";
+
+		var result = await new ReadMetaGpx(new FakeIWebLogger())
+			.ReadGpxFileAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(gpx)));
+
+		Assert.HasCount(1, result);
+		Assert.AreEqual(51.921321, result[0].Latitude, 0.000001);
+	}
+
+	[TestMethod]
+	public void GetTrkName_NullDoc_ReturnsEmpty()
+	{
+		var doc = new XmlDocument();
+		var namespaceManager = new XmlNamespaceManager(doc.NameTable);
+
+		var result = ReadMetaGpx.GetTrkName(null, namespaceManager);
+
+		Assert.AreEqual(string.Empty, result);
+	}
+
+	[TestMethod]
 	public void ParseXml_XXETest()
 	{
 		var xxeExample = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" +
-		                 "<!DOCTYPE foo [ <!ENTITY xxe SYSTEM \"file:///etc/passwd\"> ]>" +
-		                 "<stockCheck><productId>&xxe;</productId></stockCheck>";
+						 "<!DOCTYPE foo [ <!ENTITY xxe SYSTEM \"file:///etc/passwd\"> ]>" +
+						 "<stockCheck><productId>&xxe;</productId></stockCheck>";
 
 		var returnItem = ReadMetaGpx.ParseXml(xxeExample);
 
@@ -229,5 +264,31 @@ public sealed class ReadGpxFromFileTest
 		Assert.AreEqual(12, returnItem.DateTime.Hour);
 		Assert.AreEqual(27, returnItem.DateTime.Minute);
 		Assert.AreEqual(22, returnItem.DateTime.Second);
+	}
+
+	[TestMethod]
+	public async Task ReadGpxSegmentsAsync_TwoSegments_ReturnsTwoLists()
+	{
+		const string xml = "<gpx xmlns=\"http://www.topografix.com/GPX/1/1\"><trk>" +
+						   "<trkseg><trkpt lat=\"52.1\" lon=\"5.1\"/><trkpt lat=\"52.2\" lon=\"5.2\"/></trkseg>" +
+						   "<trkseg><trkpt lat=\"53.1\" lon=\"6.1\"/></trkseg>" +
+						   "<trkseg/></trk></gpx>";
+
+		var result = await new ReadMetaGpx(new FakeIWebLogger())
+			.ReadGpxSegmentsAsync(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)));
+
+		Assert.HasCount(2, result);
+		Assert.HasCount(2, result[0]);
+		Assert.HasCount(1, result[1]);
+		Assert.AreEqual(53.1, result[1][0].Latitude);
+	}
+
+	[TestMethod]
+	public async Task ReadGpxSegmentsAsync_InvalidXml_ReturnsEmpty()
+	{
+		var result = await new ReadMetaGpx(new FakeIWebLogger())
+			.ReadGpxSegmentsAsync(new MemoryStream("<gpx"u8.ToArray()));
+
+		Assert.IsEmpty(result);
 	}
 }

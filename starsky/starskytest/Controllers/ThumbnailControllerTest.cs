@@ -193,7 +193,7 @@ public sealed class ThumbnailControllerTest
 				new FakeINativePreviewThumbnailGenerator(),
 				new EmbeddedRawThumbnailGenerator(selectorStorage,
 					new FakeEmbeddedRawThumbnailService(selectorStorage),
-					new FakeIWebLogger())));
+					new FakeIWebLogger(), new AppSettings())));
 	}
 
 	[TestMethod]
@@ -945,7 +945,7 @@ public sealed class ThumbnailControllerTest
 	}
 
 	[TestMethod]
-	public async Task ListSizesByHash_IgnoreRaw()
+	public async Task ListSizesByHash_RawIsSupported()
 	{
 		var item = await _query.AddItemAsync(new FileIndexItem("/test123.arw")
 		{
@@ -965,7 +965,7 @@ public sealed class ThumbnailControllerTest
 		// Thumbnail does exist
 		Assert.IsNotNull(actionResult);
 
-		Assert.AreEqual(210, sut.Response.StatusCode);
+		Assert.AreEqual(202, sut.Response.StatusCode);
 
 		await _query.RemoveItemAsync(item);
 	}

@@ -1,4 +1,4 @@
-﻿namespace starsky.feature.cloudimport;
+namespace starsky.feature.cloudimport;
 
 public interface ICloudImportClient
 {

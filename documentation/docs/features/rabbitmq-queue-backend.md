@@ -77,9 +77,8 @@ Known queue keys:
 - `Update`
 - `Thumbnail`
 - `DiskWatcher`
-- `ImageClassification`
 
-Example (default `Database`, but `ImageClassification` uses `RabbitMq`):
+Example (default `Database`, but `Thumbnail` uses `RabbitMq`):
 
 ```json
 {
@@ -87,7 +86,7 @@ Example (default `Database`, but `ImageClassification` uses `RabbitMq`):
     "queue": {
       "default": "Database",
       "queues": {
-        "ImageClassification": "RabbitMq"
+        "Thumbnail": "RabbitMq"
       },
       "rabbitMq": {
         "host": "localhost",

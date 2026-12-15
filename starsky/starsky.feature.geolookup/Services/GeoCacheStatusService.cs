@@ -19,14 +19,14 @@ public class GeoCacheStatusService(IMemoryCache? memoryCache = null)
 		var result = new GeoCacheStatus();
 
 		if ( memoryCache.TryGetValue(totalCacheName, out var statusObjectTotal) &&
-		     TryParse(statusObjectTotal?.ToString(), out var totalStatus) )
+			 TryParse(statusObjectTotal?.ToString(), out var totalStatus) )
 		{
 			result.Total = totalStatus;
 		}
 
 		var currentCacheName = TenantCacheKey.Prefix(nameof(GeoCacheStatus) + path + StatusType.Current);
 		if ( memoryCache.TryGetValue(currentCacheName, out var statusObjectCurrent) &&
-		     TryParse(statusObjectCurrent?.ToString(), out var currentStatus) )
+			 TryParse(statusObjectCurrent?.ToString(), out var currentStatus) )
 		{
 			result.Current = currentStatus;
 		}

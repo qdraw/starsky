@@ -45,7 +45,7 @@ public sealed class GeoFileDownload : IGeoFileDownload
 		const string admin1CodesasciiTxt = $"{Admin1CodesAscii}.txt";
 
 		if ( !_hostStorage.ExistFile(
-			    Path.Combine(_appSettings.DependenciesFolder, CountryName + ".txt")) )
+				Path.Combine(_appSettings.DependenciesFolder, CountryName + ".txt")) )
 		{
 			var outputZip = Path.Combine(_appSettings.DependenciesFolder,
 				CountryName + ".zip");
@@ -62,19 +62,19 @@ public sealed class GeoFileDownload : IGeoFileDownload
 		}
 
 		if ( !_hostStorage.ExistFile(
-			    Path.Combine(_appSettings.DependenciesFolder, admin1CodesasciiTxt)) )
+				Path.Combine(_appSettings.DependenciesFolder, admin1CodesasciiTxt)) )
 		{
 			// code for the second administrative division,
 			// a county in the US, see file admin2Codes.txt; varchar(80)
 			var outputFile = Path.Combine(_appSettings.DependenciesFolder,
 				admin1CodesasciiTxt);
 			var baseResult = await _httpClientHelper.Download(https +
-			                                                  BaseUrl + admin1CodesasciiTxt,
+															  BaseUrl + admin1CodesasciiTxt,
 				outputFile);
 			if ( !baseResult )
 			{
 				await _httpClientHelper.Download(https +
-				                                 MirrorUrl + admin1CodesasciiTxt, outputFile);
+												 MirrorUrl + admin1CodesasciiTxt, outputFile);
 			}
 		}
 	}
@@ -94,8 +94,8 @@ public sealed class GeoFileDownload : IGeoFileDownload
 	internal void RemoveFailedDownload()
 	{
 		if ( !_hostStorage.ExistFile(Path.Combine(
-			    _appSettings.DependenciesFolder,
-			    CountryName + ".zip")) )
+				_appSettings.DependenciesFolder,
+				CountryName + ".zip")) )
 		{
 			return;
 		}

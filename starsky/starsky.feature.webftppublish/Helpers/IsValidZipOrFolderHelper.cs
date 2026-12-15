@@ -45,7 +45,7 @@ public class IsValidZipOrFolderHelper
 		{
 			case FolderOrFileModel.FolderOrFileTypeList.Deleted:
 				_logger.LogError($"Folder location {inputFullFileDirectoryOrZip} " +
-				                 $"is not found \nPlease try the `-h` command to get help ");
+								 $"is not found \nPlease try the `-h` command to get help ");
 				return null;
 			case FolderOrFileModel.FolderOrFileTypeList.Folder:
 			{
@@ -59,12 +59,12 @@ public class IsValidZipOrFolderHelper
 				}
 
 				_logger.LogError("Please run 'starskywebhtmlcli' " +
-				                 "first to generate a settings file");
+								 "first to generate a settings file");
 				return null;
 			}
 			case FolderOrFileModel.FolderOrFileTypeList.File:
 				if ( !string.Equals(Path.GetExtension(inputFullFileDirectoryOrZip), ".zip",
-					    StringComparison.OrdinalIgnoreCase) )
+						StringComparison.OrdinalIgnoreCase) )
 				{
 					return null;
 				}

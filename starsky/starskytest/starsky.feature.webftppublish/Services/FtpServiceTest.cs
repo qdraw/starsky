@@ -292,8 +292,8 @@ public sealed class FtpServiceTest
 		// Create zip in memory
 		using var memoryStreamZip = new MemoryStream();
 		using ( var zip =
-		       new ZipArchive(memoryStreamZip, ZipArchiveMode.Create,
-			       true) )
+			   new ZipArchive(memoryStreamZip, ZipArchiveMode.Create,
+				   true) )
 		{
 			var entry = zip.CreateEntry("_settings.json");
 			await using var writer = new StreamWriter(entry.Open());
@@ -328,8 +328,8 @@ public sealed class FtpServiceTest
 		var factory = new FakeIFtpWebRequestFactory();
 		using var memoryStreamZip = new MemoryStream();
 		using ( var zip =
-		       new ZipArchive(memoryStreamZip, ZipArchiveMode.Create,
-			       true) )
+			   new ZipArchive(memoryStreamZip, ZipArchiveMode.Create,
+				   true) )
 		{
 			zip.CreateEntry("not_settings.txt");
 		}

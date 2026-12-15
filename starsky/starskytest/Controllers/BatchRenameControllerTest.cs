@@ -22,7 +22,8 @@ public class BatchRenameControllerTest
 			new BatchRenameController(query, selectorStorage, logger, new AppSettings());
 		var request = new BatchRenameRequest
 		{
-			FilePaths = ["/test.jpg"], Pattern = "{yyyy}{MM}{dd}_{filenamebase}.{ext}"
+			FilePaths = ["/test.jpg"],
+			Pattern = "{yyyy}{MM}{dd}_{filenamebase}.{ext}"
 		};
 
 		// Act

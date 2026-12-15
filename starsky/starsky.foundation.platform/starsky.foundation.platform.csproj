@@ -6,7 +6,7 @@
         <ProjectGuid>{10a49647-83ab-43c4-a3ff-8b0767518023}</ProjectGuid>
         <DebugType>Full</DebugType>
         <DefineConstants>SYSTEM_TEXT_ENABLED</DefineConstants>
-        <Version>0.9.9</Version>
+        <Version>0.9.12</Version>
         <Nullable>enable</Nullable>
         <RootNamespace>starsky.foundation.platform</RootNamespace>
         <ImplicitUsings>disable</ImplicitUsings>
@@ -16,7 +16,7 @@
         <FrameworkReference Include="Microsoft.AspNetCore.App"/>
         <!--      instead of : Microsoft.AspNetCore.Http.Abstractions" 2.2.0 -->
         <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0"/>
-        <PackageReference Include="TimeZoneConverter" Version="7.2.0"/>
+        <PackageReference Include="TimeZoneConverter" Version="8.0.1" />
     </ItemGroup>
 
     <ItemGroup>

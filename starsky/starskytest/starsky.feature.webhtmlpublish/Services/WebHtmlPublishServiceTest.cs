@@ -29,7 +29,7 @@ namespace starskytest.starsky.feature.webhtmlpublish.Services;
 [TestClass]
 public sealed class WebHtmlPublishServiceTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static ThumbnailService SetThumbnailService(IStorage storage)
 	{
@@ -43,7 +43,7 @@ public sealed class WebHtmlPublishServiceTest
 				new FakeINativePreviewThumbnailGenerator(),
 				new EmbeddedRawThumbnailGenerator(selectorStorage,
 					new FakeEmbeddedRawThumbnailService(selectorStorage),
-					new FakeIWebLogger())));
+					new FakeIWebLogger(), new AppSettings())));
 	}
 
 	[TestMethod]
@@ -626,7 +626,8 @@ public sealed class WebHtmlPublishServiceTest
 	{
 		var profile = new AppSettingsPublishProfiles
 		{
-			ContentType = TemplateContentType.MoveSourceFiles, Folder = "src"
+			ContentType = TemplateContentType.MoveSourceFiles,
+			Folder = "src"
 		};
 
 		var storage = new FakeIStorage(["/"],
@@ -667,7 +668,8 @@ public sealed class WebHtmlPublishServiceTest
 	{
 		var profile = new AppSettingsPublishProfiles
 		{
-			ContentType = TemplateContentType.MoveSourceFiles, Folder = "src"
+			ContentType = TemplateContentType.MoveSourceFiles,
+			Folder = "src"
 		};
 
 		var storage = new FakeIStorage(["/"],
@@ -751,7 +753,7 @@ public sealed class WebHtmlPublishServiceTest
 			outputFolderPath
 		);
 
-		return ( service, outputFolderPath, output, storage );
+		return (service, outputFolderPath, output, storage);
 	}
 
 	/// <summary>
@@ -804,7 +806,8 @@ public sealed class WebHtmlPublishServiceTest
 
 		var appSettings = new AppSettings
 		{
-			DependenciesFolder = tempBase, StorageFolder = new CreateAnImage().BasePath
+			DependenciesFolder = tempBase,
+			StorageFolder = new CreateAnImage().BasePath
 		};
 
 		File.Delete(new CreateAnImage().FullFilePath.Replace(".jpg", "_temp1.jpg"));

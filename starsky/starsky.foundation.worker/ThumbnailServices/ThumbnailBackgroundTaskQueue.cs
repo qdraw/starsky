@@ -61,9 +61,9 @@ public sealed class ThumbnailBackgroundTaskQueue : IThumbnailQueuedHostedService
 		}
 
 		_logger.LogError("[QueueBackgroundWorkItemAsync]" +
-		                 $"Skip {metaData} because of high CPU usage");
+						 $"Skip {metaData} because of high CPU usage");
 		throw new ToManyUsageException($"QueueBackgroundWorkItemAsync: " +
-		                               $"Skip {metaData} because of high CPU usage");
+									   $"Skip {metaData} because of high CPU usage");
 	}
 
 	public ValueTask QueueJobAsync(BackgroundTaskQueueJob job)

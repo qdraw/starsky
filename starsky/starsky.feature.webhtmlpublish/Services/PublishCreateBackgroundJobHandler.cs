@@ -28,7 +28,7 @@ public sealed class PublishCreateBackgroundJobHandler(
 		}
 
 		var payload = JsonSerializer.Deserialize<PublishCreateBackgroundJobPayload>(payloadJson) ??
-		              throw new ArgumentException("Invalid payload", nameof(payloadJson));
+					  throw new ArgumentException("Invalid payload", nameof(payloadJson));
 
 		var renderCopyResult = await publishService.RenderCopy(payload.Info,
 			payload.PublishProfileName, payload.ItemName, payload.Location);

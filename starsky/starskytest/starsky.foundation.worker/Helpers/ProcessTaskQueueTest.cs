@@ -34,7 +34,9 @@ public class ProcessTaskQueueTest
 		var scopeFactory = new FakeIServiceScopeFactory();
 		var queueJob = new BackgroundTaskQueueJob
 		{
-			JobType = "NoHandler", PayloadJson = "{}", MetaData = "meta"
+			JobType = "NoHandler",
+			PayloadJson = "{}",
+			MetaData = "meta"
 		};
 
 		// Act: 
@@ -60,7 +62,9 @@ public class ProcessTaskQueueTest
 
 		var queueJob = new BackgroundTaskQueueJob
 		{
-			JobType = "DifferentJobType", PayloadJson = "{}", MetaData = "meta"
+			JobType = "DifferentJobType",
+			PayloadJson = "{}",
+			MetaData = "meta"
 		};
 
 		// Act

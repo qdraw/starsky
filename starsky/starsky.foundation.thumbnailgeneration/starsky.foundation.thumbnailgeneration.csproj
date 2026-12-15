@@ -5,7 +5,7 @@
         <!-- SonarQube needs this -->
         <ProjectGuid>{4b3990c9-171b-4d53-a821-f458e8ac072f}</ProjectGuid>
         <DebugType>Full</DebugType>
-        <Version>0.9.9</Version>
+        <Version>0.9.12</Version>
         <Nullable>enable</Nullable>
         <RootNamespace>starsky.foundation.thumbnailgeneration</RootNamespace>
         <ImplicitUsings>disable</ImplicitUsings>
@@ -15,13 +15,17 @@
         <ProjectReference Include="..\starsky.foundation.database\starsky.foundation.database.csproj"/>
         <ProjectReference Include="..\starsky.foundation.native\starsky.foundation.native.csproj"/>
         <ProjectReference Include="..\starsky.foundation.platform\starsky.foundation.platform.csproj"/>
+        <ProjectReference Include="..\starsky.foundation.http\starsky.foundation.http.csproj"/>
+        <ProjectReference Include="..\starsky.foundation.heifdecode\starsky.foundation.heifdecode.csproj"/>
+        <ProjectReference Include="..\starsky.foundation.rawdecode\starsky.foundation.rawdecode.csproj"/>
+        <ProjectReference Include="..\starsky.foundation.readmeta\starsky.foundation.readmeta.csproj"/>
         <ProjectReference Include="..\starsky.foundation.storage\starsky.foundation.storage.csproj"/>
         <ProjectReference Include="..\starsky.foundation.video\starsky.foundation.video.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="SkiaSharp" Version="4.158.0"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.0"/>
+        <PackageReference Include="SkiaSharp" Version="4.159.0" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
     </ItemGroup>
 
     <PropertyGroup Condition=" '$(noSonar)' == 'true' ">

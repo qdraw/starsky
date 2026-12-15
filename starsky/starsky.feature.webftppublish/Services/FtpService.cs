@@ -108,7 +108,7 @@ public class FtpService : IFtpService
 				// content of the publication folder
 				var copyThisFilesSubPaths = CreateListOfRemoteFiles(copyContent);
 				if ( !MakeUpload(setting, resultModel.FullFileFolderPath, slug,
-					    copyThisFilesSubPaths) )
+						copyThisFilesSubPaths) )
 				{
 					return new PublishServiceResultModel(false, "make upload failed");
 				}
@@ -156,7 +156,7 @@ public class FtpService : IFtpService
 		{
 			var parentItems = Breadcrumbs.BreadcrumbHelper(copyItem.Key);
 			foreach ( var item in parentItems.Where(p =>
-				         p != Path.DirectorySeparatorChar.ToString()) )
+						 p != Path.DirectorySeparatorChar.ToString()) )
 			{
 				if ( _hostStorage.ExistFolder(parentDirectory + item) )
 				{
@@ -179,7 +179,7 @@ public class FtpService : IFtpService
 		var copyThisFiles = copyContent
 			.Where(p => p.Value)
 			.Select(copyItem => "/" + copyItem.Key).ToList();
-		return [..copyThisFiles];
+		return [.. copyThisFiles];
 	}
 
 
@@ -198,8 +198,8 @@ public class FtpService : IFtpService
 		{
 			const string pathDelimiter = "/";
 			var toFtpPath = PathHelper.RemoveLatestSlash(setting.WebFtpNoLogin) + pathDelimiter +
-			                GenerateSlugHelper.GenerateSlug(slug, true) + pathDelimiter +
-			                item;
+							GenerateSlugHelper.GenerateSlug(slug, true) + pathDelimiter +
+							item;
 
 			_console.Write(".");
 
@@ -270,7 +270,7 @@ public class FtpService : IFtpService
 		catch ( WebException exception )
 		{
 			if ( exception.Message.Contains("(550)") &&
-			     exception.Message.Contains("File unavailable") )
+				 exception.Message.Contains("File unavailable") )
 			{
 				return false;
 			}

@@ -28,12 +28,10 @@ Field names are the properties of a file, such as `Tags`, `Description`, `Title`
 Related endpoints: `/api/suggest` (suggestions while typing) and `/api/search/relative-objects`
 (previous and next item within the search result).
 
-## A Painless Search Pane
+## Search in the app
 
-Make the challenge of hunting for files a thing of the past with the new Advanced Search feature.
-Choose from numerous search criteria, including XMP Metadata
-and EXIF & IPTC fields. Built-in logic for AND/OR states
-let you narrow down results to a microscopic level.
+Use the search bar to combine criteria with the query syntax above: `&&` for AND and `||` for OR,
+on file properties such as tags, description, date and camera data.
 
 ## Unrivalled Digital Asset Management
 
@@ -44,5 +42,4 @@ at your fingertips. No uploading or importing of images needed.
 
 Add ratings, tags, location data and (customizable) color labels 
 to your files for easy sorting. 
-Keep a closer eye on your data with the Info Palette.
 

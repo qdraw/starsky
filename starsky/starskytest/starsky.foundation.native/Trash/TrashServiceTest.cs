@@ -29,7 +29,7 @@ public class TrashServiceTest
 
 		// This feature is not working on Linux and FreeBSD
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.Linux ||
-		     OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
+			 OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
 		{
 			Assert.IsNull(result);
 			return;
@@ -45,7 +45,7 @@ public class TrashServiceTest
 
 		// This feature is not working on Linux and FreeBSD
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.Linux ||
-		     OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
+			 OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
 		{
 			Assert.IsNull(result);
 			return;

@@ -74,7 +74,7 @@ const ListImage: React.FunctionComponent<IListImageProps> = memo((props) => {
     return <div ref={target} data-test="list-image-img-error" className="img-box--error" />;
   }
 
-  // for example show gpx as icon
+  // formats without a thumbnail are shown as an icon
   if (
     props.imageFormat !== ImageFormat.bmp &&
     props.imageFormat !== ImageFormat.gif &&
@@ -84,6 +84,10 @@ const ListImage: React.FunctionComponent<IListImageProps> = memo((props) => {
     props.imageFormat !== ImageFormat.mp4 &&
     props.imageFormat !== ImageFormat.mjpeg &&
     props.imageFormat !== ImageFormat.mts &&
+    props.imageFormat !== ImageFormat.m4a &&
+    props.imageFormat !== ImageFormat.mp3 &&
+    props.imageFormat !== ImageFormat.aac &&
+    props.imageFormat !== ImageFormat.wav &&
     props.imageFormat !== ImageFormat.tiff &&
     props.imageFormat !== ImageFormat.arw &&
     props.imageFormat !== ImageFormat.dng &&
@@ -96,7 +100,10 @@ const ListImage: React.FunctionComponent<IListImageProps> = memo((props) => {
     props.imageFormat !== ImageFormat.pef &&
     props.imageFormat !== ImageFormat.fff &&
     props.imageFormat !== ImageFormat.x3f &&
-    props.imageFormat !== ImageFormat.heic
+    props.imageFormat !== ImageFormat.heic &&
+    // a gpx thumbnail is a track on a map; when it is missing (e.g. too few points)
+    // the error state falls back to the gpx icon
+    props.imageFormat !== ImageFormat.gpx
   ) {
     return (
       <div

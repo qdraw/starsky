@@ -217,7 +217,8 @@ public sealed class DiskWatcherTest
 	{
 		var fakeIFileSystemWatcher = new FakeIFileSystemWatcherWrapper
 		{
-			CrashOnEnableRaisingEvents = true, Path = new CreateAnImage().BasePath
+			CrashOnEnableRaisingEvents = true,
+			Path = new CreateAnImage().BasePath
 		};
 
 		fakeIFileSystemWatcher.EnableRaisingEvents = false;
@@ -283,7 +284,7 @@ public sealed class DiskWatcherTest
 
 		// Act & Assert
 		Assert.ThrowsExactly<NullReferenceException>(Test);
-		
+
 		return;
 
 		void Test()

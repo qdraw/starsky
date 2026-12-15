@@ -54,7 +54,7 @@ public class CheckHealthService : ICheckHealthService
 			if ( value.Status != HealthStatus.Healthy )
 			{
 				_logger.LogError($"HealthCheck {key} failed {value.Description} " +
-				                 $"{value.Exception?.Message} {value.Exception?.StackTrace}");
+								 $"{value.Exception?.Message} {value.Exception?.StackTrace}");
 			}
 		}
 

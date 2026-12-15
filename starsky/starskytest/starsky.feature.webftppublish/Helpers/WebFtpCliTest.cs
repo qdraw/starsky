@@ -38,10 +38,10 @@ public sealed class WebFtpCliTest
 	private static byte[]? ExampleManifest()
 	{
 		const string input = "{\n  \"Name\": \"Test\",\n  " +
-		                     "\"Copy\": {\n    \"1000/0_kl1k.jpg\": " +
-		                     "true,\n    \"_settings.json\": false\n  },\n" +
-		                     "  \"Slug\": \"test\",\n  \"Export\": \"20200808121411\",\n" +
-		                     "  \"Version\": \"0.3.0.0\"\n}";
+							 "\"Copy\": {\n    \"1000/0_kl1k.jpg\": " +
+							 "true,\n    \"_settings.json\": false\n  },\n" +
+							 "  \"Slug\": \"test\",\n  \"Export\": \"20200808121411\",\n" +
+							 "  \"Version\": \"0.3.0.0\"\n}";
 		var stream = StringToStreamHelper.StringToStream(input) as MemoryStream;
 		return stream?.ToArray();
 	}

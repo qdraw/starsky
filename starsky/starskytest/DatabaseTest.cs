@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,13 +22,13 @@ public class DatabaseTest : IDisposable
 
 		DbContext = new ApplicationDbContext(contextOptions);
 		DbContext.Database.EnsureCreated();
-		
+
 		var services = new ServiceCollection();
 		services.AddDbContext<ApplicationDbContext>(options =>
-			options.UseSqlite(_connection) );
+			options.UseSqlite(_connection));
 		services.AddMemoryCache();
 		var serviceProvider = services.BuildServiceProvider();
-		scopeFactory =  serviceProvider.GetRequiredService<IServiceScopeFactory>();
+		scopeFactory = serviceProvider.GetRequiredService<IServiceScopeFactory>();
 	}
 
 	public void Dispose()

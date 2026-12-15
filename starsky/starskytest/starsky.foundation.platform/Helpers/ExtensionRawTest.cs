@@ -140,7 +140,7 @@ public sealed class ExtensionRawTest
 	public void Detect_DngTagInIfd_ReturnsDng()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 50706, 1, 4, [1, 4, 0, 0], null ));
+			(50706, 1, 4, [1, 4, 0, 0], null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.dng, result);
@@ -150,7 +150,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeSonyAsciiOffset_ReturnsArw()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, 5, Encoding.ASCII.GetBytes("SONY\0"), null ));
+			(0x010F, 2, 5, Encoding.ASCII.GetBytes("SONY\0"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.arw, result);
@@ -160,7 +160,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeFujiInlineValue_ReturnsRaf()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, 4, Encoding.ASCII.GetBytes("FUJI"), null ));
+			(0x010F, 2, 4, Encoding.ASCII.GetBytes("FUJI"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.raf, result);
@@ -170,7 +170,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeNikonBigEndian_ReturnsNef()
 	{
 		var bytes = CreateTiff(false, 400, 8,
-			( 0x010F, 2, 6, Encoding.ASCII.GetBytes("NIKON\0"), null ));
+			(0x010F, 2, 6, Encoding.ASCII.GetBytes("NIKON\0"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.nef, result);
@@ -180,7 +180,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeOlympusByMarkerFallback_ReturnsOrf()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, 2, [0, 0], null ));
+			(0x010F, 2, 2, [0, 0], null));
 		Encoding.ASCII.GetBytes("OLYMP", 0, 5, bytes, 120);
 
 		var result = ExtensionRaw.Detect(bytes);
@@ -191,7 +191,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakePentaxByMarkerFallback_ReturnsPef()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, 2, [0, 0], null ));
+			(0x010F, 2, 2, [0, 0], null));
 		Encoding.ASCII.GetBytes("PENTAX", 0, 6, bytes, 140);
 
 		var result = ExtensionRaw.Detect(bytes);
@@ -202,7 +202,7 @@ public sealed class ExtensionRawTest
 	public void Detect_ModelCr3_ReturnsCr3()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x0110, 2, 4, Encoding.ASCII.GetBytes("CR3\0"), null ));
+			(0x0110, 2, 4, Encoding.ASCII.GetBytes("CR3\0"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.cr3, result);
@@ -212,7 +212,7 @@ public sealed class ExtensionRawTest
 	public void Detect_ModelCr2_ReturnsCr2()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x0110, 2, 4, Encoding.ASCII.GetBytes("CR2\0"), null ));
+			(0x0110, 2, 4, Encoding.ASCII.GetBytes("CR2\0"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.cr2, result);
@@ -222,7 +222,7 @@ public sealed class ExtensionRawTest
 	public void Detect_ModelX3f_ReturnsX3f()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x0110, 2, 4, Encoding.ASCII.GetBytes("X3F\0"), null ));
+			(0x0110, 2, 4, Encoding.ASCII.GetBytes("X3F\0"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.x3f, result);
@@ -232,7 +232,7 @@ public sealed class ExtensionRawTest
 	public void Detect_AsciiValueOutsideFirst400_ReturnsUnknown()
 	{
 		var bytes = CreateTiff(true, 1200, 8,
-			( 0x010F, 2, 5, Encoding.ASCII.GetBytes("SONY\0"), 700 ));
+			(0x010F, 2, 5, Encoding.ASCII.GetBytes("SONY\0"), 700));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown, result);
@@ -242,7 +242,7 @@ public sealed class ExtensionRawTest
 	public void Detect_CountOverflowWhenCastToInt_ReturnsUnknown()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, uint.MaxValue, Encoding.ASCII.GetBytes("SONY"), 64 ));
+			(0x010F, 2, uint.MaxValue, Encoding.ASCII.GetBytes("SONY"), 64));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown, result);
@@ -252,7 +252,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeUnknown_ReturnsUnknown()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, 5, Encoding.ASCII.GetBytes("ACME\0"), null ));
+			(0x010F, 2, 5, Encoding.ASCII.GetBytes("ACME\0"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown, result);
@@ -262,7 +262,7 @@ public sealed class ExtensionRawTest
 	public void Detect_ModelUnknown_ReturnsUnknown()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x0110, 2, 5, Encoding.ASCII.GetBytes("ABCD\0"), null ));
+			(0x0110, 2, 5, Encoding.ASCII.GetBytes("ABCD\0"), null));
 
 		var result = ExtensionRaw.Detect(bytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown, result);
@@ -272,7 +272,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeTypeIsNotAscii_FallsBackToMarker()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 3, 5, Encoding.ASCII.GetBytes("SONY\0"), null ));
+			(0x010F, 3, 5, Encoding.ASCII.GetBytes("SONY\0"), null));
 		Encoding.ASCII.GetBytes("SONY", 0, 4, bytes, 180);
 
 		var result = ExtensionRaw.Detect(bytes);
@@ -283,7 +283,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeAsciiCountZero_FallsBackToMarker()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, 0, [], null ));
+			(0x010F, 2, 0, [], null));
 		Encoding.ASCII.GetBytes("NIKON", 0, 5, bytes, 180);
 
 		var result = ExtensionRaw.Detect(bytes);
@@ -294,7 +294,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MakeAsciiNegativeOffset_FallsBackToMarker()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x010F, 2, 5, Encoding.ASCII.GetBytes("SONY\0"), -16 ));
+			(0x010F, 2, 5, Encoding.ASCII.GetBytes("SONY\0"), -16));
 		Encoding.ASCII.GetBytes("PANASONIC", 0, 9, bytes, 180);
 
 		var result = ExtensionRaw.Detect(bytes);
@@ -305,7 +305,7 @@ public sealed class ExtensionRawTest
 	public void Detect_UnrelatedTagOnly_FallsBackToMarker()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x9999, 2, 4, Encoding.ASCII.GetBytes("TEST"), null ));
+			(0x9999, 2, 4, Encoding.ASCII.GetBytes("TEST"), null));
 		Encoding.ASCII.GetBytes("DNG", 0, 3, bytes, 180);
 
 		var result = ExtensionRaw.Detect(bytes);
@@ -316,7 +316,7 @@ public sealed class ExtensionRawTest
 	public void Detect_MarkerScan_WithNonLetterBytes_DoesNotMatch()
 	{
 		var bytes = CreateTiff(true, 400, 8,
-			( 0x9999, 2, 4, Encoding.ASCII.GetBytes("TEST"), null ));
+			(0x9999, 2, 4, Encoding.ASCII.GetBytes("TEST"), null));
 		bytes[200] = ( byte ) '{';
 
 		var result = ExtensionRaw.Detect(bytes);

@@ -25,6 +25,19 @@ describe("Download files (70)", () => {
 
     checkIfExistAndCreate(config);
 
+    // leftovers of other suites (e.g. 60 moves these same files into child_folder) are
+    // detected as duplicates by hash, so the upload would be skipped and never show in the root
+    cy.request({
+      failOnStatusCode: false,
+      method: "DELETE",
+      url: "/starsky/api/delete",
+      qs: {
+        f: [filePath1, filePath2, filePath3]
+          .flatMap((fp) => [fp, fp.replace("/starsky-end2end-test/", "/starsky-end2end-test/child_folder/")])
+          .join(";"),
+      },
+    });
+
     cy.fileRequest(fileName1, "/starsky-end2end-test", "image/jpeg");
     cy.fileRequest(fileName2, "/starsky-end2end-test", "image/jpeg");
     cy.fileRequest(fileName3, "/starsky-end2end-test", "image/jpeg");
@@ -46,7 +59,9 @@ describe("Download files (70)", () => {
       }
       cy.wait(1500);
       index++;
-      if (index < max) waitUntilUploaded(index, max);
+      // fail here instead of silently continuing; later tests then fail with a vague message
+      expect(index, "uploaded files are indexed in the root folder").to.be.lessThan(max);
+      waitUntilUploaded(index, max);
     });
   }
 
@@ -71,7 +86,9 @@ describe("Download files (70)", () => {
     cy.get("[data-test=menu-context]").should("be.visible");
     cy.get("[data-test=download]").click();
 
-    cy.get("#detailview-export-modal").should("be.visible");
+    // the modal wrapper itself has no height (its content is positioned out of flow), which Cypress 16's
+    // visibility check no longer counts as visible, so assert on the content inside it
+    cy.get("#detailview-export-modal .modal.content--text").should("be.visible");
 
     cy.get("[data-test=original]").then(($link) => {
       const href = $link.attr("href") ?? "";
@@ -126,7 +143,9 @@ describe("Download files (70)", () => {
     cy.visit(config.url);
     // `cy.get("body")` resolves before the list is fetched and rendered, so poll the DOM
     // (without failing) to give the page time before deciding the files are missing
-    cy.document().then((doc) =>
+    // the .then timeout must be longer than the poll window below, otherwise Cypress aborts
+    // the command (CypressError) before the poll can resolve and the retry loop never runs
+    cy.document().then({ timeout: 20000 }, (doc) =>
       new Cypress.Promise<boolean>((resolve) => {
         const started = Date.now();
         const check = () => {
@@ -177,7 +196,9 @@ describe("Download files (70)", () => {
     cy.get(".item.item--more").click();
     cy.get("[data-test=export]").click();
 
-    cy.get("#detailview-export-modal").should("be.visible");
+    // the modal wrapper itself has no height (its content is positioned out of flow), which Cypress 16's
+    // visibility check no longer counts as visible, so assert on the content inside it
+    cy.get("#detailview-export-modal .modal.content--text").should("be.visible");
   });
 
   it("Last item: Clean up afterwards (70)", () => {

@@ -43,7 +43,7 @@ public class PeriodicThumbnailScanHostedServiceTest
 		// Wait for the fake service to be invoked (with timeout)
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		var called = false;
-		while (sw.ElapsedMilliseconds < 2000)
+		while ( sw.ElapsedMilliseconds < 2000 )
 		{
 			if ( serviceProvider.GetService<IDatabaseThumbnailGenerationService>() is FakeIDatabaseThumbnailGenerationService fakeService && fakeService.Count > 0 )
 			{
@@ -126,7 +126,8 @@ public class PeriodicThumbnailScanHostedServiceTest
 		var periodicThumbnailScanHostedService = new PeriodicThumbnailScanHostedService(
 			new AppSettings { ThumbnailGenerationIntervalInMinutes = 0 },
 			new FakeIWebLogger(),
-			scopeFactory, new FakeIApplicationLifetime()) { MinimumIntervalInMinutes = 0, IsEnabled = true };
+			scopeFactory, new FakeIApplicationLifetime())
+		{ MinimumIntervalInMinutes = 0, IsEnabled = true };
 		using var cancelToken = new CancellationTokenSource();
 		await cancelToken.CancelAsync();
 
@@ -297,7 +298,7 @@ public class PeriodicThumbnailScanHostedServiceTest
 		Assert.IsEmpty(logger.TrackedExceptions);
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private sealed class ThrowingThumbnailGenerationService(bool withInnerException)
 		: IDatabaseThumbnailGenerationService

@@ -168,7 +168,7 @@ public sealed class SetupSentryLiveTest
 		var assemblyPath = Assembly.GetExecutingAssembly().Location;
 		var directory = Path.GetDirectoryName(assemblyPath) ?? string.Empty;
 		var host = Path.GetFileNameWithoutExtension(assemblyPath) +
-		           ( OperatingSystem.IsWindows() ? ".exe" : string.Empty );
+				   ( OperatingSystem.IsWindows() ? ".exe" : string.Empty );
 		var appHost = Path.Combine(directory, host);
 
 		var startInfo = new ProcessStartInfo
@@ -196,7 +196,7 @@ public sealed class SetupSentryLiveTest
 		startInfo.Environment[ChildDsnVariable] = dsn;
 
 		return Process.Start(startInfo) ??
-		       throw new InvalidOperationException("could not start the child process");
+			   throw new InvalidOperationException("could not start the child process");
 	}
 
 	private static async Task<string> DescribeChildAsync(Process child)

@@ -74,7 +74,7 @@ public class WebApplicationExceptionTests
 
 		// Act
 		var exception =
-			( WebApplicationException )constructorInfo!.Invoke([
+			( WebApplicationException ) constructorInfo!.Invoke([
 				serializationInfo, streamingContext
 			]);
 

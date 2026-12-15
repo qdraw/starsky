@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -29,7 +29,7 @@ public sealed class RabbitMqQueueBackendTest
 		var adapter = new FakeRabbitMqChannelAdapter();
 		var logger = new FakeIWebLogger();
 		var backend = new RabbitMqQueueBackend(appSettings, logger, "TestQueue", adapter);
-		return ( backend, adapter, logger );
+		return (backend, adapter, logger);
 	}
 
 	[TestMethod]
@@ -54,7 +54,9 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, _) = CreateBackend();
 		var job = new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", MetaData = "meta", PayloadJson = "{\"k\":1}"
+			JobType = "Rabbit.v1",
+			MetaData = "meta",
+			PayloadJson = "{\"k\":1}"
 		};
 
 		await backend.QueueJobAsync(job);
@@ -88,11 +90,13 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, _) = CreateBackend();
 		var payload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 100, Body = Encoding.UTF8.GetBytes(payload)
+			DeliveryTag = 100,
+			Body = Encoding.UTF8.GetBytes(payload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
@@ -108,16 +112,19 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, logger) = CreateBackend();
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 10, Body = Encoding.UTF8.GetBytes("{")
+			DeliveryTag = 10,
+			Body = Encoding.UTF8.GetBytes("{")
 		});
 
 		var validPayload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 11, Body = Encoding.UTF8.GetBytes(validPayload)
+			DeliveryTag = 11,
+			Body = Encoding.UTF8.GetBytes(validPayload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
@@ -135,16 +142,19 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, _) = CreateBackend();
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 20, Body = Encoding.UTF8.GetBytes("null")
+			DeliveryTag = 20,
+			Body = Encoding.UTF8.GetBytes("null")
 		});
 
 		var validPayload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 21, Body = Encoding.UTF8.GetBytes(validPayload)
+			DeliveryTag = 21,
+			Body = Encoding.UTF8.GetBytes(validPayload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
@@ -205,11 +215,13 @@ public sealed class RabbitMqQueueBackendTest
 
 		var validPayload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 100, Body = Encoding.UTF8.GetBytes(validPayload)
+			DeliveryTag = 100,
+			Body = Encoding.UTF8.GetBytes(validPayload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
@@ -269,7 +281,7 @@ internal sealed class FakeRabbitMqChannelAdapter : IRabbitMqChannelAdapter
 
 	public void Publish(string queueName, byte[] body, bool persistent)
 	{
-		Published.Add(( queueName, body, persistent ));
+		Published.Add((queueName, body, persistent));
 	}
 
 	public RabbitMqGetResult? TryGet(string queueName)
@@ -284,7 +296,7 @@ internal sealed class FakeRabbitMqChannelAdapter : IRabbitMqChannelAdapter
 
 	public void Nack(ulong deliveryTag, bool requeue)
 	{
-		Nacked.Add(( deliveryTag, requeue ));
+		Nacked.Add((deliveryTag, requeue));
 	}
 }
 

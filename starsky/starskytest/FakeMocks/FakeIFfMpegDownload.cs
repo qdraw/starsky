@@ -19,6 +19,11 @@ public class FakeIFfMpegDownload : IFfMpegDownload
 {
 	private FfmpegDownloadStatus _status = FfmpegDownloadStatus.Ok;
 
+	/// <summary>
+	///     Unix only: content of the stub ffmpeg executable
+	/// </summary>
+	public string StubScript { get; set; } = "#!/bin/bash\necho Fake Executable";
+
 	public async Task<List<FfmpegDownloadStatus>> DownloadFfMpeg(List<string> architectures)
 	{
 		var result = new List<FfmpegDownloadStatus>();
@@ -55,7 +60,7 @@ public class FakeIFfMpegDownload : IFfMpegDownload
 		else
 		{
 			CreateStubFile(hostStorage, new CreateAnImage().BasePath + "ffmpeg",
-				"#!/bin/bash\necho Fake Executable");
+				StubScript);
 
 			await new FfMpegChmod(new FakeSelectorStorage(hostStorage),
 					new FakeIWebLogger())

@@ -60,7 +60,8 @@ public sealed class SingleFileIntegrationTest
 	{
 		await _query.AddItemAsync(new FileIndexItem(_createAnImage.DbPath)
 		{
-			Size = 9998, FileHash = "INKV4BSQ54PIAIS5XUFAKBUW5Y"
+			Size = 9998,
+			FileHash = "INKV4BSQ54PIAIS5XUFAKBUW5Y"
 		});
 
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -15,7 +16,7 @@ namespace starskytest.starsky.foundation.native.Trash.Helpers;
 [TestClass]
 public class MacOsTrashBindingHelperTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void MacOsTrashBindingHelper_Non_SupportOs()
@@ -57,7 +58,11 @@ public class MacOsTrashBindingHelperTest
 
 		var result = MacOsTrashBindingHelper.Trash(destPath, OSPlatform.OSX);
 
-		await Task.Delay(1000, TestContext.CancellationTokenSource.Token);
+		var timer = Stopwatch.StartNew();
+		while ( File.Exists(destPath) && timer.Elapsed < TimeSpan.FromSeconds(15) )
+		{
+			await Task.Delay(100, TestContext.CancellationTokenSource.Token);
+		}
 
 		Assert.IsTrue(result);
 
