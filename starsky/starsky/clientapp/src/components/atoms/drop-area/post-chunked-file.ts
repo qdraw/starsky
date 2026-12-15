@@ -56,7 +56,7 @@ function readBytes(blob: Blob): Promise<Uint8Array> {
     const reader = new FileReader();
     reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer));
     reader.onerror = () => reject(reader.error ?? new Error("read failed"));
-    reader.readAsArrayBuffer(blob);
+    reader.readAsArrayBuffer(blob); // NOSONAR: fallback for environments without Blob.arrayBuffer
   });
 }
 

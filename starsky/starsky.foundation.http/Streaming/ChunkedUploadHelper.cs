@@ -86,56 +86,101 @@ public static class ChunkedUploadHelper
 	///     Store one chunk. Resending the same chunk overwrites it (safe to retry).
 	/// </summary>
 	public static async Task<ChunkedUploadResult> AddChunkAsync(AppSettings appSettings,
-		Stream chunkBody, string uploadId, int index, int total, string fileName,
-		long? expectedFileSize, string? expectedSha256, CancellationToken cancellationToken = default,
-		string owner = "", string destination = "")
+		Stream chunkBody, ChunkInfo chunk, CancellationToken cancellationToken = default)
 	{
-		if ( !IsValidUploadId(uploadId) )
+		var invalid = Validate(chunk);
+		if ( invalid != null )
+		{
+			return invalid;
+		}
+
+		RemoveStaleChunkFolders(appSettings);
+
+		var folder = ChunkFolder(appSettings, chunk.UploadId, chunk.Owner, chunk.Destination);
+		if ( !Directory.Exists(folder) && ActiveUploads(appSettings, chunk.Owner) >=
+			MaxActiveUploadsPerOwner )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooManyUploads,
+				"too many unfinished uploads");
+		}
+
+		Directory.CreateDirectory(folder);
+
+		var stored = await StoreChunkAsync(folder, chunk, chunkBody, cancellationToken);
+		if ( stored != null )
+		{
+			return stored;
+		}
+
+		// only count the parts that belong to this total, older attempts can leave others
+		var received = Enumerable.Range(0, chunk.Total)
+			.Count(i => File.Exists(Path.Combine(folder, $"{i:D6}.part")));
+		if ( received < chunk.Total )
+		{
+			return new ChunkedUploadResult
+			{
+				Status = ChunkedUploadStatus.Incomplete, Received = received, Total = chunk.Total
+			};
+		}
+
+		// Required to verify the merged file. Checked before the merge, so the stored
+		// chunks stay and the client can resend this last chunk with the header.
+		if ( string.IsNullOrWhiteSpace(chunk.ExpectedSha256) )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
+				"'file-sha256' header is required on the last chunk");
+		}
+
+		return await MergeAsync(appSettings, folder, chunk.Total, chunk.FileName,
+			chunk.ExpectedFileSize, chunk.ExpectedSha256, cancellationToken);
+	}
+
+	private static ChunkedUploadResult? Validate(ChunkInfo chunk)
+	{
+		if ( !IsValidUploadId(chunk.UploadId) )
 		{
 			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest, "invalid upload id");
 		}
 
-		if ( total is < 1 or > MaxChunks || index < 0 || index >= total )
+		if ( chunk.Total is < 1 or > MaxChunks || chunk.Index < 0 ||
+			 chunk.Index >= chunk.Total )
 		{
 			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
 				"invalid chunk index or total");
 		}
 
 		// A malformed value is rejected on any chunk, so the client finds out early
-		if ( !string.IsNullOrWhiteSpace(expectedSha256) &&
-			 !Sha256HexRegex.IsMatch(expectedSha256.Trim()) )
+		if ( !string.IsNullOrWhiteSpace(chunk.ExpectedSha256) &&
+			 !Sha256HexRegex.IsMatch(chunk.ExpectedSha256.Trim()) )
 		{
 			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
 				"'file-sha256' must be 64 hexadecimal characters");
 		}
 
-		if ( expectedFileSize is < 0 or > MaxTotalBytes )
-		{
-			return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge, "file too large");
-		}
+		return chunk.ExpectedFileSize is < 0 or > MaxTotalBytes
+			? ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge, "file too large")
+			: null;
+	}
 
-		RemoveStaleChunkFolders(appSettings);
+	private static int ActiveUploads(AppSettings appSettings, string owner)
+	{
+		return Directory.GetDirectories(appSettings.TempFolder, OwnerPrefix(owner) + "*").Length;
+	}
 
-		var folder = ChunkFolder(appSettings, uploadId, owner, destination);
-		if ( !Directory.Exists(folder) )
-		{
-			var active = Directory.GetDirectories(appSettings.TempFolder,
-				OwnerPrefix(owner) + "*").Length;
-			if ( active >= MaxActiveUploadsPerOwner )
-			{
-				return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooManyUploads,
-					"too many unfinished uploads");
-			}
-		}
-
-		Directory.CreateDirectory(folder);
-
+	/// <summary>
+	///     Writes the chunk to disk
+	/// </summary>
+	/// <returns>null when stored, otherwise the result to return to the client</returns>
+	private static async Task<ChunkedUploadResult?> StoreChunkAsync(string folder, ChunkInfo chunk,
+		Stream chunkBody, CancellationToken cancellationToken)
+	{
 		// The total is enforced while storing, otherwise 1000 chunks of 100 MB would
 		// fill the disk before the merge rejects the file
-		var allowed = Math.Min(MaxChunkBytes, MaxTotalBytes - StoredBytesExcept(folder, index));
+		var allowed = Math.Min(MaxChunkBytes,
+			MaxTotalBytes - StoredBytesExcept(folder, chunk.Index));
 
 		// write to a temp name so a half-written chunk never counts as received
-		var partPath = Path.Combine(folder, $"{index:D6}.part");
+		var partPath = Path.Combine(folder, $"{chunk.Index:D6}.part");
 		var writingPath = partPath + ".writing";
 		try
 		{
@@ -160,6 +205,7 @@ public static class ChunkedUploadHelper
 			}
 
 			File.Move(writingPath, partPath, true);
+			return null;
 		}
 		catch ( Exception ex ) when ( ex is IOException or DirectoryNotFoundException )
 		{
@@ -167,31 +213,9 @@ public static class ChunkedUploadHelper
 			// the client can safely resend
 			return new ChunkedUploadResult
 			{
-				Status = ChunkedUploadStatus.Incomplete, Total = total
+				Status = ChunkedUploadStatus.Incomplete, Total = chunk.Total
 			};
 		}
-
-		// only count the parts that belong to this total, older attempts can leave others
-		var received = Enumerable.Range(0, total)
-			.Count(i => File.Exists(Path.Combine(folder, $"{i:D6}.part")));
-		if ( received < total )
-		{
-			return new ChunkedUploadResult
-			{
-				Status = ChunkedUploadStatus.Incomplete, Received = received, Total = total
-			};
-		}
-
-		// Required to verify the merged file. Checked before the merge, so the stored
-		// chunks stay and the client can resend this last chunk with the header.
-		if ( string.IsNullOrWhiteSpace(expectedSha256) )
-		{
-			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
-				"'file-sha256' header is required on the last chunk");
-		}
-
-		return await MergeAsync(appSettings, folder, total, fileName, expectedFileSize,
-			expectedSha256, cancellationToken);
 	}
 
 	private static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
@@ -406,4 +430,27 @@ public sealed class ChunkedUploadResult
 	{
 		return new ChunkedUploadResult { Status = status, Message = message };
 	}
+}
+
+/// <summary>
+///     The headers of one chunk request
+/// </summary>
+public sealed class ChunkInfo
+{
+	public string UploadId { get; init; } = string.Empty;
+	public int Index { get; init; }
+	public int Total { get; init; }
+	public string FileName { get; init; } = string.Empty;
+	public long? ExpectedFileSize { get; init; }
+	public string? ExpectedSha256 { get; init; }
+
+	/// <summary>
+	///     The user, scopes the upload id
+	/// </summary>
+	public string Owner { get; init; } = string.Empty;
+
+	/// <summary>
+	///     The 'to' path, scopes the upload id
+	/// </summary>
+	public string Destination { get; init; } = string.Empty;
 }

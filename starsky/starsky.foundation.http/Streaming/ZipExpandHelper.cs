@@ -92,7 +92,7 @@ public static class ZipExpandHelper
 		try
 		{
 			// opens from disk and reads the central directory only; entries are streamed
-			using var archive = ZipFile.OpenRead(zipPath);
+			await using var archive = await ZipFile.OpenReadAsync(zipPath, cancellationToken);
 
 			if ( archive.Entries.Count > MaxEntries )
 			{
@@ -103,37 +103,13 @@ public static class ZipExpandHelper
 
 			foreach ( var entry in archive.Entries )
 			{
-				// folder entry
-				if ( string.IsNullOrEmpty(entry.Name) )
+				var safeName = SafeEntryName(entry);
+				if ( safeName == null )
 				{
 					continue;
 				}
 
-				// Flatten: only the last name part is used, so '../' and absolute paths
-				// inside the archive can never write outside the temp folder.
-				// Nested zips are skipped on purpose (recursive zip bombs)
-				var safeName = ChunkedUploadHelper.SafeFileName(entry.Name);
-				if ( IsZip(safeName) ||
-					 entry.Name.StartsWith('.') ||
-					 entry.FullName.StartsWith("__MACOSX/", StringComparison.Ordinal) ||
-					 !ExtensionRolesHelper.IsExtensionSyncSupported(safeName) )
-				{
-					continue;
-				}
-
-				// declared sizes can be forged, so these are only an early exit
-				if ( entry.Length > MaxEntryUncompressedBytes ||
-					 totalWritten + entry.Length > MaxTotalUncompressedBytes )
-				{
-					throw new InvalidDataException("zip is too large when extracted");
-				}
-
-				if ( entry.Length > RatioCheckMinimumBytes &&
-					 entry.CompressedLength > 0 &&
-					 entry.Length / entry.CompressedLength > MaxCompressionRatio )
-				{
-					throw new InvalidDataException("zip compression ratio is suspicious");
-				}
+				ValidateEntrySize(entry, totalWritten);
 
 				safeName = MakeUnique(safeName, usedNames);
 
@@ -171,6 +147,45 @@ public static class ZipExpandHelper
 		}
 
 		return extracted;
+	}
+
+	/// <summary>
+	///     Flatten: only the last name part is used, so '../' and absolute paths
+	///     inside the archive can never write outside the temp folder.
+	///     Nested zips are skipped on purpose (recursive zip bombs)
+	/// </summary>
+	/// <returns>the safe name, or null when the entry must be skipped</returns>
+	private static string? SafeEntryName(ZipArchiveEntry entry)
+	{
+		// folder entry
+		if ( string.IsNullOrEmpty(entry.Name) )
+		{
+			return null;
+		}
+
+		var safeName = ChunkedUploadHelper.SafeFileName(entry.Name);
+		var skip = IsZip(safeName) ||
+				   entry.Name.StartsWith('.') ||
+				   entry.FullName.StartsWith("__MACOSX/", StringComparison.Ordinal) ||
+				   !ExtensionRolesHelper.IsExtensionSyncSupported(safeName);
+		return skip ? null : safeName;
+	}
+
+	private static void ValidateEntrySize(ZipArchiveEntry entry, long totalWritten)
+	{
+		// declared sizes can be forged, so these are only an early exit
+		if ( entry.Length > MaxEntryUncompressedBytes ||
+			 totalWritten + entry.Length > MaxTotalUncompressedBytes )
+		{
+			throw new InvalidDataException("zip is too large when extracted");
+		}
+
+		if ( entry.Length > RatioCheckMinimumBytes &&
+			 entry.CompressedLength > 0 &&
+			 entry.Length / entry.CompressedLength > MaxCompressionRatio )
+		{
+			throw new InvalidDataException("zip compression ratio is suspicious");
+		}
 	}
 
 	private static async Task<long> CopyWithLimitAsync(Stream input, Stream output, long limit,

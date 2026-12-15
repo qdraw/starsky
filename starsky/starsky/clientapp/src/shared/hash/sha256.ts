@@ -11,6 +11,14 @@ const K = new Uint32Array([
   0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
 ]);
 
+/**
+ * Wrap to a signed 32-bit integer; this is the modular addition SHA-256 needs.
+ * Math.trunc does not wrap, so it can not replace the bitwise or here.
+ */
+function wrap32(value: number): number {
+  return value | 0; // NOSONAR
+}
+
 const rotr = (x: number, n: number): number => (x >>> n) | (x << (32 - n));
 
 // The functions below are named as in FIPS 180-4, section 4.1.2
@@ -84,16 +92,16 @@ export class Sha256 {
 
     let [a, b, c, d, e, f, g, h] = this.state;
     for (let round = 0; round < 64; round++) {
-      const temp1 = (h + bigSigma1(e) + choose(e, f, g) + K[round] + this.words[round]) | 0;
-      const temp2 = (bigSigma0(a) + majority(a, b, c)) | 0;
+      const temp1 = wrap32(h + bigSigma1(e) + choose(e, f, g) + K[round] + this.words[round]);
+      const temp2 = wrap32(bigSigma0(a) + majority(a, b, c));
       h = g;
       g = f;
       f = e;
-      e = (d + temp1) | 0;
+      e = wrap32(d + temp1);
       d = c;
       c = b;
       b = a;
-      a = (temp1 + temp2) | 0;
+      a = wrap32(temp1 + temp2);
     }
 
     // no temporary array here: this runs once per 64 bytes of the file
@@ -119,7 +127,7 @@ export class Sha256 {
       w[i] = (data[j] << 24) | (data[j + 1] << 16) | (data[j + 2] << 8) | data[j + 3];
     }
     for (let i = 16; i < 64; i++) {
-      w[i] = (w[i - 16] + smallSigma0(w[i - 15]) + w[i - 7] + smallSigma1(w[i - 2])) | 0;
+      w[i] = wrap32(w[i - 16] + smallSigma0(w[i - 15]) + w[i - 7] + smallSigma1(w[i - 2]));
     }
   }
 }

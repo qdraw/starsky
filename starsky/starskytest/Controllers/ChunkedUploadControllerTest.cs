@@ -376,7 +376,7 @@ public sealed class ChunkedUploadControllerTest
 		await controller.UploadChunkToFolder();
 
 		Assert.HasCount(1, fake.Import.PreflightCalls);
-		CollectionAssert.Contains(hostStorage.DeletedFiles, fake.Import.PreflightCalls[0][0]);
+		Assert.Contains(fake.Import.PreflightCalls[0][0], hostStorage.DeletedFiles);
 	}
 
 	private sealed class DeleteRecordingStorage : FakeIStorage

@@ -36,11 +36,11 @@ public sealed class ChunkedUploadHelperTest
 			var sha = Convert.ToHexString(SHA256.HashData(all));
 
 			var r1 = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(5, 6),
-				"upload_1234", 2, 3, "my photo.jpg", 6, sha, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 2, Total = 3, FileName = "my photo.jpg", ExpectedFileSize = 6, ExpectedSha256 = sha }, TestContext.CancellationToken);
 			var r2 = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 0, 3, "my photo.jpg", 6, sha, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 3, FileName = "my photo.jpg", ExpectedFileSize = 6, ExpectedSha256 = sha }, TestContext.CancellationToken);
 			var r3 = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(3, 4),
-				"upload_1234", 1, 3, "my photo.jpg", 6, sha, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 1, Total = 3, FileName = "my photo.jpg", ExpectedFileSize = 6, ExpectedSha256 = sha }, TestContext.CancellationToken);
 
 			Assert.AreEqual(ChunkedUploadStatus.Incomplete, r1.Status);
 			Assert.AreEqual(ChunkedUploadStatus.Incomplete, r2.Status);
@@ -63,7 +63,7 @@ public sealed class ChunkedUploadHelperTest
 		try
 		{
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 0, 1, "a.jpg", 2, new string('0', 64), TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 1, FileName = "a.jpg", ExpectedFileSize = 2, ExpectedSha256 = new string('0', 64) }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.Corrupt, result.Status);
 			Assert.IsEmpty(Directory.GetDirectories(folder, "stream_*"));
 		}
@@ -81,7 +81,7 @@ public sealed class ChunkedUploadHelperTest
 		{
 			var sha = Convert.ToHexString(SHA256.HashData(new byte[] { 1, 2 }));
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 0, 1, "a.jpg", 99, sha, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 1, FileName = "a.jpg", ExpectedFileSize = 99, ExpectedSha256 = sha }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.Corrupt, result.Status);
 		}
 		finally
@@ -100,7 +100,7 @@ public sealed class ChunkedUploadHelperTest
 		try
 		{
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 0, 1, "a.jpg", null, sha, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 1, FileName = "a.jpg", ExpectedSha256 = sha }, TestContext.CancellationToken);
 
 			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
 			Assert.IsNull(result.MergedFilePath);
@@ -119,7 +119,7 @@ public sealed class ChunkedUploadHelperTest
 		try
 		{
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 0, 2, "a.jpg", null, null, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg" }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.Incomplete, result.Status);
 		}
 		finally
@@ -137,7 +137,7 @@ public sealed class ChunkedUploadHelperTest
 		try
 		{
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 0, 2, "a.jpg", null, sha, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg", ExpectedSha256 = sha }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
 		}
 		finally
@@ -158,7 +158,7 @@ public sealed class ChunkedUploadHelperTest
 		try
 		{
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
-				id, 0, 1, "a.jpg", null, null, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = id, Index = 0, Total = 1, FileName = "a.jpg" }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
 		}
 		finally
@@ -178,7 +178,7 @@ public sealed class ChunkedUploadHelperTest
 		try
 		{
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
-				"upload_1234", index, total, "a.jpg", null, null, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = index, Total = total, FileName = "a.jpg" }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
 		}
 		finally
@@ -193,11 +193,10 @@ public sealed class ChunkedUploadHelperTest
 		var (settings, folder) = CreateTemp();
 		try
 		{
-			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2), "upload_1234", 0, 2,
-				"a.jpg", null, null, TestContext.CancellationToken, "alice", "/");
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg", Owner = "alice", Destination = "/" }, TestContext.CancellationToken);
 			var other = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(3, 4),
-				"upload_1234", 1, 2, "a.jpg", null, new string('a', 64),
-				TestContext.CancellationToken, "bob", "/");
+				new ChunkInfo { UploadId = "upload_1234", Index = 1, Total = 2, FileName = "a.jpg", ExpectedSha256 = new string('a', 64), Owner = "bob", Destination = "/" }, TestContext.CancellationToken);
 
 			Assert.AreEqual(ChunkedUploadStatus.Incomplete, other.Status);
 			Assert.HasCount(2, Directory.GetDirectories(folder, "chunks_*"));
@@ -214,11 +213,10 @@ public sealed class ChunkedUploadHelperTest
 		var (settings, folder) = CreateTemp();
 		try
 		{
-			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2), "upload_1234", 0, 2,
-				"a.jpg", null, null, TestContext.CancellationToken, "alice", "/a");
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg", Owner = "alice", Destination = "/a" }, TestContext.CancellationToken);
 			var other = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(3, 4),
-				"upload_1234", 1, 2, "a.jpg", null, new string('a', 64),
-				TestContext.CancellationToken, "alice", "/b");
+				new ChunkInfo { UploadId = "upload_1234", Index = 1, Total = 2, FileName = "a.jpg", ExpectedSha256 = new string('a', 64), Owner = "alice", Destination = "/b" }, TestContext.CancellationToken);
 
 			Assert.AreEqual(ChunkedUploadStatus.Incomplete, other.Status);
 		}
@@ -236,21 +234,20 @@ public sealed class ChunkedUploadHelperTest
 		{
 			for ( var i = 0; i < ChunkedUploadHelper.MaxActiveUploadsPerOwner; i++ )
 			{
-				await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), $"upload_{i:D4}", 0,
-					2, "a.jpg", null, null, TestContext.CancellationToken, "alice", "/");
+				await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo { UploadId = $"upload_{i:D4}", Index = 0, Total = 2, FileName = "a.jpg", Owner = "alice", Destination = "/" }, TestContext.CancellationToken);
 			}
 
-			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), "upload_new1",
-				0, 2, "a.jpg", null, null, TestContext.CancellationToken, "alice", "/");
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo { UploadId = "upload_new1", Index = 0, Total = 2, FileName = "a.jpg", Owner = "alice", Destination = "/" }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.TooManyUploads, result.Status);
 
 			// an existing upload can continue, and other users are not affected
 			var existing = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
-				"upload_0000", 1, 3, "a.jpg", null, null, TestContext.CancellationToken, "alice",
-				"/");
+				new ChunkInfo { UploadId = "upload_0000", Index = 1, Total = 3, FileName = "a.jpg", Owner = "alice", Destination = "/" }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.Incomplete, existing.Status);
-			var bob = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), "upload_new1", 0,
-				2, "a.jpg", null, null, TestContext.CancellationToken, "bob", "/");
+			var bob = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo { UploadId = "upload_new1", Index = 0, Total = 2, FileName = "a.jpg", Owner = "bob", Destination = "/" }, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.Incomplete, bob.Status);
 		}
 		finally
@@ -265,8 +262,8 @@ public sealed class ChunkedUploadHelperTest
 		var (settings, folder) = CreateTemp();
 		try
 		{
-			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), "upload_1234", 0, 3,
-				"a.jpg", null, null, TestContext.CancellationToken);
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				new ChunkInfo { UploadId = "upload_1234", Index = 0, Total = 3, FileName = "a.jpg" }, TestContext.CancellationToken);
 			var chunkFolder = Directory.GetDirectories(folder, "chunks_*").Single();
 
 			// sparse file: no real disk space is used
@@ -277,7 +274,7 @@ public sealed class ChunkedUploadHelperTest
 			}
 
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
-				"upload_1234", 2, 3, "a.jpg", null, null, TestContext.CancellationToken);
+				new ChunkInfo { UploadId = "upload_1234", Index = 2, Total = 3, FileName = "a.jpg" }, TestContext.CancellationToken);
 
 			Assert.AreEqual(ChunkedUploadStatus.TooLarge, result.Status);
 			Assert.IsEmpty(Directory.GetDirectories(folder, "chunks_*"));

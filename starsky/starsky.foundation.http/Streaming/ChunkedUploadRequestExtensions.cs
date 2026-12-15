@@ -41,9 +41,18 @@ public static class ChunkedUploadRequestExtensions
 			fileSize = parsedSize;
 		}
 
-		return await ChunkedUploadHelper.AddChunkAsync(appSettings, request.Body,
-			request.Headers["upload-id"].ToString(), index, total,
-			FileStreamingHelper.HeaderFileName(request), fileSize,
-			request.Headers["file-sha256"].ToString(), cancellationToken, owner, destination);
+		var chunk = new ChunkInfo
+		{
+			UploadId = request.Headers["upload-id"].ToString(),
+			Index = index,
+			Total = total,
+			FileName = FileStreamingHelper.HeaderFileName(request),
+			ExpectedFileSize = fileSize,
+			ExpectedSha256 = request.Headers["file-sha256"].ToString(),
+			Owner = owner,
+			Destination = destination
+		};
+		return await ChunkedUploadHelper.AddChunkAsync(appSettings, request.Body, chunk,
+			cancellationToken);
 	}
 }

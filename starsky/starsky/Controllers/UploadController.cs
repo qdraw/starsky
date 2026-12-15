@@ -187,8 +187,9 @@ public sealed class UploadController : Controller
 			return StatusCode(415, "no supported files found");
 		}
 
-		var overwriteExisting = bool.TryParse(Request.Headers["overwrite"].ToString(),
-			out var overwrite) && overwrite;
+		var overwriteExisting = Request.Headers.TryGetValue("overwrite", out var overwriteHeader) &&
+								bool.TryParse(overwriteHeader.ToString(), out var overwrite) &&
+								overwrite;
 
 		var fileIndexResultsList = await _import.Preflight(tempImportPaths,
 			new ImportSettingsModel { IndexMode = false });
@@ -288,14 +289,19 @@ public sealed class UploadController : Controller
 		var candidate = fileName;
 		var name = Path.GetFileNameWithoutExtension(fileName);
 		var extension = Path.GetExtension(fileName);
-		for ( var counter = 1;
-			 _iStorage.ExistFile(folder + candidate) ||
-			 _iStorage.ExistFile(folder + candidate + ".tmp"); counter++ )
+		var counter = 1;
+		while ( FileOrTempExists(folder, candidate) )
 		{
-			candidate = $"{name}_{counter}{extension}";
+			candidate = $"{name}_{counter++}{extension}";
 		}
 
 		return candidate;
+	}
+
+	private bool FileOrTempExists(string folder, string fileName)
+	{
+		return _iStorage.ExistFile(folder + fileName) ||
+			   _iStorage.ExistFile(folder + fileName + ".tmp");
 	}
 
 	private void DeleteTempFileWithFolder(string tempPath)
