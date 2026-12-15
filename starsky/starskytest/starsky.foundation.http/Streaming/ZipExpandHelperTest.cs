@@ -3,6 +3,7 @@ using System.Threading;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Runtime.Versioning;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.http.Streaming;
@@ -355,13 +356,10 @@ public sealed class ZipExpandHelperTest
 	}
 
 	[TestMethod]
+	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
+	[UnsupportedOSPlatform("windows")]
 	public async Task ExpandAsync_CleanupNotPossible_StillThrowsOriginal()
 	{
-		if ( OperatingSystem.IsWindows() )
-		{
-			Assert.Inconclusive("uses unix file permissions");
-		}
-
 		var (settings, folder) = CreateTemp();
 		var locked = Path.Combine(folder, "stream_locked");
 		try

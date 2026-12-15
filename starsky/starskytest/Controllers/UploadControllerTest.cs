@@ -580,6 +580,7 @@ public sealed class UploadControllerTest
 	}
 
 	[TestMethod]
+	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)] // fake storage uses unix paths
 	[DataRow("/other", "/sub/a.jpg", false)] // own folder is removed
 	[DataRow("/sub", "/sub/a.jpg", true)] // the temp folder itself is kept
 	[DataRow("/other", "/", true)] // no parent folder
