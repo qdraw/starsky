@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -103,7 +104,7 @@ public sealed class ChunkedUploadHelperTest
 
 			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
 			Assert.IsNull(result.MergedFilePath);
-			Assert.HasCount(1, Directory.GetFiles(Path.Combine(folder, "chunks_upload_1234"), "*.part"));
+			Assert.HasCount(1, Directory.GetFiles(Directory.GetDirectories(folder, "chunks_*").Single(), "*.part"));
 		}
 		finally
 		{
@@ -150,6 +151,7 @@ public sealed class ChunkedUploadHelperTest
 	[DataRow("a/b/c/d/e/f/g/h")]
 	[DataRow("short")]
 	[DataRow("")]
+	[DataRow("upload_1234\n")]
 	public async Task AddChunkAsync_InvalidUploadId_BadRequest(string id)
 	{
 		var (settings, folder) = CreateTemp();
@@ -178,6 +180,107 @@ public sealed class ChunkedUploadHelperTest
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
 				"upload_1234", index, total, "a.jpg", null, null, TestContext.CancellationToken);
 			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_OtherOwnerSameUploadId_DoesNotShareChunks()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2), "upload_1234", 0, 2,
+				"a.jpg", null, null, TestContext.CancellationToken, "alice", "/");
+			var other = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(3, 4),
+				"upload_1234", 1, 2, "a.jpg", null, new string('a', 64),
+				TestContext.CancellationToken, "bob", "/");
+
+			Assert.AreEqual(ChunkedUploadStatus.Incomplete, other.Status);
+			Assert.HasCount(2, Directory.GetDirectories(folder, "chunks_*"));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_OtherDestinationSameUploadId_DoesNotShareChunks()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2), "upload_1234", 0, 2,
+				"a.jpg", null, null, TestContext.CancellationToken, "alice", "/a");
+			var other = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(3, 4),
+				"upload_1234", 1, 2, "a.jpg", null, new string('a', 64),
+				TestContext.CancellationToken, "alice", "/b");
+
+			Assert.AreEqual(ChunkedUploadStatus.Incomplete, other.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_TooManyActiveUploads_TooManyUploads()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			for ( var i = 0; i < ChunkedUploadHelper.MaxActiveUploadsPerOwner; i++ )
+			{
+				await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), $"upload_{i:D4}", 0,
+					2, "a.jpg", null, null, TestContext.CancellationToken, "alice", "/");
+			}
+
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), "upload_new1",
+				0, 2, "a.jpg", null, null, TestContext.CancellationToken, "alice", "/");
+			Assert.AreEqual(ChunkedUploadStatus.TooManyUploads, result.Status);
+
+			// an existing upload can continue, and other users are not affected
+			var existing = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
+				"upload_0000", 1, 3, "a.jpg", null, null, TestContext.CancellationToken, "alice",
+				"/");
+			Assert.AreEqual(ChunkedUploadStatus.Incomplete, existing.Status);
+			var bob = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), "upload_new1", 0,
+				2, "a.jpg", null, null, TestContext.CancellationToken, "bob", "/");
+			Assert.AreEqual(ChunkedUploadStatus.Incomplete, bob.Status);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task AddChunkAsync_StoredChunksExceedTotal_TooLargeAndFolderRemoved()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1), "upload_1234", 0, 3,
+				"a.jpg", null, null, TestContext.CancellationToken);
+			var chunkFolder = Directory.GetDirectories(folder, "chunks_*").Single();
+
+			// sparse file: no real disk space is used
+			await using ( var big = new FileStream(Path.Combine(chunkFolder, "000001.part"),
+							 FileMode.Create) )
+			{
+				big.SetLength(ChunkedUploadHelper.MaxTotalBytes);
+			}
+
+			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1, 2),
+				"upload_1234", 2, 3, "a.jpg", null, null, TestContext.CancellationToken);
+
+			Assert.AreEqual(ChunkedUploadStatus.TooLarge, result.Status);
+			Assert.IsEmpty(Directory.GetDirectories(folder, "chunks_*"));
 		}
 		finally
 		{

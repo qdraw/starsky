@@ -11,10 +11,12 @@ public static class ChunkedUploadRequestExtensions
 	/// <summary>
 	///     Reads the chunk headers and stores the body as a chunk.
 	///     Headers: upload-id, chunk-index (0-based), chunk-total, filename,
-	///     file-sha256 (required on the last chunk), optional: file-size
+	///     file-sha256 (required on the last chunk), optional: file-size.
+	///     The owner (user) and destination scope the upload id.
 	/// </summary>
 	public static async Task<ChunkedUploadResult> AddChunkAsync(this HttpRequest request,
-		AppSettings appSettings, CancellationToken cancellationToken = default)
+		AppSettings appSettings, string owner, string destination,
+		CancellationToken cancellationToken = default)
 	{
 		if ( !int.TryParse(request.Headers["chunk-index"], NumberStyles.None,
 				 CultureInfo.InvariantCulture, out var index) ||
@@ -42,6 +44,6 @@ public static class ChunkedUploadRequestExtensions
 		return await ChunkedUploadHelper.AddChunkAsync(appSettings, request.Body,
 			request.Headers["upload-id"].ToString(), index, total,
 			FileStreamingHelper.HeaderFileName(request), fileSize,
-			request.Headers["file-sha256"].ToString(), cancellationToken);
+			request.Headers["file-sha256"].ToString(), cancellationToken, owner, destination);
 	}
 }

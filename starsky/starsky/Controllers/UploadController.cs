@@ -122,6 +122,7 @@ public sealed class UploadController : Controller
 	/// <response code="400">missing or invalid headers</response>
 	/// <response code="404">folder not found</response>
 	/// <response code="413">chunk or file too large</response>
+	/// <response code="429">too many unfinished uploads</response>
 	/// <response code="415">Wrong input (e.g. wrong extension type)</response>
 	/// <response code="422">merged file is not complete or does not match size/checksum</response>
 	/// <returns>the ImportIndexItem of the uploaded files, or progress while incomplete</returns>
@@ -134,6 +135,7 @@ public sealed class UploadController : Controller
 	[ProducesResponseType(typeof(string), 400)]
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 404)]
 	[ProducesResponseType(typeof(string), 413)]
+	[ProducesResponseType(typeof(string), 429)]
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 415)]
 	[ProducesResponseType(typeof(string), 422)]
 	[Produces("application/json")]
@@ -151,7 +153,9 @@ public sealed class UploadController : Controller
 			return NotFound(new ImportIndexItem { Status = ImportStatus.ParentDirectoryNotFound });
 		}
 
-		var chunk = await Request.AddChunkAsync(_appSettings, HttpContext.RequestAborted);
+		var chunk = await Request.AddChunkAsync(_appSettings,
+			User.Identity?.Name ?? string.Empty, Request.Headers["to"].ToString(),
+			HttpContext.RequestAborted);
 		if ( chunk.Status != ChunkedUploadStatus.Complete )
 		{
 			return ChunkedUploadResponse.ToActionResult(this, chunk);

@@ -94,6 +94,7 @@ public sealed class ImportController : Controller
 	/// <response code="206">file already imported</response>
 	/// <response code="400">invalid headers</response>
 	/// <response code="413">chunk or file too large</response>
+	/// <response code="429">too many unfinished uploads</response>
 	/// <response code="415">Wrong input (e.g. wrong extension type)</response>
 	/// <response code="422">merged file is not complete or does not match size/checksum</response>
 	[HttpPost("/api/import/chunk")]
@@ -106,12 +107,14 @@ public sealed class ImportController : Controller
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 206)]
 	[ProducesResponseType(typeof(string), 400)]
 	[ProducesResponseType(typeof(string), 413)]
+	[ProducesResponseType(typeof(string), 429)]
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 415)]
 	[ProducesResponseType(typeof(string), 422)]
 	[SuppressMessage("Usage", "S6932: Use model binding instead of accessing the raw request data")]
 	public async Task<IActionResult> ImportChunk()
 	{
-		var chunk = await Request.AddChunkAsync(_appSettings, HttpContext.RequestAborted);
+		var chunk = await Request.AddChunkAsync(_appSettings,
+			User.Identity?.Name ?? string.Empty, string.Empty, HttpContext.RequestAborted);
 		if ( chunk.Status != ChunkedUploadStatus.Complete )
 		{
 			return ChunkedUploadResponse.ToActionResult(this, chunk);

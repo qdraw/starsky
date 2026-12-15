@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,10 +30,15 @@ public static class ChunkedUploadHelper
 	/// </summary>
 	public const long MaxTotalBytes = 20L * 1024 * 1024 * 1024;
 
+	/// <summary>
+	///     Unfinished uploads one user can have at the same time (each can hold up to MaxTotalBytes)
+	/// </summary>
+	public const int MaxActiveUploadsPerOwner = 10;
+
 	private static readonly TimeSpan StaleAfter = TimeSpan.FromHours(24);
 
 	// The id is used in a folder name: only allow a strict set to avoid path traversal
-	private static readonly Regex UploadIdRegex = new("^[a-zA-Z0-9_-]{8,64}$",
+	private static readonly Regex UploadIdRegex = new(@"^[a-zA-Z0-9_-]{8,64}\z",
 		RegexOptions.None, TimeSpan.FromMilliseconds(100));
 
 	public static bool IsValidUploadId(string? uploadId)
@@ -40,12 +46,40 @@ public static class ChunkedUploadHelper
 		return !string.IsNullOrEmpty(uploadId) && UploadIdRegex.IsMatch(uploadId);
 	}
 
-	private static readonly Regex Sha256HexRegex = new("^[a-fA-F0-9]{64}$",
+	private static readonly Regex Sha256HexRegex = new(@"^[a-fA-F0-9]{64}\z",
 		RegexOptions.None, TimeSpan.FromMilliseconds(100));
 
-	private static string ChunkFolder(AppSettings appSettings, string uploadId)
+	private static string Hash(string value, int length)
 	{
-		return Path.Combine(appSettings.TempFolder, "chunks_" + uploadId);
+		return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)))[..length];
+	}
+
+	private static string OwnerPrefix(string owner)
+	{
+		return "chunks_" + Hash(owner, 16) + "_";
+	}
+
+	/// <summary>
+	///     The folder is scoped to the user and the destination, so another user who knows or
+	///     guesses the upload id can not add chunks to it, and the destination can not change
+	///     between chunks. The hash keeps the folder name free of user input.
+	/// </summary>
+	private static string ChunkFolder(AppSettings appSettings, string uploadId, string owner,
+		string destination)
+	{
+		return Path.Combine(appSettings.TempFolder,
+			OwnerPrefix(owner) + Hash(destination + "\n" + uploadId, 32));
+	}
+
+	/// <summary>
+	///     Bytes already stored in this folder, without the chunk that is being (re)written
+	/// </summary>
+	private static long StoredBytesExcept(string folder, int index)
+	{
+		var skip = $"{index:D6}.part";
+		return Directory.GetFiles(folder, "*.part")
+			.Where(p => Path.GetFileName(p) != skip)
+			.Sum(p => new FileInfo(p).Length);
 	}
 
 	/// <summary>
@@ -53,7 +87,8 @@ public static class ChunkedUploadHelper
 	/// </summary>
 	public static async Task<ChunkedUploadResult> AddChunkAsync(AppSettings appSettings,
 		Stream chunkBody, string uploadId, int index, int total, string fileName,
-		long? expectedFileSize, string? expectedSha256, CancellationToken cancellationToken = default)
+		long? expectedFileSize, string? expectedSha256, CancellationToken cancellationToken = default,
+		string owner = "", string destination = "")
 	{
 		if ( !IsValidUploadId(uploadId) )
 		{
@@ -79,9 +114,25 @@ public static class ChunkedUploadHelper
 			return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge, "file too large");
 		}
 
-		var folder = ChunkFolder(appSettings, uploadId);
-		Directory.CreateDirectory(folder);
 		RemoveStaleChunkFolders(appSettings);
+
+		var folder = ChunkFolder(appSettings, uploadId, owner, destination);
+		if ( !Directory.Exists(folder) )
+		{
+			var active = Directory.GetDirectories(appSettings.TempFolder,
+				OwnerPrefix(owner) + "*").Length;
+			if ( active >= MaxActiveUploadsPerOwner )
+			{
+				return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooManyUploads,
+					"too many unfinished uploads");
+			}
+		}
+
+		Directory.CreateDirectory(folder);
+
+		// The total is enforced while storing, otherwise 1000 chunks of 100 MB would
+		// fill the disk before the merge rejects the file
+		var allowed = Math.Min(MaxChunkBytes, MaxTotalBytes - StoredBytesExcept(folder, index));
 
 		// write to a temp name so a half-written chunk never counts as received
 		var partPath = Path.Combine(folder, $"{index:D6}.part");
@@ -91,14 +142,20 @@ public static class ChunkedUploadHelper
 			await using ( var fileStream = new FileStream(writingPath, FileMode.Create,
 							 FileAccess.Write, FileShare.None, 81920, true) )
 			{
-				var copied = await CopyLimitedAsync(chunkBody, fileStream, MaxChunkBytes,
-					cancellationToken);
+				var copied = allowed > 0 && await CopyLimitedAsync(chunkBody, fileStream,
+					allowed, cancellationToken);
 				if ( !copied )
 				{
 					fileStream.Close();
 					File.Delete(writingPath);
+					if ( allowed < MaxChunkBytes )
+					{
+						// the upload can never fit: free the disk space now
+						CleanupFolder(folder);
+					}
+
 					return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge,
-						"chunk too large");
+						allowed < MaxChunkBytes ? "file too large" : "chunk too large");
 				}
 			}
 
@@ -133,16 +190,14 @@ public static class ChunkedUploadHelper
 				"'file-sha256' header is required on the last chunk");
 		}
 
-		return await MergeAsync(appSettings, uploadId, total, fileName, expectedFileSize,
+		return await MergeAsync(appSettings, folder, total, fileName, expectedFileSize,
 			expectedSha256, cancellationToken);
 	}
 
 	private static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
-		string uploadId, int total, string fileName, long? expectedFileSize,
+		string folder, int total, string fileName, long? expectedFileSize,
 		string expectedSha256, CancellationToken cancellationToken)
 	{
-		var folder = ChunkFolder(appSettings, uploadId);
-
 		// Only one concurrent request can win this rename, the others see Incomplete
 		var mergingFolder = folder + "_merging";
 		try
@@ -316,7 +371,8 @@ public enum ChunkedUploadStatus
 	Complete,
 	BadRequest,
 	TooLarge,
-	Corrupt
+	Corrupt,
+	TooManyUploads
 }
 
 public sealed class ChunkedUploadResult

@@ -15,6 +15,7 @@ public static class ChunkedUploadResponse
 		{
 			ChunkedUploadStatus.Incomplete => controller.StatusCode(202, result),
 			ChunkedUploadStatus.TooLarge => controller.StatusCode(413, result.Message),
+			ChunkedUploadStatus.TooManyUploads => controller.StatusCode(429, result.Message),
 			ChunkedUploadStatus.Corrupt => controller.StatusCode(422, result.Message),
 			_ => controller.BadRequest(result.Message)
 		};
