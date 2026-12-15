@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Threading.Tasks;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using starsky.foundation.http.Streaming;
+using starsky.foundation.platform.Models;
+
+namespace starskytest.starsky.foundation.http.Streaming;
+
+[TestClass]
+public sealed class ZipExpandHelperTest
+{
+	public TestContext TestContext { get; set; } = null!;
+
+	private static (AppSettings, string) CreateTemp()
+	{
+		var folder = Path.Combine(Path.GetTempPath(), "zip_test_" + Guid.NewGuid().ToString("N"));
+		Directory.CreateDirectory(folder);
+		return (new AppSettings { TempFolder = folder }, folder);
+	}
+
+	private static string CreateZip(string folder, Action<ZipArchive> fill)
+	{
+		var dir = Path.Combine(folder, "stream_zipsrc");
+		Directory.CreateDirectory(dir);
+		var path = Path.Combine(dir, "photos.zip");
+		using var fs = new FileStream(path, FileMode.Create);
+		using ( var archive = new ZipArchive(fs, ZipArchiveMode.Create) )
+		{
+			fill(archive);
+		}
+
+		return path;
+	}
+
+	private static void AddEntry(ZipArchive archive, string name, byte[] data,
+		CompressionLevel level = CompressionLevel.Fastest)
+	{
+		var entry = archive.CreateEntry(name, level);
+		using var stream = entry.Open();
+		stream.Write(data);
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_NonZip_Unchanged()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var result = await ZipExpandHelper.ExpandAsync([Path.Combine(folder, "a.jpg")],
+				settings, TestContext.CancellationToken);
+			Assert.HasCount(1, result);
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_Zip_ExtractsSupportedFlattenedAndDeletesZip()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var zip = CreateZip(folder, a =>
+			{
+				AddEntry(a, "../../escape.jpg", [1, 2]); // zip-slip attempt
+				AddEntry(a, "sub/dir/b.jpg", [3]);
+				AddEntry(a, "other/b.jpg", [4]); // duplicate name
+				AddEntry(a, "readme.txt", [5]); // not supported
+				AddEntry(a, "__MACOSX/c.jpg", [6]);
+				AddEntry(a, "nested.zip", [7]);
+			});
+
+			var result = await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken);
+
+			Assert.HasCount(3, result);
+			foreach ( var path in result )
+			{
+				Assert.IsTrue(File.Exists(path));
+				Assert.StartsWith(folder, path);
+				Assert.AreEqual(folder, Directory.GetParent(Path.GetDirectoryName(path)!)!.FullName);
+			}
+
+			Assert.IsFalse(File.Exists(zip));
+			Assert.IsFalse(File.Exists(Path.Combine(Path.GetTempPath(), "escape.jpg")));
+			Assert.HasCount(3, new HashSet<string?>(result.ConvertAll(Path.GetFileName)));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_HighCompressionRatio_Rejected()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			// 20 MB of zeros compresses to ~20 KB: ratio far above the limit
+			var zip = CreateZip(folder,
+				a => AddEntry(a, "bomb.jpg", new byte[20 * 1024 * 1024],
+					CompressionLevel.SmallestSize));
+
+			await Assert.ThrowsAsync<InvalidDataException>(async () =>
+				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
+
+			Assert.AreEqual(0, CountFiles(folder, "bomb*"));
+			Assert.IsFalse(File.Exists(zip));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task ExpandAsync_InvalidZip_Rejected()
+	{
+		var (settings, folder) = CreateTemp();
+		try
+		{
+			var dir = Path.Combine(folder, "stream_bad");
+			Directory.CreateDirectory(dir);
+			var zip = Path.Combine(dir, "bad.zip");
+			await File.WriteAllBytesAsync(zip, [1, 2, 3, 4], TestContext.CancellationToken);
+
+			await Assert.ThrowsAsync<InvalidDataException>(async () =>
+				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
+		}
+		finally
+		{
+			Directory.Delete(folder, true);
+		}
+	}
+
+	private static int CountFiles(string folder, string pattern)
+	{
+		return Directory.GetFiles(folder, pattern, SearchOption.AllDirectories).Length;
+	}
+}

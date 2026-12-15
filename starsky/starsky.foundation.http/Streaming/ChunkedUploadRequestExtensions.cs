@@ -1,0 +1,47 @@
+using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using starsky.foundation.platform.Models;
+
+namespace starsky.foundation.http.Streaming;
+
+public static class ChunkedUploadRequestExtensions
+{
+	/// <summary>
+	///     Reads the chunk headers and stores the body as a chunk.
+	///     Headers: upload-id, chunk-index (0-based), chunk-total, filename,
+	///     optional: file-size, file-sha256
+	/// </summary>
+	public static async Task<ChunkedUploadResult> AddChunkAsync(this HttpRequest request,
+		AppSettings appSettings, CancellationToken cancellationToken = default)
+	{
+		if ( !int.TryParse(request.Headers["chunk-index"], NumberStyles.None,
+				 CultureInfo.InvariantCulture, out var index) ||
+			 !int.TryParse(request.Headers["chunk-total"], NumberStyles.None,
+				 CultureInfo.InvariantCulture, out var total) )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
+				"missing or invalid 'chunk-index' or 'chunk-total' header");
+		}
+
+		long? fileSize = null;
+		var fileSizeHeader = request.Headers["file-size"].ToString();
+		if ( !string.IsNullOrEmpty(fileSizeHeader) )
+		{
+			if ( !long.TryParse(fileSizeHeader, NumberStyles.None,
+					CultureInfo.InvariantCulture, out var parsedSize) )
+			{
+				return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
+					"invalid 'file-size' header");
+			}
+
+			fileSize = parsedSize;
+		}
+
+		return await ChunkedUploadHelper.AddChunkAsync(appSettings, request.Body,
+			request.Headers["upload-id"].ToString(), index, total,
+			FileStreamingHelper.HeaderFileName(request), fileSize,
+			request.Headers["file-sha256"].ToString(), cancellationToken);
+	}
+}

@@ -24,6 +24,7 @@ using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.sync.SyncServices;
 using starsky.foundation.thumbnailmeta.Interfaces;
+using starsky.Helpers;
 
 namespace starsky.Controllers;
 
@@ -105,6 +106,77 @@ public sealed class UploadController : Controller
 		}
 
 		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage);
+		return await UploadTempPaths(tempImportPaths, parentDirectory);
+	}
+
+	/// <summary>
+	///     Upload in multiple requests, for proxies with a request limit (e.g. Cloudflare 100 MB).
+	///     Send every chunk (max 100 MB) as the raw body (content-type application/octet-stream)
+	///     with the headers 'to', 'upload-id', 'chunk-index' (0-based), 'chunk-total' and 'filename'.
+	///     Optional headers: 'file-size' and 'file-sha256' to verify the merged file.
+	///     When the last chunk has arrived the file is merged and the normal upload runs.
+	/// </summary>
+	/// <response code="200">done</response>
+	/// <response code="202">chunk stored, waiting for the other chunks</response>
+	/// <response code="400">missing or invalid headers</response>
+	/// <response code="404">folder not found</response>
+	/// <response code="413">chunk or file too large</response>
+	/// <response code="415">Wrong input (e.g. wrong extension type)</response>
+	/// <response code="422">merged file is not complete or does not match size/checksum</response>
+	/// <returns>the ImportIndexItem of the uploaded files, or progress while incomplete</returns>
+	[HttpPost("/api/upload/chunk")]
+	[DisableFormValueModelBinding]
+	[RequestFormLimits(MultipartBodyLengthLimit = ChunkedUploadHelper.MaxChunkBytes)]
+	[RequestSizeLimit(ChunkedUploadHelper.MaxChunkBytes)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 200)]
+	[ProducesResponseType(typeof(ChunkedUploadResult), 202)]
+	[ProducesResponseType(typeof(string), 400)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 404)]
+	[ProducesResponseType(typeof(string), 413)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 415)]
+	[ProducesResponseType(typeof(string), 422)]
+	[Produces("application/json")]
+	[SuppressMessage("Usage", "S6932: Use model binding instead of accessing the raw request data")]
+	public async Task<IActionResult> UploadChunkToFolder()
+	{
+		if ( string.IsNullOrWhiteSpace(Request.Headers["to"].ToString()) )
+		{
+			return BadRequest("missing 'to' header");
+		}
+
+		var parentDirectory = GetParentDirectoryFromRequestHeader();
+		if ( parentDirectory == null )
+		{
+			return NotFound(new ImportIndexItem { Status = ImportStatus.ParentDirectoryNotFound });
+		}
+
+		var chunk = await Request.AddChunkAsync(_appSettings, HttpContext.RequestAborted);
+		if ( chunk.Status != ChunkedUploadStatus.Complete )
+		{
+			return ChunkedUploadResponse.ToActionResult(this, chunk);
+		}
+
+		return await UploadTempPaths([chunk.MergedFilePath!], parentDirectory);
+	}
+
+	private async Task<IActionResult> UploadTempPaths(List<string> tempImportPaths,
+		string parentDirectory)
+	{
+		try
+		{
+			tempImportPaths = await ZipExpandHelper.ExpandAsync(tempImportPaths, _appSettings,
+				HttpContext.RequestAborted);
+		}
+		catch ( InvalidDataException exception )
+		{
+			_logger.LogInformation($"[UploadController] zip rejected: {exception.Message}");
+			return StatusCode(415, exception.Message);
+		}
+
+		if ( tempImportPaths.Count == 0 )
+		{
+			return StatusCode(415, "no supported files found");
+		}
 
 		var fileIndexResultsList = await _import.Preflight(tempImportPaths,
 			new ImportSettingsModel { IndexMode = false });

@@ -1,0 +1,320 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using starsky.foundation.platform.Helpers.Slug;
+using starsky.foundation.platform.Models;
+using starsky.foundation.storage.Services;
+
+namespace starsky.foundation.http.Streaming;
+
+/// <summary>
+///     Reassembles files that are uploaded in multiple requests.
+///     Needed because some proxies (e.g. Cloudflare) limit a single request to 100 MB.
+/// </summary>
+public static class ChunkedUploadHelper
+{
+	/// <summary>
+	///     Keep below the proxy limit of 100 MB (100_000_000 bytes)
+	/// </summary>
+	public const long MaxChunkBytes = 100_000_000;
+
+	public const int MaxChunks = 1000;
+
+	/// <summary>
+	///     The merged file is never held in memory, so this only protects the disk
+	/// </summary>
+	public const long MaxTotalBytes = 20L * 1024 * 1024 * 1024;
+
+	private static readonly TimeSpan StaleAfter = TimeSpan.FromHours(24);
+
+	// The id is used in a folder name: only allow a strict set to avoid path traversal
+	private static readonly Regex UploadIdRegex = new("^[a-zA-Z0-9_-]{8,64}$",
+		RegexOptions.None, TimeSpan.FromMilliseconds(100));
+
+	public static bool IsValidUploadId(string? uploadId)
+	{
+		return !string.IsNullOrEmpty(uploadId) && UploadIdRegex.IsMatch(uploadId);
+	}
+
+	private static string ChunkFolder(AppSettings appSettings, string uploadId)
+	{
+		return Path.Combine(appSettings.TempFolder, "chunks_" + uploadId);
+	}
+
+	/// <summary>
+	///     Store one chunk. Resending the same chunk overwrites it (safe to retry).
+	/// </summary>
+	public static async Task<ChunkedUploadResult> AddChunkAsync(AppSettings appSettings,
+		Stream chunkBody, string uploadId, int index, int total, string fileName,
+		long? expectedFileSize, string? expectedSha256, CancellationToken cancellationToken = default)
+	{
+		if ( !IsValidUploadId(uploadId) )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest, "invalid upload id");
+		}
+
+		if ( total is < 1 or > MaxChunks || index < 0 || index >= total )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.BadRequest,
+				"invalid chunk index or total");
+		}
+
+		if ( expectedFileSize is < 0 or > MaxTotalBytes )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge, "file too large");
+		}
+
+		var folder = ChunkFolder(appSettings, uploadId);
+		Directory.CreateDirectory(folder);
+		RemoveStaleChunkFolders(appSettings);
+
+		// write to a temp name so a half-written chunk never counts as received
+		var partPath = Path.Combine(folder, $"{index:D6}.part");
+		var writingPath = partPath + ".writing";
+		try
+		{
+			await using ( var fileStream = new FileStream(writingPath, FileMode.Create,
+							 FileAccess.Write, FileShare.None, 81920, true) )
+			{
+				var copied = await CopyLimitedAsync(chunkBody, fileStream, MaxChunkBytes,
+					cancellationToken);
+				if ( !copied )
+				{
+					fileStream.Close();
+					File.Delete(writingPath);
+					return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge,
+						"chunk too large");
+				}
+			}
+
+			File.Move(writingPath, partPath, true);
+		}
+		catch ( Exception ex ) when ( ex is IOException or DirectoryNotFoundException )
+		{
+			// the same chunk is being written by a retry, or the folder is already merging:
+			// the client can safely resend
+			return new ChunkedUploadResult
+			{
+				Status = ChunkedUploadStatus.Incomplete, Total = total
+			};
+		}
+
+		// only count the parts that belong to this total, older attempts can leave others
+		var received = Enumerable.Range(0, total)
+			.Count(i => File.Exists(Path.Combine(folder, $"{i:D6}.part")));
+		if ( received < total )
+		{
+			return new ChunkedUploadResult
+			{
+				Status = ChunkedUploadStatus.Incomplete, Received = received, Total = total
+			};
+		}
+
+		return await MergeAsync(appSettings, uploadId, total, fileName, expectedFileSize,
+			expectedSha256, cancellationToken);
+	}
+
+	private static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
+		string uploadId, int total, string fileName, long? expectedFileSize,
+		string? expectedSha256, CancellationToken cancellationToken)
+	{
+		var folder = ChunkFolder(appSettings, uploadId);
+
+		// Only one concurrent request can win this rename, the others see Incomplete
+		var mergingFolder = folder + "_merging";
+		try
+		{
+			Directory.Move(folder, mergingFolder);
+		}
+		catch ( Exception ex ) when ( ex is IOException or DirectoryNotFoundException )
+		{
+			return new ChunkedUploadResult { Status = ChunkedUploadStatus.Incomplete, Total = total };
+		}
+
+		var outputFolder = Path.Combine(appSettings.TempFolder,
+			"stream_" + Base32.Encode(FileHash.GenerateRandomBytes(4)));
+		var outputPath = Path.Combine(outputFolder, SafeFileName(fileName));
+		var success = false;
+
+		try
+		{
+			var parts = Enumerable.Range(0, total)
+				.Select(i => Path.Combine(mergingFolder, $"{i:D6}.part")).ToList();
+			if ( parts.Exists(p => !File.Exists(p)) )
+			{
+				// total changed during upload or a chunk is missing: let the client restart
+				return ChunkedUploadResult.Fail(ChunkedUploadStatus.Corrupt,
+					"chunks do not match the total");
+			}
+
+			Directory.CreateDirectory(outputFolder);
+			using var hash = SHA256.Create();
+			long written = 0;
+			await using ( var output = new FileStream(outputPath, FileMode.Create,
+							 FileAccess.Write, FileShare.None, 81920, true) )
+			{
+				foreach ( var part in parts )
+				{
+					await using var input = new FileStream(part, FileMode.Open,
+						FileAccess.Read, FileShare.Read, 81920, true);
+					var buffer = new byte[81920];
+					int read;
+					while ( ( read = await input.ReadAsync(buffer, cancellationToken) ) > 0 )
+					{
+						written += read;
+						if ( written > MaxTotalBytes )
+						{
+							throw new InvalidDataException("merged file too large");
+						}
+
+						hash.TransformBlock(buffer, 0, read, null, 0);
+						await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+					}
+				}
+			}
+
+			hash.TransformFinalBlock([], 0, 0);
+
+			if ( expectedFileSize != null && expectedFileSize != written )
+			{
+				CleanupFolder(outputFolder);
+				return ChunkedUploadResult.Fail(ChunkedUploadStatus.Corrupt,
+					"file size does not match");
+			}
+
+			if ( !string.IsNullOrWhiteSpace(expectedSha256) &&
+				 !string.Equals(Convert.ToHexString(hash.Hash!), expectedSha256.Trim(),
+					 StringComparison.OrdinalIgnoreCase) )
+			{
+				CleanupFolder(outputFolder);
+				return ChunkedUploadResult.Fail(ChunkedUploadStatus.Corrupt,
+					"checksum does not match");
+			}
+
+			success = true;
+			return new ChunkedUploadResult
+			{
+				Status = ChunkedUploadStatus.Complete,
+				Received = total,
+				Total = total,
+				MergedFilePath = outputPath
+			};
+		}
+		catch ( InvalidDataException )
+		{
+			return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooLarge, "file too large");
+		}
+		finally
+		{
+			CleanupFolder(mergingFolder);
+			if ( !success )
+			{
+				// also on cancel or IO errors, a merged file can be huge
+				CleanupFolder(outputFolder);
+			}
+		}
+	}
+
+	/// <summary>
+	///     Copy at most maxBytes; false when the source has more
+	/// </summary>
+	internal static async Task<bool> CopyLimitedAsync(Stream source, Stream destination,
+		long maxBytes, CancellationToken cancellationToken)
+	{
+		var buffer = new byte[81920];
+		long total = 0;
+		int read;
+		while ( ( read = await source.ReadAsync(buffer, cancellationToken) ) > 0 )
+		{
+			total += read;
+			if ( total > maxBytes )
+			{
+				return false;
+			}
+
+			await destination.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+		}
+
+		return true;
+	}
+
+	internal static string SafeFileName(string? fileName)
+	{
+		var name = Path.GetFileName(fileName ?? string.Empty);
+		var slug = GenerateSlugHelper.GenerateSlug(Path.GetFileNameWithoutExtension(name),
+			true, false, true);
+		if ( string.IsNullOrEmpty(slug) )
+		{
+			slug = Base32.Encode(FileHash.GenerateRandomBytes(8));
+		}
+
+		var extension = Path.GetExtension(name);
+		var validExtension = extension.Length is > 1 and < 16 &&
+							 extension.Skip(1).All(char.IsAsciiLetterOrDigit);
+		return slug + ( validExtension ? extension : ".unknown" );
+	}
+
+	private static void RemoveStaleChunkFolders(AppSettings appSettings)
+	{
+		try
+		{
+			foreach ( var dir in Directory.GetDirectories(appSettings.TempFolder, "chunks_*") )
+			{
+				if ( DateTime.UtcNow - Directory.GetLastWriteTimeUtc(dir) > StaleAfter )
+				{
+					CleanupFolder(dir);
+				}
+			}
+		}
+		catch ( IOException )
+		{
+			// best effort only
+		}
+	}
+
+	private static void CleanupFolder(string folder)
+	{
+		try
+		{
+			if ( Directory.Exists(folder) )
+			{
+				Directory.Delete(folder, true);
+			}
+		}
+		catch ( IOException )
+		{
+			// best effort only
+		}
+	}
+}
+
+public enum ChunkedUploadStatus
+{
+	Incomplete,
+	Complete,
+	BadRequest,
+	TooLarge,
+	Corrupt
+}
+
+public sealed class ChunkedUploadResult
+{
+	public ChunkedUploadStatus Status { get; init; }
+	public int Received { get; init; }
+	public int Total { get; init; }
+	public string? Message { get; init; }
+
+	/// <summary>
+	///     Only set when Status is Complete; the merged file in the temp folder
+	/// </summary>
+	public string? MergedFilePath { get; init; }
+
+	internal static ChunkedUploadResult Fail(ChunkedUploadStatus status, string message)
+	{
+		return new ChunkedUploadResult { Status = status, Message = message };
+	}
+}
