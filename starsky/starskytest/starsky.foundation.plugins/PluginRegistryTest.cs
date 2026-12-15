@@ -181,6 +181,29 @@ public sealed class PluginRegistryTest
 	}
 
 	[TestMethod]
+	public void Load_RequestedCapabilityThatIsUnknown_IsRejected()
+	{
+		var json = PluginTestHelper.ManifestJson()
+			.Replace("}", ",\"capabilities\":[\"http.get\"]}");
+		var path = PluginTestHelper.WritePlugin(json,
+			PluginTestHelper.Compile(PluginTestHelper.Wat()));
+		try
+		{
+			// granting does not help: this version of Starsky has no such capability
+			var settings = PluginTestHelper.Settings(true, path);
+			settings.Plugins.Items[0].GrantedCapabilities = ["http.get"];
+			using var registry = PluginTestHelper.Registry(settings);
+
+			Assert.IsEmpty(registry.GetPlugins());
+			Assert.Contains("unknown capability", registry.GetFailures().Single().Reason);
+		}
+		finally
+		{
+			PluginTestHelper.Cleanup(path);
+		}
+	}
+
+	[TestMethod]
 	public void Load_NotAWasmFile_IsRejected()
 	{
 		var path = PluginTestHelper.WritePlugin(null, "this is not wasm"u8.ToArray());

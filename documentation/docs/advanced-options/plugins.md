@@ -133,6 +133,20 @@ Every event runs in a fresh Wasm instance (no state is kept between photos) in
 A module that declares any import is refused when loading (`capability-denied`), so a plugin that
 needs a capability can not start at all. An empty linker is used as a second guard.
 
+### Capabilities
+
+A manifest may list `"capabilities": ["name", ...]` (optional, empty by default). A capability is
+something the sandbox would hand to the plugin on top of the nothing above. The rules:
+
+- Asking is not getting: the administrator grants each capability per plugin with
+  `app__Plugins__Items__0__GrantedCapabilities__0=name`.
+- A plugin that asks for a capability that is not granted is not loaded (`capability-denied`).
+- A plugin that asks for a capability this version of Starsky does not have is not loaded either,
+  even when it is granted.
+- **This version provides no capabilities.** The framework is there so a later version can add
+  one together with its host function and a security review; until then a plugin that lists any
+  capability is refused.
+
 | Limit (`app__Plugins__...`) | Default  | Hard maximum | What happens when exceeded                     |
 |-----------------------------|----------|--------------|------------------------------------------------|
 | `MaxExecutionMilliseconds`  | 2000     | 30000        | the run is interrupted (`timeout`)             |

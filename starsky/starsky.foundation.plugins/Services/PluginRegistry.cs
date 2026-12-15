@@ -83,6 +83,14 @@ public sealed class PluginRegistry(AppSettings appSettings, IWebLogger logger)
 			return;
 		}
 
+		var capabilityErrors = PluginCapabilityPolicy.Check(manifest.Capabilities,
+			entry.GrantedCapabilities, PluginCapabilityPolicy.Known);
+		if ( capabilityErrors.Count > 0 )
+		{
+			Reject(entry.ManifestPath, PluginManifestParser.Describe(capabilityErrors));
+			return;
+		}
+
 		if ( _plugins.Exists(p => p.Manifest.Id == manifest.Id) )
 		{
 			Reject(entry.ManifestPath, $"duplicate plugin id '{manifest.Id}'");

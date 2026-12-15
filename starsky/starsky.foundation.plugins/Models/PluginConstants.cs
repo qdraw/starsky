@@ -26,5 +26,7 @@ public static class PluginConstants
 	/// </summary>
 	public const string AllocExport = "alloc";
 
+	public const int MaxCapabilitiesPerManifest = 16;
+
 	public const int MaxManifestBytes = 16 * 1024;
 }

@@ -218,4 +218,45 @@ public sealed class PluginManifestParserTest
 			File.Delete(outside);
 		}
 	}
+
+	[TestMethod]
+	public void Parse_WithoutCapabilities_HasNone()
+	{
+		var (manifest, _) = PluginManifestParser.Parse(PluginTestHelper.ManifestJson());
+
+		Assert.IsNotNull(manifest);
+		Assert.IsEmpty(manifest.Capabilities!);
+	}
+
+	[TestMethod]
+	public void Parse_ValidCapabilities()
+	{
+		var json = PluginTestHelper.ManifestJson()
+			.Replace("}", ",\"capabilities\":[\"http.get\",\"log\"]}");
+
+		var (manifest, errors) = PluginManifestParser.Parse(json);
+
+		Assert.IsEmpty(errors);
+		Assert.IsNotNull(manifest);
+		Assert.HasCount(2, manifest.Capabilities!);
+	}
+
+	[TestMethod]
+	[DataRow("null")]
+	[DataRow("[\"Http.Get\"]")]
+	[DataRow("[\"../x\"]")]
+	[DataRow("[\"\"]")]
+	[DataRow("[null]")]
+	[DataRow("[\"log\",\"log\"]")]
+	[DataRow("[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\",\"h\",\"i\",\"j\",\"k\",\"l\",\"m\",\"n\",\"o\",\"p\",\"q\"]")]
+	public void Parse_InvalidCapabilities_IsRejected(string capabilities)
+	{
+		var json = PluginTestHelper.ManifestJson()
+			.Replace("}", $",\"capabilities\":{capabilities}}}");
+
+		var (manifest, errors) = PluginManifestParser.Parse(json);
+
+		Assert.IsNull(manifest);
+		Assert.IsNotEmpty(errors);
+	}
 }

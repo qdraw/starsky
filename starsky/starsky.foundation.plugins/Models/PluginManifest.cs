@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace starsky.foundation.plugins.Models;
 
 /// <summary>
@@ -31,4 +33,10 @@ public sealed class PluginManifest
 	///     Exported Wasm function that handles the event
 	/// </summary>
 	public string Method { get; init; } = string.Empty;
+
+	/// <summary>
+	///     Capabilities the plugin asks for. Asking is not getting: the administrator has to grant
+	///     each one per plugin (AppSettingsPluginEntry.GrantedCapabilities). Empty by default
+	/// </summary>
+	public IReadOnlyList<string>? Capabilities { get; init; } = [];
 }

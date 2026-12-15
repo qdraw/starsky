@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -30,6 +31,9 @@ public static partial class PluginManifestParser
 
 	[GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]{0,63}$")]
 	private static partial Regex MethodRegex();
+
+	[GeneratedRegex(@"^[a-z][a-z0-9.-]{0,31}$")]
+	private static partial Regex CapabilityRegex();
 
 	[GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.wasm$")]
 	private static partial Regex WasmFileRegex();
@@ -108,12 +112,39 @@ public static partial class PluginManifestParser
 			errors.Add("method must be an exported function name like suggest_tags");
 		}
 
+		ValidateCapabilities(manifest, errors);
+
 		if ( string.Equals(manifest.Method, PluginConstants.AllocExport,
 				 StringComparison.Ordinal) ||
 			 string.Equals(manifest.Method, PluginConstants.MemoryExport,
 				 StringComparison.Ordinal) )
 		{
 			errors.Add("method can not be the reserved export 'alloc' or 'memory'");
+		}
+	}
+
+	private static void ValidateCapabilities(PluginManifest manifest, List<string> errors)
+	{
+		var capabilities = manifest.Capabilities;
+		if ( capabilities == null )
+		{
+			errors.Add("capabilities can not be null, leave it out or use []");
+			return;
+		}
+
+		if ( capabilities.Count > PluginConstants.MaxCapabilitiesPerManifest )
+		{
+			errors.Add($"capabilities has more than {PluginConstants.MaxCapabilitiesPerManifest} items");
+			return;
+		}
+
+		if ( capabilities.Any(c => c == null || !CapabilityRegex().IsMatch(c)) )
+		{
+			errors.Add("capabilities must be names like http.get (lowercase, digits, '.' and '-')");
+		}
+		else if ( capabilities.Distinct(StringComparer.Ordinal).Count() != capabilities.Count )
+		{
+			errors.Add("capabilities can not contain duplicates");
 		}
 	}
 

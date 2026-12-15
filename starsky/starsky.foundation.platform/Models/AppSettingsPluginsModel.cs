@@ -98,4 +98,10 @@ public sealed class AppSettingsPluginEntry
 	///     Per plugin switch, only used when the master switch is on
 	/// </summary>
 	public bool Enabled { get; set; } = true;
+
+	/// <summary>
+	///     Capabilities the administrator allows this plugin to use. A plugin that asks for a
+	///     capability that is not listed here is not loaded. Empty by default (nothing granted)
+	/// </summary>
+	public List<string> GrantedCapabilities { get; set; } = [];
 }
