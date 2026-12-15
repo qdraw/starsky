@@ -155,6 +155,79 @@ describe("PostChunkedFile", () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(result.statusCode).toBe(422);
   });
+
+  it("restarts with a new upload id when the answer of the last part was lost", async () => {
+    // the server merged and imported on the first try, but the answer never arrived;
+    // the retry of the last part finds an empty chunk folder and answers 202
+    // jest.setup fixes randomUUID, so give each run its own id
+    jest
+      .spyOn(crypto, "randomUUID")
+      .mockReturnValueOnce("11111111-1111-4111-8111-111111111111")
+      .mockReturnValueOnce("22222222-2222-4222-8222-222222222222");
+    const lastAnswer = { statusCode: 200, data: [{ status: IExifStatus.Ok }] };
+    const spy = jest
+      .spyOn(FetchPost, "default")
+      .mockResolvedValueOnce({ statusCode: 202, data: {} })
+      .mockResolvedValueOnce({ statusCode: 999, data: null })
+      .mockResolvedValueOnce({ statusCode: 202, data: {} })
+      // second run
+      .mockResolvedValueOnce({ statusCode: 202, data: {} })
+      .mockResolvedValueOnce(lastAnswer);
+
+    const result = await PostChunkedFile(
+      "/api/upload",
+      "/folder",
+      fakeFile(ChunkSizeBytes + 1),
+      undefined,
+      0
+    );
+
+    expect(result).toBe(lastAnswer);
+    expect(spy).toHaveBeenCalledTimes(5);
+    const firstId = (spy.mock.calls[0][3] as Record<string, string>)["upload-id"];
+    const secondId = (spy.mock.calls[3][3] as Record<string, string>)["upload-id"];
+    expect(secondId).not.toBe(firstId);
+  });
+
+  it("restarts once when the merged file is corrupt (bytes changed in transit)", async () => {
+    const lastAnswer = { statusCode: 200, data: [{ status: IExifStatus.Ok }] };
+    const spy = jest
+      .spyOn(FetchPost, "default")
+      .mockResolvedValueOnce({ statusCode: 202, data: {} })
+      .mockResolvedValueOnce({ statusCode: 422, data: "checksum does not match" })
+      .mockResolvedValueOnce({ statusCode: 202, data: {} })
+      .mockResolvedValueOnce(lastAnswer);
+
+    const result = await PostChunkedFile(
+      "/api/upload",
+      "/folder",
+      fakeFile(ChunkSizeBytes + 1),
+      undefined,
+      0
+    );
+
+    expect(result).toBe(lastAnswer);
+    expect(spy).toHaveBeenCalledTimes(4);
+  });
+
+  it("does not restart forever when the merged file stays corrupt", async () => {
+    const spy = jest
+      .spyOn(FetchPost, "default")
+      .mockResolvedValueOnce({ statusCode: 202, data: {} })
+      .mockResolvedValue({ statusCode: 422, data: "checksum does not match" });
+
+    const result = await PostChunkedFile(
+      "/api/upload",
+      "/folder",
+      fakeFile(ChunkSizeBytes + 1),
+      undefined,
+      0
+    );
+
+    // mockResolvedValue keeps answering 422 for every part, so the second run stops at once
+    expect(result.statusCode).toBe(422);
+    expect(spy.mock.calls.length).toBeLessThanOrEqual(4);
+  });
 });
 
 describe("PostSingleFormData chunk switch", () => {

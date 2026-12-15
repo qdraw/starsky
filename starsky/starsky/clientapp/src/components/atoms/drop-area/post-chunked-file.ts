@@ -21,6 +21,11 @@ export const MaxFileSizeBytes = 20 * 1024 * 1024 * 1024;
 const MaxAttempts = 3;
 
 /**
+ * A whole upload is restarted once when the server cannot assemble the file
+ */
+const MaxUploadRuns = 2;
+
+/**
  * The server derives the name from this header; non-latin1 characters would make fetch throw,
  * so send a base64 encoded ascii version (the server slugifies the name anyway)
  */
@@ -75,6 +80,40 @@ export async function PostChunkedFile(
   retryDelayMs = 1000,
   chunkSize = ChunkSizeBytes
 ): Promise<IConnectionDefault> {
+  let response: IConnectionDefault = { statusCode: 999, data: null };
+  for (let run = 1; run <= MaxUploadRuns; run++) {
+    const result = await PostChunksOnce(
+      endpoint,
+      folderPath,
+      file,
+      onProgress,
+      retryDelayMs,
+      chunkSize
+    );
+    response = result.response;
+    if (!result.restart) {
+      return response;
+    }
+  }
+  return response;
+}
+
+/**
+ * One run over all chunks with a new upload id
+ * @returns restart: true when a new run (new upload id) can fix the problem:
+ * - 422 on the last chunk: the merged file did not match size/checksum (bytes changed in transit)
+ * - 202 on the last chunk: the earlier answer of this chunk was lost, so the server already
+ *   merged (and imported) it and the retry found an empty chunk folder. A new run is
+ *   safe: the import detects the duplicate.
+ */
+async function PostChunksOnce(
+  endpoint: string,
+  folderPath: string | undefined,
+  file: File,
+  onProgress: ((chunk: number, total: number) => void) | undefined,
+  retryDelayMs: number,
+  chunkSize: number
+): Promise<{ response: IConnectionDefault; restart: boolean }> {
   const total = Math.max(1, Math.ceil(file.size / chunkSize));
   // hashed while uploading, so the file is read once and never fully in memory
   const hash = new Sha256();
@@ -107,10 +146,14 @@ export async function PostChunkedFile(
       await delay(retryDelayMs * attempt);
     }
 
+    const isLast = index === total - 1;
     if (response.statusCode >= 400) {
-      return response;
+      return { response, restart: isLast && response.statusCode === 422 };
+    }
+    if (isLast && response.statusCode === 202) {
+      return { response, restart: true };
     }
   }
 
-  return response;
+  return { response, restart: false };
 }
