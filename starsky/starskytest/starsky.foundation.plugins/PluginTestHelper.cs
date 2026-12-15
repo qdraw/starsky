@@ -141,10 +141,11 @@ internal static class PluginTestHelper
 	}
 
 	public static string EventJson(string hash = "HASH1", string path = "/2024/photo.jpg",
-		string tagsJson = "[]")
+		string tagsJson = "[]", string fileName = "photo.jpg", int width = 1,
+		int height = 1)
 	{
 		return $$$"""
-				 {"schemaVersion":1,"event":"photo.imported.v1","eventId":"{{{Guid.NewGuid()}}}","occurredAtUtc":"2024-01-01T00:00:00Z","photo":{"fileHash":"{{{hash}}}","filePath":"{{{path}}}","fileName":"photo.jpg","imageFormat":"jpg","imageWidth":1,"imageHeight":1,"dateTime":"2024-01-01T00:00:00","make":"","model":"","title":"","description":"","tags":{{{tagsJson}}} } }
+				 {"schemaVersion":1,"event":"photo.imported.v1","eventId":"{{{Guid.NewGuid()}}}","occurredAtUtc":"2024-01-01T00:00:00Z","photo":{"fileHash":"{{{hash}}}","filePath":"{{{path}}}","fileName":"{{{fileName}}}","imageFormat":"jpg","imageWidth":{{{width}}},"imageHeight":{{{height}}},"dateTime":"2024-01-01T00:00:00","make":"","model":"","title":"","description":"","tags":{{{tagsJson}}} } }
 				 """;
 	}
 

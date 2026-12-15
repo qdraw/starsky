@@ -8,6 +8,7 @@ public static class QueueNames
 	public const string Update = "Update";
 	public const string Thumbnail = "Thumbnail";
 	public const string DiskWatcher = "DiskWatcher";
+	public const string Plugins = "Plugins";
 	public const string ImageClassification = "ImageClassification";
 }
 

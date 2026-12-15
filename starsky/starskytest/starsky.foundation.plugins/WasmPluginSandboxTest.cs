@@ -13,15 +13,18 @@ public sealed class WasmPluginSandboxTest
 {
 	private static readonly byte[] Input = Encoding.UTF8.GetBytes("{\"hello\":\"world\"}");
 
+	private static void RunSandbox(string wat, PluginLimits? limits, byte[]? input)
+	{
+		using var sandbox = PluginTestHelper.Sandbox(wat, limits);
+		sandbox.Execute(input ?? Input, CancellationToken.None);
+	}
+
 	private static PluginException Run(string wat, PluginLimits? limits = null,
 		byte[]? input = null)
 	{
 		// constructing is part of the run: some problems are found when loading the module
 		return Assert.ThrowsExactly<PluginException>(() =>
-		{
-			using var sandbox = PluginTestHelper.Sandbox(wat, limits);
-			sandbox.Execute(input ?? Input, CancellationToken.None);
-		});
+			RunSandbox(wat, limits, input));
 	}
 
 	[TestMethod]
@@ -52,7 +55,7 @@ public sealed class WasmPluginSandboxTest
 
 		for ( var i = 0; i < 3; i++ )
 		{
-			Assert.AreEqual(1, sandbox.Execute(Input, CancellationToken.None).Length);
+			Assert.HasCount(1, sandbox.Execute(Input, CancellationToken.None));
 		}
 	}
 
@@ -72,7 +75,7 @@ public sealed class WasmPluginSandboxTest
 
 		var output = sandbox.Execute(Input, CancellationToken.None);
 
-		CollectionAssert.AreEqual(Input, output);
+		Assert.AreSequenceEqual(Input, output);
 	}
 
 	[TestMethod]
@@ -148,7 +151,7 @@ public sealed class WasmPluginSandboxTest
 
 		Assert.AreEqual(PluginErrorKind.CapabilityDenied, exception.Kind);
 		Assert.AreEqual("capability-denied", exception.ErrorCode);
-		StringAssert.Contains(exception.Message, name);
+		Assert.Contains(name, exception.Message);
 	}
 
 	[TestMethod]
@@ -280,7 +283,7 @@ public sealed class WasmPluginSandboxTest
 					 """;
 		using var sandbox = PluginTestHelper.Sandbox(PluginTestHelper.Wat(methodBody: body));
 
-		Assert.AreEqual(length, sandbox.Execute(Input, CancellationToken.None).Length);
+		Assert.HasCount(length, sandbox.Execute(Input, CancellationToken.None));
 	}
 
 	[TestMethod]

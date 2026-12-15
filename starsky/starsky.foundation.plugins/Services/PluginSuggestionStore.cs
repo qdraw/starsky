@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Models;
 using starsky.foundation.plugins.Interfaces;
@@ -20,7 +21,7 @@ namespace starsky.foundation.plugins.Services;
 [Service(typeof(IPluginSuggestionStore), InjectionLifetime = InjectionLifetime.Singleton)]
 public sealed class PluginSuggestionStore(AppSettings appSettings) : IPluginSuggestionStore
 {
-	private readonly object _lock = new();
+	private readonly Lock _lock = new();
 	private readonly Dictionary<string, PluginSuggestion> _items = new();
 
 	/// <summary>

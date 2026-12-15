@@ -5,9 +5,11 @@ sidebar_position: 20
 # Sandboxed plugins (WebAssembly)
 
 Starsky can run small plugins that are compiled to WebAssembly (Wasm). This first version has one
-use case: **after a photo is imported, a plugin can suggest tags.** The suggestions are available
-through an authenticated API. Starsky never changes the photo, its metadata or its sidecar files
-because of a plugin.
+use case: **after a photo is imported, a plugin can suggest tags.** The tags are saved in the
+existing `SuggestedTags` field (the same field AI suggestions use) and, by default, also written as
+real tags on the photo (see below). With `WriteTagsToPhoto=false` nothing is written at all and the
+suggestions are only readable from memory through an API. A plugin can not change anything else: not the colour class,
+title or description, and not the photo pixels.
 
 Plugins are **off by default**. There is no marketplace, no plugin upload and no plugin user
 interface: an administrator puts a plugin on the disk of the server and lists it in the settings.
@@ -16,6 +18,9 @@ interface: an administrator puts a plugin on the disk of the server and lists it
 
 ```bash
 app__Plugins__Enabled=true
+# optional, default true: write the suggested tags to the photo.
+# false: nothing is written, suggestions are only in memory (GET /api/plugins/suggestions)
+app__Plugins__WriteTagsToPhoto=true
 app__Plugins__Items__0__ManifestPath=/data/starsky-plugins/example-tagger/plugin.json
 ```
 
@@ -145,9 +150,16 @@ limited to 512 KiB, a stack overflow is a trap. Runs of one plugin are executed 
 The event is raised at the **completion point of an import**: `Import.Importer` for a single
 file, after the file is copied, the item is in the database, the exif/xmp data is read and
 `UpdateTransformations` (for example the color class) is applied. The event is only *queued*
-on the existing background queue (`IUpdateBackgroundTaskQueue`, job type
-`Plugin.PhotoImported.v1`). The plugin runs later on the queue worker, so an import never waits
-for a plugin.
+on a **separate queue just for plugins** (`IPluginBackgroundTaskQueue`, queue name `Plugins`, job
+type `Plugin.PhotoImported.v1`) with its own worker. A slow plugin therefore never delays
+syncs, metadata updates or imports that use the update queue, and an import never waits for a
+plugin. Plugin jobs run one at a time. The backend follows the normal queue settings, for example
+`app__Queue__Queues__Plugins=Database` (default: the `app__Queue__Default` backend, in memory).
+
+Triggers are domain events that Starsky raises at the point where something completed. Existing
+queue job types (`Import.v1`, `GeoSync.v1`, ...) are commands and can not be used as triggers:
+they are queued before the work is done and do not carry the photo metadata. Plugin jobs are
+never raised from a plugin result.
 
 Covered (all of them go through `Import.Importer` in the running web application):
 
@@ -174,20 +186,50 @@ undo the import, change the import status, or fail the request.
 
 ### No repeated runs
 
-- A plugin result is only stored in the suggestion store. Nothing writes to the photo or the
-  index, and no event is raised from a result, so a plugin can not trigger itself or another plugin.
+- A plugin result only changes `SuggestedTags` and `Tags`, through the normal metadata update. That
+  does not raise a plugin event (plugins only run for an import), so a plugin can not trigger itself
+  or another plugin.
 - Each (plugin, photo hash) pair runs at most once while its entry exists, also when it failed:
   a failing plugin is not retried for the same photo.
 - Identical queued events in one batch are merged by the queue.
 
-## The API
+## Where the suggestions go
+
+After a valid result two things happen, in this order:
+
+1. The tags are merged into `FileIndexItem.SuggestedTags` (comma separated, database only,
+   maximum 1024 characters). It is a normal field, so the suggestions are read with the existing
+   authenticated APIs that return a photo (for example `/api/info`) and they are persistent.
+2. Unless `app__Plugins__WriteTagsToPhoto=false`, the same tags are added to the photo as real tags.
+   This uses the normal metadata update that `/api/update` uses (`IMetaUpdateRunner`, append mode):
+   the database `Tags`, the file/xmp sidecar through ExifTool, and a notification to the open
+   clients. Existing tags are kept.
+
+Rules for both:
+
+- A tag the photo already has (`Tags`) or that the user rejected (`RejectedTags`) is not added to
+  the tags. (Rejected tags are also not added to `SuggestedTags`.) Compared case-insensitive.
+- Existing suggestions are kept and duplicates are not added. Suggestions that do not fit in the
+  1024 characters are dropped whole.
+- The photo is looked up by path and the hash must match the event. When the photo is gone or
+  was replaced in the meantime, nothing is written (`photo-not-found`).
+- Writing the tags is a normal metadata update, so it follows its rules: a read only folder or a
+  format that can not be written fails, then it is logged and the tags stay in `SuggestedTags` only.
+- The metadata update does not raise a plugin event and the plugin only runs on import, so writing
+  the tags can not start another plugin run.
+- `ImageClassificationModel` and `ImageClassificationGeneratedAt` are not changed.
+- Set `WriteTagsToPhoto=false` for no writes at all, see the next section.
+
+### With `WriteTagsToPhoto=false`
+
+Nothing is written to the database or to the file: not `SuggestedTags`, not `Tags`. The tags are
+only kept in memory and read with an authenticated API:
 
 ```
 GET /api/plugins/suggestions?f=/2025/01/20250101_100000.jpg
 ```
 
-Requires a signed in user (like the other API's). Returns a list, one item per plugin (empty
-when there are none yet):
+It returns a list, one item per plugin (empty when there are none yet):
 
 ```json
 [
@@ -207,17 +249,21 @@ when there are none yet):
 
 `status` is `Pending`, `Succeeded` or `Failed`. `errorCode` is a short code (`timeout`, `trap`,
 `invalid-output`, ...) and never contains plugin output. `400` when `f` is empty or longer than
-1024 characters.
+1024 characters. The API also works when `WriteTagsToPhoto` is on, then it shows the same
+tags that were written.
 
-### Lifetime and restarts
+### What is kept in memory
 
-- Suggestions are kept **in memory only**, per (plugin, photo).
+A bounded in-memory store of runs (plugin, photo hash, pending/succeeded/failed, the tags and an
+error code). It is used for the 'run at most once' rule and as the only place for the suggestions
+when `WriteTagsToPhoto` is false.
+
 - An entry lives for `ResultTimeToLiveMinutes` (default 1440 = 24 hours, maximum 7 days).
-- At most `MaxStoredResults` entries (default 1000, maximum 100000) are kept; when full the
-  oldest entry is evicted first. Failed and pending entries count too.
-- **After a restart the store is empty.** Suggestions are not recreated for old photos, a photo is
-  only handled again when it is imported again. If the queue backend is persistent
-  (database/RabbitMQ) an event that was still queued runs after the restart.
+- At most `MaxStoredResults` entries (default 1000, maximum 100000); the oldest are evicted first.
+- **After a restart the store is empty.** With `WriteTagsToPhoto=false` the suggestions are then
+  gone, a photo is only handled again when it is imported again. If the queue backend is
+  persistent (database/RabbitMQ), an event that was still queued runs after the restart. With
+  `WriteTagsToPhoto=true` a repeated run is harmless because duplicates are not added.
 
 ## Supported platforms
 
@@ -244,12 +290,21 @@ Notes:
   Only macOS arm64 was executed, the other targets were not run on real hardware here. Run
   the plugin tests (`dotnet run --project starskytest/starskytest.csproj -- --filter "FullyQualifiedName~starsky.foundation.plugins"`) on a target before relying on it.
 
-## Example plugin
+## Example plugins
 
-`starsky/starsky.foundation.plugins/examples/example-tagger/` contains a plugin in the Wasm text
-format: `plugin.wat` (source), `plugin.wasm` (compiled) and `plugin.json`. It suggests
-`needs-review` for photos without tags and `already-tagged` for photos that have tags.
-A test checks that `plugin.wasm` is exactly the compiled `plugin.wat`.
+Both live in `starsky/starsky.foundation.plugins/examples/<name>/` and consist of `plugin.wat`
+(source, Wasm text format), `plugin.wasm` (compiled) and `plugin.json`. A test checks that each
+`plugin.wasm` is exactly the compiled `plugin.wat`.
+
+- `example-tagger`: the smallest possible plugin. Suggests `needs-review` for photos without
+  tags and `already-tagged` for photos that have tags.
+- `screenshot-panorama-tagger`: a useful first plugin. It reads `fileName`, `imageWidth` and
+  `imageHeight` from the event and suggests
+  - `screenshot` when the file name contains "screenshot" (any case; the folder name does not count)
+  - `panorama` when the width is at least 2.5 times the height
+
+  It can return neither, one or both tags. Enable it with
+  `app__Plugins__Items__0__ManifestPath=/path/to/screenshot-panorama-tagger/plugin.json`.
 
 Build the binary from the source with one of
 
@@ -271,11 +326,11 @@ a target that does not import anything.
 Immich was studied for the idea (event triggers, a plugin manifest, Wasm modules per plugin). The
 design here is intentionally smaller and stricter: Immich runs plugins on
 [Extism](https://extism.org) with WASI and host functions that let a workflow change assets;
-Starsky v1 has no host functions at all, a single event-to-method binding, and results are only
-suggestions that a user has to apply. Nothing of Immich's code was used.
+Starsky v1 has no host functions at all, a single event-to-method binding, and results are tags that are
+added to `SuggestedTags` and (switchable) to the photo. Nothing of Immich's code was used.
 
 ## Not in this version
 
-No marketplace or plugin upload, no UI for plugins, no automatic writes to metadata, no other events
+No marketplace or plugin upload, no UI for plugins, no writes other than tags, no other events
 than `photo.imported.v1`, no more than one method per plugin, no persistent results, no plugin
 hot reload.

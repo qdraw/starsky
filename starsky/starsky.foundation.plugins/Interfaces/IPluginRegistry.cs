@@ -15,12 +15,12 @@ public interface IPluginRegistry
 	/// <summary>
 	///     Enabled and valid plugins
 	/// </summary>
-	IReadOnlyList<LoadedPlugin> Plugins { get; }
+	IReadOnlyList<LoadedPlugin> GetPlugins();
 
 	/// <summary>
 	///     Problems found while loading (path + reasons), kept for diagnostics and tests
 	/// </summary>
-	IReadOnlyList<PluginLoadFailure> Failures { get; }
+	IReadOnlyList<PluginLoadFailure> GetFailures();
 
 	PluginLimits Limits { get; }
 

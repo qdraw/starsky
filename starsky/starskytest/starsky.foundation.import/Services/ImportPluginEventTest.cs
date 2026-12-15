@@ -68,7 +68,7 @@ public sealed class ImportPluginEventTest
 			.Importer(["/test.jpg"], new ImportSettingsModel());
 
 		Assert.AreEqual(ImportStatus.Ok, result[0].Status);
-		Assert.AreEqual(1, publisher.Published.Count);
+		Assert.HasCount(1, publisher.Published);
 		var published = publisher.Published[0]!;
 		Assert.AreEqual(result[0].FilePath, published.FilePath);
 		Assert.IsFalse(string.IsNullOrEmpty(published.FileHash));
@@ -83,7 +83,7 @@ public sealed class ImportPluginEventTest
 		var result = await CreateImport(Storage(), publisher)
 			.Importer(["/test.jpg"], new ImportSettingsModel());
 
-		Assert.AreEqual(1, publisher.Published.Count);
+		Assert.HasCount(1, publisher.Published);
 		Assert.AreEqual(ImportStatus.Ok, result[0].Status);
 		// the photo is in the database: nothing was undone
 		var inDb = await _query.GetObjectByFilePathAsync(result[0].FilePath!);
@@ -109,7 +109,7 @@ public sealed class ImportPluginEventTest
 		await CreateImport(Storage(), publisher)
 			.Importer(["/test.jpg"], new ImportSettingsModel { IndexMode = false });
 
-		Assert.AreEqual(0, publisher.Published.Count);
+		Assert.IsEmpty(publisher.Published);
 	}
 
 	[TestMethod]
@@ -128,6 +128,6 @@ public sealed class ImportPluginEventTest
 		var result = await import.Importer(["/test.jpg"], new ImportSettingsModel());
 
 		Assert.AreEqual(ImportStatus.IgnoredAlreadyImported, result[0].Status);
-		Assert.AreEqual(0, publisher.Published.Count);
+		Assert.IsEmpty(publisher.Published);
 	}
 }

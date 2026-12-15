@@ -9,6 +9,7 @@ namespace starskytest.starsky.foundation.plugins;
 [TestClass]
 public sealed class PluginOutputParserTest
 {
+	private static readonly string[] BeachSunset = ["beach", "sunset"];
 	private static string[] Parse(string json, PluginLimits? limits = null)
 	{
 		return PluginOutputParser.ParseTags(Encoding.UTF8.GetBytes(json),
@@ -26,13 +27,13 @@ public sealed class PluginOutputParserTest
 	{
 		var tags = Parse("{\"schemaVersion\":1,\"tags\":[\" beach \",\"Beach\",\"sunset\"]}");
 
-		CollectionAssert.AreEqual(new[] { "beach", "sunset" }, tags);
+		Assert.AreSequenceEqual(BeachSunset, tags);
 	}
 
 	[TestMethod]
 	public void ParseTags_EmptyList_IsValid()
 	{
-		Assert.AreEqual(0, Parse("{\"schemaVersion\":1,\"tags\":[]}").Length);
+		Assert.IsEmpty(Parse("{\"schemaVersion\":1,\"tags\":[]}"));
 	}
 
 	[TestMethod]
@@ -71,8 +72,8 @@ public sealed class PluginOutputParserTest
 		var limits = PluginTestHelper.Limits(s => s.MaxTagLength = 5);
 
 		AssertInvalid("{\"schemaVersion\":1,\"tags\":[\"abcdef\"]}", limits);
-		Assert.AreEqual(1,
-			Parse("{\"schemaVersion\":1,\"tags\":[\"abcde\"]}", limits).Length);
+		Assert.HasCount(1,
+			Parse("{\"schemaVersion\":1,\"tags\":[\"abcde\"]}", limits));
 	}
 
 	[TestMethod]
@@ -84,7 +85,7 @@ public sealed class PluginOutputParserTest
 			PluginOutputParser.ParseTags(bytes, PluginTestHelper.Limits()));
 
 		Assert.AreEqual(PluginErrorKind.InvalidOutput, exception.Kind);
-		Assert.IsFalse(exception.Message.Contains("FF"));
+		Assert.DoesNotContain("FF", exception.Message);
 	}
 
 	[TestMethod]

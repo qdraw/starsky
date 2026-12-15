@@ -1,7 +1,6 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Models;
-using starsky.foundation.plugins.Services;
 using starskytest.FakeMocks;
 
 namespace starskytest.starsky.foundation.plugins;
@@ -15,7 +14,7 @@ public sealed class PluginRegistryTest
 		var settings = new AppSettings();
 
 		Assert.IsFalse(settings.Plugins.Enabled);
-		Assert.AreEqual(0, settings.Plugins.Items.Count);
+		Assert.IsEmpty(settings.Plugins.Items);
 	}
 
 	[TestMethod]
@@ -28,8 +27,8 @@ public sealed class PluginRegistryTest
 			var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(false, path));
 
 			Assert.IsTrue(registry.IsLoaded);
-			Assert.AreEqual(0, registry.Plugins.Count);
-			Assert.AreEqual(0, registry.Failures.Count);
+			Assert.IsEmpty(registry.GetPlugins());
+			Assert.IsEmpty(registry.GetFailures());
 		}
 		finally
 		{
@@ -48,8 +47,8 @@ public sealed class PluginRegistryTest
 
 			var registry = PluginTestHelper.Registry(settings);
 
-			Assert.AreEqual(0, registry.Plugins.Count);
-			Assert.AreEqual(0, registry.Failures.Count);
+			Assert.IsEmpty(registry.GetPlugins());
+			Assert.IsEmpty(registry.GetFailures());
 		}
 		finally
 		{
@@ -65,8 +64,8 @@ public sealed class PluginRegistryTest
 		{
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
 
-			Assert.AreEqual(1, registry.Plugins.Count);
-			Assert.AreEqual("test-plugin", registry.Plugins[0].Manifest.Id);
+			Assert.HasCount(1, registry.GetPlugins());
+			Assert.AreEqual("test-plugin", registry.GetPlugins()[0].Manifest.Id);
 		}
 		finally
 		{
@@ -83,7 +82,7 @@ public sealed class PluginRegistryTest
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
 			registry.Load();
 
-			Assert.AreEqual(1, registry.Plugins.Count);
+			Assert.HasCount(1, registry.GetPlugins());
 		}
 		finally
 		{
@@ -103,9 +102,9 @@ public sealed class PluginRegistryTest
 			using var registry =
 				PluginTestHelper.Registry(PluginTestHelper.Settings(true, bad, good), logger);
 
-			Assert.AreEqual(1, registry.Plugins.Count);
-			Assert.AreEqual(1, registry.Failures.Count);
-			Assert.AreEqual(bad, registry.Failures[0].ManifestPath);
+			Assert.HasCount(1, registry.GetPlugins());
+			Assert.HasCount(1, registry.GetFailures());
+			Assert.AreEqual(bad, registry.GetFailures()[0].ManifestPath);
 			Assert.IsNotEmpty(logger.TrackedExceptions);
 		}
 		finally
@@ -120,8 +119,8 @@ public sealed class PluginRegistryTest
 		using var registry = PluginTestHelper.Registry(
 			PluginTestHelper.Settings(true, "/does/not/exist/plugin.json"));
 
-		Assert.AreEqual(0, registry.Plugins.Count);
-		Assert.AreEqual(1, registry.Failures.Count);
+		Assert.IsEmpty(registry.GetPlugins());
+		Assert.HasCount(1, registry.GetFailures());
 	}
 
 	[TestMethod]
@@ -134,8 +133,8 @@ public sealed class PluginRegistryTest
 		{
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
 
-			Assert.AreEqual(0, registry.Plugins.Count);
-			StringAssert.Contains(registry.Failures.Single().Reason, "event");
+			Assert.IsEmpty(registry.GetPlugins());
+			Assert.Contains("event", registry.GetFailures().Single().Reason);
 		}
 		finally
 		{
@@ -153,8 +152,8 @@ public sealed class PluginRegistryTest
 		{
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, a, b));
 
-			Assert.AreEqual(1, registry.Plugins.Count);
-			StringAssert.Contains(registry.Failures.Single().Reason, "duplicate");
+			Assert.HasCount(1, registry.GetPlugins());
+			Assert.Contains("duplicate", registry.GetFailures().Single().Reason);
 		}
 		finally
 		{
@@ -172,8 +171,8 @@ public sealed class PluginRegistryTest
 		{
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
 
-			Assert.AreEqual(0, registry.Plugins.Count);
-			StringAssert.Contains(registry.Failures.Single().Reason, "capability-denied");
+			Assert.IsEmpty(registry.GetPlugins());
+			Assert.Contains("capability-denied", registry.GetFailures().Single().Reason);
 		}
 		finally
 		{
@@ -189,8 +188,8 @@ public sealed class PluginRegistryTest
 		{
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
 
-			Assert.AreEqual(0, registry.Plugins.Count);
-			StringAssert.Contains(registry.Failures.Single().Reason, "invalid-module");
+			Assert.IsEmpty(registry.GetPlugins());
+			Assert.Contains("invalid-module", registry.GetFailures().Single().Reason);
 		}
 		finally
 		{
@@ -207,7 +206,7 @@ public sealed class PluginRegistryTest
 			var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
 			registry.Dispose();
 
-			Assert.AreEqual(0, registry.Plugins.Count);
+			Assert.IsEmpty(registry.GetPlugins());
 		}
 		finally
 		{

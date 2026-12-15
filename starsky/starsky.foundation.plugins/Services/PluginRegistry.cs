@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
@@ -14,32 +15,26 @@ namespace starsky.foundation.plugins.Services;
 public sealed class PluginRegistry(AppSettings appSettings, IWebLogger logger)
 	: IPluginRegistry, IDisposable
 {
-	private readonly object _lock = new();
+	private readonly Lock _lock = new();
 	private readonly List<PluginLoadFailure> _failures = [];
 	private readonly List<LoadedPlugin> _plugins = [];
 	private bool _disposed;
 
 	public bool IsLoaded { get; private set; }
 
-	public IReadOnlyList<LoadedPlugin> Plugins
+	public IReadOnlyList<LoadedPlugin> GetPlugins()
 	{
-		get
+		lock ( _lock )
 		{
-			lock ( _lock )
-			{
-				return _plugins.ToList();
-			}
+			return _plugins.ToList();
 		}
 	}
 
-	public IReadOnlyList<PluginLoadFailure> Failures
+	public IReadOnlyList<PluginLoadFailure> GetFailures()
 	{
-		get
+		lock ( _lock )
 		{
-			lock ( _lock )
-			{
-				return _failures.ToList();
-			}
+			return _failures.ToList();
 		}
 	}
 

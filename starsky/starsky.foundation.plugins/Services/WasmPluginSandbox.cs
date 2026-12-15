@@ -22,7 +22,7 @@ public sealed class WasmPluginSandbox : IDisposable
 	private const int MaxTableElements = 10_000;
 	private const int MaxStackBytes = 512 * 1024;
 	private readonly Engine _engine;
-	private readonly object _gate = new();
+	private readonly Lock _gate = new();
 	private readonly PluginLimits _limits;
 	private readonly string _method;
 	private readonly Module _module;

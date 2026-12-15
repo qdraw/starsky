@@ -26,6 +26,15 @@ public sealed class AppSettingsPluginsModel
 	public bool Enabled { get; set; }
 
 	/// <summary>
+	///     true (default): the suggested tags are saved in SuggestedTags and added to the photo
+	///     (Tags in the database, file/sidecar through the normal metadata update). Tags the photo
+	///     already has or that the user rejected are skipped.
+	///     false: nothing is written to the database or the file. The tags are only kept in memory
+	///     for a limited time and read with GET /api/plugins/suggestions.
+	/// </summary>
+	public bool WriteTagsToPhoto { get; set; } = true;
+
+	/// <summary>
 	///     Administrator-configured plugins, each entry points to a plugin.json on the local disk
 	/// </summary>
 	public List<AppSettingsPluginEntry> Items { get; set; } = [];

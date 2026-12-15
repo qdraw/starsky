@@ -9,19 +9,18 @@ using starsky.foundation.platform.Interfaces;
 using starsky.foundation.plugins.Interfaces;
 using starsky.foundation.plugins.Models;
 using starsky.foundation.worker.Helpers;
-using starsky.foundation.worker.Interfaces;
 using starsky.foundation.worker.Models;
 
 namespace starsky.foundation.plugins.Services;
 
 /// <summary>
-///     Turns an imported photo into a versioned event and puts it on the existing update queue.
+///     Turns an imported photo into a versioned event and puts it on the dedicated plugin queue.
 ///     Plugins never run on the import path itself.
 /// </summary>
 [Service(typeof(IPluginEventPublisher), InjectionLifetime = InjectionLifetime.Singleton)]
 public sealed class PluginEventPublisher(
 	IPluginRegistry registry,
-	IUpdateBackgroundTaskQueue queue,
+	IPluginBackgroundTaskQueue queue,
 	IWebLogger logger) : IPluginEventPublisher
 {
 	internal static readonly JsonSerializerOptions JsonOptions = new()
@@ -37,7 +36,7 @@ public sealed class PluginEventPublisher(
 		try
 		{
 			// no work at all for the default configuration (disabled)
-			if ( item == null || !registry.IsLoaded || registry.Plugins.Count == 0 ||
+			if ( item == null || !registry.IsLoaded || registry.GetPlugins().Count == 0 ||
 				 string.IsNullOrEmpty(item.FileHash) || string.IsNullOrEmpty(item.FilePath) )
 			{
 				return;

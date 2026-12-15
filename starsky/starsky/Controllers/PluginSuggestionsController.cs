@@ -13,8 +13,10 @@ public sealed class PluginSuggestionsController(IPluginSuggestionStore store) : 
 
 	/// <summary>
 	///     Tags that plugins suggested for a photo after it was imported.
-	///     Read only: nothing is written to the photo, the user decides what to do with it.
-	///     Suggestions are kept in memory for a limited time and are gone after a restart.
+	///     Read only. This is where the suggestions are when `Plugins.WriteTagsToPhoto` is false
+	///     (then nothing is written to the database or the file). They are kept in memory for a
+	///     limited time and are gone after a restart. With WriteTagsToPhoto on, the tags are in the
+	///     SuggestedTags and Tags fields of the photo.
 	/// </summary>
 	/// <param name="f">subPath filepath to the photo, for example /2024/01/photo.jpg</param>
 	/// <returns>suggestions per plugin, an empty list when there are none (yet)</returns>

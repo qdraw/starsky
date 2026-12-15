@@ -46,6 +46,13 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.12 - 2026-12-15 {#0.9.12}
 
+- [x] (Added) _Back-end_ Sandboxed WebAssembly plugins (disabled by default): after an import a
+  plugin can suggest tags, saved in `SuggestedTags` and (setting `Plugins.WriteTagsToPhoto`,
+  default on) added to the photo as tags; when off nothing is written and the suggestions are
+  only available in memory via `GET /api/plugins/suggestions`. Plugins run in Wasmtime on their own queue without
+  filesystem, network, environment or host functions, with time, memory and size limits. See
+  `advanced-options/plugins` in the documentation (PR #3583)
+
 - [x] (Added) _Back-end_ _Front-end_ Chunked upload for proxies with a request limit (for example
   Cloudflare 100 MB): `POST /api/upload/chunk` receives a file in multiple requests (max 100 MB
   each) and merges it after the last chunk, verified with a SHA-256 checksum (and optional file

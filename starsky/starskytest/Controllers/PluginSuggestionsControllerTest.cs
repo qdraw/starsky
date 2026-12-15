@@ -13,6 +13,8 @@ namespace starskytest.Controllers;
 [TestClass]
 public sealed class PluginSuggestionsControllerTest
 {
+	private static readonly string[] Beach = ["beach"];
+
 	[TestMethod]
 	public void Controller_RequiresAuthorization()
 	{
@@ -47,7 +49,7 @@ public sealed class PluginSuggestionsControllerTest
 
 		var list = result?.Value as IReadOnlyList<PluginSuggestion>;
 		Assert.IsNotNull(list);
-		Assert.AreEqual(0, list.Count);
+		Assert.IsEmpty(list);
 	}
 
 	[TestMethod]
@@ -61,7 +63,7 @@ public sealed class PluginSuggestionsControllerTest
 		var result = controller.Suggestions(" /a.jpg ") as JsonResult;
 
 		var list = ( IReadOnlyList<PluginSuggestion> ) result!.Value!;
-		Assert.AreEqual(1, list.Count);
-		CollectionAssert.AreEqual(new[] { "beach" }, list[0].Tags);
+		Assert.HasCount(1, list);
+		Assert.AreSequenceEqual(Beach, list[0].Tags);
 	}
 }

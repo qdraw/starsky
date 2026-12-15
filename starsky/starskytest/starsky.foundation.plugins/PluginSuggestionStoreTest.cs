@@ -9,6 +9,7 @@ namespace starskytest.starsky.foundation.plugins;
 [TestClass]
 public sealed class PluginSuggestionStoreTest
 {
+	private static readonly string[] BeachSea = ["beach", "sea"];
 	private static PluginSuggestionStore Create(Action<AppSettingsPluginsModel>? change = null)
 	{
 		var settings = new AppSettings();
@@ -25,11 +26,11 @@ public sealed class PluginSuggestionStoreTest
 		store.Complete("p", "H1", ["beach", "sea"]);
 
 		var result = store.GetByFilePath("/a.jpg");
-		Assert.AreEqual(1, result.Count);
+		Assert.HasCount(1, result);
 		Assert.AreEqual(PluginRunStatus.Succeeded, result[0].Status);
-		CollectionAssert.AreEqual(new[] { "beach", "sea" }, result[0].Tags);
+		Assert.AreSequenceEqual(BeachSea, result[0].Tags);
 		Assert.AreEqual("1.0.0", result[0].PluginVersion);
-		Assert.AreEqual(0, store.GetByFilePath("/other.jpg").Count);
+		Assert.IsEmpty(store.GetByFilePath("/other.jpg"));
 	}
 
 	[TestMethod]
@@ -59,7 +60,7 @@ public sealed class PluginSuggestionStoreTest
 		var result = store.GetByFilePath("/a.jpg");
 		Assert.AreEqual(PluginRunStatus.Failed, result[0].Status);
 		Assert.AreEqual("timeout", result[0].ErrorCode);
-		Assert.AreEqual(0, result[0].Tags.Length);
+		Assert.IsEmpty(result[0].Tags);
 		Assert.IsFalse(store.TryBegin("p", "1", "H1", "/a.jpg"));
 	}
 
@@ -73,10 +74,10 @@ public sealed class PluginSuggestionStoreTest
 		store.Complete("p", "H1", ["x"]);
 
 		now = now.AddMinutes(9);
-		Assert.AreEqual(1, store.GetByFilePath("/a.jpg").Count);
+		Assert.HasCount(1, store.GetByFilePath("/a.jpg"));
 
 		now = now.AddMinutes(2);
-		Assert.AreEqual(0, store.GetByFilePath("/a.jpg").Count);
+		Assert.IsEmpty(store.GetByFilePath("/a.jpg"));
 		Assert.AreEqual(0, store.Count);
 		// after expiring the same photo can be processed again
 		Assert.IsTrue(store.TryBegin("p", "1", "H1", "/a.jpg"));
@@ -97,9 +98,9 @@ public sealed class PluginSuggestionStoreTest
 		}
 
 		Assert.AreEqual(3, store.Count);
-		Assert.AreEqual(0, store.GetByFilePath("/0.jpg").Count);
-		Assert.AreEqual(0, store.GetByFilePath("/1.jpg").Count);
-		Assert.AreEqual(1, store.GetByFilePath("/4.jpg").Count);
+		Assert.IsEmpty(store.GetByFilePath("/0.jpg"));
+		Assert.IsEmpty(store.GetByFilePath("/1.jpg"));
+		Assert.HasCount(1, store.GetByFilePath("/4.jpg"));
 	}
 
 	[TestMethod]
@@ -123,6 +124,6 @@ public sealed class PluginSuggestionStoreTest
 		var afterRestart = Create();
 
 		Assert.AreEqual(0, afterRestart.Count);
-		Assert.AreEqual(0, afterRestart.GetByFilePath("/a.jpg").Count);
+		Assert.IsEmpty(afterRestart.GetByFilePath("/a.jpg"));
 	}
 }

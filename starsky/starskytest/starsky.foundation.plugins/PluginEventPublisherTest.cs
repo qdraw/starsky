@@ -6,7 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.database.Models;
 using starsky.foundation.plugins.Models;
 using starsky.foundation.plugins.Services;
-using starsky.foundation.worker.Interfaces;
+using starsky.foundation.plugins.Interfaces;
 using starsky.foundation.worker.Models;
 using starskytest.FakeMocks;
 
@@ -34,7 +34,7 @@ public sealed class PluginEventPublisherTest
 	[TestMethod]
 	public async Task Publish_PluginsDisabled_QueuesNothing()
 	{
-		var queue = new FakeIUpdateBackgroundTaskQueue();
+		var queue = new FakeIPluginBackgroundTaskQueue();
 		var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(false));
 
 		await new PluginEventPublisher(registry, queue, new FakeIWebLogger())
@@ -50,7 +50,7 @@ public sealed class PluginEventPublisherTest
 		var path = PluginTestHelper.WritePlugin(null, PluginTestHelper.Compile(PluginTestHelper.Wat()));
 		try
 		{
-			var queue = new FakeIUpdateBackgroundTaskQueue();
+			var queue = new FakeIPluginBackgroundTaskQueue();
 			var registry = new PluginRegistry(PluginTestHelper.Settings(true, path),
 				new FakeIWebLogger());
 
@@ -72,7 +72,7 @@ public sealed class PluginEventPublisherTest
 		try
 		{
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
-			var queue = new FakeIUpdateBackgroundTaskQueue();
+			var queue = new FakeIPluginBackgroundTaskQueue();
 
 			await new PluginEventPublisher(registry, queue, new FakeIWebLogger())
 				.PublishPhotoImportedAsync(Photo());
@@ -102,9 +102,9 @@ public sealed class PluginEventPublisherTest
 		var json = JsonSerializer.Serialize(PluginEventPublisher.CreateEvent(Photo()),
 			PluginEventPublisher.JsonOptions);
 
-		Assert.IsFalse(json.Contains("atitude", StringComparison.OrdinalIgnoreCase));
-		Assert.IsFalse(json.Contains("ongitude", StringComparison.OrdinalIgnoreCase));
-		Assert.IsFalse(json.Contains("52.1"));
+		Assert.DoesNotContain("atitude", json, StringComparison.OrdinalIgnoreCase);
+		Assert.DoesNotContain("ongitude", json, StringComparison.OrdinalIgnoreCase);
+		Assert.DoesNotContain("52.1", json);
 	}
 
 	[TestMethod]
@@ -116,8 +116,8 @@ public sealed class PluginEventPublisherTest
 
 		var photoEvent = PluginEventPublisher.CreateEvent(item);
 
-		Assert.AreEqual(1000, photoEvent.Photo.Description.Length);
-		Assert.AreEqual(100, photoEvent.Photo.Tags.Length);
+		Assert.HasCount(1000, photoEvent.Photo.Description);
+		Assert.HasCount(100, photoEvent.Photo.Tags);
 	}
 
 	[TestMethod]
@@ -127,7 +127,7 @@ public sealed class PluginEventPublisherTest
 		try
 		{
 			using var registry = PluginTestHelper.Registry(PluginTestHelper.Settings(true, path));
-			var queue = new FakeIUpdateBackgroundTaskQueue();
+			var queue = new FakeIPluginBackgroundTaskQueue();
 			var item = Photo();
 			item.FileHash = string.Empty;
 			var publisher = new PluginEventPublisher(registry, queue, new FakeIWebLogger());
@@ -163,7 +163,7 @@ public sealed class PluginEventPublisherTest
 		}
 	}
 
-	private sealed class ThrowingQueue : IUpdateBackgroundTaskQueue
+	private sealed class ThrowingQueue : IPluginBackgroundTaskQueue
 	{
 		public int Count()
 		{

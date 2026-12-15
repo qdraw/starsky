@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Text.Json;
 using starsky.foundation.plugins.Models;
@@ -79,13 +80,10 @@ public static class PluginOutputParser
 		}
 
 		// ',' and ';' are separators in the Starsky tags field
-		foreach ( var c in tag )
+		if ( tag.Any(c => char.IsControl(c) || c is ',' or ';') )
 		{
-			if ( char.IsControl(c) || c is ',' or ';' )
-			{
-				throw new PluginException(PluginErrorKind.InvalidOutput,
-					"output has a tag with a control character or separator");
-			}
+			throw new PluginException(PluginErrorKind.InvalidOutput,
+				"output has a tag with a control character or separator");
 		}
 
 		return tag;

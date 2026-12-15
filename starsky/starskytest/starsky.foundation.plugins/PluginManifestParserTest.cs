@@ -8,12 +8,13 @@ namespace starskytest.starsky.foundation.plugins;
 [TestClass]
 public sealed class PluginManifestParserTest
 {
+	private static readonly byte[] WasmBytes = [0, 1, 2];
 	[TestMethod]
 	public void Parse_Valid()
 	{
 		var (manifest, errors) = PluginManifestParser.Parse(PluginTestHelper.ManifestJson());
 
-		Assert.AreEqual(0, errors.Count);
+		Assert.IsEmpty(errors);
 		Assert.IsNotNull(manifest);
 		Assert.AreEqual("test-plugin", manifest.Id);
 		Assert.AreEqual("1.0.0", manifest.Version);
@@ -117,8 +118,8 @@ public sealed class PluginManifestParserTest
 			var (manifest, wasm, errors) = PluginManifestParser.Load(path, 1024);
 
 			Assert.IsNotNull(manifest);
-			CollectionAssert.AreEqual(new byte[] { 0, 1, 2 }, wasm);
-			Assert.AreEqual(0, errors.Count);
+			Assert.AreSequenceEqual(WasmBytes, wasm);
+			Assert.IsEmpty(errors);
 		}
 		finally
 		{
@@ -190,12 +191,18 @@ public sealed class PluginManifestParserTest
 		File.WriteAllBytes(outside, [0, 1]);
 		try
 		{
+			var linkCreated = true;
 			try
 			{
 				File.CreateSymbolicLink(Path.Combine(Path.GetDirectoryName(path)!, "plugin.wasm"),
 					outside);
 			}
 			catch ( IOException )
+			{
+				linkCreated = false;
+			}
+
+			if ( !linkCreated )
 			{
 				Assert.Inconclusive("symbolic links are not allowed on this machine");
 			}

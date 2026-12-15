@@ -16,7 +16,10 @@ public enum PluginErrorKind
 	Trap,
 	OutputTooLarge,
 	InvalidOutput,
-	Cancelled
+	Cancelled,
+
+	/// <summary>the photo is gone or changed before the suggestion could be saved</summary>
+	PhotoNotFound
 }
 
 /// <summary>
@@ -39,6 +42,7 @@ public sealed class PluginException(PluginErrorKind kind, string message, Except
 		PluginErrorKind.OutputTooLarge => "output-too-large",
 		PluginErrorKind.InvalidOutput => "invalid-output",
 		PluginErrorKind.Cancelled => "cancelled",
+		PluginErrorKind.PhotoNotFound => "photo-not-found",
 		_ => "error"
 	};
 }
