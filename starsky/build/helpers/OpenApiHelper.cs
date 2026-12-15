@@ -54,6 +54,8 @@ public static class OpenApiHelper
 				env["app__GeoFilesSkipDownloadOnStartup"] = "true";
 				env["app__ExiftoolSkipDownloadOnStartup"] = "true";
 				env["app__ThumbnailCleanupSkipOnStartup"] = "true";
+				// Also overrides an empty value inherited from the shell, which fails bool parsing
+				env["app__FfmpegSkipPreflightCheck"] = "true";
 			});
 
 		var exported = FindExports(tempFolderGlob).FirstOrDefault();
