@@ -115,6 +115,14 @@ public sealed class Build : FalloutBuild
 	[Parameter("Is SonarQube Disabled")] readonly bool NoSonar;
 
 	/// <summary>
+	///     --open-api
+	///     Opt-in: exports the OpenAPI definitions to documentation/static/openapi
+	///     and regenerates the docs (also done by the webapp-update-openapi-dotnet pipeline)
+	/// </summary>
+	[Parameter("Export OpenAPI definitions to the documentation (opt-in)")]
+	readonly bool OpenApi;
+
+	/// <summary>
 	///     --no-cloudflare-check
 	///     Skips checking (and auto-updating) Cloudflare's published IP ranges used by
 	///     CloudflareTrustedProxiesHelper. Needs internet access; the target already skips
@@ -198,6 +206,7 @@ public sealed class Build : FalloutBuild
 		.DependsOn(BuildNetCoreRuntimeSpecific)
 		.DependsOn(CoverageReport)
 		.DependsOn(CheckCloudflareIpRanges)
+		.DependsOn(OpenApiExport)
 		.DependsOn(Zip);
 
 	/// <summary>
@@ -217,6 +226,17 @@ public sealed class Build : FalloutBuild
 
 			CloudflareIpRangesHelper.CheckAndUpdate(
 				WorkingDirectory.GetSolutionParentFolder());
+		});
+
+	/// <summary>
+	///     Only runs with --open-api; builds the web app itself, so no front-end
+	///     (Client) or test run is needed
+	/// </summary>
+	Target OpenApiExport => p => p
+		.Executes(() =>
+		{
+			ShowSettingsInfo();
+			OpenApiHelper.Generate(Configuration, !OpenApi);
 		});
 
 	Target SonarBuildTest => p => p
@@ -419,6 +439,10 @@ public sealed class Build : FalloutBuild
 		Log.Information(NoDependencies
 			? "External dependencies: disabled"
 			: "External dependencies: enabled");
+
+		Log.Information(OpenApi
+			? "OpenAPI export: enabled"
+			: "OpenAPI export: disabled");
 
 		Log.Information(IsReadyToRunEnabled()
 			? "ReadyToRun faster startup: enabled"

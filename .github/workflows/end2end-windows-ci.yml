@@ -67,6 +67,11 @@ jobs:
         working-directory: ./starsky/starsky
         run: .\pm2-warmup.ps1 -port 4000
 
+      - name: Setup Node.js (Cypress 16 needs Node 22, 24 or 26+)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
       - name: Run Cypress tests
         uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601
         env:

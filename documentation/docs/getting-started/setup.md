@@ -48,7 +48,7 @@ impact. [So users can do their part and become a sponsor to get their favorite f
 
 ## System Requirements
 
-You should host Starsky on a server with at least 2 cores, 3 GB of physical memory, 1 and a 64-bit
+You should host Starsky on a server with at least 2 cores, 3 GB of physical memory, and a 64-bit
 operating system. Beyond these minimum requirements, the amount of RAM should match the number of
 CPU cores. Indexing large photo and video collections also benefits greatly from local SSD storage,
 especially for the database and cache files.
@@ -63,7 +63,7 @@ above the recommended minimum.
 
 ### Databases
 
-Starsky is compatible with SQLite 3 and MariaDB 10.5.12+.2 Note that SQLite is generally not a good
+Starsky is compatible with SQLite 3 and MariaDB 10.5.12+. Note that SQLite is generally not a good
 choice for users who require scalability and high performance, and that support for MySQL 8 has been
 discontinued due to low demand and missing features.
 

@@ -4,8 +4,37 @@
     {
       "name": "docs",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["--prefix", "documentation", "docusaurus", "serve", "documentation", "--port", "3003", "--no-open"],
+      "runtimeArgs": [
+        "--prefix",
+        "documentation",
+        "docusaurus",
+        "serve",
+        "documentation",
+        "--port",
+        "3003",
+        "--no-open"
+      ],
       "port": 3003
+    },
+    {
+      "name": "clientapp",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "starsky/starsky/clientapp",
+        "start"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "clientapp",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "starsky/starsky/clientapp",
+        "start"
+      ],
+      "port": 3000
     }
   ]
 }

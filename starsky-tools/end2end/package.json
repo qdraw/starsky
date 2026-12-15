@@ -1,15 +1,15 @@
 {
   "name": "end2end",
-  "version": "0.9.11",
+  "version": "0.9.12",
   "description": "End2End testing of the application",
   "scripts": {
-    "start": "cypress open --env configFolder=starsky,configEnv=local,CYPRESS_RETRIES=2 --e2e --browser=electron",
-    "env:local": "cypress run --env configFolder=starsky,configEnv=local,CYPRESS_RETRIES=2",
+    "start": "cypress open --expose configFolder=starsky,configEnv=local,CYPRESS_RETRIES=2 --e2e --browser=chrome",
+    "env:local": "cypress run --expose configFolder=starsky,configEnv=local,CYPRESS_RETRIES=2",
     "start:env": "cypress open --e2e",
     "open:env": "npm run start:env",
-    "open:docker": "cypress open --env configFolder=starsky,configEnv=docker,CYPRESS_RETRIES=2 --e2e",
+    "open:docker": "cypress open --expose configFolder=starsky,configEnv=docker,CYPRESS_RETRIES=2 --e2e",
     "start:docker": "npm run open:docker",
-    "e2e:docker": "cypress run --env configFolder=starsky,configEnv=docker,CYPRESS_RETRIES=2",
+    "e2e:docker": "cypress run --expose configFolder=starsky,configEnv=docker,CYPRESS_RETRIES=2",
     "e2e:env": "cypress run",
     "e2e:env:record": "cypress run --record",
     "cache-path": "cypress cache path",
@@ -23,15 +23,15 @@
     "update:yes": "npm run update:install"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
-    "@types/node": "^25.0.10",
-    "cypress": "^15.9.0",
-    "eslint": "^9.39.2",
-    "globals": "^17.1.0",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.53.1"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "cypress": "^16.5.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   },
   "allowScripts": {
-    "cypress@15.21.1": true
+    "cypress@16.5.1": true
   }
 }

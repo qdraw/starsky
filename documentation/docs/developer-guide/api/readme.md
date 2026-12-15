@@ -74,6 +74,7 @@ This document is auto generated
 | __/preferences__                                  | GET   | Preferences page (HTML)                                                         |
 | __/account/register__                             | GET   | View the Register form (HTML)                                                   |
 | __/api/import__                                   | POST  | Import a file using the structure format                                        |
+| __/api/import/chunk__                             | POST  | Import in multiple requests, for proxies with a request limit (e.g. Cloudflar...|
 | __/api/import/fromUrl__                           | POST  | Import file from web-url (only whitelisted domains) and import this file into...|
 | _Parameters: fileUrl (the url), filename (the filename (optional, random used if empty)), structure (use structure                        _ |
 | _ (optional))                                                                                                                             _ |
@@ -141,6 +142,7 @@ This document is auto generated
 | __/api/trash/move-to-trash__                      | POST  | Move a file to the trash                                                        |
 | __/api/trash/detect-to-use-system-trash__         | GET   | Is the system trash supportedUsed in End2End tests to enable or disable the t...|
 | __/api/upload__                                   | POST  | Upload to specific folder (does not check if already has been imported)Use th...|
+| __/api/upload/chunk__                             | POST  | Upload in multiple requests, for proxies with a request limit (e.g. Cloudflar...|
 | __/api/upload-sidecar__                           | POST  | Upload sidecar file to specific folder (does not check if already has been im...|
 | __/api/cloud-import/status__                      | GET   | Get current Cloud Import status for all providers                               |
 | __/api/cloud-import/status/\{providerId\}__       | GET   | Get status for a specific provider                                              |

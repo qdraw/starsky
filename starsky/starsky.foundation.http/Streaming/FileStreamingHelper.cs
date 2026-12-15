@@ -44,7 +44,7 @@ public static class FileStreamingHelper
 		}
 
 		var requestHeadersBytes = Base64Helper.TryParse(request.Headers[fileNameHeader]);
-		var requestHeaders = Encoding.ASCII.GetString(requestHeadersBytes);
+		var requestHeaders = Encoding.UTF8.GetString(requestHeadersBytes);
 		return GenerateSlugHelper.GenerateSlug(Path.GetFileNameWithoutExtension(requestHeaders),
 			true, false, true) + Path.GetExtension(requestHeaders);
 	}

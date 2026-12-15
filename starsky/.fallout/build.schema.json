@@ -30,6 +30,7 @@
         "Client",
         "Compile",
         "CoverageReport",
+        "OpenApiExport",
         "ShowSettingsInformation",
         "SonarBuildTest",
         "TestNetCore",
@@ -162,6 +163,10 @@
         "NoUnitTests": {
           "type": "boolean",
           "description": "Is Unit Test Disabled (same as NoUnitTest, NoUnitTests, NoTest and NoTests)"
+        },
+        "OpenApi": {
+          "type": "boolean",
+          "description": "Export OpenAPI definitions to the documentation (opt-in)"
         },
         "ReadyToRun": {
           "type": "boolean",

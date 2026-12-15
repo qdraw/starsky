@@ -113,6 +113,15 @@ Perform reverse lookup for geo information and/or add geo location based on a GP
 ### `/api/geo-reverse-lookup` (GET)
 Perform reverse geo lookup for specific coordinates. Returns city, state, and country information.
 
+### `/api/geo-reverse-nominatim` (GET)
+Reverse lookup with OpenStreetMap Nominatim for `lat` and `lon`. Nominatim does not allow batch requests, so send one request at a time and wait at least one second between requests.
+
+### `/api/geo-location-name/city` (GET)
+Search for a city by name (`city`).
+
+### `/api/geo-location-name/city-timezone` (GET)
+Search for the timezone of a city (`city`) at a given date and time (`dateTime`).
+
 ---
 
 ## ⚙️ Configuration

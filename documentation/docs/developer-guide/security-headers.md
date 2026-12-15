@@ -8,6 +8,8 @@ There are sites like https://securityheaders.io/ and https://internet.nl/ where 
 
 The links in the table below also provide examples on how to set these headers in popular web servers like Apache and nginx .
 
+> Starsky itself sends `X-Frame-Options: DENY` and a full `Content-Security-Policy` header (see `ContentSecurityPolicyMiddleware`). The text below is general guidance for the proxy in front of it.
+
 This page is inspired by the [OWASP Secure Headers Project](https://owasp.org/www-project-secure-headers/#configuration-proposal) and their [Configuration Proposal](https://owasp.org/www-project-secure-headers/#configuration-proposal). We will make more of those mandatory for iO over time, so please up to speed with the below headers.
 
 Please make sure headers are not set multiple times, as this can lead to unpredictable results.

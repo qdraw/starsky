@@ -10,7 +10,7 @@ describe("env (01/03)", () => {
 
 		cy.visit(config.env, {
 			headers: {
-				"x-force-html": true,
+				"x-force-html": "true",
 			},
 		});
 

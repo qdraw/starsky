@@ -14,12 +14,12 @@ The rule is simple: **same folder + same filename stem = same stack**.
 ```
 /2018/IMG_1234.jpg   ─┐
 /2018/IMG_1234.arw   ─┤  shown as one item
-/2018/IMG_1234.avi   ─┘
+/2018/IMG_1234.mp4   ─┘
 
 /2018/IMG_1235.jpg      separate item (different stem)
 ```
 
-Any combination of extensions works: `.jpg + .raw`, `.jpg + .avi`, `.jpg + .xmp`, `.arw + .dng`,
+Any combination of extensions works: `.jpg + .raw`, `.jpg + .mp4`, `.jpg + .xmp`, `.arw + .dng`,
 and so on. This includes audio files: `voice.m4a` and `voice.mp3` form one stack. There is no
 fixed limit on how many files can be in one stack.
 

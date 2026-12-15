@@ -239,6 +239,8 @@ final class FileDownloadServiceTests: XCTestCase {
         XCTAssertEqual(uploadReq?.value(forHTTPHeaderField: "to"), "/photos")
         XCTAssertEqual(uploadReq?.value(forHTTPHeaderField: "filename"), "test.jpg")
         XCTAssertEqual(uploadReq?.value(forHTTPHeaderField: "Content-Type"), "application/octet-stream")
+        XCTAssertEqual(uploadReq?.value(forHTTPHeaderField: "overwrite"), "true",
+                       "an edited file must replace the original instead of getting a _1 suffix")
         XCTAssertTrue(uploadReq?.value(forHTTPHeaderField: "Cookie")?.contains("session=tok") == true)
     }
 

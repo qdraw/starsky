@@ -41,6 +41,21 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 ## List of versions
 
 > Within a version block the top are item is the newest
+>
+> Always end every history row with the pull request number, for example `(PR #3581)`
+
+## version 0.9.12 - 2026-12-15 {#0.9.12}
+
+- [x] (Added) _Back-end_ _Front-end_ Chunked upload for proxies with a request limit (for example
+  Cloudflare 100 MB): `POST /api/upload/chunk` receives a file in multiple requests (max 100 MB
+  each) and merges it after the last chunk, verified with a SHA-256 checksum (and optional file
+  size). The client app uses it automatically for large files. Header `overwrite: true` replaces
+  an existing file, by default the new file gets a suffix (`_1`, `_2`) (PR #3581)
+- [x] (Added) _Back-end_ Chunked upload and zip expansion for the import endpoint (PR #3581)
+- [x] (Changed) _Back-end_ The single-request upload and import endpoints are limited to 100 MB
+  (was 320 MB), larger files use the chunk endpoints (PR #3581)
+- [x] (Changed) _End2end_ Cypress upgraded to v16 and a new end-to-end test for chunked upload
+  (PR #3581)
 
 ## version 0.9.11 - 2026-12-14 {#0.9.11}
 

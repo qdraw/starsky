@@ -61,9 +61,9 @@ spec:
         app: starsky
     spec:
       securityContext:
-        runAsUser: 1654
-        runAsGroup: 1654
-        fsGroup: 1654
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
       containers:
         - name: starsky
           image: ghcr.io/qdraw/starsky:latest
@@ -154,3 +154,7 @@ This warning appears when `fsGroup` is set to a gid that has no name in the
 container's `/etc/group`. It is cosmetic — the kernel still applies the group
 numerically — but it indicates the gid does not exist in the image. Use
 `fsGroup: 1000` to match the remapped `app` group.
+
+## See also
+
+- [Lessons from a real k3s setup](kubernetes-k3s-example.md): cron jobs for sync and thumbnails, shared volumes, Gateway API and upload limits.

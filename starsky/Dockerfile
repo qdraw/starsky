@@ -78,7 +78,6 @@ RUN \
         --connection "Data Source=/app/data.db" \
         --dependencies "/app/dependencies" \
         --tempfolder "/app/temp" \
-        -h \
         -v
 
 # Stage 3 Runtime Image

@@ -107,10 +107,10 @@ If your database does not seem to be compatible with the currently installed ver
 
 ### Complete Rescan
 
-We recommend that you **re-index your pictures after a schema migration**, especially if problems persist. You can either start a rescan from the user interface by navigating to *More* > *Manual Sync*, click "Manual Sync", or by running this command in a terminal:
+We recommend that you **re-index your pictures after a schema migration**, especially if problems persist. You can either start a rescan from the user interface by navigating to *More* > *Synchronize manually*, click "Synchronize manually", or by running this command in a terminal:
 
 ```bash
-docker compose exec /app/starskysynchronizecli -s
+docker compose exec starsky /app/starskysynchronizecli -s
 ```
 
 > **TL;DR**<br />
@@ -190,11 +190,11 @@ server that is not based on our [default configuration](../docker/docker.md):
 - [ ] Before submitting a support request, verify the problem still occurs with a newly created database based on our example
 
 Run this command in a terminal to see the current values of the collation and character set variables (change the root
-password `insecure` and database name `starsky` as specified in your `docker-compose.yml`):
+password and database name (`starsky_db` in our example) as specified in your `docker-compose.yml`):
 
 ```bash
 echo "SHOW VARIABLES WHERE Variable_name LIKE 'character\_set\_%' OR Variable_name LIKE 'collation%';" | \
-docker compose exec -T mariadb mysql -uroot -pinsecure starsky
+docker compose exec -T mariadb mysql -uroot -p<root-password> starsky_db
 ```
 
 ## MySQL Errors

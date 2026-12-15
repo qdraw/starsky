@@ -38,7 +38,7 @@ Those unit test does not require any configuration or external dependencies like
 The main application has Exiftool as external dependency that is installed automatically, but you
 don't need this for the starskyTest.
 
-### With Nuke
+### With Fallout (formerly Nuke)
 
 When running the build script, inside `starskytest\coverage.report`
 

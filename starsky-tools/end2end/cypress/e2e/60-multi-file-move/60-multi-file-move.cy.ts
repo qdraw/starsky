@@ -135,26 +135,6 @@ describe("Delete file from upload (50)", () => {
      cy.url().should('match', /starsky-end2end-test&select=20200822_112430.jpg,20200822_111408.jpg$/);
   });
 
-    function waitUntilFileInChildFolder(index: number, max: number = 15) {
-    cy.request({
-      url: config.urlApiCollectionsFalseSubFolder,
-      method: "GET",
-      headers: { "Content-Type": "text/plain" },
-    }).then((response) => {
-      expect(response.status).to.eq(200);
-      const items: Array<{ filePath: string }> = response.body.fileIndexItems ?? [];
-      const childPath = `/starsky-end2end-test/child_folder/${fileName3}`;
-      if (items.some((i) => i.filePath === childPath)) {
-        cy.log("file indexed in child_folder, ready for undo");
-        return;
-      }
-      cy.wait(1000);
-      if (index + 1 < max) {
-        waitUntilFileInChildFolder(index + 1, max);
-      }
-    });
-  }
-
   it("Last item: Clean up afterwards (60)", () => {
     if (!config.isEnabled) return;
 

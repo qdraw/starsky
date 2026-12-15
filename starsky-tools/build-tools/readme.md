@@ -24,7 +24,7 @@ npm run app-version-update
 Regenerate npm package.json file for front-end with the latest version of create react app
 
 ```
-npm run clientapp-create-react-app-update
+npm run clientapp-vite-update
 ```
 
 ### documentation-create-docusaurus-update

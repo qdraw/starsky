@@ -83,7 +83,7 @@ describe("Delete file from upload (50)", () => {
         expect(res.status).to.eq(200);
         const items: Array<{ filePath: string }> = res.body.fileIndexItems ?? [];
         for (const fp of allFilePaths) {
-          expect(items.some((i) => i.filePath === fp), `${fp} should be indexed`).to.be.true;
+          expect(items.some((i) => i.filePath === fp), `${fp} should be indexed`).to.eq(true);
         }
       });
     },
@@ -131,7 +131,7 @@ describe("Delete file from upload (50)", () => {
         return;
       }
       // the list of paths is in the message to see what is in the index when it fails
-      expect(ready, `index of the folder: ${paths.join(", ")}`).to.be.true;
+      expect(ready, `index of the folder: ${paths.join(", ")}`).to.eq(true);
     });
 
     cy.get(`.folder > div[data-filepath="/starsky-end2end-test/${fileName2}"]`, {

@@ -25,6 +25,7 @@ using starsky.foundation.storage.Storage;
 using starsky.foundation.worker.Helpers;
 using starsky.foundation.worker.Interfaces;
 using starsky.foundation.worker.Models;
+using starsky.Helpers;
 
 namespace starsky.Controllers;
 
@@ -66,8 +67,8 @@ public sealed class ImportController : Controller
 	[HttpPost("/api/import")]
 	[DisableFormValueModelBinding]
 	[Produces("application/json")]
-	[RequestFormLimits(MultipartBodyLengthLimit = 320_000_000)]
-	[RequestSizeLimit(320_000_000)] // in bytes, 305MB
+	[RequestFormLimits(MultipartBodyLengthLimit = ChunkedUploadHelper.MaxChunkBytes)]
+	[RequestSizeLimit(ChunkedUploadHelper.MaxChunkBytes)] // 100 MB, larger files use the chunk endpoint
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 200)] // yes
 	[ProducesResponseType(typeof(List<ImportIndexItem>),
 		206)] // When all items are already imported
@@ -76,6 +77,70 @@ public sealed class ImportController : Controller
 	public async Task<IActionResult> IndexPost() // aka ActionResult Import
 	{
 		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage);
+		return await ImportTempPaths(tempImportPaths);
+	}
+
+	/// <summary>
+	///     Import in multiple requests, for proxies with a request limit (e.g. Cloudflare 100 MB).
+	///     Send every chunk (max 100 MB) as the raw body (content-type application/octet-stream)
+	///     with the headers 'upload-id', 'chunk-index' (0-based), 'chunk-total' and 'filename'.
+	///     The header 'file-sha256' (hex) is required on the last chunk to verify the merged file;
+	///     the optional header 'file-size' is verified as well.
+	///     When the last chunk has arrived the file is merged and the normal import runs.
+	/// </summary>
+	/// <returns>the ImportIndexItem of the imported files, or progress while incomplete</returns>
+	/// <response code="200">done</response>
+	/// <response code="202">chunk stored, waiting for the other chunks</response>
+	/// <response code="206">file already imported</response>
+	/// <response code="400">invalid headers</response>
+	/// <response code="413">chunk or file too large</response>
+	/// <response code="429">too many unfinished uploads</response>
+	/// <response code="415">Wrong input (e.g. wrong extension type)</response>
+	/// <response code="422">merged file is not complete or does not match size/checksum</response>
+	[HttpPost("/api/import/chunk")]
+	[DisableFormValueModelBinding]
+	[Produces("application/json")]
+	[RequestFormLimits(MultipartBodyLengthLimit = ChunkedUploadHelper.MaxChunkBytes)]
+	[RequestSizeLimit(ChunkedUploadHelper.MaxChunkBytes)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 200)]
+	[ProducesResponseType(typeof(ChunkedUploadResult), 202)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 206)]
+	[ProducesResponseType(typeof(string), 400)]
+	[ProducesResponseType(typeof(string), 413)]
+	[ProducesResponseType(typeof(string), 429)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 415)]
+	[ProducesResponseType(typeof(string), 422)]
+	[SuppressMessage("Usage", "S6932: Use model binding instead of accessing the raw request data")]
+	public async Task<IActionResult> ImportChunk()
+	{
+		var chunk = await Request.AddChunkAsync(_appSettings,
+			User.Identity?.Name ?? string.Empty, string.Empty, HttpContext.RequestAborted);
+		if ( chunk.Status != ChunkedUploadStatus.Complete )
+		{
+			return ChunkedUploadResponse.ToActionResult(this, chunk);
+		}
+
+		return await ImportTempPaths([chunk.MergedFilePath!]);
+	}
+
+	private async Task<IActionResult> ImportTempPaths(List<string> tempImportPaths)
+	{
+		try
+		{
+			tempImportPaths = await ZipExpandHelper.ExpandAsync(tempImportPaths, _appSettings,
+				HttpContext.RequestAborted);
+		}
+		catch ( InvalidDataException exception )
+		{
+			_logger.LogInformation($"[ImportController] zip rejected: {exception.Message}");
+			return StatusCode(415, exception.Message);
+		}
+
+		if ( tempImportPaths.Count == 0 )
+		{
+			return StatusCode(415, "no supported files found");
+		}
+
 		var importSettings = new ImportSettingsModel(Request);
 
 		var fileIndexResultsList = await _import.Preflight(tempImportPaths, importSettings);

@@ -19,6 +19,7 @@ Run from the repo root. Never commit; leave that to the user.
    Change `0.9.10` to the new version.
 3. **Update `history.md`** (repo root, not `documentation/docs/advanced-options/history.md`, which
    is auto-copied by `documentation/scripts/prestart.js`):
+   - Every history row must end with `(PR #NNNN)`; find it with `gh pr list --head <branch>`.
    - If an `## version X.Y.Z - _(Unreleased)_ - 2026-?-? {#X.Y.Z}` block exists, change the
      header to `## version X.Y.Z - YYYY-MM-DD {#X.Y.Z}` using today's date.
    - Otherwise add a new block above the previous newest version (under `## List of versions`)
