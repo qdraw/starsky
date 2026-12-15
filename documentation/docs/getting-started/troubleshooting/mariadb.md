@@ -107,7 +107,7 @@ If your database does not seem to be compatible with the currently installed ver
 
 ### Complete Rescan
 
-We recommend that you **re-index your pictures after a schema migration**, especially if problems persist. You can either start a rescan from the user interface by navigating to *More* > *Manual Sync*, click "Manual Sync", or by running this command in a terminal:
+We recommend that you **re-index your pictures after a schema migration**, especially if problems persist. You can either start a rescan from the user interface by navigating to *More* > *Synchronize manually*, click "Synchronize manually", or by running this command in a terminal:
 
 ```bash
 docker compose exec starsky /app/starskysynchronizecli -s

@@ -72,7 +72,7 @@ The DiskWatcher service provides automatic synchronization:
 
 The `starskySynchronizeCli` tool synchronizes file system changes with the database:
 
-- **Manual Sync** - Run synchronization on demand
+- **Synchronize manually** - Run synchronization on demand
 - **Scheduled Jobs** - Integrate with cron or task scheduler
 - **Comprehensive** - Scans entire library or specific folders
 - **Verification** - Ensures database integrity

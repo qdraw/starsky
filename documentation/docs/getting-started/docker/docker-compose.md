@@ -183,7 +183,7 @@ to ensure your library is indexed according to your individual preferences.
 > folder
 > including all subdirectories must be readable and writeable.
 
-Open the Web UI, go to *More* and click *Manual Sync* to start indexing your pictures.
+Open the Web UI, go to *More* and click *Synchronize manually* to start indexing your pictures.
 
 Easy, isn't it?
 

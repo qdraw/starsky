@@ -41,6 +41,11 @@ Build, test, and deploy your code right from GitHub.
 22. [Tools dependencies mirror Netlify](#tools-dependencies-mirror-netlify)
 23. [Tools SonarCloud Create Issue](#tools-sonarcloud-create-issue)
 24. [WebApp Build .NET macOS](#webapp-build-net-macos)
+25. [Starsky .NET (Ubuntu)](#starsky-net-ubuntu)
+26. [Starsky .NET Core (Windows)](#starsky-net-core-windows)
+27. [Starsky SonarQube ClientApp NetCore Analyze PR](#starsky-sonarqube-clientapp-netcore-analyze-pr)
+28. [Starsky Tools Node smoke test](#starsky-tools-node-smoke-test)
+29. [storybook clientapp netlify](#storybook-clientapp-netlify)
 
 # All github actions used by this project
 

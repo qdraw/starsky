@@ -8,13 +8,13 @@ on:
   push:
     branches: [ master ]
     paths:
-    - '.github/workflows/starsky-docker-buildx.yml'
+    - '.github/workflows/webapp-unstable-docker-buildx.yml'
     - 'starsky/**'
     
   pull_request:
     branches: [ master ]
     paths:
-    - '.github/workflows/starsky-docker-buildx.yml'
+    - '.github/workflows/webapp-unstable-docker-buildx.yml'
     - 'starsky/Dockerfile'
     
   workflow_dispatch:

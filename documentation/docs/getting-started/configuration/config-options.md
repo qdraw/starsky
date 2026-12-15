@@ -49,6 +49,21 @@ arguments. The shortcut arguments below set the matching `app__*` environment va
 
 Not every command line application supports every argument, run it with `--help` for the exact list.
 
+## Port and listen address
+
+The address Starsky listens on is decided at startup in this order:
+
+1. Kestrel endpoints in `appsettings.json` (`Kestrel:Endpoints`): the settings below are skipped.
+2. The `--urls` argument.
+3. The `PORT` environment variable: Starsky listens on `http://*:{PORT}` (all interfaces). This
+   overrides `ASPNETCORE_URLS`.
+4. The `ASPNETCORE_URLS` environment variable.
+5. Default: `http://localhost:4000;https://localhost:4001`, reachable from the same machine only.
+
+The Docker image has `EXPOSE 8080` but does not set `PORT`, so in a container you must set `PORT`
+(for example `-e PORT=8080`) or `ASPNETCORE_URLS` and publish the same port with `-p`.
+Without it the app listens on loopback port 4000 inside the container and is not reachable.
+
 ## Manual Overwrite settings for Desktop
 
 If you want to manually overwrite the settings, you can use the `appsettings.local.json` file.
