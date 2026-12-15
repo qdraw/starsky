@@ -261,6 +261,11 @@ public sealed class AppSettings
 	public AppSettingsQueueModel Queue { get; set; } = new();
 
 	/// <summary>
+	///     Sandboxed WebAssembly plugins (disabled by default)
+	/// </summary>
+	public AppSettingsPluginsModel Plugins { get; set; } = new();
+
+	/// <summary>
 	///     Used for syncing gpx files
 	/// </summary>
 	[PackageTelemetry]

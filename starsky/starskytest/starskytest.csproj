@@ -39,6 +39,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <!-- example plugin that is used by ExamplePluginTest and described in the docs -->
+        <None Include="..\starsky.foundation.plugins\examples\**\*" Link="plugin-examples\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
         <Service Include="{82a7f48d-3b50-4b1e-b82e-3ada8210c358}" />
     </ItemGroup>
     <ItemGroup>
@@ -52,6 +57,7 @@
         <ProjectReference Include="..\starsky.foundation.database\starsky.foundation.database.csproj" />
         <ProjectReference Include="..\starsky.foundation.injection\starsky.foundation.injection.csproj" />
         <ProjectReference Include="..\starsky.foundation.platform\starsky.foundation.platform.csproj" />
+        <ProjectReference Include="..\starsky.foundation.plugins\starsky.foundation.plugins.csproj" />
         <ProjectReference Include="..\starsky.foundation.native\starsky.foundation.native.csproj" />
         <ProjectReference Include="..\starsky.foundation.readmeta\starsky.foundation.readmeta.csproj" />
         <ProjectReference Include="..\starsky.foundation.rawdecode\starsky.foundation.rawdecode.csproj" />
