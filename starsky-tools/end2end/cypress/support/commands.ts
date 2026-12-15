@@ -173,6 +173,9 @@ function fileRequest(fileName: string, to: string, imageType: string) {
       xhr.open("POST", "/api/upload");
       xhr.setRequestHeader("accept", "application/json");
       xhr.setRequestHeader("to", to);
+      // the fixtures have fixed names that the tests look for; without this header
+      // the server stores a file that is already there under a new name (_1, _2 ...)
+      xhr.setRequestHeader("overwrite", "true");
       xhr.onload = () => resolve();
       xhr.onerror = () => reject(new Error(`Upload failed: ${fileName}`));
       xhr.send(data);

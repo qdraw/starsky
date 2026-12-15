@@ -125,6 +125,12 @@ describe('Upload in chunks (11)', () => {
 
     cy.resetStorage()
     cy.sendAuthenticationHeader()
+
+    // Without this header a file that is already there is stored under a new name (_1, _2 ...),
+    // so a leftover of an earlier run would make the size check look at the wrong file
+    cy.intercept('POST', '**/api/upload/chunk', (request) => {
+      request.headers.overwrite = 'true'
+    })
   })
 
   it('Check if folder is there & create (11)', () => {

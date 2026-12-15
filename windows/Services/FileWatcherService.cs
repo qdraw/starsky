@@ -107,6 +107,9 @@ public class FileWatcherService(ILogger<FileWatcherService> logger, HttpClient? 
             using var req = new HttpRequestMessage(HttpMethod.Post,
                 $"{_uploadBaseUrl!.TrimEnd('/')}/starsky/api/{endpoint}");
             req.Headers.TryAddWithoutValidation("to", starskyPath);
+            // An edited file replaces the original on the server. Without this header the server
+            // keeps the original and stores the edit under a new name (_1, _2 ...)
+            req.Headers.TryAddWithoutValidation("overwrite", "true");
             if (_uploadCookieHeader != null)
             {
 	            req.Headers.TryAddWithoutValidation("Cookie", _uploadCookieHeader);
