@@ -1,7 +1,7 @@
 {
     "baseUrl": "https://demostarsky.herokuapp.com",
+    "expose": { "name": "heroku-demo" },
     "env": {
-      "name": "heroku-demo",
       "AUTH_USER": "demo@qdraw.nl",
       "AUTH_PASS": "demo@qdraw.nl"
     }

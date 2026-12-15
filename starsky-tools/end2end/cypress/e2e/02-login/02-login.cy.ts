@@ -43,13 +43,15 @@ describe('Login (02)', () => {
       req.headers['content-type'] = 'application/x-www-form-urlencoded'
     }).as('login')
 
-    cy.get(flow.form).within(() => {
-      cy.get(flow.fields.name).type(Cypress.env('AUTH_USER'))
-      cy.get(flow.fields.password).type(Cypress.env('AUTH_PASS'))
-      cy.get(flow.fields.submit)
-        .click()
-        .url()
-        .should('contain', config.successUrl)
+    cy.env(['AUTH_USER', 'AUTH_PASS']).then(({ AUTH_USER, AUTH_PASS }) => {
+      cy.get(flow.form).within(() => {
+        cy.get(flow.fields.name).type(AUTH_USER)
+        cy.get(flow.fields.password).type(AUTH_PASS)
+        cy.get(flow.fields.submit)
+          .click()
+          .url()
+          .should('contain', config.successUrl)
+      })
     })
   })
 })

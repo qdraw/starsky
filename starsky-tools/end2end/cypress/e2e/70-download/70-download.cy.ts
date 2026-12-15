@@ -86,7 +86,9 @@ describe("Download files (70)", () => {
     cy.get("[data-test=menu-context]").should("be.visible");
     cy.get("[data-test=download]").click();
 
-    cy.get("#detailview-export-modal").should("be.visible");
+    // the modal wrapper itself has no height (its content is positioned out of flow), which Cypress 16's
+    // visibility check no longer counts as visible, so assert on the content inside it
+    cy.get("#detailview-export-modal .modal.content--text").should("be.visible");
 
     cy.get("[data-test=original]").then(($link) => {
       const href = $link.attr("href") ?? "";
@@ -194,7 +196,9 @@ describe("Download files (70)", () => {
     cy.get(".item.item--more").click();
     cy.get("[data-test=export]").click();
 
-    cy.get("#detailview-export-modal").should("be.visible");
+    // the modal wrapper itself has no height (its content is positioned out of flow), which Cypress 16's
+    // visibility check no longer counts as visible, so assert on the content inside it
+    cy.get("#detailview-export-modal .modal.content--text").should("be.visible");
   });
 
   it("Last item: Clean up afterwards (70)", () => {
