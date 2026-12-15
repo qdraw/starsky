@@ -405,7 +405,7 @@ Settings live under the `"app"` JSON key in `appsettings.json`. Override via env
 | `OpenTelemetry.TracesEndpoint` | `null` | OTLP traces endpoint |
 | `OpenTelemetry.MetricsEndpoint` | `null` | OTLP metrics endpoint |
 | `OpenTelemetry.LoggingEndpoint` | `null` | OTLP logs endpoint |
-| `addSwagger` | `false` | Expose Swagger/OpenAPI UI |
+| `addOpenApi` | `false` | Expose the OpenAPI document (`/openapi/starsky.json`); `addScalar` adds the Scalar UI (formerly Swagger) |
 | `EnablePackageTelemetry` | `false` | Opt-in anonymous usage telemetry |
 | `CheckForUpdates` | `true` | Check GitHub for new releases on health endpoint |
 
