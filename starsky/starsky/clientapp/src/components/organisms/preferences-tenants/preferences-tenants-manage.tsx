@@ -125,36 +125,38 @@ const PreferencesTenantsManage: React.FunctionComponent<IPreferencesTenantsManag
           {MessageTenantPlatformAdminOnly}
         </div>
       )}
-      <table className="preferences-tenant-members__table">
-        <tbody>
-          {rows.map((tenant) => (
-            <tr key={tenant.tenantId} data-test={`preferences-tenant-row-${tenant.tenantId}`}>
-              <td className="content--text">
-                {tenant.displayName} ({tenant.tenantId})
-                {tenant.state === TenantState.Active ? null : ` - ${TenantState[tenant.state]}`}
-              </td>
-              <td>
-                {tenant.tenantId === DefaultTenantId ? null : (
-                  <button
-                    className="btn btn--default"
-                    type="button"
-                    data-test={`preferences-tenant-delete-${tenant.tenantId}`}
-                    disabled={
-                      !isPlatformAdmin ||
-                      loading ||
-                      tenant.tenantId === currentTenantId ||
-                      tenant.state === TenantState.Deleting
-                    }
-                    onClick={() => void deleteTenant(tenant.tenantId)}
-                  >
-                    {MessageTenantDelete}
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="content--text">
+        <table className="preferences-tenant-members__table">
+          <tbody>
+            {rows.map((tenant) => (
+              <tr key={tenant.tenantId} data-test={`preferences-tenant-row-${tenant.tenantId}`}>
+                <td className="content--text">
+                  {tenant.displayName} ({tenant.tenantId})
+                  {tenant.state === TenantState.Active ? null : ` - ${TenantState[tenant.state]}`}
+                </td>
+                <td>
+                  {tenant.tenantId === DefaultTenantId ? null : (
+                    <button
+                      className="btn btn--default"
+                      type="button"
+                      data-test={`preferences-tenant-delete-${tenant.tenantId}`}
+                      disabled={
+                        !isPlatformAdmin ||
+                        loading ||
+                        tenant.tenantId === currentTenantId ||
+                        tenant.state === TenantState.Deleting
+                      }
+                      onClick={() => void deleteTenant(tenant.tenantId)}
+                    >
+                      {MessageTenantDelete}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <form
         className="form-inline"
