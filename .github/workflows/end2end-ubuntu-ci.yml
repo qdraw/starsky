@@ -48,7 +48,7 @@ jobs:
         if: ${{ steps.backend_changes.outputs.changed == 'true' }}
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
-          dotnet-version: 10.0.403
+          dotnet-version: 10.0.405
 
       - name: Create temp folder
         shell: bash

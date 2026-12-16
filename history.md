@@ -50,7 +50,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
   photo libraries (tenants) with their own storage, index, thumbnails, settings, notifications and
   real-time messages. One login, a role per tenant, a platform administrator and a tenant switcher.
   The default tenant keeps the existing folders and urls, see
-  [Multi-tenancy](documentation/docs/features/multi-tenancy.md) (PR #3446)
+  [Multi-tenancy](/docs/features/multi-tenancy) (PR #3446)
 - [x] (Added) _CLI_ `--tenant` for every command line tool. A full `--path` works when it is inside
   the storage of the tenant, the publish tool (`starskywebhtmlcli`) publishes a folder of the
   tenant to the temp folder of the tenant without moving the source files (PR #3446)
