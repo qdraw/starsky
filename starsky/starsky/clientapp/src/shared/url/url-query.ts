@@ -193,6 +193,14 @@ export class UrlQuery {
     return `${TenantBasePath(tenantId)}/`;
   }
 
+  /**
+   * The tenants tab of the preferences of a tenant (a full page load, like the home page)
+   * @param tenantId tenant
+   */
+  public UrlTenantPreferencesPage(tenantId: string): string {
+    return `${this.UrlTenantHomePage(tenantId)}preferences?tab=tenants`;
+  }
+
   public UrlLoginApi(): string {
     return `${this.prefix}/api/account/login`;
   }

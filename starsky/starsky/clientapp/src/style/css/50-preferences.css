@@ -30,7 +30,25 @@
 
 .preferences-tenants__list {
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.preferences-tenants__item {
+  padding: 6px 10px;
+}
+
+.preferences-tenants__item:nth-child(even) {
+  background-color: #eceff1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .preferences-tenants__item:nth-child(odd) {
+    background-color: #263238;
+  }
+  .preferences-tenants__item:nth-child(even) {
+    background-color: #455a64;
+  }
 }
 
 .preferences-tenant-members__table td {

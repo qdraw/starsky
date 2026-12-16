@@ -34,11 +34,15 @@ const PreferencesTenants: React.FunctionComponent = () => {
         {tenants?.tenants.length ? (
           <ul className="preferences-tenants__list">
             {tenants.tenants.map((tenant) => (
-              <li key={tenant.tenantId} data-test={`preferences-tenant-${tenant.tenantId}`}>
+              <li
+                key={tenant.tenantId}
+                className="preferences-tenants__item"
+                data-test={`preferences-tenant-${tenant.tenantId}`}
+              >
                 {tenant.tenantId === tenants.current ? (
                   <strong>{tenant.displayName}</strong>
                 ) : (
-                  <a href={new UrlQuery().UrlTenantHomePage(tenant.tenantId)}>
+                  <a href={new UrlQuery().UrlTenantPreferencesPage(tenant.tenantId)}>
                     <u>{tenant.displayName}</u>
                   </a>
                 )}

@@ -106,6 +106,15 @@ describe("url-query tenant", () => {
     });
   });
 
+  describe("UrlTenantPreferencesPage", () => {
+    it("opens the tenants tab of that tenant", () => {
+      expect(new UrlQuery().UrlTenantPreferencesPage("acme")).toBe(
+        "/t/acme/preferences?tab=tenants"
+      );
+      expect(new UrlQuery().UrlTenantPreferencesPage("default")).toBe("/preferences?tab=tenants");
+    });
+  });
+
   describe("UrlTenantHomePage", () => {
     it("on the server (base path)", () => {
       goTo("/starsky/search");
