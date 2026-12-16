@@ -1,5 +1,7 @@
 ---
 description: "Edit tags, descriptions and other metadata of many photos at once in Starsky with bulk editing."
+title: "Bulk Edit Photo Metadata and Tags"
+sidebar_label: "Bulk editing"
 ---
 
 # Bulk editing

@@ -1,5 +1,7 @@
 ---
 description: "Automatically publish photos to FTP and local folders right after you use Publish in Starsky."
+title: "Auto Publish Photos to FTP and Local Folders"
+sidebar_label: "Auto publish to FTP and local targets"
 ---
 
 # Auto publish to FTP and local targets
@@ -138,3 +140,8 @@ If result is `false`, remote publish is skipped.
 ## Security note
 
 - Do not commit real FTP credentials to source control.
+
+## Related features
+
+- [Publish photos as a web page](webhtmlpublish.md): the publish workflow with watermarks
+- [Export and download](export.md): download photos instead

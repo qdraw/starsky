@@ -1,5 +1,7 @@
 ---
 description: "Deleted files in Starsky go to the system trash or recycle bin first, so you can restore them."
+title: "Trash: Delete and Restore Photos Safely"
+sidebar_label: "Trash"
 ---
 
 # Trash
@@ -40,3 +42,9 @@ are moved or deleted together.
 | `/api/delete` | DELETE | Permanently remove files that have the `!delete!` tag (`f`, `collections`) |
 
 See the [API reference](../developer-guide/api/readme.md) for all endpoints.
+
+## Related features
+
+- [Files and folders](files-and-folders.md): manage your folders
+- [Synchronization](synchronization.md): sync after restoring files
+- [Stacks](stacks.md): deleting stacked files

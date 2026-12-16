@@ -1,5 +1,7 @@
 ---
 description: "How Starsky uses SonarCloud for static code analysis, code smells and quality gates."
+title: "SonarCloud Code Analysis in Starsky"
+sidebar_label: "Sonarcloud"
 ---
 
 # Sonarcloud

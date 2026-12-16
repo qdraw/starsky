@@ -1,5 +1,7 @@
 ---
 description: "Geotagging in Starsky: store and edit GPS coordinates, sync locations from GPX tracks and see where your photos were taken."
+title: "Geotagging Photos: GPS Coordinates and GPX Sync"
+sidebar_label: "Geo Features"
 ---
 
 # Geo Features

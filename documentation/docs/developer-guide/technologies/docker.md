@@ -1,5 +1,7 @@
 ---
 description: "How Starsky uses Docker for development and for the multi-architecture container image."
+title: "Docker in Starsky Development"
+sidebar_label: "Docker"
 ---
 
 # Docker

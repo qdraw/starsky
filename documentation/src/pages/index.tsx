@@ -38,6 +38,17 @@ export default function Home(): JSX.Element {
       <HomepageHeader />
       <main>
         <HomepageFeatures />
+        <section className="container padding-vert--lg">
+          <h2>Explore the documentation</h2>
+          <ul>
+            <li><Link to="/docs/getting-started/docker/docker-compose">Install Starsky with Docker Compose</Link></li>
+            <li><Link to="/docs/getting-started/desktop">Starsky desktop apps for macOS and Windows</Link></li>
+            <li><Link to="/docs/features">All features: search, geotagging, import, publishing and more</Link></li>
+            <li><Link to="/docs/features/metadata">IPTC, XMP and EXIF metadata compatibility</Link></li>
+            <li><Link to="/docs/advanced-options">Advanced options: Web API and command-line tools</Link></li>
+            <li><Link to="/docs/getting-started/troubleshooting">Troubleshooting checklists</Link></li>
+          </ul>
+        </section>
       </main>
     </Layout>
   );

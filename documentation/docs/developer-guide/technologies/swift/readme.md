@@ -1,6 +1,8 @@
 ---
 sidebar_position: 7
 description: "The native macOS app of Starsky, built with Swift and AppKit around a WKWebView, and how to build and test it."
+title: "Swift and AppKit: the Native macOS App"
+sidebar_label: "Swift and AppKit"
 ---
 
 # Swift and AppKit

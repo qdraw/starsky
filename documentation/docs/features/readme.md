@@ -1,6 +1,8 @@
 ﻿---
 sidebar_position: 1
 description: "Everything Starsky can do: search, tagging, geotagging, import, export, publishing, stacks, video support and more."
+title: "Starsky Features: Search, Geotagging, Import and More"
+sidebar_label: "Overview of features"
 ---
 
 # Overview of features

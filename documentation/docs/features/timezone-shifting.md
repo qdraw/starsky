@@ -82,3 +82,9 @@ details as a JSON body together with the file paths and the `collections` flag, 
 before and after file names.
 
 See the [API reference](../developer-guide/api/readme.md) for all endpoints.
+
+## Related features
+
+- [Metadata](metadata.md): where the date and time are stored
+- [Geotagging](geo.md): time zones matter for GPX sync
+- [Batch rename by date and time](rename-by-datetime.md): rename after shifting

@@ -1,5 +1,7 @@
 ---
 description: "How Starsky uses GitHub CodeQL to find security vulnerabilities and bugs in the C# and TypeScript code."
+title: "CodeQL Security Scanning in Starsky"
+sidebar_label: "CodeQL"
 ---
 
 # CodeQL

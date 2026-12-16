@@ -1,6 +1,8 @@
 ---
 sidebar_position: 8
 description: "The native Windows app of Starsky, built with WPF and WebView2 around the web interface, and how to build and test it."
+title: "WPF: the Native Windows App"
+sidebar_label: "WPF"
 ---
 
 # WPF

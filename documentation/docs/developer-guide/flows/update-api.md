@@ -1,5 +1,7 @@
 ---
 description: "How the Starsky Update API changes photo metadata in bulk and keeps the database and the files on disk in sync."
+title: "Update API: Bulk Edit Photo Metadata"
+sidebar_label: "Update API"
 ---
 
 # Update API

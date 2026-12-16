@@ -1,5 +1,7 @@
 ---
 description: "Search your photo library in Starsky by tag, description, date, location, camera data and file type with fast filters."
+title: "Search Photos by Tag, Date, Location and Camera"
+sidebar_label: "Search"
 ---
 
 # Search
@@ -47,3 +49,9 @@ at your fingertips. No uploading or importing of images needed.
 Add ratings, tags, location data and (customizable) color labels 
 to your files for easy sorting. 
 
+## Related features
+
+- [Metadata: IPTC, XMP and EXIF compatibility](metadata.md): how tags and descriptions are stored in your files
+- [Geotagging](geo.md): search photos by location
+- [Bulk editing](bulk-editing.md): tag many photos at once
+- [Stacks](stacks.md): RAW and JPEG files shown as one photo

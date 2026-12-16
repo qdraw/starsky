@@ -52,6 +52,7 @@ const FeatureListRow1: FeatureItem[] = [
         which the photo management application automatically brings it all together.
         Then I put the gpx file containing all the locations and times in the same folder and run a
         script that automates this integration.
+        &nbsp;<Link href="docs/features/geo">Read more about geotagging</Link>
       </>
     ),
   },

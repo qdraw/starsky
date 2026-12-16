@@ -1,6 +1,8 @@
 ---
 sidebar_position: 20
 description: "Deploy Starsky on Kubernetes with example manifests for the deployment, storage and ingress."
+title: "Deploy Starsky on Kubernetes"
+sidebar_label: "Kubernetes"
 ---
 
 # Kubernetes

@@ -1,5 +1,7 @@
 ---
 description: "Connect AI agents such as Claude Desktop or Claude Code to your Starsky photo library with the Model Context Protocol (MCP)."
+title: "MCP Server: Connect AI Agents to Your Photo Library"
+sidebar_label: "MCP for AI agents"
 ---
 
 # MCP for AI agents
@@ -86,3 +88,9 @@ running a tool.
 1. `McpEnabled` - expose the MCP endpoint _(default false)_
 2. `McpAllowWrite` - register the tools that change files _(default false)_
 3. `McpMaxItemsPerCall` - maximum number of files per write call _(default 25)_
+
+## Related features
+
+- [Search](search.md): what agents can search for
+- [Metadata](metadata.md): tags and descriptions agents can read and update
+- [Trash](trash.md): deleted photos can be restored

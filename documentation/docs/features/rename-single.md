@@ -1,5 +1,7 @@
 ---
 description: "Rename a single photo or folder in Starsky; sidecar files and the database are updated automatically."
+title: "Rename Photos and Folders in Starsky"
+sidebar_label: "Rename single photos"
 ---
 
 # Rename single photos
@@ -16,3 +18,9 @@ Use the **More** button on the right top to rename a folder or image
 
 ![Rename](../assets/rename_folder_v050.jpg)
 _Screenshot from: https://demo.qdraw.nl and ?f=/estland-2021 page_
+
+## Related features
+
+- [Batch rename by date and time](rename-by-datetime.md): rename many photos with patterns
+- [Files and folders](files-and-folders.md): move and organize
+- [Stacks](stacks.md): related files are renamed together

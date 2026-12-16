@@ -1,5 +1,7 @@
 ---
 description: "Batch rename photos in Starsky using patterns with the date, time, sequence number and original filename."
+title: "Batch Rename Photos by Date and Time"
+sidebar_label: "Rename by date and time (batch)"
 ---
 
 # Rename by date and time (batch)
@@ -128,4 +130,8 @@ Common errors:
 * Saved in browser LocalStorage
 * Accessible via the dropdown in the modal
 
+## Related features
 
+- [Rename a single photo](rename-single.md): one file or folder at a time
+- [Import](import/import.md): rename photos while importing
+- [Timezone shift](timezone-shifting.md): fix timestamps before renaming

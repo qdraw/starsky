@@ -1,6 +1,8 @@
 ---
 sidebar_position: 20
 description: "Where Starsky stores its log files on desktop, Docker and server installs, and how to change the logging level."
+title: "Starsky Log File Locations and Logging Settings"
+sidebar_label: "Logging"
 ---
 
 # Logging

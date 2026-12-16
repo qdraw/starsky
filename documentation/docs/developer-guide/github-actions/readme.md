@@ -1,6 +1,8 @@
 ---
 sidebar_position: 8
 description: "Overview of the GitHub Actions workflows that build, test, scan and release Starsky, the documentation site and the desktop apps."
+title: "GitHub Actions CI/CD Workflows for Starsky"
+sidebar_label: "Github Actions CI"
 ---
 
 # Github Actions CI

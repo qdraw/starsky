@@ -1,5 +1,7 @@
 ---
 description: "Send Starsky logs, traces and metrics to an OpenTelemetry collector: the settings and a step-by-step setup."
+title: "OpenTelemetry Logging for Starsky"
+sidebar_label: "Open Telemetry logging"
 ---
 
 # Open Telemetry logging

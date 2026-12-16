@@ -1,5 +1,7 @@
 ---
 description: "Fix WebSocket problems in Starsky when proxies, firewalls or browsers block real-time updates."
+title: "Fix Starsky WebSocket Problems"
+sidebar_label: "Websockets"
 ---
 
 # Websockets

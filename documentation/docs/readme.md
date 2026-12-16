@@ -1,6 +1,8 @@
 ---
 sidebar_position: 1
 description: "Starsky is a free, self-hosted photo manager that keeps tags and metadata in your files. Runs on macOS, Windows, Linux and Docker."
+title: "Starsky Documentation: Self-Hosted Photo Manager"
+sidebar_label: "What is Starsky?"
 ---
 
 import Button from "@site/src/components/button";
@@ -46,7 +48,12 @@ There is an online demo of the Starsky application. Please have **some patience*
 
 ## Where to go next
 
-- [Getting started](getting-started/readme.mdx): install the desktop app or run the Docker image
-- [Features](features/readme.md): everything Starsky can do
-- [Developer guide](developer-guide/readme.md): architecture, conventions and how to contribute
+- [Install the desktop app on macOS or Windows](getting-started/desktop/readme.md) or [set up the server with Docker Compose](getting-started/docker/docker-compose.md)
+- [First steps with Starsky](getting-started/first-steps.md) after installing
+- [Search photos by tag, date, location and camera](features/search.md) and [geotag photos with GPX](features/geo.md)
+- [Import photos from a camera or SD card](features/import/import.md) and [publish photos with watermarks](features/webhtmlpublish.md)
+- [All Starsky features](features/readme.md), including [metadata compatibility](features/metadata.md), [stacks](features/stacks.md) and [video support](features/video.md)
+- [Configuration options](getting-started/configuration/config-options.md) and [troubleshooting](getting-started/troubleshooting/index.md)
+- [Advanced options: Web API, command-line tools and architecture](advanced-options/readme.md)
+- [Developer guide: architecture, testing and how to contribute](developer-guide/readme.md)
 - [Source code on GitHub](https://github.com/qdraw/starsky)

@@ -1,5 +1,7 @@
 ---
 description: "Solve Windows-specific Starsky problems such as slow indexing of large libraries on NTFS."
+title: "Fix Starsky Problems on Windows"
+sidebar_label: "Solving Windows-Specific Issues"
 ---
 
 # Solving Windows-Specific Issues

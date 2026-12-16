@@ -1,5 +1,7 @@
 ---
 description: "Use Cloudflare as a reverse proxy for Starsky and configure trusted proxy headers correctly."
+title: "Use Cloudflare as a Reverse Proxy for Starsky"
+sidebar_label: "Using Cloudflare as Reverse Proxy"
 ---
 
 # Using Cloudflare as Reverse Proxy

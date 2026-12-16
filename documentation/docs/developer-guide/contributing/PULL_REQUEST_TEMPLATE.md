@@ -1,3 +1,13 @@
+---
+description: "The pull request template for Starsky with the checklist for unit tests, end-to-end tests and manual verification."
+---
+
+import Head from "@docusaurus/Head";
+
+<Head>
+  <meta name="robots" content="noindex" />
+</Head>
+
 # PR Details 
 ## Description / Motivation and Context
 

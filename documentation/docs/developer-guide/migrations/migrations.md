@@ -1,5 +1,7 @@
 ---
 description: "Add an Entity Framework Core database migration to Starsky for SQLite, MySQL and MariaDB, step by step."
+title: "Add Entity Framework Core Migrations to Starsky"
+sidebar_label: "Add Migrations"
 ---
 
 # Add Migrations

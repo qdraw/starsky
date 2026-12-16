@@ -1,5 +1,7 @@
 ---
 description: "Troubleshoot MariaDB and MySQL connection and configuration problems with Starsky."
+title: "Fix Starsky MariaDB and MySQL Problems"
+sidebar_label: "Troubleshooting MariaDB Problems"
 ---
 
 # Troubleshooting MariaDB Problems

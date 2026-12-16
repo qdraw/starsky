@@ -1,5 +1,7 @@
 ---
 description: "Install the Starsky desktop app on Windows: a native WPF app with the bundled server and WebView2 interface."
+title: "Install the Starsky Desktop App on Windows"
+sidebar_label: "Windows"
 ---
 
 # Windows

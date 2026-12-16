@@ -1,5 +1,7 @@
 ---
 description: "Use NGINX as a reverse proxy for Starsky, with the settings for large uploads and WebSockets."
+title: "Use NGINX as a Reverse Proxy for Starsky"
+sidebar_label: "Using NGINX as Reverse Proxy"
 ---
 
 # Using NGINX as Reverse Proxy

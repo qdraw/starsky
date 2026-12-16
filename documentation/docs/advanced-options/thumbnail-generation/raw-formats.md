@@ -1,6 +1,10 @@
 ---
 sidebar_position: 18
+title: "How RAW Files Work and How Thumbnails Are Made"
+sidebar_label: "How RAW files work"
+description: "What a RAW photo file contains and how Starsky makes thumbnails from it: embedded preview extraction or decoding the sensor data."
 ---
+
 
 # How RAW files work
 

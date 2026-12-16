@@ -1,6 +1,8 @@
 ---
 sidebar_position: 1
 description: "Developer guide for Starsky: architecture, conventions, testing, security and build pipelines for contributors."
+title: "Starsky Developer Guide: Architecture, Testing and CI"
+sidebar_label: "Developer Guide"
 ---
 
 # Developer Guide

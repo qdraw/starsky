@@ -1,5 +1,7 @@
 ---
 description: "Keep the Starsky database in sync with the files on disk: manual and automatic synchronization of folders."
+title: "Sync Your Photo Library with Files on Disk"
+sidebar_label: "Synchronization"
 ---
 
 # Synchronization

@@ -1,5 +1,7 @@
 ---
 description: "Recommended HTTP security headers for Starsky, such as CSP, HSTS and X-Frame-Options, and how to configure them behind a proxy."
+title: "HTTP Security Headers for Starsky (CSP, HSTS)"
+sidebar_label: "Security Header Guidance"
 ---
 
 # Security Header Guidance

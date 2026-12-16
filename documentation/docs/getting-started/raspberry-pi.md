@@ -1,5 +1,7 @@
 ---
 description: "Run Starsky on a Raspberry Pi with the multi-architecture Docker image for 64-bit ARM, Intel and AMD processors."
+title: "Run Starsky on a Raspberry Pi with Docker"
+sidebar_label: "Raspberry Pi"
 ---
 
 # Raspberry Pi

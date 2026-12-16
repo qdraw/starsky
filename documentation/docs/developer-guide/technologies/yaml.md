@@ -1,5 +1,7 @@
 ---
 description: "How Starsky uses YAML for metadata exports and configuration files, and why it was chosen."
+title: "YAML for Metadata Exports and Configuration"
+sidebar_label: "YAML files"
 ---
 
 # YAML files

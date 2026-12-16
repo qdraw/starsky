@@ -1,5 +1,7 @@
 ---
 description: "Run Starsky with plain Docker commands, with the volumes, ports and environment variables you need."
+title: "Run Starsky with Docker (docker run)"
+sidebar_label: "Pure Docker"
 ---
 
 # Pure Docker

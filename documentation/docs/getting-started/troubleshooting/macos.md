@@ -1,5 +1,7 @@
 ---
 description: "Solve macOS-specific Starsky problems, such as 'Access to Path is denied' on external drives."
+title: "Fix Starsky Problems on macOS"
+sidebar_label: "Solving macOs-Specific Issues"
 ---
 
 # Solving macOs-Specific Issues

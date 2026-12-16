@@ -1,5 +1,7 @@
 ---
 description: "Install the Starsky desktop app on macOS for Apple Silicon or Intel, and learn how updates and permissions work."
+title: "Install the Starsky Desktop App on macOS"
+sidebar_label: "Desktop macOS"
 ---
 
 # Desktop macOS

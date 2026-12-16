@@ -1,5 +1,7 @@
 ---
 description: "Export and download photos from Starsky as single files or bulk ZIP collections, with original or thumbnail sizes."
+title: "Export and Download Photos from Starsky"
+sidebar_label: "Export and Download"
 ---
 
 # Export and Download

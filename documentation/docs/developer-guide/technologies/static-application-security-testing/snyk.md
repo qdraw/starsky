@@ -1,5 +1,7 @@
 ---
 description: "How Starsky uses Snyk to detect vulnerable open source dependencies in the .NET and npm projects."
+title: "Snyk Dependency Scanning in Starsky"
+sidebar_label: "Snyk"
 ---
 
 # Snyk

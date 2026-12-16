@@ -1,5 +1,7 @@
 ---
 description: "Automatically import photos when a camera SD card is mounted using the Starsky mount watcher command-line tool."
+title: "Auto Import Photos When a Camera SD Card Is Mounted"
+sidebar_label: "Mount Watcher CLI to Auto Import"
 ---
 
 # Mount Watcher CLI to Auto Import

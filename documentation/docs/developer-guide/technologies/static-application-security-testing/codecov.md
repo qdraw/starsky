@@ -1,5 +1,7 @@
 ---
 description: "How Starsky uses Codecov to track test coverage on pull requests and the main branch."
+title: "Codecov Test Coverage in Starsky"
+sidebar_label: "Codecov"
 ---
 
 # Codecov

@@ -1,6 +1,8 @@
 ---
 sidebar_position: 2
 description: "Set up and run the Starsky React ClientApp locally: install dependencies, start the dev server, run tests and debug in VS Code."
+title: "Run the Starsky React ClientApp Locally"
+sidebar_label: "Getting Started with ClientApp"
 ---
 
 # Getting Started with ClientApp

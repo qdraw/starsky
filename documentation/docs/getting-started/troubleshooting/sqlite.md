@@ -1,5 +1,7 @@
 ---
 description: "Troubleshoot SQLite problems in Starsky and decide when to move to MariaDB for larger libraries."
+title: "Fix Starsky SQLite Problems"
+sidebar_label: "Troubleshooting SQLite Problems"
 ---
 
 # Troubleshooting SQLite Problems

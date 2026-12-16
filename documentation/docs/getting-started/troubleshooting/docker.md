@@ -1,5 +1,7 @@
 ---
 description: "Troubleshoot Docker for Starsky: container does not start, permissions, volumes and ports."
+title: "Fix Starsky Docker Problems"
+sidebar_label: "Getting Docker Up and Running"
 ---
 
 # Getting Docker Up and Running

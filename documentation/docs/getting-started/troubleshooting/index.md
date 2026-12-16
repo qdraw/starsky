@@ -1,5 +1,7 @@
 ---
 description: "Troubleshooting checklists for Starsky: first checks, logs and links to fixes for Docker, databases and browsers."
+title: "Starsky Troubleshooting Checklists"
+sidebar_label: "Troubleshooting Checklists"
 ---
 
 # Troubleshooting Checklists

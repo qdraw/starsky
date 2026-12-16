@@ -1,5 +1,7 @@
 ---
 description: "Performance tips for Starsky on MariaDB and large libraries: buffer pool size and other tuning options."
+title: "Starsky Performance Tips for MariaDB and Large Libraries"
+sidebar_label: "Performance Tips"
 ---
 
 # Performance Tips

@@ -1,5 +1,7 @@
 ---
 description: "Starsky reads and writes IPTC, XMP and EXIF metadata in your files, so your tags and descriptions work in other photo tools."
+title: "IPTC, XMP and EXIF Metadata Compatibility"
+sidebar_label: "Super compatible with other tools"
 ---
 
 # Super compatible with other tools
@@ -94,3 +96,11 @@ reuse tags you have used before.
 
 Tag Autocomplete is especially useful for large collections where consistent tagging is important
 for search and organization.
+
+## Related features
+
+- [Search](search.md): find photos by the metadata you added
+- [Geotagging](geo.md): GPS coordinates and GPX sync
+- [Bulk editing](bulk-editing.md): change tags on many photos
+- [Timezone shift](timezone-shifting.md): correct photo timestamps
+- [Export and download](export.md): metadata stays in exported files

@@ -1,5 +1,7 @@
 ---
 description: "Import photos from a camera, SD card or any folder into your Starsky library, with rename and duplicate detection."
+title: "Import Photos from a Camera or SD Card"
+sidebar_label: "Import"
 ---
 
 # Import

@@ -1,3 +1,9 @@
+---
+title: "How to Contribute to Starsky"
+sidebar_label: "Contribute guide"
+description: "How to contribute to Starsky: reporting bugs, suggesting features, security vulnerabilities and what to include in a pull request."
+---
+
 # Contribute guide
 
 #### **Did you find a bug?**

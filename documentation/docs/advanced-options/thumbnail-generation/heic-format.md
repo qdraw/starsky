@@ -1,6 +1,8 @@
 ---
 sidebar_position: 17
+description: "What is inside a HEIC/HEIF photo file and how Starsky decodes the container, tiles and metadata into pixels for thumbnails."
 ---
+
 
 # How a HEIC file works
 
