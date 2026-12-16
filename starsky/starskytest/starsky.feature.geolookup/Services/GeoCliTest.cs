@@ -153,8 +153,12 @@ public sealed class GeoCliTest
 		Assert.IsTrue(storage.ExistFile($"/{hash}.jpg"));
 	}
 
+	private static readonly string TenantRoot =
+		Path.Combine(Path.GetTempPath(), "starsky-geocli-tenant");
+
 	private static async Task<(FakeConsoleWrapper Console, FakeIGeoFolderReverseLookup Lookup,
-		AppSettings Settings, FakeIStorage Storage)> RunTenant(string[] args)
+		AppSettings Settings, FakeIStorage Storage)> RunTenant(string[] args,
+		bool withTenantSettings = false)
 	{
 		var storage = new FakeIStorage(["/", "/album"],
 			["/album/test.jpg"],
@@ -167,7 +171,11 @@ public sealed class GeoCliTest
 		{
 			await new GeoCli(lookup, new FakeIGeoLocationWrite(), new FakeSelectorStorage(storage),
 				settings, console, new FakeIGeoFileDownload(), new FakeExifToolDownload(),
-				new FakeIWebLogger()).CommandLineAsync(args);
+				new FakeIWebLogger(), withTenantSettings
+					? TenantSettings.ForFolders("acme", settings,
+						Path.Combine(TenantRoot, "storage"), Path.Combine(TenantRoot, "thumbs"),
+						Path.Combine(TenantRoot, "temp"))
+					: null).CommandLineAsync(args);
 		}
 		finally
 		{
@@ -222,6 +230,27 @@ public sealed class GeoCliTest
 
 		Assert.AreEqual(0, lookup.Count);
 		Assert.Contains("can not be used with --tenant", console.WrittenLines.Last());
+	}
+
+	[TestMethod]
+	public async Task GeoCli_WithTenant_FullPathInTheStorage_WorksAsSubPath()
+	{
+		var (console, lookup, _, _) = await RunTenant(
+			["-p", Path.Combine(TenantRoot, "storage", "album")], true);
+
+		Assert.AreEqual(1, lookup.Count);
+		Assert.IsFalse(console.WrittenLines.Exists(p => p.Contains("not found")));
+	}
+
+	[TestMethod]
+	public async Task GeoCli_WithTenant_FullPathOutsideTheStorage_IsRefused()
+	{
+		var (console, lookup, _, _) = await RunTenant(
+			["-p", Path.Combine(TenantRoot, "elsewhere")], true);
+
+		Assert.AreEqual(0, lookup.Count);
+		Assert.Contains("is not in the storage folder of tenant 'acme'",
+			console.WrittenLines.Last());
 	}
 
 	[TestMethod]

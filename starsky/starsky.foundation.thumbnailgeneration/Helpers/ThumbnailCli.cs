@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.storage.Structure;
@@ -19,12 +20,15 @@ public sealed class ThumbnailCli
 	private readonly ISelectorStorage _selectorStorage;
 	private readonly IThumbnailCleaner _thumbnailCleaner;
 	private readonly IThumbnailService _thumbnailService;
+	private readonly ITenantSettings? _tenantSettings;
 
 	public ThumbnailCli(AppSettings appSettings,
 		IConsole console, IThumbnailService thumbnailService,
 		IThumbnailCleaner thumbnailCleaner,
-		ISelectorStorage selectorStorage, IWebLogger webLogger)
+		ISelectorStorage selectorStorage, IWebLogger webLogger,
+		ITenantSettings? tenantSettings = null)
 	{
+		_tenantSettings = tenantSettings;
 		_appSettings = appSettings;
 		_thumbnailService = thumbnailService;
 		_console = console;
@@ -46,7 +50,7 @@ public sealed class ThumbnailCli
 
 		new ArgsHelper().SetEnvironmentByArgs(args);
 
-		var subPath = new ArgsHelper(_appSettings).SubPathOrPathValue(args);
+		var subPath = new ArgsHelper(_appSettings, null, _tenantSettings).SubPathOrPathValue(args);
 		var getSubPathRelative = new ArgsHelper(_appSettings).GetRelativeValue(args);
 		if ( getSubPathRelative != null )
 		{

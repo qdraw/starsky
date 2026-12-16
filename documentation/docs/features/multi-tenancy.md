@@ -66,6 +66,12 @@ Files and database rows are not removed.
 
 Every command line tool takes `--tenant acme` and then works on that tenant. Without it, the default tenant.
 
+* A folder is a `--subpath` in the storage of the tenant. A full `--path` also works when it is inside the storage
+  folder of the tenant, otherwise the tool stops with a message.
+* The import tool reads its source folders (`--path`) from the host, they do not have to be in a storage folder.
+* The publish tool (`starskywebhtmlcli`) publishes a folder of the tenant (`--subpath`) to the temp folder of the
+  tenant, the same place as the web app. The files are copied: the library is never changed.
+
 ## Database
 
 Tested with SQLite and MariaDB 12.3 (fresh database, upgrade of a database with users and photos, the whole
@@ -101,7 +107,5 @@ free again.
   than one tenant; the host folders are hidden from other users.
 * Every log line of a request has the scope `TenantId`.
 * The health check (`/api/health/details`) checks the folders of the tenant in the url.
-* The command line tools do not support a full `--path` with `--tenant` (use `--subpath`). The publish command
-  line tool does not support `--tenant` at all. The geo command line tool works on a `--subpath` (or `-g`
-  relative days) in the storage of the tenant.
-* Cloud import imports into the tenant set with `TenantId` on each provider, see [Cloud Import](import/cloudimport.md#import-into-a-tenant). The demo data cleanup only works on the default tenant for now.
+* Cloud import imports into the tenant set with `TenantId` on each provider, see [Cloud Import](import/cloudimport.md#import-into-a-tenant). Demo mode (`DemoUnsafeDeleteStorageFolder`) resets the default tenant, and the other tenants that are listed in `DemoTenantIds`: a tenant that is not listed is never deleted.
+* Services that are the same for everybody are not per tenant: downloads of ExifTool, FFmpeg and the geo data set, the update check and the package telemetry.

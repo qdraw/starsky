@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -25,11 +26,13 @@ public class PublishCli
 	private readonly IWebHtmlPublishService _publishService;
 	private readonly ISelectorStorage _storageSelector;
 	private readonly IStorage _subPathStorage;
+	private readonly ITenantSettings? _tenantSettings;
 
 	public PublishCli(ISelectorStorage storageSelector, IPublishPreflight publishPreflight,
 		IWebHtmlPublishService publishService, AppSettings appSettings, IConsole console,
-		IWebLogger logger)
+		IWebLogger logger, ITenantSettings? tenantSettings = null)
 	{
+		_tenantSettings = tenantSettings;
 		_publishPreflight = publishPreflight;
 		_publishService = publishService;
 		_appSettings = appSettings;
@@ -49,19 +52,18 @@ public class PublishCli
 	/// <returns>void</returns>
 	public async Task Publisher(string[] args)
 	{
-		if ( TenantAmbient.Current != TenantIdHelper.DefaultTenantId )
-		{
-			// this tool points the storage folder of the (default) session at the given folder
-			_console.WriteLine("--tenant is not supported by this tool");
-			return;
-		}
-
 		_appSettings.Verbose = ArgsHelper.NeedVerbose(args);
 
 		if ( ArgsHelper.NeedHelp(args) )
 		{
 			_appSettings.ApplicationType = AppSettings.StarskyAppType.WebHtml;
 			_argsHelper.NeedHelpShowDialog();
+			return;
+		}
+
+		if ( TenantAmbient.Current != TenantIdHelper.DefaultTenantId )
+		{
+			await PublishTenantFolder(args);
 			return;
 		}
 
@@ -107,6 +109,70 @@ public class PublishCli
 		var fileIndexList = await new ReadMeta(_subPathStorage, _appSettings, null!, _logger)
 			.ReadExifAndXmpFromFileAddFilePathHashAsync(listOfFiles);
 
+		var profileName = GetProfileName(args);
+
+		await _publishService.RenderCopy(fileIndexList, profileName,
+			itemName, inputFullPath, true);
+
+		_console.WriteLine("publish done");
+	}
+
+	/// <summary>
+	///     A tenant publishes a folder of its own storage. The folder is a subPath (or a full
+	///     --path inside that storage), and the result goes to the temp folder of the tenant, as
+	///     the web app does. The source files are copied, never moved: they are the library
+	/// </summary>
+	private async Task PublishTenantFolder(string[] args)
+	{
+		if ( _tenantSettings == null )
+		{
+			_console.WriteLine("--tenant is not supported without the settings of the tenant");
+			return;
+		}
+
+		string subPath;
+		try
+		{
+			subPath = ArgsHelper.IsFullPathInArgs(args)
+				? new ArgsHelper(_appSettings, _console, _tenantSettings).GetPathFormArgs(args)
+				: ArgsHelper.GetSubPathFormArgs(args);
+		}
+		catch ( ArgumentException exception )
+		{
+			_console.WriteLine(exception.Message);
+			return;
+		}
+
+		if ( subPath.Length <= 1 )
+		{
+			_console.WriteLine("Please use the -s to add a subpath first");
+			return;
+		}
+
+		if ( _subPathStorage.IsFolderOrFile(subPath) !=
+		     FolderOrFileModel.FolderOrFileTypeList.Folder )
+		{
+			_console.WriteLine($"Please add a valid folder: {_tenantSettings.TenantId}:{subPath}. " +
+			                   "This folder is not found");
+			return;
+		}
+
+		var itemName = _publishPreflight.GetNameConsole(subPath, args);
+		var listOfFiles = _subPathStorage.GetAllFilesInDirectory(subPath)
+			.Where(ExtensionRolesHelper.IsExtensionExifToolSupported).ToList();
+
+		var fileIndexList = await new ReadMeta(_subPathStorage, _appSettings, null!, _logger)
+			.ReadExifAndXmpFromFileAddFilePathHashAsync(listOfFiles);
+
+		var outputFolder = _tenantSettings.TempFolder;
+		await _publishService.RenderCopy(fileIndexList, GetProfileName(args), itemName,
+			outputFolder);
+
+		_console.WriteLine($"publish done: {outputFolder}");
+	}
+
+	private string GetProfileName(string[] args)
+	{
 		var publishPreflight =
 			new PublishPreflight(_appSettings, _console, _storageSelector, _logger);
 		var profileName = ArgsHelper.GetProfile(args);
@@ -122,9 +188,6 @@ public class PublishCli
 			_console.WriteLine("Running profile: " + profileName);
 		}
 
-		await _publishService.RenderCopy(fileIndexList, profileName,
-			itemName, inputFullPath, true);
-
-		_console.WriteLine("publish done");
+		return profileName;
 	}
 }

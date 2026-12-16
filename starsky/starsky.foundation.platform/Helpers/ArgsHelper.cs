@@ -43,6 +43,8 @@ public sealed class ArgsHelper
 	/// </summary>
 	private readonly AppSettings _appSettings = new();
 
+	private readonly ITenantSettings? _tenantSettings;
+
 	/// <summary>
 	///     Console abstraction, use this instead of Console
 	/// </summary>
@@ -141,9 +143,15 @@ public sealed class ArgsHelper
 	/// </summary>
 	/// <param name="appSettings">appSettings</param>
 	/// <param name="console">Console log</param>
-	public ArgsHelper(AppSettings appSettings, IConsole? console = null)
+	/// <param name="tenantSettings">
+	///     the settings of the tenant of the tool (--tenant): needed to read a full --path as a
+	///     subPath of the storage of that tenant
+	/// </param>
+	public ArgsHelper(AppSettings appSettings, IConsole? console = null,
+		ITenantSettings? tenantSettings = null)
 	{
 		_appSettings = appSettings;
+		_tenantSettings = tenantSettings;
 		if ( console != null )
 		{
 			_console = console;
@@ -637,14 +645,8 @@ public sealed class ArgsHelper
 			throw new FieldAccessException("AppSettings can't be Null at start");
 		}
 
-		// a full path is converted with the folders of the default tenant (and a tool that sets the
-		// storage folder of the session does that for the default tenant only): use a subPath
-		if ( TenantAmbient.Current != TenantIdHelper.DefaultTenantId )
-		{
-			throw new ArgumentException(
-				"--path (a full path) can not be used with --tenant, use --subpath");
-		}
-
+		// the paths are not converted to a subPath here: they are host folders (the sources of an
+		// import), so they do not depend on the storage of a tenant
 		var path = GetUserInputPathFromArg(args);
 
 		// To use only with -p or --path > current directory
@@ -767,9 +769,10 @@ public sealed class ArgsHelper
 			throw new FieldAccessException("use with _appSettings in ctor");
 		}
 
-		// a full path is converted with the folders of the default tenant: use a subPath
-		if ( TenantAmbient.Current != TenantIdHelper.DefaultTenantId )
+		var isTenant = TenantAmbient.Current != TenantIdHelper.DefaultTenantId;
+		if ( dbStyle && isTenant && _tenantSettings == null )
 		{
+			// the folders of the default tenant would be used to make the subPath
 			throw new ArgumentException(
 				"--path (a full path) can not be used with --tenant, use --subpath");
 		}
@@ -793,10 +796,42 @@ public sealed class ArgsHelper
 
 		if ( dbStyle )
 		{
-			path = _appSettings.FullPathStorageFolderToDatabaseStyle(path);
+			path = isTenant
+				? TenantFullPathToDatabaseStyle(path)
+				: _appSettings.FullPathStorageFolderToDatabaseStyle(path);
 		}
 
 		return path;
+	}
+
+	/// <summary>
+	///     A full path to a subPath of the storage of the tenant; a path outside that storage
+	///     would silently become a subPath of another folder
+	/// </summary>
+	/// <exception cref="ArgumentException">path is not in the storage of the tenant</exception>
+	private string TenantFullPathToDatabaseStyle(string path)
+	{
+		var storageFolder = _tenantSettings!.StorageFolder.TrimEnd(Path.DirectorySeparatorChar,
+			Path.AltDirectorySeparatorChar);
+		var fullPath = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar,
+			Path.AltDirectorySeparatorChar);
+		var comparison = OperatingSystem.IsWindows()
+			? StringComparison.OrdinalIgnoreCase
+			: StringComparison.Ordinal;
+
+		if ( fullPath.Equals(storageFolder, comparison) )
+		{
+			return "/";
+		}
+
+		if ( !fullPath.StartsWith(storageFolder + Path.DirectorySeparatorChar, comparison) )
+		{
+			throw new ArgumentException(
+				$"--path is not in the storage folder of tenant '{_tenantSettings.TenantId}', " +
+				"use --subpath");
+		}
+
+		return _tenantSettings.FullPathStorageFolderToDatabaseStyle(fullPath);
 	}
 
 	/// <summary>

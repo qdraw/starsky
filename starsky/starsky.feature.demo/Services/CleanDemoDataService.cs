@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -18,6 +19,7 @@ using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.realtime.Interfaces;
 using starsky.foundation.storage.Helpers;
 using starsky.foundation.storage.Interfaces;
@@ -62,16 +64,65 @@ public sealed class CleanDemoDataService(IServiceScopeFactory serviceScopeFactor
 			return null;
 		}
 
-		var selectorStorage = scope.ServiceProvider.GetRequiredService<ISelectorStorage>();
-		var sync = scope.ServiceProvider.GetRequiredService<ISynchronize>();
+		var tenantIds = GetDemoTenantIds(appSettings, scope.ServiceProvider, logger);
+		var failures = await TenantJobs.ForTenantsAsync(serviceScopeFactory, tenantIds,
+			(serviceProvider, tenantId) =>
+				SeedTenantAsync(serviceProvider, appSettings, tenantId),
+			(tenantId, exception) =>
+				logger.LogError($"[demo mode on] failed for tenant {tenantId}: " +
+				                exception.Message, exception));
+
+		// the default tenant is the demo itself: a failure there is not hidden
+		var defaultFailure = failures.Find(p => p.TenantId == TenantIdHelper.DefaultTenantId);
+		if ( defaultFailure != null )
+		{
+			ExceptionDispatchInfo.Capture(defaultFailure.Exception).Throw();
+		}
+
+		return true;
+	}
+
+	/// <summary>
+	///     The default tenant always, and the other tenants only when they are listed in
+	///     DemoTenantIds: the storage of a tenant is never deleted by accident
+	/// </summary>
+	internal static List<string> GetDemoTenantIds(AppSettings appSettings,
+		IServiceProvider serviceProvider, IWebLogger logger)
+	{
+		var tenantIds = new List<string> { TenantIdHelper.DefaultTenantId };
+		var registry = serviceProvider.GetService<ITenantRegistry>();
+		foreach ( var tenantId in appSettings.DemoTenantIds.Distinct()
+			         .Where(p => p != TenantIdHelper.DefaultTenantId) )
+		{
+			if ( !TenantIdHelper.IsValid(tenantId) || registry?.IsActive(tenantId) != true )
+			{
+				logger.LogError($"[demo mode on] DemoTenantIds: '{tenantId}' " +
+				                "is not an active tenant, skipped");
+				continue;
+			}
+
+			tenantIds.Add(tenantId);
+		}
+
+		return tenantIds;
+	}
+
+	private async Task SeedTenantAsync(IServiceProvider serviceProvider,
+		AppSettings appSettings, string tenantId)
+	{
+		var logger = serviceProvider.GetRequiredService<IWebLogger>();
+		var selectorStorage = serviceProvider.GetRequiredService<ISelectorStorage>();
+		var sync = serviceProvider.GetRequiredService<ISynchronize>();
 		var subStorage = selectorStorage.Get(SelectorStorage.StorageServices.SubPath);
 		var hostStorage = selectorStorage.Get(SelectorStorage.StorageServices.HostFilesystem);
-		var httpClientHelper = scope.ServiceProvider.GetRequiredService<IHttpClientHelper>();
+		var httpClientHelper = serviceProvider.GetRequiredService<IHttpClientHelper>();
+		var tenantSettings = serviceProvider.GetRequiredService<ITenantSettings>();
 
+		logger.LogInformation($"[demo mode on] tenant {tenantId}");
 		CleanData(subStorage, logger);
-		await DownloadAsync(appSettings, httpClientHelper, hostStorage, subStorage, logger);
+		await DownloadAsync(appSettings, httpClientHelper, hostStorage, subStorage, logger,
+			tenantSettings.TempFolder);
 		await sync.Sync("/", PushToSockets);
-		return true;
 	}
 
 	internal static void CleanData(IStorage subStorage, IWebLogger logger)
@@ -106,7 +157,8 @@ public sealed class CleanDemoDataService(IServiceScopeFactory serviceScopeFactor
 			return false;
 		}
 
-		using var scope = serviceScopeFactory.CreateScope();
+		// the notification is for the tenant that is being seeded
+		using var scope = serviceScopeFactory.CreateTenantScope(TenantAmbient.Current);
 		var connectionsService =
 			scope.ServiceProvider.GetRequiredService<IWebSocketConnectionsService>();
 		var notificationQuery = scope.ServiceProvider.GetRequiredService<INotificationQuery>();
@@ -139,7 +191,7 @@ public sealed class CleanDemoDataService(IServiceScopeFactory serviceScopeFactor
 
 	internal static async Task<bool> DownloadAsync(AppSettings appSettings,
 		IHttpClientHelper httpClientHelper, IStorage hostStorage,
-		IStorage subStorage, IWebLogger webLogger)
+		IStorage subStorage, IWebLogger webLogger, string? tempFolder = null)
 	{
 		if ( appSettings.DemoData.Count == 0 )
 		{
@@ -149,7 +201,7 @@ public sealed class CleanDemoDataService(IServiceScopeFactory serviceScopeFactor
 
 		webLogger.LogInformation("Download demo data");
 
-		var cacheFolder = Path.Combine(appSettings.TempFolder, DemoFolderName);
+		var cacheFolder = Path.Combine(tempFolder ?? appSettings.TempFolder, DemoFolderName);
 		hostStorage.CreateDirectory(cacheFolder);
 
 		foreach ( var (jsonUrl, dir) in appSettings.DemoData )

@@ -15,6 +15,7 @@ using starsky.foundation.http.Interfaces;
 using starsky.foundation.http.Services;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.realtime.Interfaces;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
@@ -45,6 +46,9 @@ public class CleanDemoDataServiceTest
 		services.AddSingleton<IHttpProvider, FakeIHttpProvider>();
 		services.AddSingleton<IWebSocketConnectionsService, FakeIWebSocketConnectionsService>();
 		services.AddSingleton<INotificationQuery, FakeINotificationQuery>();
+		services.AddSingleton<ITenantSettings>(provider =>
+			new TenantSettings(TenantIdHelper.DefaultTenantId,
+				provider.GetRequiredService<AppSettings>()));
 
 		var serviceProvider = services.BuildServiceProvider();
 		_serviceScopeFactory = serviceProvider.GetRequiredService<IServiceScopeFactory>();
@@ -137,6 +141,77 @@ public class CleanDemoDataServiceTest
 		Assert.IsTrue(result);
 		Assert.AreEqual(_fakeProvider?.UrlCalled.FirstOrDefault(),
 			_appSettings.DemoData.FirstOrDefault()!.Key);
+	}
+
+	[TestMethod]
+	public void GetDemoTenantIds_DefaultOnly_WhenNothingListed()
+	{
+		var ids = CleanDemoDataService.GetDemoTenantIds(new AppSettings(),
+			new ServiceCollection().BuildServiceProvider(), new FakeIWebLogger());
+
+		CollectionAssert.AreEqual(new[] { "default" }, ids);
+	}
+
+	[TestMethod]
+	public void GetDemoTenantIds_OnlyListedAndActiveTenants()
+	{
+		var logger = new FakeIWebLogger();
+		var provider = new ServiceCollection()
+			.AddSingleton<ITenantRegistry>(new FakeTenantRegistry("default", "acme", "other"))
+			.BuildServiceProvider();
+		var settings = new AppSettings
+		{
+			// default is always there, an unknown, a disabled and an invalid id are skipped
+			DemoTenantIds = ["acme", "acme", "default", "gone", "../x"]
+		};
+
+		var ids = CleanDemoDataService.GetDemoTenantIds(settings, provider, logger);
+
+		CollectionAssert.AreEqual(new[] { "default", "acme" }, ids);
+		Assert.AreEqual(2, logger.TrackedExceptions.Count(p =>
+			p.Item2?.Contains("is not an active tenant") == true));
+	}
+
+	[TestMethod]
+	public async Task RunAsync_ListedTenant_IsSeededAndTheOthersAreLeftAlone()
+	{
+		_appSettings.DemoUnsafeDeleteStorageFolder = true;
+		_appSettings.ApplicationType = AppSettings.StarskyAppType.WebController;
+		_appSettings.DemoTenantIds = ["acme"];
+		_appSettings.DemoData = [new() { Key = "https://qdraw.nl/", Value = "1" }];
+
+		var services = new ServiceCollection();
+		services.AddSingleton(_appSettings);
+		services.AddSingleton<IWebLogger, FakeIWebLogger>();
+		services.AddSingleton<ISelectorStorage, FakeSelectorStorage>();
+		services.AddSingleton<ISynchronize, FakeISynchronize>();
+		services.AddSingleton<IHttpClientHelper, HttpClientHelper>();
+		services.AddSingleton<IHttpProvider, FakeIHttpProvider>();
+		services.AddSingleton<IWebSocketConnectionsService, FakeIWebSocketConnectionsService>();
+		services.AddSingleton<INotificationQuery, FakeINotificationQuery>();
+		services.AddSingleton<ITenantRegistry>(new FakeTenantRegistry("default", "acme"));
+		services.AddScoped<ITenantContext, TenantContext>();
+		var tempFolders = new List<string>();
+		services.AddScoped<ITenantSettings>(provider =>
+		{
+			var tenantId = provider.GetRequiredService<ITenantContext>().TenantId;
+			var settings = TenantSettings.ForFolders(tenantId, _appSettings, "/storage",
+				"/thumbs", $"/temp-{tenantId}");
+			tempFolders.Add(settings.TempFolder.TrimEnd('/'));
+			return settings;
+		});
+
+		Environment.SetEnvironmentVariable("app__storageFolder", "/tmp");
+		TenantAmbient.Reset();
+		var result = await new CleanDemoDataService(
+			services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>()).RunAsync();
+		Environment.SetEnvironmentVariable("app__storageFolder", null);
+
+		Assert.IsTrue(result);
+		CollectionAssert.AreEqual(new[] { "/temp-default", "/temp-acme" },
+			tempFolders.Distinct().ToList());
+		// does not leak into the caller
+		Assert.AreEqual("default", TenantAmbient.Current);
 	}
 
 	[TestMethod]

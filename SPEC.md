@@ -81,7 +81,7 @@ Both desktop apps support two connection modes, switchable in Settings:
 |---|---|
 | Scheme | Cookie-based (`_id` cookie, HttpOnly, SameSite Strict) |
 | CSRF | Antiforgery cookie `_af` + `X-XSRF-TOKEN` header on all mutating requests |
-| Roles | `User` and `Administrator` (two levels only) |
+| Roles | `User` and `Administrator` per tenant, plus a global platform administrator (see [Multi-tenancy](#multi-tenancy)) |
 | First account | Automatically assigned Administrator (configurable) |
 | Registration | Closed after first user by default; `isAccountRegisterOpen` re-opens it |
 | Desktop bypass | `NoAccountLocalhost = true` skips login for localhost connections |
@@ -107,7 +107,11 @@ Both desktop apps support two connection modes, switchable in Settings:
 | `QueueItem` | Background job queue (Database backend) |
 | `GeoNameCity` | Offline reverse geocoding dataset |
 | `SettingsItem` | Runtime key-value settings |
-| `ApplicationUser` | User accounts with hashed password and role |
+| `ApplicationUser` | User accounts with hashed password and role; global (one login for all tenants) |
+| `TenantItem` | A tenant (library): id, state (active, disabled, deleting) and optional explicit folders |
+| `UserRole` | Membership and role of a user per tenant |
+
+Every table that holds library data (`FileIndexItem`, `ImportIndexItem`, `ThumbnailItem`, `NotificationItem`, `QueueItem`, `SettingsItem`, `UserRole`) has a `TenantId` column and an EF global query filter on it. `TenantId` is also a concurrency token, so a write that targets a row of another tenant fails. `GeoNameCity` and the user accounts are shared by all tenants.
 
 ### File Identity
 
@@ -226,6 +230,18 @@ Batch-correct timestamps for files shot with a misconfigured camera clock:
 
 On macOS and Windows: uses OS system trash (reversible). On other platforms: applies `!delete!` tag to files (internal soft-delete). Configurable via `UseSystemTrash`. Permanent deletion available via `/api/delete`.
 
+### Multi-tenancy
+
+One installation serves several separate libraries (tenants), each with its own storage, thumbnails, temp folder, index, settings, notifications, queue and real-time messages. User documentation: `documentation/docs/features/multi-tenancy.md`.
+
+- The default tenant is the installation as it was: existing folders and `/starsky/...` urls. Other tenants live under `/starsky/t/{id}/...` (web app, API, `/realtime`, `/mcp`)
+- A user has one login and a role per tenant; a platform administrator creates, disables, deletes and purges tenants but gets no access to their photos
+- Request flow: tenant resolution middleware (`404` for an unknown, disabled or invalid tenant) → membership check (`403` for a non-member) → scoped `ITenantContext` / `ITenantSettings`
+- Background work runs per tenant: queue jobs run as the tenant that queued them (`BackgroundTaskQueueJob.TenantId`), periodic services use `TenantJobs.ForEachActiveTenantAsync`, and the process-wide services (tool downloads, geo dataset, update check) are global
+- Caches are keyed per tenant (`TenantCacheKey.Prefix`)
+- Command line tools take `--tenant {id}`; a full `--path` must be inside the storage of that tenant (or use `--subpath`)
+- Demo mode only wipes the default tenant, and the tenants that are listed in `DemoTenantIds`
+
 ### Cloud Import
 
 Dropbox integration (extensible to other providers):
@@ -318,6 +334,10 @@ All routes are prefixed `/api/`. Full REST API; JSON request/response bodies.
 | `starskydemoseedcli` | — | Seed demo data |
 | `starskydependenciesdownloadcli` | — | Download ExifTool, FFmpeg, geo data, optimizer |
 | `starskymountwatchercli` | `--install`, `--uninstall`, `--status` | Manage mount-watcher OS service |
+
+---
+
+All tools accept `--tenant {id}` (default: the default tenant). `starskywebhtmlcli` with `--tenant` publishes a folder of the storage of the tenant (`--subpath`, or a `--path` inside that storage) to the temp folder of the tenant and never moves the source files.
 
 ---
 
@@ -570,4 +590,5 @@ All pipelines are GitHub Actions (`.github/workflows/`).
 - No face recognition or AI auto-tagging built-in (metadata editing is manual or via external tools)
 - No cloud storage backend (by design; self-hosted only)
 - No MySQL 8 support (MariaDB 10.5.12+ only)
-- No multi-tenant support (single library per instance)
+- No per-tenant process-wide settings: `/api/env`, the database connection and the tool locations are shared by all tenants
+- No tenant-aware desktop apps (the macOS and Windows apps use the default tenant)

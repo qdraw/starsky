@@ -466,6 +466,12 @@ public sealed class AppSettings
 	public bool? DemoUnsafeDeleteStorageFolder { get; set; } = false;
 
 	/// <summary>
+	///     Other tenants (not the default tenant) that are emptied and filled with the demo
+	///     data too in demo mode. Opt-in: a tenant that is not listed is never deleted
+	/// </summary>
+	public List<string> DemoTenantIds { get; set; } = new();
+
+	/// <summary>
 	///     Data for the demo mode
 	/// </summary>
 	public List<AppSettingsKeyValue> DemoData { get; set; } = new();

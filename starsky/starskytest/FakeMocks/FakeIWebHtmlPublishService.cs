@@ -11,10 +11,15 @@ public class FakeIWebHtmlPublishService : IWebHtmlPublishService
 {
 	public List<string> ItemNamesGenerateZip { get; set; } = new();
 
+	public List<(List<FileIndexItem> Items, string OutputFolder, bool MoveSourceFiles)>
+		RenderCopyCalls { get; } = new();
+
 	public async Task<Dictionary<string, bool>?> RenderCopy(
 		List<FileIndexItem> fileIndexItemsList, string publishProfileName, string itemName,
 		string outputParentFullFilePathFolder, bool moveSourceFiles = false)
 	{
+		RenderCopyCalls.Add(( fileIndexItemsList, outputParentFullFilePathFolder,
+			moveSourceFiles ));
 		return new Dictionary<string, bool>();
 	}
 

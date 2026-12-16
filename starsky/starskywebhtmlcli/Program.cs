@@ -8,6 +8,7 @@ using starsky.foundation.native.PreviewImageNative.Interfaces;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.video.Process.Interfaces;
 using starsky.foundation.webtelemetry.Extensions;
@@ -46,7 +47,8 @@ namespace starskywebhtmlcli
 
 			// Help and args selectors are defined in the PublishCli
 			await new PublishCli(storageSelector, publishPreflight, publishService, appSettings,
-				console, logger).Publisher(args);
+				console, logger,
+				serviceProvider.GetRequiredService<ITenantSettings>()).Publisher(args);
 		}
 	}
 }

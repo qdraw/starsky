@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -38,14 +39,17 @@ public sealed class GeoCli
 	private readonly ISelectorStorage _selectorStorage;
 	private readonly IStorage _storage;
 	private readonly IStorage _thumbnailStorage;
+	private readonly ITenantSettings? _tenantSettings;
 
 	[SuppressMessage("Usage",
 		"S107: Constructor has 8 parameters, which is greater than the 7 authorized")]
 	public GeoCli(IGeoFolderReverseLookup geoFolderReverseLookup,
 		IGeoLocationWrite geoLocationWrite, ISelectorStorage selectorStorage,
 		AppSettings appSettings, IConsole console,
-		IGeoFileDownload geoFileDownload, IExifToolDownload exifToolDownload, IWebLogger logger)
+		IGeoFileDownload geoFileDownload, IExifToolDownload exifToolDownload, IWebLogger logger,
+		ITenantSettings? tenantSettings = null)
 	{
+		_tenantSettings = tenantSettings;
 		_geoFolderReverseLookup = geoFolderReverseLookup;
 		_geoLocationWrite = geoLocationWrite;
 		_selectorStorage = selectorStorage;
@@ -67,9 +71,9 @@ public sealed class GeoCli
 	public async Task CommandLineAsync(string[] args)
 	{
 		var isTenant = TenantAmbient.Current != TenantIdHelper.DefaultTenantId;
-		if ( isTenant && ArgsHelper.IsFullPathInArgs(args) )
+		if ( isTenant && _tenantSettings == null && ArgsHelper.IsFullPathInArgs(args) )
 		{
-			// a full path is converted with the folders of the default tenant
+			// without the settings of the tenant the path would be read with the default folders
 			_console.WriteLine("--path (a full path) can not be used with --tenant, use --subpath");
 			return;
 		}
@@ -87,16 +91,26 @@ public sealed class GeoCli
 			await _geoFileDownload.DownloadAsync();
 		}
 
-		if ( ArgsHelper.NeedHelp(args) || NoFolderInArgs(args, isTenant) )
+		if ( ArgsHelper.NeedHelp(args) || NoFolderInArgs(args) )
 		{
 			new ArgsHelper(_appSettings, _console).NeedHelpShowDialog();
 			return;
 		}
 
 		// the folder to work on, as a subPath of the storage of the tenant
-		var (inputPath, folderSubPath) = isTenant
-			? TenantFolder(args)
-			: DefaultTenantFolder(args);
+		(string InputPath, string FolderSubPath) folder;
+		try
+		{
+			folder = isTenant ? TenantFolder(args) : DefaultTenantFolder(args);
+		}
+		catch ( ArgumentException exception )
+		{
+			// a full path outside the storage folder of the tenant
+			_console.WriteLine(exception.Message);
+			return;
+		}
+
+		var (inputPath, folderSubPath) = folder;
 
 		if ( _storage.IsFolderOrFile(folderSubPath) ==
 		     FolderOrFileModel.FolderOrFileTypeList.Deleted )
@@ -150,13 +164,12 @@ public sealed class GeoCli
 	}
 
 	/// <summary>
-	///     No folder, and no relative date, in the arguments: show the help. A full path is not
-	///     read with a tenant (it throws), only the subPath is
+	///     No folder, and no relative date, in the arguments: show the help
 	/// </summary>
-	private bool NoFolderInArgs(string[] args, bool isTenant)
+	private bool NoFolderInArgs(string[] args)
 	{
-		var argsHelper = new ArgsHelper(_appSettings);
-		return ( isTenant || argsHelper.GetPathFormArgs(args, false).Length <= 1 )
+		var argsHelper = new ArgsHelper(_appSettings, null, _tenantSettings);
+		return argsHelper.GetPathFormArgs(args, false).Length <= 1
 		       && ArgsHelper.GetSubPathFormArgs(args).Length <= 1
 		       && argsHelper.GetRelativeValue(args) == null;
 	}
@@ -200,11 +213,15 @@ public sealed class GeoCli
 
 	/// <summary>
 	///     A tenant has its own storage folder (not the folder of the settings of the session):
-	///     work on a subPath in it, and leave the storage folder alone
+	///     work on a subPath in it (a full --path in that storage is converted to one), and
+	///     leave the storage folder alone
 	/// </summary>
+	/// <exception cref="ArgumentException">--path is not in the storage of the tenant</exception>
 	private (string InputPath, string FolderSubPath) TenantFolder(string[] args)
 	{
-		var subPath = ArgsHelper.GetSubPathFormArgs(args);
+		var subPath = ArgsHelper.IsFullPathInArgs(args)
+			? new ArgsHelper(_appSettings, null, _tenantSettings).GetPathFormArgs(args)
+			: ArgsHelper.GetSubPathFormArgs(args);
 
 		// use -g or --SubPathRelative to use it.
 		var getSubPathRelative = new ArgsHelper(_appSettings).GetRelativeValue(args);
