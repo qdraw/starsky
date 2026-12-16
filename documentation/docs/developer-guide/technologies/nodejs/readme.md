@@ -1,3 +1,9 @@
+---
+description: "Node.js in the Starsky repository: the React client build and the helper scripts, and which version you need."
+title: "Node.js for the Starsky Client and Build Scripts"
+sidebar_label: "NodeJS"
+---
+
 # NodeJS
 
 React and build script need NodeJS to run.

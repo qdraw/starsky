@@ -1,3 +1,9 @@
+---
+description: "Starsky indexes audio files next to your photos and videos, such as voice memos, with thumbnails and playback in the browser."
+title: "Audio File Support in Starsky"
+sidebar_label: "Audio Support"
+---
+
 # Audio Support
 
 Starsky indexes audio files next to your photos and videos, for example voice memos or recorded
@@ -40,3 +46,9 @@ can be played depends on the codecs your browser supports.
 Files with the same name in the same folder are a [stack](stacks.md). When `song.m4a` and
 `song.mp3` are in the same folder, only one of them is shown in the folder view. Give files
 a different name, or turn stacks off, to see both.
+
+## Related features
+
+- [Files and folders](files-and-folders.md): where audio files live
+- [Metadata](metadata.md): tags for audio files
+- [Video support](video.md): video playback and thumbnails

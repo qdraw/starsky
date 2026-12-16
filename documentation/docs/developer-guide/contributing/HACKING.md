@@ -1,3 +1,9 @@
+---
+title: "Hacking on Starsky: Developer Setup Guide"
+sidebar_label: "Hacking and Development Guide"
+description: "Get started hacking on Starsky: set up the .NET backend and React client, run the tests and learn the project structure."
+---
+
 # Hacking and Development Guide
 
 Welcome, soon-to-be contributor 🙂! This document sums up

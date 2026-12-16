@@ -1,5 +1,6 @@
 ---
 sidebar_position: 9
+description: "How the Starsky project uses Azure DevOps pipelines to build, test and release the .NET backend and the React client."
 ---
 
 # Azure Devops

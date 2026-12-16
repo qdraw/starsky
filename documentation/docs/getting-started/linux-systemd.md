@@ -1,5 +1,8 @@
 ---
 sidebar_position: 20
+description: "Run Starsky as a systemd service on Linux so it starts at boot and restarts automatically."
+title: "Run Starsky as a systemd Service on Linux"
+sidebar_label: "Linux SystemD"
 ---
 
 # Linux SystemD

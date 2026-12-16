@@ -1,3 +1,9 @@
+---
+title: "Starsky Security Policy and Vulnerability Reporting"
+sidebar_label: "Security Policy"
+description: "Security policy for Starsky: supported versions and how to report a security vulnerability privately."
+---
+
 # Security Policy
 
 ## Supported Versions

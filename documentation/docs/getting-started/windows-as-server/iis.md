@@ -1,5 +1,8 @@
 ---
 sidebar_position: 2
+description: "Host Starsky on Windows with IIS: enable the required features and configure the site step by step."
+title: "Host Starsky on Windows with IIS"
+sidebar_label: "IIS"
 ---
 
 # IIS

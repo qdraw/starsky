@@ -1,3 +1,9 @@
+---
+description: "How Starsky uses YAML for metadata exports and configuration files, and why it was chosen."
+title: "YAML for Metadata Exports and Configuration"
+sidebar_label: "YAML files"
+---
+
 # YAML files
 
 [YAML](https://en.wikipedia.org/wiki/YAML) is a human-friendly format that we use for metadata exports and configuration

@@ -1,4 +1,10 @@
-﻿# Queue backends (RabbitMQ and Database)
+﻿---
+description: "Choose a background job queue backend for Starsky: RabbitMQ or the built-in Database queue, with the settings for each."
+title: "Background Job Queue: RabbitMQ or Database Backend"
+sidebar_label: "Queue backends (RabbitMQ and Database)"
+---
+
+# Queue backends (RabbitMQ and Database)
 
 Starsky can process background jobs with different queue backends. Besides `RabbitMq`, you can also use `Database` as transfer backend.
 
@@ -148,3 +154,9 @@ If you need to disable external queue backends quickly, set:
 ```
 
 Then restart Starsky.
+
+## Related features
+
+- [Configuration options](../getting-started/configuration/config-options.md): where to set the queue backend
+- [Synchronization](synchronization.md): a background job that uses the queue
+- [Cloud import](import/cloudimport.md): scheduled import jobs

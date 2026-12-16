@@ -1,3 +1,7 @@
+---
+description: "Fix the 'Access to Path is denied' error on macOS when importing from an external memory card by giving Starsky Full Disk Access."
+---
+
 # Troubleshooting: Access to Path is denied on macOS
 
 When you see the error: **Access to Path is denied** on an external memory card, you need to give Starsky Full Disk Access.

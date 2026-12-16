@@ -82,8 +82,10 @@ const config: Config = {
           //     'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
         },
         sitemap: {
-          changefreq: "weekly",
-          priority: 0.5,
+          // lastmod (from git history) is what crawlers use; Google ignores changefreq and priority
+          lastmod: "date",
+          changefreq: null,
+          priority: null,
           ignorePatterns: ["/tags/**", "/starsky"],
           filename: "sitemap.xml",
         },
@@ -192,6 +194,31 @@ const config: Config = {
             {
               label: "Application Blog",
               to: "/blog",
+            },
+          ],
+        },
+        {
+          title: "Alternatives",
+          items: [
+            {
+              label: "Google Photos alternative",
+              to: "/alternatives/google-photos",
+            },
+            {
+              label: "Apple Photos alternative",
+              to: "/alternatives/apple-photos",
+            },
+            {
+              label: "Lightroom alternative",
+              to: "/alternatives/lightroom",
+            },
+            {
+              label: "Immich alternative",
+              to: "/alternatives/immich",
+            },
+            {
+              label: "PhotoPrism alternative",
+              to: "/alternatives/photoprism",
             },
           ],
         },

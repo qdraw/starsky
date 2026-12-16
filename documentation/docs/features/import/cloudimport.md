@@ -1,3 +1,9 @@
+---
+description: "Automatically import photos from cloud storage such as Dropbox into your Starsky library on a schedule."
+title: "Cloud Import: Dropbox to Your Photo Library"
+sidebar_label: "Cloud Import"
+---
+
 # Cloud Import
 
 The **Cloud Import** feature enables automated ingestion of files from cloud storage providers into

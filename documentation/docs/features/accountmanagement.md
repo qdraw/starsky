@@ -1,3 +1,9 @@
+---
+description: "Manage users in Starsky: create accounts, set roles and permissions, and sign in to the self-hosted photo manager."
+title: "User Account Management in Starsky"
+sidebar_label: "Account management"
+---
+
 # Account management
 
 For the web application it is possible to manage users
@@ -85,3 +91,7 @@ This is the `accountRegisterDefaultRole` setting. This setting can have two valu
 
 _Only this value in the form of the appsettings.json file, other settings are also needed_
 
+## Related features
+
+- [Configuration options](../getting-started/configuration/config-options.md): settings for the server
+- [First steps](../getting-started/first-steps.md): set up your first account

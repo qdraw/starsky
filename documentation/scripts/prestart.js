@@ -335,5 +335,79 @@ copyFileSync(
 	"developer-guide/contributing/HACKING.md"
 );
 
+// Copied pages come from files that are also read on GitHub, so SEO metadata (title, description,
+// noindex) is added here instead of in the source files. Existing front matter keys win.
+const seoMetadata = {
+	"developer-guide/contributing/CONTRIBUTING.md": {
+		title: "How to Contribute to Starsky",
+		description: "How to contribute to Starsky: reporting bugs, suggesting features, security vulnerabilities and what to include in a pull request."
+	},
+	"developer-guide/contributing/HACKING.md": {
+		title: "Hacking on Starsky: Developer Setup Guide",
+		description: "Get started hacking on Starsky: set up the .NET backend and React client, run the tests and learn the project structure."
+	},
+	"developer-guide/contributing/SECURITY.md": {
+		title: "Starsky Security Policy and Vulnerability Reporting",
+		description: "Security policy for Starsky: supported versions and how to report a security vulnerability privately."
+	},
+	"developer-guide/contributing/PULL_REQUEST_TEMPLATE.md": {
+		description: "The pull request template for Starsky with the checklist for unit tests, end-to-end tests and manual verification.",
+		noindex: true
+	},
+	"advanced-options/thumbnail-generation/readme.md": {
+		title: "Thumbnail Generation for Photos, RAW and Video",
+		description: "Overview of the Starsky thumbnail generation logic: the thumbnail service, supported formats and the fallbacks used for photos, RAW and video."
+	},
+	"advanced-options/thumbnail-generation/heic-decoding.md": {
+		title: "HEIC Thumbnails on Linux, Docker, macOS and Windows",
+		description: "Create thumbnails for HEIC and HEIF photos from iPhone and Android on Linux, Docker, macOS and Windows with Starsky's built-in decoder."
+	},
+	"advanced-options/thumbnail-generation/heic-format.md": {
+		description: "What is inside a HEIC/HEIF photo file and how Starsky decodes the container, tiles and metadata into pixels for thumbnails."
+	},
+	"advanced-options/thumbnail-generation/raw-embedded-preview-extraction.md": {
+		title: "RAW Embedded JPEG Preview Extraction (CR2, ARW, NEF)",
+		description: "How Starsky extracts embedded JPEG previews from RAW files such as Canon CR2, Sony ARW, Nikon NEF and Fujifilm RAF to build thumbnails fast."
+	},
+	"advanced-options/thumbnail-generation/raw-formats.md": {
+		title: "How RAW Files Work and How Thumbnails Are Made",
+		description: "What a RAW photo file contains and how Starsky makes thumbnails from it: embedded preview extraction or decoding the sensor data."
+	}
+};
+
+function applySeoMetadata() {
+	for (const [to, meta] of Object.entries(seoMetadata)) {
+		const filename = path.join(docsDirectory, to);
+		const content = fs.readFileSync(filename, {encoding: "utf8"}).replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+
+		let frontMatter = "";
+		let body = content;
+		if (content.startsWith("---\n")) {
+			const end = content.indexOf("\n---", 3);
+			frontMatter = content.substring(4, end);
+			body = content.substring(end + 4).replace(/^\n/, "");
+		}
+		const hasKey = (key) => new RegExp(`^${key}:`, "m").test(frontMatter);
+
+		const lines = [];
+		if (meta.title && !hasKey("title")) {
+			lines.push(`title: ${JSON.stringify(meta.title)}`);
+			// keep the short H1 in the sidebar
+			const h1 = /^# (.+?)\s*$/m.exec(body);
+			if (h1 && !hasKey("sidebar_label")) lines.push(`sidebar_label: ${JSON.stringify(h1[1])}`);
+		}
+		if (meta.description && !hasKey("description")) {
+			lines.push(`description: ${JSON.stringify(meta.description)}`);
+		}
+
+		if (meta.noindex) {
+			body = 'import Head from "@docusaurus/Head";\n\n<Head>\n  <meta name="robots" content="noindex" />\n</Head>\n\n' + body;
+		}
+		const all = [frontMatter, ...lines].filter((l) => l !== "").join("\n");
+		fs.writeFileSync(filename, `---\n${all}\n---\n\n${body}`);
+	}
+}
+
+applySeoMetadata();
 
 parseAndWrite();

@@ -1,3 +1,9 @@
+---
+description: "Quick start for Cloud Import: set up Dropbox with starskyadmincli and get a refresh token for secure authentication."
+title: "Cloud Import Quick Start: Set Up Dropbox"
+sidebar_label: "Cloud Import - Quick Start Guide"
+---
+
 # Cloud Import - Quick Start Guide
 
 ## Setup with starskyadmincli

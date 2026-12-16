@@ -1,3 +1,9 @@
+---
+description: "Collect debug information for Starsky: where the desktop, Docker and server logs are stored."
+title: "Collect Starsky Debug Information and Logs"
+sidebar_label: "Collecting Debug Information"
+---
+
 # Collecting Debug Information
 
 ## "Desktop App"

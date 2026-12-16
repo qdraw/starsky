@@ -1,3 +1,9 @@
+---
+description: "How Starsky uses GitHub CodeQL to find security vulnerabilities and bugs in the C# and TypeScript code."
+title: "CodeQL Security Scanning in Starsky"
+sidebar_label: "CodeQL"
+---
+
 # CodeQL
 
 CodeQL is a powerful code analysis tool that allows developers to find security vulnerabilities 

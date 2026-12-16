@@ -1,5 +1,8 @@
 ---
 sidebar_position: 1
+description: "Overview of all Starsky configuration options for Docker Compose and the advanced settings, such as the database and storage paths."
+title: "Starsky Configuration Options for Docker and Settings"
+sidebar_label: "Overview Config Options"
 ---
 
 # Overview Config Options
@@ -135,6 +138,41 @@ Or `appsettings.json` section:
 When enabled, imported files are copied to the configured storage folder using a fixed filename structure (for example `20260326_082007_Schermafbeelding-2026-03-26-om-082007.png`).
 
 For more details see the Import documentation: [Import Backup](../../features/import/import.md#import-backup)
+
+## Settings by topic
+
+Every setting is described, with its default, in the
+[web application settings](../../advanced-options/starsky/starsky/readme.md#recommend-settings).
+Use this table to find the names that belong together. Names are not case-sensitive.
+
+| Topic | Settings |
+|---|---|
+| Storage and folders | `StorageFolder`, `StorageFolderMappings`, `ReadOnlyFolders`, `ThumbnailTempFolder`, `TempFolder`, `DependenciesFolder`, `Structure` |
+| Database | `DatabaseType`, `DatabaseConnection` |
+| Accounts and security | `IsAccountRegisterOpen`, `AccountRegisterDefaultRole`, `AccountRegisterFirstRoleAdmin`, `AccountRolesByEmailRegisterOverwrite`, `NoAccountLocalhost`, `UseRateLimiting`, `DataProtectionCertificatePath`, `DataProtectionCertificatePassword` |
+| HTTPS and proxies | `UseHttpsRedirection`, `HttpsOn`, `TrustedProxies`, `TrustedProxiesCloudflare`, [port and listen address](#port-and-listen-address) |
+| Synchronization | `UseDiskWatcher`, `UseDiskWatcherIntervalInMilliseconds`, `SyncOnStartup`, `SyncIgnore`, `SyncAlwaysUpdateLastEditedTime` |
+| Import | `ImportIgnore`, `ImportBackup`, `ImportTransformation`, `ImportMountWatcher`, `MetaThumbnailOnImport`, `ExifToolImportXmpCreate`, `CloudImport` |
+| Thumbnails | `ThumbnailImageFormat`, `ThumbnailGenerationIntervalInMinutes`, `ThumbnailCleanupSkipOnStartup`, `RawDecodeThumbnail`, `NativePreviewThumbnail`, `EmbeddedRawThumbnail`, `HeifDecodeThumbnail`, `GpxThumbnailOpenStreetMap` |
+| Performance | `MaxDegreesOfParallelism`, `MaxDegreesOfParallelismThumbnail`, `CpuUsageMaxPercentage`, `AddMemoryCache`, `Queue` |
+| External tools | `ExifToolPath`, `FfmpegPath`, `ExiftoolSkipDownloadOnStartup`, `FfmpegSkipDownloadOnStartup`, `FfmpegSkipPreflightCheck`, `GeoFilesSkipDownloadOnStartup`, `ImageOptimisationDownloadOnStartup` |
+| Dates and time | `CameraTimeZone`, `VideoUseLocalTime` |
+| Publishing | `PublishProfiles`, `PublishProfilesDefaults`, `PublishProfilesRemote` |
+| Desktop app | `UseLocalDesktop`, `DefaultDesktopEditor`, `DesktopCollectionsOpen`, `DesktopEditorAmountBeforeConfirmation`, `UseSystemTrash`, `AppSettingsPath`, `AppSettingsLocalPath` |
+| Realtime and updates | `UseRealtime`, `CheckForUpdates`, see [Health and updates](../../features/health-and-updates.md) |
+| API and AI agents | `AddOpenApi`, `AddScalar`, `AddOpenApiExport`, `AddOpenApiExportExitAfter`, `McpEnabled`, `McpAllowWrite`, `McpMaxItemsPerCall` |
+| Logging and telemetry | `Verbose`, `OpenTelemetry`, `EnablePackageTelemetry`, `EnablePackageTelemetryDebug`, `EnableCrashReports`, `Sentry` |
+| Demo environments | `DemoData`, `DemoUnsafeDeleteStorageFolder` |
+
+### Settings you cannot set
+
+Two properties of the settings object are not configuration options:
+
+- `ApplicationType`: set by each application on startup, to tell the web application from the
+  command line tools (for example `Thumbnail` or `DemoSeed`). Do not set it in a settings file or
+  environment variable, the application overwrites it.
+- `CameraTimeZoneInfo`: a derived value that is built from `CameraTimeZone`. Set `CameraTimeZone`
+  (for example `Europe/Amsterdam`) instead.
 
 ## Other settings
 

@@ -1,3 +1,9 @@
+---
+description: "Troubleshooting checklists for Starsky: first checks, logs and links to fixes for Docker, databases and browsers."
+title: "Starsky Troubleshooting Checklists"
+sidebar_label: "Troubleshooting Checklists"
+---
+
 # Troubleshooting Checklists
 
 > You are welcome to ask for help in our [discussions](https://github.com/qdraw/starsky/discussions)

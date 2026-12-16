@@ -1,5 +1,8 @@
 ---
 sidebar_position: 5
+description: "Code quality and best practices for contributing to Starsky: static analysis, test coverage, security scanning and maintainability goals."
+title: "Code Quality and Best Practices for Starsky"
+sidebar_label: "Quality and Best Practices"
 ---
 
 # Quality and Best Practices

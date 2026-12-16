@@ -1,3 +1,9 @@
+---
+description: "Deleted files in Starsky go to the system trash or recycle bin first, so you can restore them."
+title: "Trash: Delete and Restore Photos Safely"
+sidebar_label: "Trash"
+---
+
 # Trash
 
 When you delete a file in Starsky, it is not permanently removed. Instead, the app moves the file to the system trash (on macOS) or the recycle bin (on Windows). This approach ensures that files can be easily restored using the built-in recovery features of your operating system, providing an extra layer of safety for accidental deletions.
@@ -36,3 +42,9 @@ are moved or deleted together.
 | `/api/delete` | DELETE | Permanently remove files that have the `!delete!` tag (`f`, `collections`) |
 
 See the [API reference](../developer-guide/api/readme.md) for all endpoints.
+
+## Related features
+
+- [Files and folders](files-and-folders.md): manage your folders
+- [Synchronization](synchronization.md): sync after restoring files
+- [Stacks](stacks.md): deleting stacked files

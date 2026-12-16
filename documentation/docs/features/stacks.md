@@ -1,3 +1,9 @@
+---
+description: "Stacks group RAW, JPEG and edited versions of the same photo as a single item in Starsky."
+title: "Photo Stacks: Group RAW and JPEG Files"
+sidebar_label: "Stacks"
+---
+
 # Stacks
 
 Stacks are enabled by default. A stack is a single logical photo represented by multiple physical
@@ -65,3 +71,10 @@ feature respects the stack settings so all members (JPEG, RAW, sidecar, etc.) ar
 editor at once.
 
 See [Desktop Open](../getting-started/configuration/desktop-open.md) for more information.
+
+## Related features
+
+- [Files and folders](files-and-folders.md): how Starsky works on your folders
+- [Rename photos](rename-single.md): renames keep stacks together
+- [Export and download](export.md): export stacked files
+- [Trash](trash.md): delete and restore stacks

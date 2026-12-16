@@ -1,5 +1,6 @@
 ---
 sidebar_position: 15
+description: "How to submit a pull request to Starsky: use the template, run the tests and follow the review process."
 ---
 
 # Pull Requests

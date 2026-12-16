@@ -1,5 +1,8 @@
 ﻿---
 sidebar_position: 1
+description: "Everything Starsky can do: search, tagging, geotagging, import, export, publishing, stacks, video support and more."
+title: "Starsky Features: Search, Geotagging, Import and More"
+sidebar_label: "Overview of features"
 ---
 
 # Overview of features
@@ -27,15 +30,19 @@ Key features:
 - [Meta Data and super compatible photo management](metadata.md)
 - [Realtime](realtime.md)
 - [MCP for AI agents](mcp.md)
+- [Health checks and update notifications](health-and-updates.md)
+- [Preferences, language and dark mode](preferences.md)
 - [Queue backends (RabbitMQ and Database)](rabbitmq-queue-backend.md)
 - [Rename by DateTime](rename-by-datetime.md)
 - [Rename files and folders](rename-single.md)
 - [Search](search.md)
 - [Stacks - Group related photos together](stacks.md)
 - [Synchronization - File system monitoring and automatic sync](synchronization.md)
+- [Thumbnail generation - sizes, RAW and HEIC sources, cleanup](../advanced-options/thumbnail-generation/readme.md)
 - [Trash - Delete and restore photos](trash.md)
 - [Video Support - Play videos and generate thumbnails](video.md)
 - [Publish media with watermarks and optimizers](webhtmlpublish.md)
 - [Timezone Shift: Adjust Photo Timestamps Easily](timezone-shifting.md)
+- [Demo mode - seed a demo environment](../advanced-options/starsky/starskydemoseedcli/readme.md)
 - [Open photos in an external application (desktop mode)](../getting-started/configuration/desktop-open.md)
 

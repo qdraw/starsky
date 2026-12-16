@@ -1,3 +1,9 @@
+---
+description: "Run Starsky with plain Docker commands, with the volumes, ports and environment variables you need."
+title: "Run Starsky with Docker (docker run)"
+sidebar_label: "Pure Docker"
+---
+
 # Pure Docker
 
 We recommend using [Docker Compose](docker-compose.md) because it is easier and provides more convenience for

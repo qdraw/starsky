@@ -1,3 +1,7 @@
+---
+description: "Fix photo timestamps taken with the wrong camera timezone, or shift the time of many photos at once in Starsky."
+---
+
 # Timezone Shift: Adjust Photo Timestamps Easily
 
 The Timezone Shift feature in Starsky lets you quickly correct the date and time of your photos when your camera was set to the wrong timezone, or when you’ve moved to a different location. This is especially useful for keeping your photo library organized and accurate, no matter where or when your pictures were taken.
@@ -78,3 +82,9 @@ details as a JSON body together with the file paths and the `collections` flag, 
 before and after file names.
 
 See the [API reference](../developer-guide/api/readme.md) for all endpoints.
+
+## Related features
+
+- [Metadata](metadata.md): where the date and time are stored
+- [Geotagging](geo.md): time zones matter for GPX sync
+- [Batch rename by date and time](rename-by-datetime.md): rename after shifting

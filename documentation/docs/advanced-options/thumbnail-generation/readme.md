@@ -1,6 +1,10 @@
-﻿---
-sidebar_position: 15
 ---
+sidebar_position: 15
+title: "Thumbnail Generation for Photos, RAW and Video"
+sidebar_label: "Thumbnail logic"
+description: "Overview of the Starsky thumbnail generation logic: the thumbnail service, supported formats and the fallbacks used for photos, RAW and video."
+---
+
 
 # Thumbnail logic
 

@@ -1,6 +1,10 @@
 ---
 sidebar_position: 16
+title: "HEIC Thumbnails on Linux, Docker, macOS and Windows"
+sidebar_label: "HEIC thumbnails without an operating system decoder"
+description: "Create thumbnails for HEIC and HEIF photos from iPhone and Android on Linux, Docker, macOS and Windows with Starsky's built-in decoder."
 ---
+
 
 # HEIC thumbnails without an operating system decoder
 

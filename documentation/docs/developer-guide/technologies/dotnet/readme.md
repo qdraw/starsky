@@ -1,5 +1,8 @@
 ---
 sidebar_position: 1
+description: "The .NET and ASP.NET Core stack behind the Starsky backend: required SDK, build and run commands."
+title: ".NET and ASP.NET Core in Starsky"
+sidebar_label: ".NET"
 ---
 
 # .NET

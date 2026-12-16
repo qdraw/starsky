@@ -1,3 +1,9 @@
+---
+description: "Diagnose user interface problems in Starsky: browser compatibility, cache and the developer console."
+title: "Fix Starsky Web Interface Problems in Your Browser"
+sidebar_label: "Diagnosing Frontend Issues"
+---
+
 # Diagnosing Frontend Issues
 
 Problems with the user interface can be caused by a bug or an incompatible browser:

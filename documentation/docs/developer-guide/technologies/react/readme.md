@@ -1,5 +1,8 @@
 ---
 sidebar_position: 2
+description: "How the Starsky web interface is built with React, TypeScript and Vite, and how to work on it."
+title: "React and TypeScript Web Interface of Starsky"
+sidebar_label: "React"
 ---
 
 # React

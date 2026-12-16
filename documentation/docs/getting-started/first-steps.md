@@ -1,5 +1,8 @@
 ---
 sidebar_position: 3
+description: "Your first steps with Starsky: open the app, create an account, add your photos and start organizing them."
+title: "First Steps with Starsky"
+sidebar_label: "First steps"
 ---
 
 # First steps
@@ -11,13 +14,6 @@ Welcome to the first steps of your journey with Starsky!
 > and [macOS](../getting-started/desktop/desktop-macos.md) you can find in
 > the [Windows Guide](../getting-started/desktop/desktop-windows.md)
 > and [macOS Guide](../getting-started/desktop/desktop-macos.md)
-
-If you are looking for the command to reset Gatekeeper: Learn more in
-the [macOS Guide](../getting-started/desktop/desktop-macos.md)
-
-```
-codesign --force --deep -s - /Applications/Starsky.app && xattr -rd com.apple.quarantine /Applications/Starsky.app
-```
 
 ## Setting Storage Folder
 

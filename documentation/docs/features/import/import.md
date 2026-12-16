@@ -1,3 +1,9 @@
+---
+description: "Import photos from a camera, SD card or any folder into your Starsky library, with rename and duplicate detection."
+title: "Import Photos from a Camera or SD Card"
+sidebar_label: "Import"
+---
+
 # Import
 
 With the import tool, you can now import from a camera or SD card (or anywhere on your computer) to

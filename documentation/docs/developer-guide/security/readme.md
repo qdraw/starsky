@@ -1,5 +1,6 @@
 ---
 sidebar_position: 7
+description: "Security testing guide for Starsky: how to help test the application and where to report what you find."
 ---
 
 # Security Testing Guide
