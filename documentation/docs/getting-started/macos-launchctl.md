@@ -1,5 +1,6 @@
 ---
 sidebar_position: 21
+description: "Run Starsky on macOS with launchctl so the server starts at login and keeps running in the background."
 ---
 
 # macOS Launchctl

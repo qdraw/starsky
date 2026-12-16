@@ -1,3 +1,7 @@
+---
+description: "How Starsky uses Docker for development and for the multi-architecture container image."
+---
+
 # Docker
 
 [Docker](https://www.docker.com/) is an Open Source container virtualization tool. It is ideal for running

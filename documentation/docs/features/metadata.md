@@ -1,3 +1,7 @@
+---
+description: "Starsky reads and writes IPTC, XMP and EXIF metadata in your files, so your tags and descriptions work in other photo tools."
+---
+
 # Super compatible with other tools
 
 Starsky uses IPTC and XMP metadata to read and write.

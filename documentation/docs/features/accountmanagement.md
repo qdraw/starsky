@@ -1,3 +1,7 @@
+---
+description: "Manage users in Starsky: create accounts, set roles and permissions, and sign in to the self-hosted photo manager."
+---
+
 # Account management
 
 For the web application it is possible to manage users

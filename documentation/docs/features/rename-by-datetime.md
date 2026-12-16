@@ -1,3 +1,7 @@
+---
+description: "Batch rename photos in Starsky using patterns with the date, time, sequence number and original filename."
+---
+
 # Rename by date and time (batch)
 
 Rename multiple photos at once using flexible patterns with dates, sequences, and filenames.

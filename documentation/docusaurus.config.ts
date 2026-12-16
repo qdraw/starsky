@@ -82,8 +82,10 @@ const config: Config = {
           //     'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
         },
         sitemap: {
-          changefreq: "weekly",
-          priority: 0.5,
+          // lastmod (from git history) is what crawlers use; Google ignores changefreq and priority
+          lastmod: "date",
+          changefreq: null,
+          priority: null,
           ignorePatterns: ["/tags/**", "/starsky"],
           filename: "sitemap.xml",
         },

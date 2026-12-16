@@ -1,3 +1,7 @@
+---
+description: "Keep the Starsky database in sync with the files on disk: manual and automatic synchronization of folders."
+---
+
 # Synchronization
 
 Starsky includes powerful synchronization features to keep your photo library in sync with your file system. The synchronization tools monitor changes, detect new files, and ensure your database accurately reflects what's on disk.

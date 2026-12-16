@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: "Starsky is a free, self-hosted photo manager that keeps tags and metadata in your files. Runs on macOS, Windows, Linux and Docker."
 ---
 
 import Button from "@site/src/components/button";

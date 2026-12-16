@@ -1,4 +1,8 @@
-﻿# Queue backends (RabbitMQ and Database)
+﻿---
+description: "Choose a background job queue backend for Starsky: RabbitMQ or the built-in Database queue, with the settings for each."
+---
+
+# Queue backends (RabbitMQ and Database)
 
 Starsky can process background jobs with different queue backends. Besides `RabbitMq`, you can also use `Database` as transfer backend.
 

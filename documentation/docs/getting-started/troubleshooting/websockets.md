@@ -1,3 +1,7 @@
+---
+description: "Fix WebSocket problems in Starsky when proxies, firewalls or browsers block real-time updates."
+---
+
 # Websockets
 
 Occasionally Starsky functions may have trouble performing when Starsky is not allowed access. This can happen due to issues or limitations applied to your network connection or the environment that you use. The following article lists the most common causes of such issues.

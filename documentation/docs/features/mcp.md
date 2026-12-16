@@ -1,3 +1,7 @@
+---
+description: "Connect AI agents such as Claude Desktop or Claude Code to your Starsky photo library with the Model Context Protocol (MCP)."
+---
+
 # MCP for AI agents
 
 Starsky can expose your photo library to AI agents (for example Claude Desktop or Claude Code)

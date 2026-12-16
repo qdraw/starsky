@@ -1,3 +1,7 @@
+---
+description: "Collect debug information for Starsky: where the desktop, Docker and server logs are stored."
+---
+
 # Collecting Debug Information
 
 ## "Desktop App"

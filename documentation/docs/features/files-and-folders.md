@@ -1,3 +1,7 @@
+---
+description: "Starsky works directly on the folders on disk: create, move, rename and delete files and folders in the web interface."
+---
+
 # Files and folders
 
 Starsky works on the folders on disk, so changes you make in the web interface are changes on disk.

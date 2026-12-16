@@ -1,5 +1,6 @@
 ﻿---
 sidebar_position: 1
+description: "Everything Starsky can do: search, tagging, geotagging, import, export, publishing, stacks, video support and more."
 ---
 
 # Overview of features

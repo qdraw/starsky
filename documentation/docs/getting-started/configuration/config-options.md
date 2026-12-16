@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: "Overview of all Starsky configuration options for Docker Compose and the advanced settings, such as the database and storage paths."
 ---
 
 # Overview Config Options

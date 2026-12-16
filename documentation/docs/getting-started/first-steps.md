@@ -1,5 +1,6 @@
 ---
 sidebar_position: 3
+description: "Your first steps with Starsky: open the app, create an account, add your photos and start organizing them."
 ---
 
 # First steps

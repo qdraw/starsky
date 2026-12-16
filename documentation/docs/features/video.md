@@ -1,3 +1,7 @@
+---
+description: "Video support in Starsky: playback in the browser, thumbnail generation and metadata for MP4, MOV and other formats."
+---
+
 # Video Support
 
 Starsky provides comprehensive support for video files, including playback, thumbnail generation, and metadata management. Since version 0.7.0, video thumbnails are automatically generated for quick preview and browsing.

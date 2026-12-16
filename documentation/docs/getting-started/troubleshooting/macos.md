@@ -1,3 +1,7 @@
+---
+description: "Solve macOS-specific Starsky problems, such as 'Access to Path is denied' on external drives."
+---
+
 # Solving macOs-Specific Issues
 
 ## Troubleshooting: Access to Path is denied on macOS

@@ -1,3 +1,7 @@
+---
+description: "Starsky updates the web interface in real time over WebSockets, so new and changed photos appear without refreshing."
+---
+
 # Realtime updates
 
 The app gives you real-time updates of the view of your image software, 

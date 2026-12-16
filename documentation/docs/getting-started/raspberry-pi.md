@@ -1,3 +1,7 @@
+---
+description: "Run Starsky on a Raspberry Pi with the multi-architecture Docker image for 64-bit ARM, Intel and AMD processors."
+---
+
 # Raspberry Pi
 
 Our stable version and development preview have been built into a single multi-arch Docker image for 64-bit AMD, 

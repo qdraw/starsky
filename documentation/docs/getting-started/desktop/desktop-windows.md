@@ -1,3 +1,7 @@
+---
+description: "Install the Starsky desktop app on Windows: a native WPF app with the bundled server and WebView2 interface."
+---
+
 # Windows
 
 The Windows desktop app is a native WPF application that embeds the Starsky web UI via Microsoft WebView2. It bundles the full Starsky server and launches it automatically in the background — no separate server setup is needed.

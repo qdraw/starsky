@@ -1,3 +1,7 @@
+---
+description: "The architecture tests in Starsky that enforce project dependencies and layering rules in the .NET solution."
+---
+
 # Architecture Test Documentation
 
 ## Overview

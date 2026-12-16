@@ -1,3 +1,7 @@
+---
+description: "Edit tags, descriptions and other metadata of many photos at once in Starsky with bulk editing."
+---
+
 # Bulk editing
 
 Bulk editing is a feature that allows you to edit multiple files at once.

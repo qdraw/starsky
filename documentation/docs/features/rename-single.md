@@ -1,3 +1,7 @@
+---
+description: "Rename a single photo or folder in Starsky; sidecar files and the database are updated automatically."
+---
+
 # Rename single photos
 
 You can rename and sort your photos in simple steps, which is easier than ever before.

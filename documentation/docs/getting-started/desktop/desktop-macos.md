@@ -1,3 +1,7 @@
+---
+description: "Install the Starsky desktop app on macOS for Apple Silicon or Intel, and learn how updates and permissions work."
+---
+
 # Desktop macOS
 
 # Do I have Apple Silicon or Intel?

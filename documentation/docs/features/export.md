@@ -1,3 +1,7 @@
+---
+description: "Export and download photos from Starsky as single files or bulk ZIP collections, with original or thumbnail sizes."
+---
+
 # Export and Download
 
 Starsky provides flexible options for exporting and downloading your photos, whether you need individual files or bulk collections. The export feature allows you to create zip archives of selected photos for easy sharing or backup.

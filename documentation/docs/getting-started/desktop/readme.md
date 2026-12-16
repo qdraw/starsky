@@ -1,5 +1,6 @@
 ---
 sidebar_position: 4
+description: "Get started with the Starsky desktop apps for macOS and Windows, which run the full photo manager locally."
 ---
 
 # Desktop Apps

@@ -1,3 +1,7 @@
+---
+description: "Troubleshoot Docker for Starsky: container does not start, permissions, volumes and ports."
+---
+
 # Getting Docker Up and Running
 
 > You are welcome to ask for help in our [discussions](https://github.com/qdraw/starsky/discussions) page

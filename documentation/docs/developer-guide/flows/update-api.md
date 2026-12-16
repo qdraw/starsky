@@ -1,3 +1,7 @@
+---
+description: "How the Starsky Update API changes photo metadata in bulk and keeps the database and the files on disk in sync."
+---
+
 # Update API
 
 The Update API that updates the metadata of an image and updates the database can be a powerful tool for managing large collections of images. 

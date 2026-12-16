@@ -1,3 +1,7 @@
+---
+description: "Starsky indexes audio files next to your photos and videos, such as voice memos, with thumbnails and playback in the browser."
+---
+
 # Audio Support
 
 Starsky indexes audio files next to your photos and videos, for example voice memos or recorded

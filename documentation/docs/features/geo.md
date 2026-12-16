@@ -1,3 +1,7 @@
+---
+description: "Geotagging in Starsky: store and edit GPS coordinates, sync locations from GPX tracks and see where your photos were taken."
+---
+
 # Geo Features
 
 Starsky provides comprehensive geolocation features to help you manage and visualize where your photos were taken. From storing GPS coordinates to syncing location data from GPX files and viewing maps, Starsky makes it easy to organize your photos by location.

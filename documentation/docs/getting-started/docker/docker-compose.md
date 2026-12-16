@@ -1,3 +1,7 @@
+---
+description: "Install Starsky with Docker Compose: a ready-to-use docker-compose.yml for the self-hosted photo manager."
+---
+
 # Setup Using Docker Compose
 
 With [Docker Compose](https://docs.docker.com/compose/),

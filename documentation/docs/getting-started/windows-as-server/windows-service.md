@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: "Run Starsky as a Windows Service so the server starts automatically with Windows."
 ---
 
 # Windows Service

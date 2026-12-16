@@ -1,3 +1,7 @@
+---
+description: "Stacks group RAW, JPEG and edited versions of the same photo as a single item in Starsky."
+---
+
 # Stacks
 
 Stacks are enabled by default. A stack is a single logical photo represented by multiple physical

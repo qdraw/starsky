@@ -1,5 +1,6 @@
 ---
 sidebar_position: 6
+description: "Keep Starsky running with the PM2 process manager, including startup on boot and automatic restarts."
 ---
 
 # PM2 wrapper

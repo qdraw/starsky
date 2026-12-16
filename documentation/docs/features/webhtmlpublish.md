@@ -1,3 +1,7 @@
+---
+description: "Generate a good-looking, shareable web page with resized photos from your Starsky library using the publish workflow."
+---
+
 # Publication workflow
 
 Starsky is a social media publishing workflow for pictures, with a focus on simplicity and ease of

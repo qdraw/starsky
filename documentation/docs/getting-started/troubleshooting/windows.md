@@ -1,3 +1,7 @@
+---
+description: "Solve Windows-specific Starsky problems such as slow indexing of large libraries on NTFS."
+---
+
 # Solving Windows-Specific Issues
 
 ## NTFS File System

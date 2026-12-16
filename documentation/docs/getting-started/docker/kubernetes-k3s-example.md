@@ -1,5 +1,6 @@
 ---
 sidebar_position: 21
+description: "Lessons from running Starsky on a single-node k3s Kubernetes cluster with GitOps: storage, ingress and upgrades."
 ---
 
 # Kubernetes: lessons from a real k3s setup

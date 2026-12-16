@@ -1,3 +1,7 @@
+---
+description: "Guidelines for writing stable Cypress end-to-end tests for Starsky: polling, selectors, cleanup and Windows CI pitfalls."
+---
+
 # End-to-end test guidelines
 
 These guidelines are derived from patterns that caused flakiness in the Cypress

@@ -1,3 +1,7 @@
+---
+description: "Deleted files in Starsky go to the system trash or recycle bin first, so you can restore them."
+---
+
 # Trash
 
 When you delete a file in Starsky, it is not permanently removed. Instead, the app moves the file to the system trash (on macOS) or the recycle bin (on Windows). This approach ensures that files can be easily restored using the built-in recovery features of your operating system, providing an extra layer of safety for accidental deletions.

@@ -1,3 +1,7 @@
+---
+description: "Send Starsky logs, traces and metrics to an OpenTelemetry collector: the settings and a step-by-step setup."
+---
+
 # Open Telemetry logging
 
 - Scroll down to [setup](#setup) for the settings

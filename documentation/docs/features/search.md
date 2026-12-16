@@ -1,3 +1,7 @@
+---
+description: "Search your photo library in Starsky by tag, description, date, location, camera data and file type with fast filters."
+---
+
 # Search
 
 The app lets you search and find based on meta data, with easy to use filters and fast results. 

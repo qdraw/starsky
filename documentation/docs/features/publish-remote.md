@@ -1,3 +1,7 @@
+---
+description: "Automatically publish photos to FTP and local folders right after you use Publish in Starsky."
+---
+
 # Auto publish to FTP and local targets
 
 With this feature, the app can publish your files automatically to remote destinations right after

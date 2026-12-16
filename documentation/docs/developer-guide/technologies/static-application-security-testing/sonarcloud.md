@@ -1,3 +1,7 @@
+---
+description: "How Starsky uses SonarCloud for static code analysis, code smells and quality gates."
+---
+
 # Sonarcloud
 
 SonarCloud is a static code analysis platform that empowers developers to enhance code quality and maintainability effortlessly. By automatically scanning code for various languages, SonarCloud identifies and flags issues such as bugs, security vulnerabilities, and code smells early in the development process. With its seamless integration into CI/CD pipelines, SonarCloud provides actionable insights, fostering a culture of continuous improvement and enabling teams to deliver more reliable and secure software.

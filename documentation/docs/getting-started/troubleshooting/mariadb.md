@@ -1,3 +1,7 @@
+---
+description: "Troubleshoot MariaDB and MySQL connection and configuration problems with Starsky."
+---
+
 # Troubleshooting MariaDB Problems
 
 > You are welcome to ask for help in our [discussions](https://github.com/qdraw/starsky/discussions) page

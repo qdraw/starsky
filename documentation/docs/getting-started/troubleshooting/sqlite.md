@@ -1,3 +1,7 @@
+---
+description: "Troubleshoot SQLite problems in Starsky and decide when to move to MariaDB for larger libraries."
+---
+
 # Troubleshooting SQLite Problems
 
 ## Bad Performance

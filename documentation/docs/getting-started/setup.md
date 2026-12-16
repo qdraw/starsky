@@ -1,5 +1,6 @@
 ---
 sidebar_position: 5
+description: "Install the Starsky server on Docker, Raspberry Pi, FreeBSD, NAS devices and other operating systems."
 ---
 
 # Setup server app

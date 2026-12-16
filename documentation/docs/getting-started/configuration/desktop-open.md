@@ -1,5 +1,6 @@
 ---
 sidebar_position: 5
+description: "Configure the Open With feature in Starsky to open photos in your desktop editor from the web interface."
 ---
 
 # Configure Open With
