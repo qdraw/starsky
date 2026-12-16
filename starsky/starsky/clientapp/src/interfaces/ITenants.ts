@@ -40,3 +40,11 @@ export interface ITenantMember {
   identifier?: string | null;
   roleCode: string;
 }
+
+export interface ITenantFolders {
+  storageFolder: string;
+  thumbnailTempFolder: string;
+  tempFolder: string;
+  /** at least one folder was chosen, instead of the default place in the tenants folder */
+  isExplicit: boolean;
+}

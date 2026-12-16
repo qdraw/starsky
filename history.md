@@ -53,6 +53,10 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
   [Multi-tenancy](/docs/features/multi-tenancy) (PR #3446)
 - [x] (Added) _Back-end_ _Front-end_ Multi-tenancy: a tenant administrator can set a picture for a tenant,
   shown in the tenant switcher; the register page can create an account in a chosen tenant (PR #3446)
+- [x] (Added) _Back-end_ _Front-end_ Multi-tenancy: a platform administrator can change the folders of a
+  tenant in the preferences (tab Tenants) or with `PUT /api/tenants/{id}/folders`; files are not moved (PR #3446)
+- [x] (Fixed) _Front-end_ The picture of a tenant also falls back to jpeg and smaller sizes, so a photo or a browser
+  without webp (Safari) is accepted (PR #3446)
 - [x] (Added) _CLI_ `--tenant` for every command line tool. A full `--path` works when it is inside
   the storage of the tenant, the publish tool (`starskywebhtmlcli`) publishes a folder of the
   tenant to the temp folder of the tenant without moving the source files (PR #3446)

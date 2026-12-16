@@ -65,8 +65,8 @@ public sealed class DiskWatcherTenantTest
 
 		additional.TriggerOnError(new ErrorEventArgs(new IOException("mapped failure")));
 
-		Assert.IsTrue(logger.TrackedExceptions.Any(p =>
-			p.Item2?.Contains($"Error on mapped path {betaFolder}") == true));
+		Assert.Contains(p => p.Item2?.Contains($"Error on mapped path {betaFolder}") == true,
+			logger.TrackedExceptions);
 	}
 
 	[TestMethod]
@@ -282,6 +282,10 @@ public sealed class DiskWatcherTenantTest
 		public ITenantSettings Build(string tenantId, TenantRoots? roots)
 		{
 			return GetSettings(tenantId);
+		}
+
+		public void Invalidate(string tenantId)
+		{
 		}
 
 		public void ValidateRoots()

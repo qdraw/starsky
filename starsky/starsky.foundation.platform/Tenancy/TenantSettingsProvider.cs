@@ -28,6 +28,11 @@ public sealed class TenantSettingsProvider(AppSettings appSettings, ITenantRegis
 		return _cache.GetOrAdd(tenantId, id => Build(id, registry.GetRoots(id)));
 	}
 
+	public void Invalidate(string tenantId)
+	{
+		_cache.TryRemove(tenantId, out _);
+	}
+
 	public void ValidateRoots()
 	{
 		TenantRootsValidator.Validate(registry.GetActiveTenantIds().Select(GetSettings));

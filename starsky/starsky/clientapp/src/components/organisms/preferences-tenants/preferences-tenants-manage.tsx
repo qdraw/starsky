@@ -8,6 +8,7 @@ import FetchPost from "../../../shared/fetch/fetch-post";
 import { Language } from "../../../shared/language";
 import { UrlQuery } from "../../../shared/url/url-query";
 import ButtonStyled from "../../atoms/button-styled/button-styled";
+import PreferencesTenantsFolders from "./preferences-tenants-folders";
 
 const DefaultTenantId = "default";
 
@@ -40,6 +41,7 @@ const PreferencesTenantsManage: React.FunctionComponent<IPreferencesTenantsManag
   const MessageTenantDeleteConfirm = language.key(localization.MessageTenantDeleteConfirm);
   const MessageTenantInvalid = language.key(localization.MessageTenantInvalid);
   const MessageTenantExists = language.key(localization.MessageTenantExists);
+  const MessageTenantFolders = language.key(localization.MessageTenantFolders);
   const MessageTenantMemberError = language.key(localization.MessageTenantMemberError);
 
   const [overview, setOverview] = useState<ITenantOverviewItem[] | null>(null);
@@ -47,6 +49,8 @@ const PreferencesTenantsManage: React.FunctionComponent<IPreferencesTenantsManag
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // the tenant whose folders are being edited
+  const [foldersOf, setFoldersOf] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!isPlatformAdmin) return;
@@ -135,6 +139,21 @@ const PreferencesTenantsManage: React.FunctionComponent<IPreferencesTenantsManag
                   {tenant.state === TenantState.Active ? null : ` - ${TenantState[tenant.state]}`}
                 </td>
                 <td>
+                  {tenant.tenantId === DefaultTenantId ||
+                  !isPlatformAdmin ||
+                  ![TenantState.Active, TenantState.Disabled].includes(tenant.state) ? null : (
+                    <button
+                      className="btn btn--default"
+                      type="button"
+                      data-test={`preferences-tenant-folders-${tenant.tenantId}`}
+                      disabled={loading}
+                      onClick={() =>
+                        setFoldersOf(foldersOf === tenant.tenantId ? null : tenant.tenantId)
+                      }
+                    >
+                      {MessageTenantFolders}
+                    </button>
+                  )}
                   {tenant.tenantId === DefaultTenantId ? null : (
                     <button
                       className="btn btn--default"
@@ -157,6 +176,8 @@ const PreferencesTenantsManage: React.FunctionComponent<IPreferencesTenantsManag
           </tbody>
         </table>
       </div>
+
+      {foldersOf ? <PreferencesTenantsFolders key={foldersOf} tenantId={foldersOf} /> : null}
 
       <form
         className="form-inline"

@@ -8,6 +8,14 @@ public sealed record SetRoleRequest(string Role);
 
 public sealed record CreateTenantRequest(string Id, string DisplayName);
 
+/// <summary>
+///     Absolute folders; an empty or missing value is the TenantsRoot layout for that folder
+/// </summary>
+public sealed record SetTenantFoldersRequest(
+	string? StorageFolder,
+	string? ThumbnailTempFolder,
+	string? TempFolder);
+
 public sealed record SetLastTenantRequest(string TenantId);
 
 /// <param name="Current">tenant of the url of this request</param>

@@ -65,6 +65,11 @@ Files and database rows are not removed.
 * The default tenant keeps its `StorageFolder`, `ThumbnailTempFolder` and `TempFolder`.
 * Other tenants get `TenantsRoot/{id}/storage`, `.../thumbnails` and `.../temp` (setting `TenantsRoot`,
   default: a `tenants` folder next to the application), or explicit absolute folders.
+* A platform administrator changes the folders of an Active or Disabled tenant in the preferences (tab
+  *Tenants*, button *Folders*) or with `PUT /api/tenants/{id}/folders` (`GET` reads them). Empty means the
+  `TenantsRoot` layout again. The folders are validated like at creation and created when missing. **Files are not
+  moved**: put them in the new storage folder first and sync afterwards, the index keeps its paths. A running file
+  watcher keeps the old folder until the application restarts.
 * A tenant folder may not be inside the folder of another tenant (it would be indexed by that tenant),
   and tenant folders may not overlap. The application refuses to start, or to create the tenant, when they do.
 

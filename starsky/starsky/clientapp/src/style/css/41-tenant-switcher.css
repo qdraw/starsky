@@ -20,6 +20,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .tenant-switcher__button {
@@ -123,9 +124,4 @@ button.tenant-switcher__item:focus-visible {
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-}
-
-.tenant-switcher__button,
-.tenant-switcher__avatar {
-  overflow: hidden;
 }

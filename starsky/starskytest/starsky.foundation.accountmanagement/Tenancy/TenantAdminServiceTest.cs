@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -51,6 +52,84 @@ public sealed class TenantAdminServiceTest
 			( await context.Tenants.SingleAsync(TestContext.CancellationToken) ).State);
 		var access = await new TenantMembershipService(context).GetAccessAsync(owner, "acme");
 		Assert.AreEqual("Administrator", access.Membership?.RoleCode);
+	}
+
+	[TestMethod]
+	public async Task SetFolders_ChangesFolders_CreatesThem_AndRefreshesCachedSettings()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var owner = await SeedOwner(setup);
+		await using var context = setup.ContextFor("default");
+		var service = Service(setup, context);
+		await service.CreateAsync("acme", "x", owner);
+		var before = setup.SettingsProvider.GetSettings("acme").StorageFolder;
+
+		var storage = Path.Combine(Path.GetTempPath(), "starsky-folders-" + Guid.NewGuid().ToString("N"),
+			"a", "storage");
+		var root = Directory.GetParent(Directory.GetParent(storage)!.FullName)!.FullName;
+		try
+		{
+			var result = await service.SetFoldersAsync("acme", new TenantRoots(storage));
+
+			Assert.AreEqual(TenantAdminResult.Ok, result);
+			Assert.IsTrue(Directory.Exists(storage));
+			var settings = setup.SettingsProvider.GetSettings("acme");
+			Assert.AreEqual(storage, Path.TrimEndingDirectorySeparator(settings.StorageFolder));
+			Assert.AreNotEqual(before, settings.StorageFolder);
+			var folders = await service.GetFoldersAsync("acme");
+			Assert.IsTrue(folders!.IsExplicit);
+			Assert.AreEqual(storage, Path.TrimEndingDirectorySeparator(folders.StorageFolder));
+		}
+		finally
+		{
+			Directory.Delete(root, true);
+		}
+	}
+
+	[TestMethod]
+	public async Task SetFolders_Empty_ReturnsToTheTenantsRootLayout()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var owner = await SeedOwner(setup);
+		await using var context = setup.ContextFor("default");
+		var service = Service(setup, context);
+		await service.CreateAsync("acme", "x", owner);
+
+		Assert.AreEqual(TenantAdminResult.Ok,
+			await service.SetFoldersAsync("acme", new TenantRoots(" ", null, "")));
+
+		var folders = await service.GetFoldersAsync("acme");
+		Assert.IsFalse(folders!.IsExplicit);
+		Assert.AreEqual(Path.Combine(setup.AppSettings.TenantsRoot, "acme", "storage"),
+			Path.TrimEndingDirectorySeparator(folders.StorageFolder));
+	}
+
+	[TestMethod]
+	public async Task SetFolders_Rejects_Relative_Overlap_Default_Unknown_AndWrongState()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var owner = await SeedOwner(setup);
+		await using var context = setup.ContextFor("default");
+		var service = Service(setup, context);
+		await service.CreateAsync("acme", "x", owner);
+		await service.CreateAsync("other", "x", owner);
+		var otherStorage = setup.SettingsProvider.GetSettings("other").StorageFolder;
+
+		Assert.AreEqual(TenantAdminResult.InvalidFolders,
+			await service.SetFoldersAsync("acme", new TenantRoots("relative/path")));
+		// inside the storage of another tenant: that tenant would index it
+		Assert.AreEqual(TenantAdminResult.InvalidFolders,
+			await service.SetFoldersAsync("acme",
+				new TenantRoots(Path.Combine(otherStorage, "sub"))));
+		Assert.AreEqual(TenantAdminResult.DefaultTenant,
+			await service.SetFoldersAsync("default", new TenantRoots()));
+		Assert.AreEqual(TenantAdminResult.NotFound,
+			await service.SetFoldersAsync("nobody", new TenantRoots()));
+		await service.DeleteAsync("acme");
+		Assert.AreEqual(TenantAdminResult.InvalidState,
+			await service.SetFoldersAsync("acme", new TenantRoots()));
+		Assert.IsNull(await service.GetFoldersAsync("default"));
+		Assert.IsNull(await service.GetFoldersAsync("nobody"));
 	}
 
 	[TestMethod]
@@ -413,7 +492,7 @@ public sealed class TenantAdminServiceTest
 
 		var image = await service.GetImageAsync("acme");
 		Assert.AreEqual(expectedType, image?.ContentType);
-		CollectionAssert.AreEqual(bytes, image?.Content);
+		Assert.AreSequenceEqual(bytes, image?.Content);
 		var listed = await new TenantMembershipService(context).GetTenantsForUserAsync(owner);
 		Assert.IsTrue(listed.Single(p => p.TenantId == "acme").HasImage);
 	}

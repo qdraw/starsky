@@ -37,6 +37,16 @@ public enum TenantAdminResult
 
 public sealed record TenantImage(byte[] Content, string ContentType);
 
+/// <summary>
+///     The folders a tenant uses now (absolute). IsExplicit: at least one was chosen by an
+///     administrator, otherwise all three are in the TenantsRoot layout
+/// </summary>
+public sealed record TenantFolders(
+	string StorageFolder,
+	string ThumbnailTempFolder,
+	string TempFolder,
+	bool IsExplicit);
+
 public sealed class TenantOverviewItem
 {
 	public required string TenantId { get; init; }
@@ -86,4 +96,17 @@ public interface ITenantAdminService
 	Task<TenantAdminResult> SetImageAsync(string tenantId, byte[] image);
 
 	Task<TenantAdminResult> RemoveImageAsync(string tenantId);
+
+	/// <summary>
+	///     The folders of a tenant, null for the default tenant (it uses the application settings)
+	///     or an unknown tenant
+	/// </summary>
+	Task<TenantFolders?> GetFoldersAsync(string tenantId);
+
+	/// <summary>
+	///     Point an Active or Disabled tenant to other folders (null: the TenantsRoot layout).
+	///     Validated like at creation and created when missing. Files are NOT moved: the index
+	///     keeps its paths, so the files must be in the new storage folder (then run a sync)
+	/// </summary>
+	Task<TenantAdminResult> SetFoldersAsync(string tenantId, TenantRoots roots);
 }

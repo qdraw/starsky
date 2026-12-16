@@ -177,6 +177,14 @@ export class UrlQuery {
   }
 
   /**
+   * The folders of one tenant (read and change: platform administrators)
+   * @param tenantId tenant
+   */
+  public UrlTenantFolders(tenantId: string): string {
+    return `${this.UrlTenant(tenantId)}/folders`;
+  }
+
+  /**
    * Members of the current tenant (tenant administrators)
    */
   public UrlTenantsMembers(): string {

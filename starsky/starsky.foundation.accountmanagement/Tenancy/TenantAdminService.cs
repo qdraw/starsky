@@ -298,6 +298,84 @@ public sealed class TenantAdminService(
 		return null;
 	}
 
+	public async Task<TenantFolders?> GetFoldersAsync(string tenantId)
+	{
+		if ( tenantId == TenantIdHelper.DefaultTenantId )
+		{
+			return null;
+		}
+
+		var tenant = await dbContext.Tenants.AsNoTracking()
+			.FirstOrDefaultAsync(t => t.Id == tenantId);
+		if ( tenant == null )
+		{
+			return null;
+		}
+
+		var settings = settingsProvider.Build(tenantId, RootsOf(tenant));
+		return new TenantFolders(settings.StorageFolder, settings.ThumbnailTempFolder,
+			settings.TempFolder,
+			tenant.StorageFolder != null || tenant.ThumbnailTempFolder != null ||
+			tenant.TempFolder != null);
+	}
+
+	public async Task<TenantAdminResult> SetFoldersAsync(string tenantId, TenantRoots roots)
+	{
+		var (tenant, early) = await Find(tenantId);
+		if ( tenant == null )
+		{
+			return early;
+		}
+
+		if ( tenant.State is not (TenantState.Active or TenantState.Disabled) )
+		{
+			return TenantAdminResult.InvalidState;
+		}
+
+		// an empty field means: the TenantsRoot layout again
+		var cleaned = new TenantRoots(Clean(roots.StorageFolder), Clean(roots.ThumbnailTempFolder),
+			Clean(roots.TempFolder));
+		var settings = settingsProvider.Build(tenantId, cleaned);
+		if ( !await AreFoldersValid(settings, cleaned) )
+		{
+			return TenantAdminResult.InvalidFolders;
+		}
+
+		try
+		{
+			Directory.CreateDirectory(settings.StorageFolder);
+			Directory.CreateDirectory(settings.ThumbnailTempFolder);
+			Directory.CreateDirectory(settings.TempFolder);
+		}
+		catch ( Exception exception ) when ( exception is IOException or UnauthorizedAccessException )
+		{
+			logger.LogError(exception, $"[TenantAdmin] folders not created for {tenantId}");
+			return TenantAdminResult.ProvisioningFailed;
+		}
+
+		tenant.StorageFolder = cleaned.StorageFolder;
+		tenant.ThumbnailTempFolder = cleaned.ThumbnailTempFolder;
+		tenant.TempFolder = cleaned.TempFolder;
+		await dbContext.SaveChangesAsync();
+
+		// the registry and the cached settings read the new folders
+		registry.Invalidate();
+		settingsProvider.Invalidate(tenantId);
+		logger.LogInformation($"[TenantAdmin] folders of {tenantId} changed");
+		return TenantAdminResult.Ok;
+	}
+
+	private static string? Clean(string? folder)
+	{
+		return string.IsNullOrWhiteSpace(folder) ? null : folder.Trim();
+	}
+
+	private static TenantRoots RootsOf(TenantItem tenant)
+	{
+		return new TenantRoots(tenant.StorageFolder, tenant.ThumbnailTempFolder,
+			tenant.TempFolder);
+	}
+
 	private async Task<(TenantItem? Tenant, TenantAdminResult Early)> Find(string tenantId)
 	{
 		if ( tenantId == TenantIdHelper.DefaultTenantId )

@@ -37,6 +37,26 @@ const renderManage = (isPlatformAdmin: boolean) =>
 describe("PreferencesTenantsManage", () => {
   afterEach(() => jest.restoreAllMocks());
 
+  describe("folders", () => {
+    it("offers the folders form for active and disabled tenants of a platform administrator only", async () => {
+      mockFetch();
+      renderManage(true);
+
+      await waitFor(() =>
+        expect(screen.getByTestId("preferences-tenant-folders-beta")).toBeTruthy()
+      );
+      expect(screen.getByTestId("preferences-tenant-folders-acme")).toBeTruthy();
+      expect(screen.queryByTestId("preferences-tenant-folders-going")).toBeNull();
+    });
+
+    it("has no folders button for others", () => {
+      mockFetch();
+      renderManage(false);
+
+      expect(screen.queryByTestId("preferences-tenant-folders-acme")).toBeNull();
+    });
+  });
+
   describe("not a platform administrator", () => {
     it("shows the own tenants and every control disabled, without asking for all tenants", () => {
       const spy = mockFetch();

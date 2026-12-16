@@ -43,16 +43,16 @@ export const ScaleImageToBlob = async (
       const canvas = Draw(bitmap, size);
       // png first: lossless, and keeps transparency
       const png = await ToBlob(canvas, "image/png", 0.9);
-      if (png && png.type === "image/png" && png.size <= maxBytes) return png;
+      if (png?.type === "image/png" && png.size <= maxBytes) return png;
 
       // a browser that can not make the type falls back to png, which is skipped here
       const webp = await ToBlob(canvas, "image/webp", 0.9);
-      if (webp && webp.type === "image/webp" && webp.size <= maxBytes) return webp;
+      if (webp?.type === "image/webp" && webp.size <= maxBytes) return webp;
 
       const jpegCanvas = Draw(bitmap, size, "#ffffff");
       for (const quality of [0.9, 0.7, 0.5]) {
         const jpeg = await ToBlob(jpegCanvas, "image/jpeg", quality);
-        if (jpeg && jpeg.type === "image/jpeg" && jpeg.size <= maxBytes) return jpeg;
+        if (jpeg?.type === "image/jpeg" && jpeg.size <= maxBytes) return jpeg;
       }
     }
     return null;

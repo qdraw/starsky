@@ -16,6 +16,11 @@ public interface ITenantSettingsProvider
 	ITenantSettings Build(string tenantId, TenantRoots? roots);
 
 	/// <summary>
+	///     Forget the cached settings of a tenant, after its folders changed
+	/// </summary>
+	void Invalidate(string tenantId);
+
+	/// <summary>
 	///     Throws when tenant folders are relative, overlap or are nested in each other
 	/// </summary>
 	void ValidateRoots();

@@ -1653,5 +1653,50 @@
     "en": ".",
     "nl": ".",
     "de": "."
+  },
+  "MessageTenantFolders": {
+    "en": "Folders",
+    "nl": "Locaties",
+    "de": "Ordner"
+  },
+  "MessageTenantFoldersStorage": {
+    "en": "Storage folder",
+    "nl": "Opslaglocatie",
+    "de": "Speicherordner"
+  },
+  "MessageTenantFoldersThumbnails": {
+    "en": "Thumbnails folder",
+    "nl": "Locatie van de thumbnails",
+    "de": "Thumbnail-Ordner"
+  },
+  "MessageTenantFoldersTemp": {
+    "en": "Temp folder",
+    "nl": "Tijdelijke locatie",
+    "de": "Temp-Ordner"
+  },
+  "MessageTenantFoldersSave": {
+    "en": "Save folders",
+    "nl": "Locaties opslaan",
+    "de": "Ordner speichern"
+  },
+  "MessageTenantFoldersHint": {
+    "en": "Absolute paths. Leave empty for the default place in the tenants folder. Files are not moved: put them in the new storage folder first and sync afterwards. A running file watcher keeps the old folder until the application restarts.",
+    "nl": "Absolute paden. Laat leeg voor de standaardplek in de tenants-map. Bestanden worden niet verplaatst: zet ze eerst in de nieuwe opslaglocatie en synchroniseer daarna. Een draaiende bestandswatcher blijft de oude map volgen tot de applicatie opnieuw start.",
+    "de": "Absolute Pfade. Leer lassen für den Standardort im Tenants-Ordner. Dateien werden nicht verschoben: legen Sie sie zuerst im neuen Speicherordner ab und synchronisieren Sie danach. Ein laufender Datei-Watcher behält den alten Ordner bis zum Neustart der Anwendung."
+  },
+  "MessageTenantFoldersSaved": {
+    "en": "The folders are saved",
+    "nl": "De locaties zijn opgeslagen",
+    "de": "Die Ordner wurden gespeichert"
+  },
+  "MessageTenantFoldersInvalid": {
+    "en": "The folders are not accepted: use absolute paths that are not inside the folders of another tenant, and that can be created",
+    "nl": "De locaties zijn niet geaccepteerd: gebruik absolute paden die niet in de mappen van een andere tenant liggen en aangemaakt kunnen worden",
+    "de": "Die Ordner wurden nicht akzeptiert: verwenden Sie absolute Pfade, die nicht in den Ordnern eines anderen Tenants liegen und angelegt werden können"
+  },
+  "MessageTenantFoldersConfirm": {
+    "en": "Change the folders of this tenant? The files are not moved.",
+    "nl": "De locaties van deze tenant wijzigen? De bestanden worden niet verplaatst.",
+    "de": "Die Ordner dieses Tenants ändern? Die Dateien werden nicht verschoben."
   }
 }

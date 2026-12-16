@@ -62,6 +62,16 @@ public sealed class TenantsControllerResultTest
 		{
 			return Task.FromResult(result);
 		}
+
+		public Task<TenantFolders?> GetFoldersAsync(string tenantId)
+		{
+			return Task.FromResult<TenantFolders?>(null);
+		}
+
+		public Task<TenantAdminResult> SetFoldersAsync(string tenantId, TenantRoots roots)
+		{
+			return Task.FromResult(result);
+		}
 	}
 
 	private static TenantsController Controller(TenantAdminResult result)

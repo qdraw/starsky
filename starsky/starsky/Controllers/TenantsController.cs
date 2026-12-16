@@ -192,6 +192,39 @@ public sealed class TenantsController(
 	}
 
 	/// <summary>
+	///     The folders a tenant uses now
+	/// </summary>
+	/// <response code="200">absolute folders</response>
+	/// <response code="404">unknown tenant, or the default tenant (application settings)</response>
+	[HttpGet("/api/tenants/{tenantId}/folders")]
+	[PlatformAdmin]
+	[Produces("application/json")]
+	[ProducesResponseType(typeof(TenantFolders), 200)]
+	public async Task<IActionResult> Folders(string tenantId)
+	{
+		var folders = await adminService.GetFoldersAsync(tenantId);
+		return folders == null ? NotFound() : Json(folders);
+	}
+
+	/// <summary>
+	///     Change the folders of a tenant. Files are not moved: put them in the new storage
+	///     folder first, and sync afterwards. An open file watcher keeps the old folder until the
+	///     application restarts
+	/// </summary>
+	/// <response code="200">saved</response>
+	/// <response code="400">relative, too shallow, or overlapping the folders of another tenant</response>
+	[HttpPut("/api/tenants/{tenantId}/folders")]
+	[ValidateAntiForgeryToken]
+	[PlatformAdmin]
+	public async Task<IActionResult> SetFolders(string tenantId,
+		[FromBody] SetTenantFoldersRequest request)
+	{
+		return ToResult(await adminService.SetFoldersAsync(tenantId,
+			new TenantRoots(request.StorageFolder, request.ThumbnailTempFolder,
+				request.TempFolder)));
+	}
+
+	/// <summary>
 	///     Marks the tenant as deleting; files and rows are removed by a separate cleanup
 	/// </summary>
 	[HttpDelete("/api/tenants/{tenantId}")]
