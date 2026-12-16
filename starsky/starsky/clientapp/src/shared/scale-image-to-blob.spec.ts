@@ -6,7 +6,7 @@ describe("ScaleImageToBlob", () => {
   const mockCanvas = (blobs: (Blob | null)[]) => {
     const toBlob = jest.fn((callback: BlobCallback) => callback(blobs.shift() ?? null));
     jest.spyOn(document, "createElement").mockReturnValue({
-      getContext: () => ({ drawImage: jest.fn() }),
+      getContext: () => ({ drawImage: jest.fn(), fillRect: jest.fn() }),
       toBlob
     } as unknown as HTMLCanvasElement);
     return toBlob;
@@ -53,5 +53,15 @@ describe("ScaleImageToBlob", () => {
     mockBitmap(10, 10);
     mockCanvas([new Blob(["a"], { type: "image/png" }), null]);
     expect(await ScaleImageToBlob(new Blob(["x"]), 128, 0)).toBeNull();
+  });
+
+  it("falls back to jpeg when png and webp are too large (a photo, or a browser without webp)", async () => {
+    mockBitmap(512, 512);
+    const big = new Blob([new Uint8Array(100)], { type: "image/png" });
+    const jpeg = new Blob(["j"], { type: "image/jpeg" });
+    // png, webp (browser makes png instead), then jpeg
+    mockCanvas([big, big, jpeg]);
+
+    expect(await ScaleImageToBlob(new Blob(["x"]), 128, 10)).toBe(jpeg);
   });
 });
