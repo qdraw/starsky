@@ -24,6 +24,7 @@ using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
+using starsky.foundation.plugins.Interfaces;
 using starsky.foundation.readmeta.Services;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Models;
@@ -58,6 +59,7 @@ public class Import : IImport
 	private readonly IMemoryCache? _memoryCache;
 	private readonly IMetaExifThumbnailService _metaExifThumbnailService;
 	private readonly ObjectCreateIndexItemService _objectCreateIndexItemService;
+	private readonly IPluginEventPublisher? _pluginEventPublisher;
 	private readonly IQuery _query;
 
 	private readonly ReadMeta _readMetaHost;
@@ -82,9 +84,11 @@ public class Import : IImport
 		IThumbnailQuery thumbnailQuery,
 		IReverseGeoCodeService reverseGeoCode,
 		IMemoryCache? memoryCache = null,
-		IServiceScopeFactory? serviceScopeFactory = null)
+		IServiceScopeFactory? serviceScopeFactory = null,
+		IPluginEventPublisher? pluginEventPublisher = null)
 	{
 		_importQuery = importQuery;
+		_pluginEventPublisher = pluginEventPublisher;
 
 		_selectorStorage = selectorStorage;
 		_filesystemStorage =
@@ -622,12 +626,39 @@ public class Import : IImport
 
 		DeleteFileAfter(importSettings, importIndexItem);
 
+		await PublishImportedEventAsync(importIndexItem, importSettings);
+
 		if ( _appSettings.IsVerbose() )
 		{
 			_console.Write("+");
 		}
 
 		return importIndexItem;
+	}
+
+	/// <summary>
+	///     The completion point of an import: the file is stored, the database item is saved and
+	///     the metadata is read. Plugins are only informed (queued), a failure here never changes
+	///     the result of the import.
+	/// </summary>
+	private async Task PublishImportedEventAsync(ImportIndexItem importIndexItem,
+		ImportSettingsModel importSettings)
+	{
+		// without index mode nothing is stored in Starsky, so there is no photo to suggest tags for
+		if ( _pluginEventPublisher == null || !importSettings.IndexMode ||
+			 importIndexItem.FileIndexItem == null )
+		{
+			return;
+		}
+
+		try
+		{
+			await _pluginEventPublisher.PublishPhotoImportedAsync(importIndexItem.FileIndexItem);
+		}
+		catch ( Exception exception )
+		{
+			_logger.LogError(exception, "[Import] plugin event failed, import is not affected");
+		}
 	}
 
 	private async Task<bool> CopyStreamFromHostToSubPathStorage(ImportIndexItem importIndexItem,

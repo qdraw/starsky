@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "example-tagger",
+  "version": "1.0.0",
+  "wasm": "plugin.wasm",
+  "event": "photo.imported.v1",
+  "method": "suggest_tags"
+}

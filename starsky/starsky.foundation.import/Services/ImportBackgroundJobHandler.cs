@@ -13,6 +13,7 @@ using starsky.foundation.import.Models;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.plugins.Interfaces;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.thumbnailmeta.Interfaces;
@@ -62,7 +63,8 @@ public sealed class ImportBackgroundJobHandler(
 		// use of IImport direct does not work
 		var service = new Import(selectorStorage, appSettings,
 			importQuery, exifTool, query, console,
-			metaExifThumbnailService, logger, thumbnailQuery, geoCode, memoryCache);
+			metaExifThumbnailService, logger, thumbnailQuery, geoCode, memoryCache,
+			pluginEventPublisher: scope.ServiceProvider.GetService<IPluginEventPublisher>());
 		var importedFiles = await service.Importer(tempImportPaths, importSettings);
 
 		if ( isVerbose )
