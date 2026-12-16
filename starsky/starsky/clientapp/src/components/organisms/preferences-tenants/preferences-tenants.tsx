@@ -4,6 +4,8 @@ import { useTenants } from "../../../hooks/use-tenants/use-tenants";
 import localization from "../../../localization/localization.json";
 import { Language } from "../../../shared/language";
 import { UrlQuery } from "../../../shared/url/url-query";
+import TenantAvatar from "../../atoms/tenant-avatar/tenant-avatar";
+import PreferencesTenantsImage from "./preferences-tenants-image";
 import PreferencesTenantsManage from "./preferences-tenants-manage";
 import PreferencesTenantsMembers from "./preferences-tenants-members";
 
@@ -24,6 +26,8 @@ const PreferencesTenants: React.FunctionComponent = () => {
 
   const tenants = useTenants();
 
+  const currentTenant = tenants?.tenants.find((tenant) => tenant.tenantId === tenants.current);
+
   const isAdministrator =
     tenants?.tenants.find((tenant) => tenant.tenantId === tenants.current)?.roleCode ===
     AdministratorRole;
@@ -40,6 +44,7 @@ const PreferencesTenants: React.FunctionComponent = () => {
                 className="preferences-tenants__item"
                 data-test={`preferences-tenant-${tenant.tenantId}`}
               >
+                <TenantAvatar className="tenant-switcher__avatar" tenant={tenant} />{" "}
                 {tenant.tenantId === tenants.current ? (
                   <strong>{tenant.displayName}</strong>
                 ) : (
@@ -66,6 +71,9 @@ const PreferencesTenants: React.FunctionComponent = () => {
             {MessageCreateNewAccount}
           </a>
         </div>
+      ) : null}
+      {isAdministrator && currentTenant && currentTenant.tenantId !== "default" ? (
+        <PreferencesTenantsImage key={currentTenant.tenantId} tenant={currentTenant} />
       ) : null}
       {isAdministrator ? <PreferencesTenantsMembers /> : null}
       {isAdministrator && tenants ? (

@@ -78,7 +78,9 @@ describe("Breadcrumb", () => {
 
     it("dragOver with starsky-move data adds drag-over class", () => {
       jest.spyOn(Link, "default").mockImplementation(() => <a></a>);
-      const { container } = render(<Breadcrumb subPath="/photos/sub" breadcrumb={["/", "/photos"]} />);
+      const { container } = render(
+        <Breadcrumb subPath="/photos/sub" breadcrumb={["/", "/photos"]} />
+      );
       const span = screen.queryAllByTestId("breadcrumb-span")[0];
 
       fireEvent(span, makeDragEvent("dragover", dragData));
@@ -89,7 +91,9 @@ describe("Breadcrumb", () => {
 
     it("dragLeave removes drag-over class", () => {
       jest.spyOn(Link, "default").mockImplementation(() => <a></a>);
-      const { container } = render(<Breadcrumb subPath="/photos/sub" breadcrumb={["/", "/photos"]} />);
+      const { container } = render(
+        <Breadcrumb subPath="/photos/sub" breadcrumb={["/", "/photos"]} />
+      );
       const span = screen.queryAllByTestId("breadcrumb-span")[0];
 
       fireEvent(span, makeDragEvent("dragover", dragData));
@@ -113,7 +117,9 @@ describe("Breadcrumb", () => {
 
     it("dragOver without starsky-move data does not add class", () => {
       jest.spyOn(Link, "default").mockImplementation(() => <a></a>);
-      const { container } = render(<Breadcrumb subPath="/photos/sub" breadcrumb={["/", "/photos"]} />);
+      const { container } = render(
+        <Breadcrumb subPath="/photos/sub" breadcrumb={["/", "/photos"]} />
+      );
       const span = screen.queryAllByTestId("breadcrumb-span")[0];
 
       fireEvent(span, makeDragEvent("dragover"));
@@ -161,7 +167,11 @@ describe("Breadcrumb", () => {
       jest.spyOn(useLocation, "default").mockImplementation(
         () =>
           ({
-            location: { search: "?f=/photos/sub", href: "http://localhost/?f=/photos/sub", state: undefined },
+            location: {
+              search: "?f=/photos/sub",
+              href: "http://localhost/?f=/photos/sub",
+              state: undefined
+            },
             navigate: navigateMock
           }) as unknown as IUseLocation
       );
@@ -205,9 +215,7 @@ describe("Breadcrumb", () => {
       });
 
       it("drop on current span calls moveDragAndDropFiles with subPath as target", async () => {
-        const mockMove = jest
-          .spyOn(MoveFileHelper, "moveDragAndDropFiles")
-          .mockResolvedValue(true);
+        const mockMove = jest.spyOn(MoveFileHelper, "moveDragAndDropFiles").mockResolvedValue(true);
         jest.spyOn(Link, "default").mockImplementation(() => <a></a>);
         render(<Breadcrumb subPath="/photos" breadcrumb={["/", "/photos"]} />);
         const spans = screen.queryAllByTestId("breadcrumb-span");

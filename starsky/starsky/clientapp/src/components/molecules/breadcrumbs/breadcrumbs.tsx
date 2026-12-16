@@ -1,6 +1,10 @@
 import React, { memo, useState } from "react";
 import useLocation from "../../../hooks/use-location/use-location";
-import { DRAG_MOVE_MIME, IDragMoveData, moveDragAndDropFiles } from "../../../shared/move-file-helper";
+import {
+  DRAG_MOVE_MIME,
+  IDragMoveData,
+  moveDragAndDropFiles
+} from "../../../shared/move-file-helper";
 import { URLPath } from "../../../shared/url/url-path";
 import { UrlQuery } from "../../../shared/url/url-query";
 import Link from "../../atoms/link/link";

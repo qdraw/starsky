@@ -223,6 +223,81 @@ public sealed class TenantAdminService(
 		}
 	}
 
+	/// <summary>
+	///     The picture is stored in the row, so it stays small; the client scales it down first
+	/// </summary>
+	public const int MaxImageBytes = 64 * 1024;
+
+	public async Task<TenantImage?> GetImageAsync(string tenantId)
+	{
+		var row = await dbContext.Tenants.AsNoTracking().Where(t => t.Id == tenantId)
+			.Select(t => new { t.Image, t.ImageContentType }).FirstOrDefaultAsync();
+		return row?.Image == null || row.ImageContentType == null
+			? null
+			: new TenantImage(row.Image, row.ImageContentType);
+	}
+
+	public async Task<TenantAdminResult> SetImageAsync(string tenantId, byte[] image)
+	{
+		var contentType = DetectImageType(image);
+		if ( contentType == null || image.Length > MaxImageBytes )
+		{
+			return TenantAdminResult.InvalidImage;
+		}
+
+		var (tenant, early) = await Find(tenantId);
+		if ( tenant == null )
+		{
+			return early;
+		}
+
+		tenant.Image = image;
+		tenant.ImageContentType = contentType;
+		await dbContext.SaveChangesAsync();
+		return TenantAdminResult.Ok;
+	}
+
+	public async Task<TenantAdminResult> RemoveImageAsync(string tenantId)
+	{
+		var (tenant, early) = await Find(tenantId);
+		if ( tenant == null )
+		{
+			return early;
+		}
+
+		tenant.Image = null;
+		tenant.ImageContentType = null;
+		await dbContext.SaveChangesAsync();
+		return TenantAdminResult.Ok;
+	}
+
+	/// <summary>
+	///     The type from the first bytes: a browser shows what is served, so never trust the
+	///     content type of the request (an svg or html file would run script)
+	/// </summary>
+	internal static string? DetectImageType(byte[] bytes)
+	{
+		if ( bytes.Length >= 8 && bytes.AsSpan(0, 8).SequenceEqual(
+			    new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }) )
+		{
+			return "image/png";
+		}
+
+		if ( bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF )
+		{
+			return "image/jpeg";
+		}
+
+		// RIFF....WEBP
+		if ( bytes.Length >= 12 && bytes.AsSpan(0, 4).SequenceEqual("RIFF"u8) &&
+		     bytes.AsSpan(8, 4).SequenceEqual("WEBP"u8) )
+		{
+			return "image/webp";
+		}
+
+		return null;
+	}
+
 	private async Task<(TenantItem? Tenant, TenantAdminResult Early)> Find(string tenantId)
 	{
 		if ( tenantId == TenantIdHelper.DefaultTenantId )

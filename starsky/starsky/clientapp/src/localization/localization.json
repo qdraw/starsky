@@ -1564,6 +1564,26 @@
     "nl": "E-mailadres van een bestaande gebruiker",
     "de": "E-Mail-Adresse eines bestehenden Benutzers"
   },
+  "MessageTenantImage": {
+    "en": "Image of this environment",
+    "nl": "Afbeelding van deze omgeving",
+    "de": "Bild dieser Umgebung"
+  },
+  "MessageTenantImageChoose": {
+    "en": "Choose image",
+    "nl": "Afbeelding kiezen",
+    "de": "Bild auswählen"
+  },
+  "MessageTenantImageRemove": {
+    "en": "Remove image",
+    "nl": "Afbeelding verwijderen",
+    "de": "Bild entfernen"
+  },
+  "MessageTenantImageError": {
+    "en": "The image could not be saved. Use a png, jpeg or webp image",
+    "nl": "De afbeelding kon niet worden opgeslagen. Gebruik een png-, jpeg- of webp-afbeelding",
+    "de": "Das Bild konnte nicht gespeichert werden. Verwenden Sie ein png-, jpeg- oder webp-Bild"
+  },
   "MessageTenantRemoveMember": {
     "en": "Remove",
     "nl": "Verwijderen",

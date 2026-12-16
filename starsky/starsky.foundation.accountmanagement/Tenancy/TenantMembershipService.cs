@@ -102,7 +102,8 @@ public sealed class TenantMembershipService(
 
 		var names = await dbContext.Tenants.AsNoTracking()
 			.Where(t => t.State == TenantState.Active)
-			.ToDictionaryAsync(t => t.Id, t => t.DisplayName);
+			.Select(t => new { t.Id, t.DisplayName, HasImage = t.Image != null })
+			.ToDictionaryAsync(t => t.Id);
 
 		var result = new List<TenantListItem>();
 		foreach ( var membership in memberships.OrderBy(p => p.TenantId) )
@@ -112,11 +113,11 @@ public sealed class TenantMembershipService(
 				result.Add(new TenantListItem(membership.TenantId, "Default",
 					membership.RoleCode ?? string.Empty));
 			}
-			else if ( names.TryGetValue(membership.TenantId, out var displayName) )
+			else if ( names.TryGetValue(membership.TenantId, out var tenant) )
 			{
 				// only active tenants: a disabled tenant is not offered in the switcher
-				result.Add(new TenantListItem(membership.TenantId, displayName,
-					membership.RoleCode ?? string.Empty));
+				result.Add(new TenantListItem(membership.TenantId, tenant.DisplayName,
+					membership.RoleCode ?? string.Empty, tenant.HasImage));
 			}
 		}
 

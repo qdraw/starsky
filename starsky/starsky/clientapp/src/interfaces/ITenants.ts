@@ -2,6 +2,8 @@ export interface ITenantListItem {
   tenantId: string;
   displayName: string;
   roleCode: string;
+  /** the tenant has a picture, see UrlTenantImage */
+  hasImage?: boolean;
 }
 
 export interface ITenantsResponse {

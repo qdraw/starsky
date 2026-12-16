@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -94,6 +95,67 @@ public sealed class TenantsController(
 	}
 
 	/// <summary>
+	///     The picture of a tenant, for members of that tenant (and platform administrators)
+	/// </summary>
+	/// <param name="tenantId">tenant</param>
+	/// <response code="200">png, jpeg or webp</response>
+	/// <response code="404">no picture, or no access (the same answer)</response>
+	[HttpGet("/api/tenants/{tenantId}/image")]
+	public async Task<IActionResult> Image(string tenantId)
+	{
+		var userId = userManager.GetCurrentUserId(HttpContext);
+		var access = await membershipService.GetAccessAsync(userId, tenantId);
+		if ( access.Membership == null && !access.IsPlatformAdmin )
+		{
+			return NotFound();
+		}
+
+		var image = await adminService.GetImageAsync(tenantId);
+		if ( image == null )
+		{
+			return NotFound();
+		}
+
+		// a changed picture shows at once, and it is private to the members
+		Response.Headers.CacheControl = "private, no-cache";
+		Response.Headers.XContentTypeOptions = "nosniff";
+		return File(image.Content, image.ContentType);
+	}
+
+	/// <summary>
+	///     Replace the picture of the current tenant. The body is the image itself (png, jpeg or
+	///     webp, at most 64 KB)
+	/// </summary>
+	/// <response code="200">saved</response>
+	/// <response code="400">not a supported image, or too large; or the default tenant</response>
+	[HttpPut("/api/tenants/image")]
+	[ValidateAntiForgeryToken]
+	[TenantAdmin]
+	public async Task<IActionResult> SetImage()
+	{
+		// one byte more than allowed is enough to know it is too large
+		var buffer = new byte[TenantAdminService.MaxImageBytes + 1];
+		var length = 0;
+		int read;
+		while ( length < buffer.Length &&
+		        ( read = await Request.Body.ReadAsync(buffer.AsMemory(length))) > 0 )
+		{
+			length += read;
+		}
+
+		return ToResult(await adminService.SetImageAsync(tenantContext.TenantId,
+			buffer.AsSpan(0, length).ToArray()));
+	}
+
+	[HttpDelete("/api/tenants/image")]
+	[ValidateAntiForgeryToken]
+	[TenantAdmin]
+	public async Task<IActionResult> RemoveImage()
+	{
+		return ToResult(await adminService.RemoveImageAsync(tenantContext.TenantId));
+	}
+
+	/// <summary>
 	///     All tenants with their state
 	/// </summary>
 	[HttpGet("/api/tenants")]
@@ -177,7 +239,8 @@ public sealed class TenantsController(
 		{
 			TenantAdminResult.Ok => Ok(),
 			TenantAdminResult.NotFound => NotFound(result.ToString()),
-			TenantAdminResult.InvalidId or TenantAdminResult.InvalidFolders
+			TenantAdminResult.InvalidId or TenantAdminResult.InvalidImage
+				or TenantAdminResult.InvalidFolders
 				or TenantAdminResult.DefaultTenant => BadRequest(result.ToString()),
 			TenantAdminResult.ProvisioningFailed => StatusCode(500, result.ToString()),
 			_ => Conflict(result.ToString())

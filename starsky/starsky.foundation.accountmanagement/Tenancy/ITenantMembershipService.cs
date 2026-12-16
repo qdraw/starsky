@@ -16,7 +16,9 @@ public sealed record TenantMembership(
 /// <param name="Membership">null: the user is not a member of the tenant</param>
 public sealed record TenantAccess(int UserId, bool IsPlatformAdmin, TenantMembership? Membership);
 
-public sealed record TenantListItem(string TenantId, string DisplayName, string RoleCode);
+/// <param name="HasImage">the tenant has a picture, see /api/tenants/{id}/image</param>
+public sealed record TenantListItem(string TenantId, string DisplayName, string RoleCode,
+	bool HasImage = false);
 
 public sealed record TenantMemberItem(int UserId, string? Name, string? Identifier, string RoleCode);
 

@@ -150,7 +150,10 @@ describe("ItemListView", () => {
     });
 
     it("scroll to state with filePath [item does not exist in DOM] skips scrollTo", () => {
-      const scrollTo = jest.spyOn(window, "scrollTo").mockReset().mockImplementationOnce(() => {});
+      const scrollTo = jest
+        .spyOn(window, "scrollTo")
+        .mockReset()
+        .mockImplementationOnce(() => {});
 
       const useLocationMock = {
         location: {
@@ -263,9 +266,7 @@ describe("ItemListView", () => {
 
       it("drop on directory in select mode calls moveDragAndDropFiles with selected file paths", async () => {
         Router.navigate("/?select=test.jpg");
-        const mockMove = jest
-          .spyOn(MoveFileHelper, "moveDragAndDropFiles")
-          .mockResolvedValue(true);
+        const mockMove = jest.spyOn(MoveFileHelper, "moveDragAndDropFiles").mockResolvedValue(true);
 
         const { container } = render(
           <MemoryRouter>
@@ -289,9 +290,7 @@ describe("ItemListView", () => {
 
       it("getDragSelection classifies directory items into folderPaths", async () => {
         Router.navigate("/?select=test.jpg,subfolder");
-        const mockMove = jest
-          .spyOn(MoveFileHelper, "moveDragAndDropFiles")
-          .mockResolvedValue(true);
+        const mockMove = jest.spyOn(MoveFileHelper, "moveDragAndDropFiles").mockResolvedValue(true);
 
         const itemsWithExtraDir = [
           ...mixedItems,

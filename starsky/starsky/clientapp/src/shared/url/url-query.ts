@@ -138,6 +138,23 @@ export class UrlQuery {
   }
 
   /**
+   * The picture of a tenant (members only)
+   * @param tenantId tenant
+   * @param version changes after an upload, so the browser asks again
+   */
+  public UrlTenantImage(tenantId: string, version?: number): string {
+    const url = `${this.prefix}/api/tenants/${encodeURIComponent(tenantId)}/image`;
+    return version ? `${url}?v=${version}` : url;
+  }
+
+  /**
+   * Replace (put) or remove (delete) the picture of the current tenant
+   */
+  public UrlTenantImageUpdate(): string {
+    return `${this.prefix}/api/tenants/image`;
+  }
+
+  /**
    * The tenants of the current user (not behind the tenant membership check)
    */
   public UrlTenantsMine(): string {

@@ -1,3 +1,5 @@
+import { UrlQuery } from "../../../shared/url/url-query";
+import TenantAvatar from "../../atoms/tenant-avatar/tenant-avatar";
 import React, { useState } from "react";
 import useGlobalSettings from "../../../hooks/use-global-settings";
 import { GoToTenant, useTenants } from "../../../hooks/use-tenants/use-tenants";
@@ -36,7 +38,15 @@ const TenantSwitcher: React.FunctionComponent = () => {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {initial}
+        {current?.hasImage ? (
+          <img
+            className="tenant-avatar__image"
+            src={new UrlQuery().UrlTenantImage(current.tenantId)}
+            alt=""
+          />
+        ) : (
+          initial
+        )}
       </button>
       {open ? (
         <>
@@ -53,9 +63,7 @@ const TenantSwitcher: React.FunctionComponent = () => {
                 className="tenant-switcher__item tenant-switcher__item--current"
                 data-test="tenant-switcher-current"
               >
-                <span className="tenant-switcher__avatar">
-                  {current.displayName.charAt(0).toUpperCase()}
-                </span>
+                <TenantAvatar className="tenant-switcher__avatar" tenant={current} />
                 <span>
                   <strong>{current.displayName}</strong>
                   <small>{MessageTenantCurrent}</small>
@@ -70,9 +78,7 @@ const TenantSwitcher: React.FunctionComponent = () => {
                   data-test={`tenant-switcher-${tenant.tenantId}`}
                   onClick={() => GoToTenant(tenant.tenantId)}
                 >
-                  <span className="tenant-switcher__avatar">
-                    {tenant.displayName.charAt(0).toUpperCase()}
-                  </span>
+                  <TenantAvatar className="tenant-switcher__avatar" tenant={tenant} />
                   <span>{tenant.displayName}</span>
                 </button>
               </li>

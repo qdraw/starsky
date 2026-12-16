@@ -27,8 +27,15 @@ public enum TenantAdminResult
 	///     the tenant is not created
 	/// </summary>
 	ProvisioningFailed,
-	InvalidState
+	InvalidState,
+
+	/// <summary>
+	///     Not a png, jpeg or webp picture, empty, or too large (MaxImageBytes)
+	/// </summary>
+	InvalidImage
 }
+
+public sealed record TenantImage(byte[] Content, string ContentType);
 
 public sealed class TenantOverviewItem
 {
@@ -67,4 +74,16 @@ public interface ITenantAdminService
 	///     its id is never free again
 	/// </summary>
 	Task<TenantAdminResult> PurgeAsync(string tenantId);
+
+	/// <summary>
+	///     The picture of a tenant, null when it has none (the default tenant never has one)
+	/// </summary>
+	Task<TenantImage?> GetImageAsync(string tenantId);
+
+	/// <summary>
+	///     Replace the picture. The content is checked, not the content type of the request
+	/// </summary>
+	Task<TenantAdminResult> SetImageAsync(string tenantId, byte[] image);
+
+	Task<TenantAdminResult> RemoveImageAsync(string tenantId);
 }

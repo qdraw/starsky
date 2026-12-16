@@ -38,6 +38,10 @@ An unknown, disabled or invalid tenant answers `404`.
 
 ## Switching tenants
 
+A tenant administrator can set a picture for the tenant in the preferences (tab tenants). It is shown instead of the
+first letter in the tenant switcher and in the list of tenants. The browser scales it down to 128 pixels; the server
+accepts png, jpeg and webp up to 64 KB, checked on the content, and keeps it in the database. The default tenant has no picture.
+
 A user with more than one tenant sees "Switch to ..." entries in the menu. Switching is a full page load,
 so nothing of the other tenant stays in the page. After login, without a target page, the user goes to the
 tenant that was used last (when still a member), or straight to the only tenant.
@@ -48,6 +52,8 @@ tenant that was used last (when still a member), or straight to the only tenant.
 |---|---|
 | `GET /api/tenants/mine` | any user: own tenants, last used tenant and where a login lands |
 | `POST /api/tenants/last-used` | any member: remember this tenant for the next login |
+| `GET /api/tenants/{id}/image` | member of that tenant: the picture of the tenant |
+| `PUT/DELETE /api/tenants/image` | administrator of the tenant in the url: set (body is the image) or remove the picture |
 | `GET/POST /api/tenants/members`, `PUT/DELETE /api/tenants/members/{userId}` | administrator of the tenant in the url |
 | `GET/POST /api/tenants`, `POST /api/tenants/{id}/disable`, `.../enable`, `DELETE /api/tenants/{id}` | platform administrator |
 
@@ -82,9 +88,10 @@ documented databases are SQLite and MariaDB.
 
 ## Accounts
 
-* Registering never adds an *existing* account to a tenant. A new account joins the default tenant, or the tenant of
-  the url when an administrator of that tenant creates it; anybody else (also open registration) creates an account
-  without a membership, and a tenant administrator adds it.
+* Registering never adds an *existing* account to a tenant. A new account joins the tenant of the url when an
+  administrator of that tenant creates it, or the default tenant when registering is open. Anybody else, and a
+  platform administrator without a role in the tenant, creates an account without a membership, and a tenant
+  administrator adds it. The register page offers the tenants the logged in user administers.
 * When registering is closed, only administrators create accounts.
 
 ## Deleting a tenant

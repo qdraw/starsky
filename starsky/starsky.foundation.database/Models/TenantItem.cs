@@ -50,5 +50,13 @@ public sealed class TenantItem
 
 	[MaxLength(1024)] public string? TempFolder { get; set; }
 
+	/// <summary>
+	///     Small picture shown instead of the first letter in the tenant switcher. Kept in the
+	///     row: it is at most a few tens of kilobytes (see TenantAdminService.MaxImageBytes)
+	/// </summary>
+	public byte[]? Image { get; set; }
+
+	[MaxLength(32)] public string? ImageContentType { get; set; }
+
 	public DateTime Created { get; set; } = DateTime.UtcNow;
 }

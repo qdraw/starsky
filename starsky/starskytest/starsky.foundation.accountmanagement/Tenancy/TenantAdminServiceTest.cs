@@ -385,4 +385,87 @@ public sealed class TenantAdminServiceTest
 		Assert.IsTrue(seen);
 		Assert.IsFalse(context.CrossTenantAccess);
 	}
+
+	private static readonly byte[] Png =
+		[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+
+	private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 1, 2];
+
+	private static readonly byte[] Webp =
+		[(byte) 'R', (byte) 'I', (byte) 'F', (byte) 'F', 1, 2, 3, 4, (byte) 'W', (byte) 'E',
+			(byte) 'B', (byte) 'P'];
+
+	[TestMethod]
+	[DataRow("png", "image/png")]
+	[DataRow("jpeg", "image/jpeg")]
+	[DataRow("webp", "image/webp")]
+	public async Task Image_SetAndGet_KeepsTheContentAndDetectsTheType(string kind,
+		string expectedType)
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var owner = await SeedOwner(setup);
+		await using var context = setup.ContextFor("default");
+		var service = Service(setup, context);
+		await service.CreateAsync("acme", "Acme", owner);
+		var bytes = kind switch { "png" => Png, "jpeg" => Jpeg, _ => Webp };
+
+		Assert.AreEqual(TenantAdminResult.Ok, await service.SetImageAsync("acme", bytes));
+
+		var image = await service.GetImageAsync("acme");
+		Assert.AreEqual(expectedType, image?.ContentType);
+		CollectionAssert.AreEqual(bytes, image?.Content);
+		var listed = await new TenantMembershipService(context).GetTenantsForUserAsync(owner);
+		Assert.IsTrue(listed.Single(p => p.TenantId == "acme").HasImage);
+	}
+
+	[TestMethod]
+	public async Task Image_Remove_ClearsIt()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var owner = await SeedOwner(setup);
+		await using var context = setup.ContextFor("default");
+		var service = Service(setup, context);
+		await service.CreateAsync("acme", "Acme", owner);
+		await service.SetImageAsync("acme", Png);
+
+		Assert.AreEqual(TenantAdminResult.Ok, await service.RemoveImageAsync("acme"));
+
+		Assert.IsNull(await service.GetImageAsync("acme"));
+		var listed = await new TenantMembershipService(context).GetTenantsForUserAsync(owner);
+		Assert.IsFalse(listed.Single(p => p.TenantId == "acme").HasImage);
+	}
+
+	[TestMethod]
+	public async Task Image_Invalid_Rejected()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var owner = await SeedOwner(setup);
+		await using var context = setup.ContextFor("default");
+		var service = Service(setup, context);
+		await service.CreateAsync("acme", "Acme", owner);
+		var tooLarge = new byte[TenantAdminService.MaxImageBytes + 1];
+		Png.CopyTo(tooLarge, 0);
+
+		Assert.AreEqual(TenantAdminResult.InvalidImage,
+			await service.SetImageAsync("acme", "<svg onload=alert(1)>"u8.ToArray()));
+		Assert.AreEqual(TenantAdminResult.InvalidImage,
+			await service.SetImageAsync("acme", []));
+		Assert.AreEqual(TenantAdminResult.InvalidImage,
+			await service.SetImageAsync("acme", tooLarge));
+		Assert.IsNull(await service.GetImageAsync("acme"));
+	}
+
+	[TestMethod]
+	public async Task Image_DefaultAndUnknownTenant_HaveNone()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		await using var context = setup.ContextFor("default");
+		var service = Service(setup, context);
+
+		Assert.AreEqual(TenantAdminResult.DefaultTenant, await service.SetImageAsync("default", Png));
+		Assert.AreEqual(TenantAdminResult.DefaultTenant, await service.RemoveImageAsync("default"));
+		Assert.AreEqual(TenantAdminResult.NotFound, await service.SetImageAsync("nope", Png));
+		Assert.AreEqual(TenantAdminResult.NotFound, await service.RemoveImageAsync("nope"));
+		Assert.IsNull(await service.GetImageAsync("default"));
+	}
 }

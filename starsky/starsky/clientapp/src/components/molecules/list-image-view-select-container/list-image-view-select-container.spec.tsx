@@ -208,13 +208,19 @@ describe("ListImageTest", () => {
       }
 
       it("dragStart encodes selection data when onDragStart prop is provided", () => {
-        const item = { fileName: "test.jpg", filePath: "/test.jpg", status: IExifStatus.Ok } as IFileIndexItem;
+        const item = {
+          fileName: "test.jpg",
+          filePath: "/test.jpg",
+          status: IExifStatus.Ok
+        } as IFileIndexItem;
         const { container } = render(
           <MemoryRouter>
             <ListImageNormalSelectContainer item={item} onDragStart={onDragStart} />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         const { event, setData } = makeDragEvent("dragstart");
         fireEvent(div, event);
         expect(onDragStart).toHaveBeenCalled();
@@ -222,13 +228,19 @@ describe("ListImageTest", () => {
       });
 
       it("dragStart without onDragStart prop does nothing", () => {
-        const item = { fileName: "test.jpg", filePath: "/test.jpg", status: IExifStatus.Ok } as IFileIndexItem;
+        const item = {
+          fileName: "test.jpg",
+          filePath: "/test.jpg",
+          status: IExifStatus.Ok
+        } as IFileIndexItem;
         const { container } = render(
           <MemoryRouter>
             <ListImageNormalSelectContainer item={item} />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         const { event, setData } = makeDragEvent("dragstart");
         fireEvent(div, event);
         expect(setData).not.toHaveBeenCalled();
@@ -244,10 +256,16 @@ describe("ListImageTest", () => {
         const onDropFiles = jest.fn();
         const { container } = render(
           <MemoryRouter>
-            <ListImageNormalSelectContainer item={item} onDragStart={onDragStart} onDropFiles={onDropFiles} />
+            <ListImageNormalSelectContainer
+              item={item}
+              onDragStart={onDragStart}
+              onDropFiles={onDropFiles}
+            />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         fireEvent(div, makeDragEvent("dragover", true).event);
         expect(container.querySelector(".box-content--drag-over")).not.toBeNull();
       });
@@ -262,10 +280,16 @@ describe("ListImageTest", () => {
         const onDropFiles = jest.fn();
         const { container } = render(
           <MemoryRouter>
-            <ListImageNormalSelectContainer item={item} onDragStart={onDragStart} onDropFiles={onDropFiles} />
+            <ListImageNormalSelectContainer
+              item={item}
+              onDragStart={onDragStart}
+              onDropFiles={onDropFiles}
+            />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         fireEvent(div, makeDragEvent("dragover", true).event);
         fireEvent(div, makeDragEvent("dragleave").event);
         expect(container.querySelector(".box-content--drag-over")).toBeNull();
@@ -281,10 +305,16 @@ describe("ListImageTest", () => {
         const onDropFiles = jest.fn();
         const { container } = render(
           <MemoryRouter>
-            <ListImageNormalSelectContainer item={item} onDragStart={onDragStart} onDropFiles={onDropFiles} />
+            <ListImageNormalSelectContainer
+              item={item}
+              onDragStart={onDragStart}
+              onDropFiles={onDropFiles}
+            />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         fireEvent(div, makeDragEvent("drop", true).event);
         expect(onDropFiles).toHaveBeenCalledWith("/subfolder");
       });
@@ -299,10 +329,16 @@ describe("ListImageTest", () => {
         const onDropFiles = jest.fn();
         const { container } = render(
           <MemoryRouter>
-            <ListImageNormalSelectContainer item={item} onDragStart={onDragStart} onDropFiles={onDropFiles} />
+            <ListImageNormalSelectContainer
+              item={item}
+              onDragStart={onDragStart}
+              onDropFiles={onDropFiles}
+            />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         fireEvent(div, makeDragEvent("drop", true).event);
         expect(onDropFiles).not.toHaveBeenCalled();
       });
@@ -317,10 +353,16 @@ describe("ListImageTest", () => {
         const onDropFiles = jest.fn();
         const { container } = render(
           <MemoryRouter>
-            <ListImageNormalSelectContainer item={item} onDragStart={onDragStart} onDropFiles={onDropFiles} />
+            <ListImageNormalSelectContainer
+              item={item}
+              onDragStart={onDragStart}
+              onDropFiles={onDropFiles}
+            />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         fireEvent(div, makeDragEvent("dragover", false).event);
         expect(container.querySelector(".box-content--drag-over")).toBeNull();
       });
@@ -337,7 +379,9 @@ describe("ListImageTest", () => {
             <ListImageNormalSelectContainer item={item} onDragStart={onDragStart} />
           </MemoryRouter>
         );
-        const div = container.querySelector("[data-test='list-image-view-select-container']") as HTMLElement;
+        const div = container.querySelector(
+          "[data-test='list-image-view-select-container']"
+        ) as HTMLElement;
         fireEvent(div, makeDragEvent("dragover", true).event);
         expect(container.querySelector(".box-content--drag-over")).toBeNull();
       });
