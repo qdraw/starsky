@@ -27,6 +27,12 @@ public sealed class DiskWatcher : IDiskWatcher, IDisposable
 	private readonly IWebLogger _webLogger;
 	private IFileSystemWatcherWrapper _fileSystemWatcherWrapper;
 	private readonly List<IFileSystemWatcherWrapper> _additionalWatchers = [];
+
+	/// <summary>
+	///     The watchers after the first one; replaceable so a test can raise its events
+	/// </summary>
+	internal Func<IFileSystemWatcherWrapper> CreateAdditionalWatcher { get; set; } =
+		() => new BufferingFileSystemWatcher();
 	private bool _primaryWatcherConfigured;
 	private string _primaryTenantId = TenantIdHelper.DefaultTenantId;
 	private readonly HashSet<string> _watchedPaths = new(StringComparer.OrdinalIgnoreCase);
@@ -92,7 +98,7 @@ public sealed class DiskWatcher : IDiskWatcher, IDisposable
 		{
 			_webLogger.LogInformation(
 				$"[DiskWatcher] started mapped path {fullFilePath}{DateTimeDebug()}");
-			var wrapper = new BufferingFileSystemWatcher();
+			var wrapper = CreateAdditionalWatcher();
 			_additionalWatchers.Add(wrapper);
 			ConfigureWatcher(wrapper, fullFilePath, isPrimary: false, tenantId);
 		}

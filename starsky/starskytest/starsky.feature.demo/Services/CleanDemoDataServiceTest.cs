@@ -218,6 +218,85 @@ public class CleanDemoDataServiceTest
 	}
 
 	[TestMethod]
+	public void GetDemoTenantIds_WithoutARegistry_ListedTenantsAreSkipped()
+	{
+		var logger = new FakeIWebLogger();
+
+		var ids = CleanDemoDataService.GetDemoTenantIds(
+			new AppSettings { DemoTenantIds = ["acme"] },
+			new ServiceCollection().BuildServiceProvider(), logger);
+
+		Assert.AreSequenceEqual(DefaultOnly, ids);
+		Assert.HasCount(1, logger.TrackedExceptions);
+	}
+
+	private IServiceScopeFactory FailingTenantFactory(string failingTenant, FakeIWebLogger logger)
+	{
+		_appSettings.DemoUnsafeDeleteStorageFolder = true;
+		_appSettings.ApplicationType = AppSettings.StarskyAppType.WebController;
+		_appSettings.DemoTenantIds = ["acme"];
+		_appSettings.DemoData = [new() { Key = "https://qdraw.nl/", Value = "1" }];
+
+		var services = new ServiceCollection();
+		services.AddSingleton(_appSettings);
+		services.AddSingleton<IWebLogger>(logger);
+		services.AddScoped<ISelectorStorage>(provider =>
+			provider.GetRequiredService<ITenantContext>().TenantId == failingTenant
+				? throw new InvalidOperationException("storage of this tenant is broken")
+				: new FakeSelectorStorage());
+		services.AddSingleton<ISynchronize, FakeISynchronize>();
+		services.AddSingleton<IHttpClientHelper, HttpClientHelper>();
+		services.AddSingleton<IHttpProvider, FakeIHttpProvider>();
+		services.AddSingleton<IWebSocketConnectionsService, FakeIWebSocketConnectionsService>();
+		services.AddSingleton<INotificationQuery, FakeINotificationQuery>();
+		services.AddSingleton<ITenantRegistry>(new FakeTenantRegistry("default", "acme"));
+		services.AddScoped<ITenantContext, TenantContext>();
+		services.AddScoped<ITenantSettings>(provider =>
+			TenantSettings.ForFolders(provider.GetRequiredService<ITenantContext>().TenantId,
+				_appSettings, "/storage", "/thumbs", "/temp"));
+		return services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+	}
+
+	[TestMethod]
+	public async Task RunAsync_DefaultTenantFails_TheExceptionIsNotHidden()
+	{
+		var factory = FailingTenantFactory("default", new FakeIWebLogger());
+
+		Environment.SetEnvironmentVariable("app__storageFolder", "/tmp");
+		try
+		{
+			await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
+				await new CleanDemoDataService(factory).RunAsync());
+		}
+		finally
+		{
+			Environment.SetEnvironmentVariable("app__storageFolder", null);
+		}
+	}
+
+	[TestMethod]
+	public async Task RunAsync_OtherTenantFails_IsLoggedAndTheDemoContinues()
+	{
+		var logger = new FakeIWebLogger();
+		var factory = FailingTenantFactory("acme", logger);
+
+		Environment.SetEnvironmentVariable("app__storageFolder", "/tmp");
+		bool? result;
+		try
+		{
+			result = await new CleanDemoDataService(factory).RunAsync();
+		}
+		finally
+		{
+			Environment.SetEnvironmentVariable("app__storageFolder", null);
+		}
+
+		Assert.IsTrue(result);
+		Assert.Contains(p => p.Item2?.Contains("failed for tenant acme") == true,
+			logger.TrackedExceptions);
+	}
+
+	[TestMethod]
 	public void CleanData_Ignore()
 	{
 		var storage = new FakeIStorage(["/", "/.stfolder"]);

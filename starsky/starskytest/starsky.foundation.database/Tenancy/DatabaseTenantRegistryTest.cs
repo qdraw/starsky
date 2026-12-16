@@ -30,6 +30,16 @@ public sealed class DatabaseTenantRegistryTest
 		Assert.IsNotEmpty(logger.TrackedExceptions);
 	}
 
+	[TestMethod]
+	public void DatabaseNotAvailable_WithoutALogger_OnlyDefaultTenant()
+	{
+		var services = new ServiceCollection().BuildServiceProvider();
+		var registry =
+			new DatabaseTenantRegistry(services.GetRequiredService<IServiceScopeFactory>());
+
+		Assert.AreEqual("default", registry.GetActiveTenantIds().Single());
+	}
+
 	/// <summary>
 	///     The first caller loads (slowly), the second waits for the lock and then finds the
 	///     snapshot that the first one made: the database is read once

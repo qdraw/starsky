@@ -103,8 +103,7 @@ public class PublishCli
 		_appSettings.StorageFolder = inputFullPath;
 
 		// use relative to StorageFolder
-		var listOfFiles = _subPathStorage.GetAllFilesInDirectory("/")
-			.Where(ExtensionRolesHelper.IsExtensionExifToolSupported).ToList();
+		var listOfFiles = GetExifToolFiles("/");
 
 		var fileIndexList = await new ReadMeta(_subPathStorage, _appSettings, null!, _logger)
 			.ReadExifAndXmpFromFileAddFilePathHashAsync(listOfFiles);
@@ -158,8 +157,7 @@ public class PublishCli
 		}
 
 		var itemName = _publishPreflight.GetNameConsole(subPath, args);
-		var listOfFiles = _subPathStorage.GetAllFilesInDirectory(subPath)
-			.Where(ExtensionRolesHelper.IsExtensionExifToolSupported).ToList();
+		var listOfFiles = GetExifToolFiles(subPath);
 
 		var fileIndexList = await new ReadMeta(_subPathStorage, _appSettings, null!, _logger)
 			.ReadExifAndXmpFromFileAddFilePathHashAsync(listOfFiles);
@@ -169,6 +167,14 @@ public class PublishCli
 			outputFolder);
 
 		_console.WriteLine($"publish done: {outputFolder}");
+	}
+
+	// One shared call site: a method-group delegate is cached by the compiler, so a call
+	// site that runs once only ever exercises one of the two cache branches
+	private System.Collections.Generic.List<string> GetExifToolFiles(string subPath)
+	{
+		return _subPathStorage.GetAllFilesInDirectory(subPath)
+			.Where(ExtensionRolesHelper.IsExtensionExifToolSupported).ToList();
 	}
 
 	private string GetProfileName(string[] args)

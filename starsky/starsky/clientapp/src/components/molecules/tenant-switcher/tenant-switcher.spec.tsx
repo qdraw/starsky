@@ -35,6 +35,13 @@ describe("TenantSwitcher", () => {
     expect(items[1].textContent).toContain("Name acme");
   });
 
+  it("uses the id of a current tenant the user is not a member of", () => {
+    jest.spyOn(useTenantsModule, "useTenants").mockReturnValue(response(["acme", "beta"], "gamma"));
+    render(<TenantSwitcher />);
+
+    expect(screen.getByTestId("tenant-switcher-button").textContent).toBe("G");
+  });
+
   it("opens the chosen tenant", () => {
     jest.spyOn(useTenantsModule, "useTenants").mockReturnValue(response(["acme", "default"]));
     const go = jest.spyOn(useTenantsModule, "GoToTenant").mockImplementation(() => {});

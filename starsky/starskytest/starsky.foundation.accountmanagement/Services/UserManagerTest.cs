@@ -657,6 +657,53 @@ public sealed class UserManagerTest
 	}
 
 	[TestMethod]
+	public async Task SetPlatformAdminAsync_UserFound_IsSet()
+	{
+		var userManager = new UserManager(_dbContext, new AppSettings(), new FakeIWebLogger(),
+			_memoryCache);
+		await userManager.SignUpAsync("platform_admin_toggle", "email",
+			"platform_admin_toggle@mail.us", "pass123456789");
+		var userId = _dbContext.Users.First(p => p.Name == "platform_admin_toggle").Id;
+
+		Assert.IsTrue(await userManager.SetPlatformAdminAsync(userId, true));
+		Assert.IsTrue(_dbContext.Users.First(p => p.Id == userId).IsPlatformAdmin);
+
+		Assert.IsTrue(await userManager.SetPlatformAdminAsync(userId, false));
+		Assert.IsFalse(_dbContext.Users.First(p => p.Id == userId).IsPlatformAdmin);
+	}
+
+	[TestMethod]
+	public async Task SetPlatformAdminAsync_UserNotFound_False()
+	{
+		var userManager = new UserManager(_dbContext, new AppSettings(), new FakeIWebLogger(),
+			_memoryCache);
+
+		Assert.IsFalse(await userManager.SetPlatformAdminAsync(int.MaxValue - 1, true));
+	}
+
+	[TestMethod]
+	public async Task UserManager_RemoveUser_CredentialWithoutUser_NotFound()
+	{
+		var userManager = new UserManager(_dbContext, new AppSettings(), new FakeIWebLogger(),
+			_memoryCache);
+		await userManager.AddDefaultCredentialType("email");
+		var credentialTypeId = _dbContext.CredentialTypes.First(p => p.Code == "email").Id;
+		_dbContext.Credentials.Add(new Credential
+		{
+			CredentialTypeId = credentialTypeId,
+			Identifier = "orphan_credential@mail.us",
+			UserId = int.MaxValue - 2,
+			Secret = "x"
+		});
+		await _dbContext.SaveChangesAsync(TestContext.CancellationToken);
+
+		var result = await userManager.RemoveUser("email", "orphan_credential@mail.us");
+
+		Assert.IsFalse(result.Success);
+		Assert.AreEqual(ValidateResultError.CredentialNotFound, result.Error);
+	}
+
+	[TestMethod]
 	public async Task AddToRole()
 	{
 		var userManager = new UserManager(_dbContext, new AppSettings(), new FakeIWebLogger(),

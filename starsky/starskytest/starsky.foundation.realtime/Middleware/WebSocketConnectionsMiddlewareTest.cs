@@ -213,4 +213,25 @@ public sealed class WebSocketConnectionsMiddlewareTest
 			( socketManager?.FakeWebSocket as FakeWebSocket )?.FakeCloseOutputAsync
 			.LastOrDefault());
 	}
+
+	[TestMethod]
+	public async Task WebSocketConnection_NoTenantContextAndNoNumericUserId_StillConnects()
+	{
+		// no ITenantContext registered, and a name identifier that is not an id
+		await using var provider = new ServiceCollection().BuildServiceProvider();
+		var httpContext = new FakeWebSocketHttpContext
+		{
+			RequestServices = provider,
+			User = new ClaimsPrincipal(new ClaimsIdentity(
+				[new Claim(ClaimTypes.NameIdentifier, "not-a-number")], "Test"))
+		};
+		var socketManager = httpContext.WebSockets as FakeWebSocketManager;
+
+		await new WebSocketConnectionsMiddleware(null!, new WebSocketConnectionsOptions(),
+			new WebSocketConnectionsService(), new FakeIWebLogger()).Invoke(httpContext);
+
+		Assert.AreEqual(WebSocketCloseStatus.NormalClosure,
+			( socketManager?.FakeWebSocket as FakeWebSocket )?.FakeCloseOutputAsync
+			.LastOrDefault());
+	}
 }

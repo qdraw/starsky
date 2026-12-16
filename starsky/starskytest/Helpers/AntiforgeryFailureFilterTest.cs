@@ -49,4 +49,16 @@ public sealed class AntiforgeryFailureFilterTest
 
 		Assert.AreSame(original, context.Result);
 	}
+
+	[TestMethod]
+	public void ResultExecuted_DoesNothing()
+	{
+		var actionContext = new ActionContext(new DefaultHttpContext(), new RouteData(),
+			new ActionDescriptor());
+		var executed = new ResultExecutedContext(actionContext, [], new OkResult(), new object());
+
+		new AntiforgeryFailureFilter(new FakeIWebLogger()).OnResultExecuted(executed);
+
+		Assert.IsFalse(executed.Canceled);
+	}
 }

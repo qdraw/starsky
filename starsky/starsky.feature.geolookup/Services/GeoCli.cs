@@ -185,10 +185,9 @@ public sealed class GeoCli
 		// -s = if subPath || -p is path
 		if ( ArgsHelper.IsSubPathOrPath(args) )
 		{
-			var path = _appSettings.DatabasePathToFilePath(
+			inputPath = _appSettings.DatabasePathToFilePath(
 				ArgsHelper.GetSubPathFormArgs(args)
 			);
-			inputPath = !string.IsNullOrEmpty(path) ? path : string.Empty;
 		}
 		else
 		{

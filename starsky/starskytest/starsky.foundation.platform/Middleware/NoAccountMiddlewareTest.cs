@@ -174,6 +174,68 @@ public sealed class NoAccountMiddlewareTest
 	}
 
 	[TestMethod]
+	public async Task FromLogout_ShouldNotSignInAgain()
+	{
+		var invoked = false;
+		var middleware = new NoAccountMiddleware(_ =>
+		{
+			invoked = true;
+			return Task.CompletedTask;
+		}, new AppSettings());
+
+		var services = new ServiceCollection();
+		services.AddSingleton<IUserManager, FakeUserManagerActiveUsers>();
+		var serviceProvider = services.BuildServiceProvider();
+
+		var httpContext = new DefaultHttpContext
+		{
+			Request = { Path = "/", QueryString = new QueryString("?fromLogout=true") },
+			Connection =
+			{
+				RemoteIpAddress = IPAddress.Loopback, LocalIpAddress = IPAddress.Loopback
+			},
+			RequestServices = serviceProvider
+		};
+		await middleware.Invoke(httpContext);
+
+		var userManager = serviceProvider.GetService<IUserManager>() as FakeUserManagerActiveUsers;
+		Assert.IsFalse(userManager?.Users.Exists(p =>
+			p.Credentials?.Any(credential =>
+				credential.Identifier == NoAccountMiddleware.Identifier) == true));
+		Assert.IsTrue(invoked);
+	}
+
+	[TestMethod]
+	public async Task AlreadyAuthenticated_ShouldNotSignInAgain()
+	{
+		var middleware = new NoAccountMiddleware(_ => Task.CompletedTask, new AppSettings());
+
+		var services = new ServiceCollection();
+		services.AddSingleton<IUserManager, FakeUserManagerActiveUsers>();
+		var serviceProvider = services.BuildServiceProvider();
+
+		var httpContext = new DefaultHttpContext
+		{
+			Request = { Path = "/" },
+			Connection =
+			{
+				RemoteIpAddress = IPAddress.Loopback, LocalIpAddress = IPAddress.Loopback
+			},
+			RequestServices = serviceProvider,
+			User = new System.Security.Claims.ClaimsPrincipal(
+				new System.Security.Claims.ClaimsIdentity(
+					[new System.Security.Claims.Claim(
+						System.Security.Claims.ClaimTypes.NameIdentifier, "1")], "cookie"))
+		};
+		await middleware.Invoke(httpContext);
+
+		var userManager = serviceProvider.GetService<IUserManager>() as FakeUserManagerActiveUsers;
+		Assert.IsFalse(userManager?.Users.Exists(p =>
+			p.Credentials?.Any(credential =>
+				credential.Identifier == NoAccountMiddleware.Identifier) == true));
+	}
+
+	[TestMethod]
 	public async Task NullNotLoginShouldCreate()
 	{
 		var invoked = false;

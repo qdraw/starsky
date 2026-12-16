@@ -159,6 +159,68 @@ public sealed class ConsoleAdminTest
 		Assert.AreEqual("User test is now platform admin", console.WrittenLines.LastOrDefault());
 	}
 
+	private static User PlatformAdminUser(bool isPlatformAdmin)
+	{
+		return new User
+		{
+			Name = "t1",
+			Id = 99,
+			IsPlatformAdmin = isPlatformAdmin,
+			Credentials = new List<Credential> { new() { Identifier = "test" } }
+		};
+	}
+
+	private static ConsoleAdmin CreateAdmin(FakeUserManagerActiveUsers userManager,
+		FakeConsoleWrapper console)
+	{
+		return new ConsoleAdmin(userManager, console, new FakeIHttpClientHelper(
+			new FakeIStorage(), new Dictionary<string, KeyValuePair<bool, string>>()));
+	}
+
+	[TestMethod]
+	public async Task ToggleUserAdminRole_toAdmin_AlreadyPlatformAdmin_CanBeRemoved()
+	{
+		var console = new FakeConsoleWrapper(["test", "3", "y"]);
+		var user = PlatformAdminUser(true);
+
+		await CreateAdmin(new FakeUserManagerActiveUsers("test", user), console)
+			.Tool(string.Empty, string.Empty);
+
+		Assert.Contains("\nThis user is platform admin. Remove platform admin? (y/N)\n ",
+			console.WrittenLines);
+		Assert.IsFalse(user.IsPlatformAdmin);
+		Assert.AreEqual("User test is no longer platform admin",
+			console.WrittenLines.LastOrDefault());
+	}
+
+	[TestMethod]
+	public async Task ToggleUserAdminRole_toAdmin_NoAnswer_LeavesPlatformAdminAlone()
+	{
+		var console = new FakeConsoleWrapper(["test", "3", null!]);
+		var user = PlatformAdminUser(false);
+
+		await CreateAdmin(new FakeUserManagerActiveUsers("test", user), console)
+			.Tool(string.Empty, string.Empty);
+
+		Assert.IsFalse(user.IsPlatformAdmin);
+		Assert.AreEqual("User test has now the role Administrator",
+			console.WrittenLines.LastOrDefault(p => p.StartsWith("User test")));
+	}
+
+	[TestMethod]
+	public async Task ToggleUserAdminRole_toAdmin_PlatformAdminUserNotFound()
+	{
+		var console = new FakeConsoleWrapper(["test", "3", "y"]);
+		var userManager = new FakeUserManagerActiveUsers("test", PlatformAdminUser(false))
+		{
+			SetPlatformAdminResult = false
+		};
+
+		await CreateAdmin(userManager, console).Tool(string.Empty, string.Empty);
+
+		Assert.AreEqual("User test is not found", console.WrittenLines.LastOrDefault());
+	}
+
 	[TestMethod]
 	public async Task ToggleUserAdminRole_toUser_RemovesPlatformAdmin()
 	{
@@ -274,5 +336,36 @@ public sealed class ConsoleAdminTest
 
 		Assert.IsTrue(console.WrittenLines.Exists(x => x.Contains("is not a valid tenant id")));
 		Assert.IsTrue(console.WrittenLines.Exists(x => x.Contains("\"tenantId\": \"acme\"")));
+	}
+
+	[TestMethod]
+	public async Task DropboxSetup_TenantId_NoInputIsTheDefaultTenant()
+	{
+		var console = new FakeConsoleWrapper([
+			"test", "4", "test-app-key", "test-app-secret",
+			null!, // the console has no input: the default tenant
+			"test-access-code", ""
+		]);
+		var httpClientHelper = new FakeIHttpClientHelper(
+			new FakeIStorage(),
+			new Dictionary<string, KeyValuePair<bool, string>>
+			{
+				{
+					"https://api.dropbox.com/oauth2/token",
+					new KeyValuePair<bool, string>(true, "{\"refresh_token\":\"refresh-token\"}")
+				}
+			});
+		var service = new ConsoleAdmin(
+			new FakeUserManagerActiveUsers("test",
+				new User
+				{
+					Name = "t1",
+					Id = 99,
+					Credentials = new List<Credential> { new() { Identifier = "test" } }
+				}), console, httpClientHelper);
+
+		await service.Tool(string.Empty, string.Empty);
+
+		Assert.IsTrue(console.WrittenLines.Exists(x => x.Contains("\"tenantId\": \"default\"")));
 	}
 }

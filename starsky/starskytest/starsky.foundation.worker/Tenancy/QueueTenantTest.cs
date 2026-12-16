@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.database.Data;
+using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Tenancy;
 using starsky.foundation.worker.Backends;
@@ -200,5 +201,30 @@ public sealed class QueueTenantTest
 		Assert.IsTrue(skipped, "handled (dropped), not left for another path");
 		Assert.HasCount(1, RecordingHandler.Runs);
 		Assert.AreEqual("acme", RecordingHandler.Runs[0].Scoped);
+	}
+
+	[TestMethod]
+	public async Task Handler_NotActiveTenant_IsLogged()
+	{
+		var logger = new FakeIWebLogger();
+		var services = new ServiceCollection();
+		services.AddScoped<ITenantContext, TenantContext>();
+		services.AddSingleton<ITenantRegistry>(new FakeTenantRegistry("default"));
+		services.AddSingleton<IWebLogger>(logger);
+		services.AddScoped<IBackgroundJobHandler, RecordingHandler>();
+		await using var provider = services.BuildServiceProvider();
+		RecordingHandler.Runs.Clear();
+
+		TenantAmbient.Set("disabled");
+		var job = new BackgroundTaskQueueJob { JobType = "record" };
+		TenantAmbient.Reset();
+
+		await ProcessTaskQueue.TryExecuteViaRegisteredHandlersAsync(
+			provider.GetRequiredService<IServiceScopeFactory>(), job,
+			TestContext.CancellationToken);
+
+		Assert.IsEmpty(RecordingHandler.Runs);
+		Assert.IsTrue(logger.TrackedInformation.Exists(p =>
+			p.Item2?.Contains("tenant 'disabled' is not active") == true));
 	}
 }

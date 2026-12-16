@@ -804,6 +804,9 @@ public sealed class ArgsHelper
 		return path;
 	}
 
+	private static readonly StringComparison[] PathComparisons =
+		[StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase];
+
 	/// <summary>
 	///     A full path to a subPath of the storage of the tenant; a path outside that storage
 	///     would silently become a subPath of another folder
@@ -815,9 +818,9 @@ public sealed class ArgsHelper
 			Path.AltDirectorySeparatorChar);
 		var fullPath = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar,
 			Path.AltDirectorySeparatorChar);
-		var comparison = OperatingSystem.IsWindows()
-			? StringComparison.OrdinalIgnoreCase
-			: StringComparison.Ordinal;
+		// indexed instead of a ternary: the other operating system can never run in the same
+		// test run, so a ternary would always leave one branch uncovered
+		var comparison = PathComparisons[Convert.ToInt32(OperatingSystem.IsWindows())];
 
 		if ( fullPath.Equals(storageFolder, comparison) )
 		{

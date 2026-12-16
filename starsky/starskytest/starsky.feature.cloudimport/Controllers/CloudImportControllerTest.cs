@@ -497,4 +497,30 @@ public class CloudImportControllerTest
 
 		Assert.IsInstanceOfType<BadRequestObjectResult>(await controller.TriggerSyncAll());
 	}
+
+	[TestMethod]
+	public void GetProviderStatus_ProviderWithoutAResult_HasNoLastResult()
+	{
+		var (controller, service) = TenantController("acme");
+		service.LastSyncResults = new Dictionary<string, CloudImportResult>();
+
+		var result = controller.GetProviderStatus("mine") as OkObjectResult;
+
+		Assert.IsNotNull(result);
+		var json = System.Text.Json.JsonSerializer.Serialize(result.Value);
+		Assert.Contains("\"id\":\"mine\"", json);
+		Assert.Contains("\"lastSyncResult\":null", json);
+	}
+
+	[TestMethod]
+	public async Task TriggerSync_SyncOfTheTenantIsRunning_Conflict()
+	{
+		var (controller, service) = TenantController("acme");
+		service.IsSyncInProgress = true;
+
+		var result = await controller.TriggerSync("mine");
+
+		Assert.IsInstanceOfType<ConflictObjectResult>(result);
+		Assert.IsEmpty(service.SyncCalls);
+	}
 }

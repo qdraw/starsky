@@ -84,6 +84,49 @@ public sealed class TenantEdgeCasesTest
 	}
 
 	[TestMethod]
+	public async Task SetRole_SameRole_IsOkWithoutAChange()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var (_, member) = await Seed(setup);
+		await using var context = setup.ContextFor("default");
+
+		var result = await new TenantMembershipService(context)
+			.SetRoleAsync("default", member, "User");
+
+		Assert.AreEqual(MembershipResult.Ok, result);
+	}
+
+	[TestMethod]
+	public async Task SetRole_AdministratorToUser_WhenAnotherAdministratorExists_Works()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var (owner, member) = await Seed(setup);
+		await using var context = setup.ContextFor("default");
+		var service = new TenantMembershipService(context);
+		Assert.AreEqual(MembershipResult.Ok,
+			await service.SetRoleAsync("default", member, "Administrator"));
+
+		var result = await service.SetRoleAsync("default", owner, "User");
+
+		Assert.AreEqual(MembershipResult.Ok, result);
+	}
+
+	[TestMethod]
+	public async Task RemoveMember_Administrator_WhenAnotherAdministratorExists_Works()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+		var (owner, member) = await Seed(setup);
+		await using var context = setup.ContextFor("default");
+		var service = new TenantMembershipService(context);
+		Assert.AreEqual(MembershipResult.Ok,
+			await service.SetRoleAsync("default", member, "Administrator"));
+
+		var result = await service.RemoveMemberAsync("default", owner);
+
+		Assert.AreEqual(MembershipResult.Ok, result);
+	}
+
+	[TestMethod]
 	public async Task SetRole_NotAMember_NotAMember()
 	{
 		await using var setup = await TenancyTestSetup.Create();

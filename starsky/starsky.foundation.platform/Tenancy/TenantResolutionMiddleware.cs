@@ -22,7 +22,7 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next)
 
 		if ( httpContext.Request.Path.StartsWithSegments(Prefix, out var afterPrefix) )
 		{
-			var segments = afterPrefix.Value?.Split('/', 3) ?? [];
+			var segments = afterPrefix.ToString().Split('/', 3);
 			// segments[0] is empty because the remainder starts with a slash
 			var candidate = segments.Length > 1 ? segments[1] : null;
 			var registry = httpContext.RequestServices.GetRequiredService<ITenantRegistry>();

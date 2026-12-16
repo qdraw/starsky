@@ -113,6 +113,23 @@ describe("PreferencesTenants", () => {
       await waitFor(() => expect((input as HTMLInputElement).value).toBe(""));
     });
 
+    it("adds the new member with the chosen role", async () => {
+      const spy = mockFetch("Administrator");
+      render(<PreferencesTenants />);
+      const input = await screen.findByTestId("preferences-tenant-member-email");
+
+      fireEvent.change(input, { target: { value: "new@x.nl" } });
+      fireEvent.change(screen.getByTestId("preferences-tenant-member-new-role"), {
+        target: { value: "Administrator" }
+      });
+      fireEvent.click(screen.getByTestId("preferences-tenant-member-add"));
+
+      await waitFor(() => expect(calls(spy, "post")).toHaveLength(1));
+      expect(calls(spy, "post")[0][1].body).toBe(
+        JSON.stringify({ identifier: "new@x.nl", role: "Administrator" })
+      );
+    });
+
     it.each([
       [404, "not found"],
       [409, "last administrator"],

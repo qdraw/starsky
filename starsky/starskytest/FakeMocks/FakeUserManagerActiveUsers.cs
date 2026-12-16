@@ -149,8 +149,18 @@ public class FakeUserManagerActiveUsers : IUserManager
 		return Credentials;
 	}
 
+	/// <summary>
+	///     Overwrite the answer of SetPlatformAdminAsync, for example false: user not found
+	/// </summary>
+	public bool? SetPlatformAdminResult { get; set; }
+
 	public Task<bool> SetPlatformAdminAsync(int userId, bool isPlatformAdmin)
 	{
+		if ( SetPlatformAdminResult != null )
+		{
+			return Task.FromResult(SetPlatformAdminResult.Value);
+		}
+
 		var user = GetUser("Email", Credentials.Identifier!);
 		if ( user == null )
 		{

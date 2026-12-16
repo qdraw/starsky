@@ -175,6 +175,17 @@ public sealed class TenantMembershipMiddlewareTest
 	}
 
 	[TestMethod]
+	public async Task Authenticated_WithoutAValidUserId_Passes_Untouched()
+	{
+		await using var setup = await TenancyTestSetup.Create();
+
+		var result = await Run(setup, "default", "/api/index", 0);
+
+		Assert.IsTrue(result.NextCalled);
+		Assert.AreEqual(200, result.Context.Response.StatusCode);
+	}
+
+	[TestMethod]
 	public async Task Anonymous_Passes_Untouched()
 	{
 		await using var setup = await TenancyTestSetup.Create();
