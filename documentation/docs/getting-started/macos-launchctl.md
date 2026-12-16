@@ -31,13 +31,19 @@ Gatekeeper can be configured to allow applications from specific sources,
 such as the App Store and identified developers, or to allow any application to run.
 It is an important part of macOS security and helps to keep your Mac safe from threats.
 
-**We currently don't have any code signing for starsky, so you will need to work around Gatekeeper**
+Releases are signed with a Developer ID certificate and notarized by Apple.
 
-Do code signing yourself or and remove from quarantine with the following command:
+<details>
+<summary>Developers only: sign the app yourself and remove the quarantine flag</summary>
 
-````
+If macOS reports that the app is damaged or from an unidentified developer (for example with an
+older or self-built version), sign it locally and remove it from quarantine:
+
+```
 codesign --force --deep -s - /Applications/Starsky.app && xattr -rd com.apple.quarantine /Applications/Starsky.app
-````
+```
+
+</details>
 
 ## 1. Download the script that downloads the binaries
 

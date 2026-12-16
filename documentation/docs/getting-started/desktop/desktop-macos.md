@@ -1,36 +1,39 @@
 ---
-description: "Install the Starsky desktop app on macOS for Apple Silicon or Intel, and learn how updates and permissions work."
+description: "Install the Starsky desktop app on macOS with the universal build for Apple Silicon and Intel Macs, and learn how updates and permissions work."
 title: "Install the Starsky Desktop App on macOS"
 sidebar_label: "Desktop macOS"
 ---
 
 # Desktop macOS
 
-# Do I have Apple Silicon or Intel?
-
-If you're using a Mac and you're not sure whether it's an Intel or Apple Silicon Mac, you can check
-by clicking on the Apple logo in the top-left corner of your screen, then selecting "About This
-Mac." In the window that pops up, it will tell you which type of processor your Mac has.
-If you bought your Mac recently (after 2020), it's more likely to be an Apple Silicon Mac. If it's
-an older model, it's probably an Intel Mac.
-
-The difference is:
-An Intel Mac is a type of computer made by Apple that uses processors (the brain of the computer)
-made by Intel, a company that specializes in making computer components. An Apple Silicon Mac is
-also a computer made by Apple, but it uses processors designed and developed by Apple itself, known
-as Apple Silicon chips.
-
 # Download page
 
-Click on the Apple Silicon or Intel option:
+Download the universal build. It is the default and runs on both Apple Silicon and Intel Macs, so
+you don't need to know which processor your Mac has.
 
 [![Download options](../../assets/getting-started-desktop-desktop-macos-download-options.jpg)](https://docs.qdraw.nl/download)
 
-Op the dmg file from downloads:
+Open the dmg file from downloads:
+
+- `starsky-mac-universal-desktop.dmg` - works on Apple Silicon and Intel Macs (default)
+
+<details>
+<summary>Optional: Apple Silicon or Intel only downloads</summary>
+
+If you prefer a smaller download for your processor, there are builds for a single architecture:
 
 - `starsky-mac-arm64-desktop.dmg` - Apple Silicon Macs
 - `starsky-mac-x64-desktop.dmg` - Intel Macs
-- `starsky-mac-universal-desktop.dmg` - works on both (when available for the release)
+
+To find out which processor your Mac has, click on the Apple logo in the top-left corner of your
+screen, then select "About This Mac." In the window that pops up, it will tell you which type of
+processor your Mac has. If you bought your Mac recently (after 2020), it's more likely to be an
+Apple Silicon Mac. If it's an older model, it's probably an Intel Mac.
+
+An Intel Mac uses processors made by Intel. An Apple Silicon Mac uses processors designed by Apple
+itself, known as Apple Silicon chips.
+
+</details>
 
 ![Step 1](../../assets/getting-started-desktop-desktop-macos-install-1.jpg)
 
@@ -44,16 +47,18 @@ Drag the Starsky App into Applications
 
 ![Step 3](../../assets/getting-started-desktop-desktop-macos-install-3.jpg)
 
-## Only if macOS refuses to open the app
+<details>
+<summary>Developers only: self-built or older versions that macOS refuses to open</summary>
 
 Releases are signed with a Developer ID certificate and notarized by Apple, so no extra steps are
-needed. If macOS still reports that the app is damaged or from an unidentified developer (for example
-with an older or self-built version), open Terminal and sign it locally and remove the quarantine
-flag:
+needed. If you use an older or self-built version and macOS reports that the app is damaged or from
+an unidentified developer, open Terminal and sign it locally and remove the quarantine flag:
 
 ```
 codesign --force --deep -s - /Applications/Starsky.app && xattr -rd com.apple.quarantine /Applications/Starsky.app
 ```
+
+</details>
 
 ## Installer is done
 
@@ -120,11 +125,10 @@ _[Read more in the First Steps](../first-steps.md)_
 ## Error case: To open Starsky, you need to install Rosetta. Do you want to install it now?
 
 Rosetta is used to translate Intel instructions into Apple Silicon instructions.
-You have properly downloaded the wrong version.
+You have probably downloaded the Intel-only build (`starsky-mac-x64-desktop.dmg`) on an Apple
+Silicon Mac. Download the universal build instead:
 
-Op the dmg file from downloads:
-
-- `starsky-mac-arm64-desktop.dmg` - Apple Silicon Macs
+- `starsky-mac-universal-desktop.dmg` - works on Apple Silicon and Intel Macs
 
 The message looks like this:
 

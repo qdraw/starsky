@@ -15,13 +15,6 @@ Welcome to the first steps of your journey with Starsky!
 > the [Windows Guide](../getting-started/desktop/desktop-windows.md)
 > and [macOS Guide](../getting-started/desktop/desktop-macos.md)
 
-If you are looking for the command to reset Gatekeeper: Learn more in
-the [macOS Guide](../getting-started/desktop/desktop-macos.md)
-
-```
-codesign --force --deep -s - /Applications/Starsky.app && xattr -rd com.apple.quarantine /Applications/Starsky.app
-```
-
 ## Setting Storage Folder
 
 - Once you have installed Starsky, you can start it by opening the Starsky application.
