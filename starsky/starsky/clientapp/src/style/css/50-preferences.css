@@ -51,6 +51,12 @@
   }
 }
 
+.form-control.preferences-tenant-members__field {
+  width: 40%;
+  margin-right: 2%;
+  vertical-align: middle;
+}
+
 .preferences-tenant-members__table td {
   padding: 4px 10px 4px 0;
 }

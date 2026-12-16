@@ -1549,6 +1549,11 @@
     "nl": "Leden van deze omgeving",
     "de": "Mitglieder dieses Mandanten"
   },
+  "MessageTenantRegisterIn": {
+    "en": "Create the account in",
+    "nl": "Account aanmaken in",
+    "de": "Konto erstellen in"
+  },
   "MessageTenantAddMember": {
     "en": "Add member",
     "nl": "Lid toevoegen",

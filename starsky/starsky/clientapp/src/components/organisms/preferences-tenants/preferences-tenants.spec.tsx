@@ -148,6 +148,20 @@ describe("PreferencesTenants", () => {
     });
   });
 
+  it("administrators get a link to the registration, users do not", async () => {
+    mockFetch("Administrator");
+    const { unmount } = render(<PreferencesTenants />);
+    const link = await screen.findByTestId("preferences-tenant-register");
+    expect(link.getAttribute("href")).toContain("/account/register");
+    unmount();
+
+    ResetTenants();
+    mockFetch("User");
+    render(<PreferencesTenants />);
+    await screen.findByTestId("preferences-tenants");
+    await waitFor(() => expect(screen.queryByTestId("preferences-tenant-register")).toBeNull());
+  });
+
   it("tenant administrators get the tenant management, others do not", async () => {
     mockFetch("Administrator");
     render(<PreferencesTenants />);

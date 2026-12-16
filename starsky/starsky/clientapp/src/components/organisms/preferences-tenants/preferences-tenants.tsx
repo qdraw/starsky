@@ -20,6 +20,7 @@ const PreferencesTenants: React.FunctionComponent = () => {
   const MessageTenantCurrent = language.key(localization.MessageTenantCurrent);
   const MessageNoTenants = language.key(localization.MessageNoTenants);
   const MessageRole = language.key(localization.MessageRole);
+  const MessageCreateNewAccount = language.key(localization.MessageCreateNewAccount);
 
   const tenants = useTenants();
 
@@ -55,6 +56,17 @@ const PreferencesTenants: React.FunctionComponent = () => {
           <div data-test="preferences-tenants-none">{MessageNoTenants}</div>
         )}
       </div>
+      {isAdministrator ? (
+        <div className="content--text">
+          <a
+            className="btn btn--default"
+            href={new UrlQuery().UrlAccountRegisterPage()}
+            data-test="preferences-tenant-register"
+          >
+            {MessageCreateNewAccount}
+          </a>
+        </div>
+      ) : null}
       {isAdministrator ? <PreferencesTenantsMembers /> : null}
       {isAdministrator && tenants ? (
         <PreferencesTenantsManage

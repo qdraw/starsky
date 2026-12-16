@@ -145,7 +145,7 @@ const PreferencesTenantsMembers: React.FunctionComponent = () => {
         <div className="content--text">
           <label htmlFor="tenant-member-email">{MessageTenantMemberEmail}</label>
           <input
-            className="form-control"
+            className="form-control inline-block preferences-tenant-members__field preferences-tenant-members__email"
             id="tenant-member-email"
             type="email"
             maxLength={80}
@@ -155,7 +155,7 @@ const PreferencesTenantsMembers: React.FunctionComponent = () => {
             onChange={(e) => setIdentifier(e.target.value)}
           />
           <select
-            className="form-control"
+            className="form-control inline-block preferences-tenant-members__field"
             aria-label={MessageRole}
             data-test="preferences-tenant-member-new-role"
             value={role}

@@ -298,11 +298,14 @@ public sealed class AccountController(
 
 		if ( ModelState.IsValid && model.ConfirmPassword == model.Password )
 		{
-			// The default tenant works as before: a new account is a member. In another tenant
-			// only an administrator of that tenant creates accounts for it; anybody else (also
-			// open registration) creates an account without membership
-			var joinCurrentTenant = (tenantContext?.TenantId ?? TenantAmbient.Current) == TenantIdHelper.DefaultTenantId ||
-			                        User.HasClaim(ClaimTypes.Role, AdministratorRole);
+			// A new account joins the tenant of this url when an administrator of that tenant
+			// creates it. Open registration only joins the default tenant, as before: another
+			// tenant never takes accounts from anybody. A platform administrator without a role
+			// in the tenant creates an account without membership
+			var isDefaultTenant = (tenantContext?.TenantId ?? TenantAmbient.Current) ==
+			                      TenantIdHelper.DefaultTenantId;
+			var joinCurrentTenant = User.HasClaim(ClaimTypes.Role, AdministratorRole) ||
+			                        ( isDefaultTenant && await IsAccountRegisterOpen() );
 			await userManager.SignUpAsync(model.Name, "email", model.Email, model.Password,
 				joinCurrentTenant);
 			return Json("Account Created");
@@ -316,15 +319,19 @@ public sealed class AccountController(
 	private static string AdministratorRole =>
 		AccountRoles.AppAccountRoles.Administrator.ToString();
 
+	private async Task<bool> IsAccountRegisterOpen()
+	{
+		return appSettings.IsAccountRegisterOpen == true ||
+		       ( await userManager.AllUsersAsync() ).Users.Count == 0;
+	}
+
 	/// <summary>
 	///     True == not allowed. When registering is not open, only an administrator (of this
 	///     tenant, or of the platform) creates accounts: not every logged in user
 	/// </summary>
 	private async Task<bool> IsAccountRegisterClosed()
 	{
-		var isOpen = appSettings.IsAccountRegisterOpen == true ||
-		             ( await userManager.AllUsersAsync() ).Users.Count == 0;
-		if ( isOpen )
+		if ( await IsAccountRegisterOpen() )
 		{
 			return false;
 		}

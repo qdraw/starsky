@@ -127,6 +127,24 @@ public sealed class AccountControllerTenantRegisterTest
 	}
 
 	[TestMethod]
+	public async Task Closed_PlatformAdministratorWithoutRoleInDefault_CreatesAccountWithoutMembership()
+	{
+		var (controller, manager) = Create("default", false, PlatformAdmin());
+
+		Assert.AreEqual("Account Created", await Register(controller));
+		Assert.IsFalse(manager.LastJoinCurrentTenant);
+	}
+
+	[TestMethod]
+	public async Task Closed_AdministratorOfDefault_CreatesAnAccountThatJoins()
+	{
+		var (controller, manager) = Create("default", false, Administrator());
+
+		Assert.AreEqual("Account Created", await Register(controller));
+		Assert.IsTrue(manager.LastJoinCurrentTenant);
+	}
+
+	[TestMethod]
 	public async Task Open_DefaultTenant_WorksAsBefore()
 	{
 		var (controller, manager) = Create("default", true);

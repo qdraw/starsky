@@ -214,7 +214,7 @@ export class UrlQuery {
   }
 
   public UrlAccountRegisterPage(): string {
-    return `${this.prefix}/account/register`;
+    return `${this.PagePrefix()}/account/register`;
   }
 
   public UrlSearchRelativeApi = (f: string, t: string | undefined, pageNumber = 0): string => {
