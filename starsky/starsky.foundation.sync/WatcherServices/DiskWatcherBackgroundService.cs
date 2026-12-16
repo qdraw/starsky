@@ -93,7 +93,7 @@ public sealed class DiskWatcherBackgroundService : BackgroundService
 			return;
 		}
 
-		foreach ( var tenantId in _tenantRegistry.ActiveTenantIds
+		foreach ( var tenantId in _tenantRegistry.GetActiveTenantIds()
 			         .Where(p => p != TenantIdHelper.DefaultTenantId) )
 		{
 			var settings = _tenantSettingsProvider.GetSettings(tenantId);

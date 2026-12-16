@@ -20,6 +20,8 @@ namespace starskytest.starsky.foundation.platform.Helpers;
 [DoNotParallelize]
 public sealed class ArgsHelperTest
 {
+	private static readonly string[] TwoHostFolders = ["/some/folder", "/other"];
+
 	private readonly AppSettings _appSettings;
 
 	public ArgsHelperTest()
@@ -839,7 +841,7 @@ public sealed class ArgsHelperTest
 			// the sources of an import are host folders, not part of the storage of a tenant
 			var result = new ArgsHelper(new AppSettings())
 				.GetPathListFormArgs(["--path", "/some/folder;/other"]);
-			CollectionAssert.AreEqual(new[] { "/some/folder", "/other" }, result);
+			Assert.AreSequenceEqual(TwoHostFolders, result);
 		}
 		finally
 		{

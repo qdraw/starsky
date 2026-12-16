@@ -22,7 +22,7 @@ public static class TenantJobs
 		ITenantRegistry registry, Func<IServiceProvider, string, Task> work,
 		Action<string, Exception>? onError = null, CancellationToken cancellationToken = default)
 	{
-		return ForTenantsAsync(scopeFactory, registry.ActiveTenantIds.ToArray(),
+		return ForTenantsAsync(scopeFactory, registry.GetActiveTenantIds().ToArray(),
 			work, onError, cancellationToken);
 	}
 

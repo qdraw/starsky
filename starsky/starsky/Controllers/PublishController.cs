@@ -35,7 +35,7 @@ public sealed class PublishController : Controller
 	private readonly IPublishPreflight _publishPreflight;
 	private readonly IWebLogger _webLogger;
 
-	public PublishController(AppSettings appSettings, IPublishPreflight publishPreflight, IMetaInfo metaInfo,
+	public PublishController(IPublishPreflight publishPreflight, IMetaInfo metaInfo,
 		ISelectorStorage selectorStorage,
 		IUpdateBackgroundTaskQueue queue, IWebLogger webLogger,
 		ITenantSettings tenantSettings)

@@ -29,7 +29,7 @@ describe("TenantSwitcher", () => {
     fireEvent.click(screen.getByTestId("tenant-switcher-button"));
 
     const items = screen.getByTestId("tenant-switcher-menu").querySelectorAll("li");
-    await waitFor(() => expect(items.length).toBe(2));
+    await waitFor(() => expect(items).toHaveLength(2));
     expect(items[0].getAttribute("data-test")).toBe("tenant-switcher-current");
     expect(items[0].textContent).toContain("Name default");
     expect(items[1].textContent).toContain("Name acme");

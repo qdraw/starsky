@@ -285,7 +285,10 @@ public sealed class DiskWatcherTenantTest
 	{
 		private readonly List<string> _active = ["default"];
 
-		public IReadOnlyCollection<string> ActiveTenantIds => _active.ToArray();
+		public IReadOnlyCollection<string> GetActiveTenantIds()
+		{
+			return _active.ToArray();
+		}
 
 		public void Add(string id)
 		{

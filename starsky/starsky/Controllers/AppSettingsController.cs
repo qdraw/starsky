@@ -110,7 +110,7 @@ public sealed class AppSettingsController : Controller
 	private bool IsMoreThanOneTenantAndNotPlatformAdmin()
 	{
 		var registry = HttpContext?.RequestServices?.GetService<ITenantRegistry>();
-		return registry?.ActiveTenantIds.Count > 1 &&
+		return registry?.GetActiveTenantIds().Count > 1 &&
 		       !User.Claims.Any(c => c.Type == TenantMembershipMiddleware.PlatformAdminClaim);
 	}
 }

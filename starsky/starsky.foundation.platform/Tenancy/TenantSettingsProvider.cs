@@ -30,7 +30,7 @@ public sealed class TenantSettingsProvider(AppSettings appSettings, ITenantRegis
 
 	public void ValidateRoots()
 	{
-		TenantRootsValidator.Validate(registry.ActiveTenantIds.Select(GetSettings));
+		TenantRootsValidator.Validate(registry.GetActiveTenantIds().Select(GetSettings));
 	}
 
 	public ITenantSettings Build(string tenantId, TenantRoots? roots)

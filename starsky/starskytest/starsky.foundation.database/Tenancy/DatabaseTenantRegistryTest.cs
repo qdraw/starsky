@@ -26,7 +26,7 @@ public sealed class DatabaseTenantRegistryTest
 		Assert.IsTrue(registry.IsActive("default"));
 		Assert.IsFalse(registry.IsActive("acme"));
 		Assert.IsNull(registry.GetRoots("acme"));
-		Assert.AreEqual("default", registry.ActiveTenantIds.Single());
+		Assert.AreEqual("default", registry.GetActiveTenantIds().Single());
 		Assert.IsNotEmpty(logger.TrackedExceptions);
 	}
 

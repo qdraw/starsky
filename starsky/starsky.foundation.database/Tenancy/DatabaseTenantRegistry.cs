@@ -28,8 +28,10 @@ public sealed class DatabaseTenantRegistry(
 	private readonly Lock _lock = new();
 	private Snapshot _snapshot = Snapshot.Empty;
 
-	public IReadOnlyCollection<string> ActiveTenantIds =>
-		[TenantIdHelper.DefaultTenantId, ..Current().Active.Keys];
+	public IReadOnlyCollection<string> GetActiveTenantIds()
+	{
+		return [TenantIdHelper.DefaultTenantId, ..Current().Active.Keys];
+	}
 
 	public bool IsActive(string tenantId)
 	{

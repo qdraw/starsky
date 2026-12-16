@@ -8,11 +8,16 @@ public sealed class FakeTenantRegistry(params string[] activeTenants) : ITenantR
 {
 	private readonly Dictionary<string, TenantRoots> _roots = new();
 
-	public IReadOnlyCollection<string> ActiveTenantIds { get; } = activeTenants.ToList();
+	private readonly List<string> _activeTenants = activeTenants.ToList();
+
+	public IReadOnlyCollection<string> GetActiveTenantIds()
+	{
+		return _activeTenants;
+	}
 
 	public bool IsActive(string tenantId)
 	{
-		return ActiveTenantIds.Contains(tenantId);
+		return _activeTenants.Contains(tenantId);
 	}
 
 	public TenantRoots? GetRoots(string tenantId)

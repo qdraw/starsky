@@ -51,8 +51,11 @@ export function loginApi(
   });
 }
 
+// Cypress 16 removed Cypress.env(): the credentials are read with cy.env()
 export function loginAsAdmin(): void {
-  loginApi(Cypress.env("AUTH_USER"), Cypress.env("AUTH_PASS"));
+  cy.env(["AUTH_USER", "AUTH_PASS"]).then(({ AUTH_USER, AUTH_PASS }) => {
+    loginApi(AUTH_USER, AUTH_PASS);
+  });
 }
 
 /**

@@ -28,6 +28,9 @@ namespace starskytest.starsky.feature.demo.Services;
 [DoNotParallelize]
 public class CleanDemoDataServiceTest
 {
+	private static readonly string[] DefaultOnly = ["default"];
+	private static readonly string[] DefaultAndAcme = ["default", "acme"];
+
 	private readonly AppSettings _appSettings;
 	private readonly FakeIWebSocketConnectionsService? _fakeIWebSocketConnectionsService;
 	private readonly FakeIHttpProvider? _fakeProvider;
@@ -149,7 +152,7 @@ public class CleanDemoDataServiceTest
 		var ids = CleanDemoDataService.GetDemoTenantIds(new AppSettings(),
 			new ServiceCollection().BuildServiceProvider(), new FakeIWebLogger());
 
-		CollectionAssert.AreEqual(new[] { "default" }, ids);
+		Assert.AreSequenceEqual(DefaultOnly, ids);
 	}
 
 	[TestMethod]
@@ -167,7 +170,7 @@ public class CleanDemoDataServiceTest
 
 		var ids = CleanDemoDataService.GetDemoTenantIds(settings, provider, logger);
 
-		CollectionAssert.AreEqual(new[] { "default", "acme" }, ids);
+		Assert.AreSequenceEqual(DefaultAndAcme, ids);
 		Assert.AreEqual(2, logger.TrackedExceptions.Count(p =>
 			p.Item2?.Contains("is not an active tenant") == true));
 	}
@@ -191,13 +194,14 @@ public class CleanDemoDataServiceTest
 		services.AddSingleton<INotificationQuery, FakeINotificationQuery>();
 		services.AddSingleton<ITenantRegistry>(new FakeTenantRegistry("default", "acme"));
 		services.AddScoped<ITenantContext, TenantContext>();
-		var tempFolders = new List<string>();
+		var seededTenants = new List<string>();
 		services.AddScoped<ITenantSettings>(provider =>
 		{
 			var tenantId = provider.GetRequiredService<ITenantContext>().TenantId;
 			var settings = TenantSettings.ForFolders(tenantId, _appSettings, "/storage",
 				"/thumbs", $"/temp-{tenantId}");
-			tempFolders.Add(settings.TempFolder.TrimEnd('/'));
+			// the paths are normalised per platform (Windows), so the tenant is what is compared
+			seededTenants.Add(tenantId);
 			return settings;
 		});
 
@@ -208,8 +212,7 @@ public class CleanDemoDataServiceTest
 		Environment.SetEnvironmentVariable("app__storageFolder", null);
 
 		Assert.IsTrue(result);
-		CollectionAssert.AreEqual(new[] { "/temp-default", "/temp-acme" },
-			tempFolders.Distinct().ToList());
+		Assert.AreSequenceEqual(DefaultAndAcme, seededTenants.Distinct().ToList());
 		// does not leak into the caller
 		Assert.AreEqual("default", TenantAmbient.Current);
 	}

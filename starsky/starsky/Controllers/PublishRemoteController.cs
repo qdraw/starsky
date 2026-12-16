@@ -18,7 +18,6 @@ namespace starsky.Controllers;
 public class PublishRemoteController(
 	ISelectorStorage selectorStorage,
 	IPublishPreflight publishPreflight,
-	AppSettings appSettings,
 	IRemotePublishService remotePublishService,
 	ITenantSettings tenantSettings) : Controller
 {

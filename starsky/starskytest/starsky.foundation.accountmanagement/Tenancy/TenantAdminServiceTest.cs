@@ -256,7 +256,7 @@ public sealed class TenantAdminServiceTest
 		await setup.AddActiveTenant("acme");
 
 		Assert.IsTrue(setup.Registry.IsActive("acme"));
-		Assert.AreSequenceEqual(DefaultAndAcme, setup.Registry.ActiveTenantIds.ToArray());
+		Assert.AreSequenceEqual(DefaultAndAcme, setup.Registry.GetActiveTenantIds().ToArray());
 		await setup.AddActiveTenant("off", TenantState.Disabled);
 		Assert.IsFalse(setup.Registry.IsActive("off"));
 	}

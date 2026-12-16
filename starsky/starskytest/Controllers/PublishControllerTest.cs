@@ -87,7 +87,7 @@ public sealed class PublishControllerTest
 	[TestMethod]
 	public void PublishGet_List()
 	{
-		var controller = new PublishController(new AppSettings(), new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			 new FakeIMetaInfo(null!),
 			new FakeSelectorStorage(),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings()));
@@ -101,7 +101,7 @@ public sealed class PublishControllerTest
 	[TestMethod]
 	public async Task PublishCreate_newItem()
 	{
-		var controller = new PublishController(new AppSettings(), new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([new FileIndexItem("/test.jpg") { Status = FileIndexItem.ExifStatus.Ok }]),
 			new FakeSelectorStorage(),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings()));
@@ -116,7 +116,7 @@ public sealed class PublishControllerTest
 	[TestMethod]
 	public async Task PublishCreate_newItem_readonly()
 	{
-		var controller = new PublishController(new AppSettings(), new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([new FileIndexItem("/test.jpg") { Status = FileIndexItem.ExifStatus.ReadOnly }]),
 			new FakeSelectorStorage(),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings()));
@@ -132,7 +132,7 @@ public sealed class PublishControllerTest
 	public async Task PublishCreate_FakeBg_Expect_Generate_FakeZip_newItem()
 	{
 		var fakeBg = new FakeIUpdateBackgroundTaskQueue(_serviceScopeFactory);
-		var controller = new PublishController(new AppSettings(), new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([
 				new FileIndexItem("/test.jpg") { Status = FileIndexItem.ExifStatus.Ok }
 			]),
@@ -154,8 +154,7 @@ public sealed class PublishControllerTest
 	[TestMethod]
 	public async Task PublishCreate_NotFound()
 	{
-		var controller = new PublishController(new AppSettings(),
-			new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo(
 				[new FileIndexItem("/test.jpg") { Status = FileIndexItem.ExifStatus.NotFoundNotInIndex }]
 			),
@@ -173,8 +172,7 @@ public sealed class PublishControllerTest
 	public async Task PublishCreateReturnsBadRequest()
 	{
 		// Arrange
-		var controller = new PublishController(new AppSettings(),
-			new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([]),
 			new FakeSelectorStorage(),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings()));
@@ -192,8 +190,7 @@ public sealed class PublishControllerTest
 	[TestMethod]
 	public async Task PublishCreate_InvalidResult()
 	{
-		var controller = new PublishController(new AppSettings(),
-			new FakeIPublishPreflight([], false),
+		var controller = new PublishController(new FakeIPublishPreflight([], false),
 			new FakeIMetaInfo(
 				[new FileIndexItem("/test.jpg") { Status = FileIndexItem.ExifStatus.NotFoundNotInIndex }]
 			),
@@ -215,7 +212,7 @@ public sealed class PublishControllerTest
 			[Path.DirectorySeparatorChar + "test"],
 			[Path.DirectorySeparatorChar + "test.zip"]);
 
-		var controller = new PublishController(appSettings, new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([new FileIndexItem("/test.jpg") { Status = FileIndexItem.ExifStatus.Ok }]),
 			new FakeSelectorStorage(storage),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, appSettings));
@@ -236,7 +233,7 @@ public sealed class PublishControllerTest
 			[Path.DirectorySeparatorChar + "test"],
 			[Path.DirectorySeparatorChar + "test.zip", Path.DirectorySeparatorChar + "test.done"]);
 
-		var controller = new PublishController(appSettings, new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([new FileIndexItem("/test.jpg") { Status = FileIndexItem.ExifStatus.Ok }]),
 			new FakeSelectorStorage(storage),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, appSettings));
@@ -254,7 +251,7 @@ public sealed class PublishControllerTest
 	[TestMethod]
 	public void Exist_EmptyString()
 	{
-		var controller = new PublishController(new AppSettings(), new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([]),
 			new FakeSelectorStorage(),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings()));
@@ -266,7 +263,7 @@ public sealed class PublishControllerTest
 	[TestMethod]
 	public void Exist_ModelState()
 	{
-		var controller = new PublishController(new AppSettings(), new FakeIPublishPreflight(),
+		var controller = new PublishController(new FakeIPublishPreflight(),
 			new FakeIMetaInfo([]),
 			new FakeSelectorStorage(),
 			_bgTaskQueue, new FakeIWebLogger(), new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings()));

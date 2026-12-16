@@ -4,7 +4,7 @@ namespace starsky.foundation.platform.Tenancy;
 
 public interface ITenantRegistry
 {
-	IReadOnlyCollection<string> ActiveTenantIds { get; }
+	IReadOnlyCollection<string> GetActiveTenantIds();
 
 	/// <summary>
 	///     Only active tenants resolve for requests

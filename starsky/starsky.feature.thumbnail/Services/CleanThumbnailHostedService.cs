@@ -91,7 +91,7 @@ public class CleanThumbnailHostedService(
 
 		// the last run is a setting of the tenant: ask each tenant if it is due
 		var dueTenants = await TenantJobs.SelectForTenantsAsync(serviceScopeFactory,
-			registry.ActiveTenantIds.ToArray(),
+			registry.GetActiveTenantIds().ToArray(),
 			async (serviceProvider, tenantId) =>
 			{
 				var appSettings = serviceProvider.GetRequiredService<AppSettings>();

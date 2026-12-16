@@ -428,7 +428,9 @@ describe("Multi tenancy security (76)", () => {
       cy.visit(
         `${tenantBase(defaultTenant)}/account/login?ReturnUrl=${encodeURIComponent("https://evil.example/")}`
       );
-      submitLoginForm(Cypress.env("AUTH_USER"), Cypress.env("AUTH_PASS"));
+      cy.env(["AUTH_USER", "AUTH_PASS"]).then(({ AUTH_USER, AUTH_PASS }) => {
+        submitLoginForm(AUTH_USER, AUTH_PASS);
+      });
       cy.location("host", { timeout: 15000 }).should("not.contain", "evil.example");
       cy.location("pathname").should("not.contain", "evil.example");
     });

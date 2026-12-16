@@ -8,8 +8,10 @@ namespace starsky.foundation.platform.Tenancy;
 /// </summary>
 public sealed class TenantRegistry : ITenantRegistry
 {
-	public IReadOnlyCollection<string> ActiveTenantIds { get; } =
-		[TenantIdHelper.DefaultTenantId];
+	public IReadOnlyCollection<string> GetActiveTenantIds()
+	{
+		return [TenantIdHelper.DefaultTenantId];
+	}
 
 	public bool IsActive(string tenantId)
 	{
