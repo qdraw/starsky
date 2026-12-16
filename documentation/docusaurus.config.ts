@@ -198,6 +198,31 @@ const config: Config = {
           ],
         },
         {
+          title: "Alternatives",
+          items: [
+            {
+              label: "Google Photos alternative",
+              to: "/alternatives/google-photos",
+            },
+            {
+              label: "Apple Photos alternative",
+              to: "/alternatives/apple-photos",
+            },
+            {
+              label: "Lightroom alternative",
+              to: "/alternatives/lightroom",
+            },
+            {
+              label: "Immich alternative",
+              to: "/alternatives/immich",
+            },
+            {
+              label: "PhotoPrism alternative",
+              to: "/alternatives/photoprism",
+            },
+          ],
+        },
+        {
           title: "Community",
           items: [
             {
