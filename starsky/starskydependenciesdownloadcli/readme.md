@@ -43,3 +43,22 @@ Use `--runtime` to select the target platforms, separated by a comma:
 ```sh
 ./starskydependenciesdownloadcli --runtime linux-x64,osx-arm64
 ```
+
+### What is downloaded
+
+| Tool | Used for |
+|---|---|
+| Geo data files | Offline reverse geocoding (city and country names) |
+| ExifTool | Reading and writing metadata |
+| FFmpeg | Video thumbnails and video metadata |
+| Image optimisation tools (MozJpeg) | Smaller output for [web publishing](/docs/features/webhtmlpublish) |
+
+- The runtime names are those of .NET, for example `linux-x64`, `linux-arm64`, `osx-arm64`,
+  `osx-x64` and `win-x64`. Without `--runtime` the current platform is used.
+- Run it again to update the tools; the web application downloads missing tools itself on startup
+  unless `ExiftoolSkipDownloadOnStartup`, `FfmpegSkipDownloadOnStartup` or
+  `GeoFilesSkipDownloadOnStartup` is set to `true`, see the
+  [web application settings](../../starsky/starsky/readme.md#recommend-settings).
+- Use this tool when the server has no internet access at startup: download the tools on a
+  machine that has, and copy the `DependenciesFolder` to the server.
+- Use `--verbose` to show more output and `--help` for the options.

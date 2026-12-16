@@ -37,6 +37,9 @@ The **Display options** menu has switches for:
 - **Hide Raw files** (collections): show a RAW and JPEG pair as one item
 - **Small loading**: load smaller images for a faster overview
 - **Realtime updates**: update the view when something changes (see [Realtime](realtime.md))
+- **Sort**: order the items by file name or by image format
+
+See [Preferences and appearance](preferences.md) for the language, dark mode and the app settings.
 
 ## Related features
 

@@ -222,6 +222,14 @@ and the desktop app other locations are used, see the matching getting-started p
     track, are sent to tile.openstreetmap.org. When that server is not reachable the background
     is white; set to false to never make a request _(default true)_
 
+#### Properties that are not settings
+
+- `ApplicationType` is set by each application on startup (web, or a Cli tool such as `Thumbnail`
+  or `DemoSeed`). Do not set it, it is overwritten.
+- `CameraTimeZoneInfo` is derived from `CameraTimeZone`. Set `CameraTimeZone` instead.
+
+For the settings grouped by topic, see [Config options](/docs/getting-started/configuration/config-options#settings-by-topic).
+
 ### Appsettings.json example
 
 ```json
