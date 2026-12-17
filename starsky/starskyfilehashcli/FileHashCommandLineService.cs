@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Interfaces;
@@ -61,28 +60,26 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 
 	public int Run(string[] args)
 	{
-		var output = _output;
-		var error = _error;
 		if ( args.Any(a => a is "-h" or "--help") )
 		{
-			output.WriteLine(Usage);
+			_output.WriteLine(Usage);
 			return ExitOk;
 		}
 
 		if ( args.Contains("--version") )
 		{
-			output.WriteLine(GetVersion());
+			_output.WriteLine(GetVersion());
 			return ExitOk;
 		}
 
 		if ( !TryParse(args, out var options, out var parseError) )
 		{
-			error.WriteLine(parseError);
-			error.WriteLine(Usage);
+			_error.WriteLine(parseError);
+			_error.WriteLine(Usage);
 			return ExitUsage;
 		}
 
-		var files = ExpandPaths(options.Paths, options.Recursive, error, out var missingPath);
+		var files = ExpandPaths(options.Paths, options.Recursive, _error, out var missingPath);
 				var modes = options.Mode == "both" ? new[] { "subpath", "host" } : new[] { options.Mode };
 
 		var results = new List<HashResult>();
@@ -91,22 +88,18 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 			results.AddRange(modes.Select(mode => Calculate(mode, file)));
 		}
 
-		Write(results, options.Json, output);
+		Write(results, options.Json, _output);
 
 		return missingPath || results.Any(r => !r.Real) ? ExitFileFailed : ExitOk;
 	}
 
-	private sealed record Options(string Mode, bool Recursive, bool Json, List<string> Paths);
-
-	public sealed record HashResult(string Mode, string Hash, bool Real, string Path);
-
-	private static bool TryParse(string[] args, out Options options, out string errorMessage)
+	private static bool TryParse(string[] args, out FileHashOptions options, out string errorMessage)
 	{
 		var mode = "subpath";
 		var recursive = false;
 		var json = false;
 		var paths = new List<string>();
-		options = new Options(mode, recursive, json, paths);
+		options = new FileHashOptions(mode, recursive, json, paths);
 		errorMessage = string.Empty;
 
 		for ( var i = 0; i < args.Length; i++ )
@@ -146,7 +139,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 			return false;
 		}
 
-		options = new Options(mode, recursive, json, paths);
+		options = new FileHashOptions(mode, recursive, json, paths);
 		return true;
 	}
 
@@ -197,7 +190,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 		}
 
 		var result = new FileHash(storage, _logger).GetHashCode(subPath, null);
-		return new HashResult(mode, result.Key, result.Value, full);
+		return new HashResult { Mode = mode, Hash = result.Key, Real = result.Value, Path = full };
 	}
 
 	private static void Write(List<HashResult> results, bool json, TextWriter output)
@@ -221,12 +214,4 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 			.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
 			.Split('+')[0] ?? "unknown";
 	}
-}
-
-// source generated: reflection based serialization does not work with trimming/AOT
-[JsonSourceGenerationOptions(WriteIndented = true,
-	PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(List<FileHashCommandLineService.HashResult>))]
-internal sealed partial class HashResultJsonContext : JsonSerializerContext
-{
 }
