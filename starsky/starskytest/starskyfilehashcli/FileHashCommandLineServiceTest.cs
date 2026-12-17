@@ -4,11 +4,12 @@ using System.Linq;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starskyfilehashcli;
+using starskytest.FakeMocks;
 
 namespace starskytest.starskyfilehashcli;
 
 [TestClass]
-public sealed class ProgramTest
+public sealed class FileHashCommandLineServiceTest
 {
 	private string _dir = string.Empty;
 
@@ -32,7 +33,7 @@ public sealed class ProgramTest
 	{
 		var output = new StringWriter();
 		var error = new StringWriter();
-		var code = Program.Run(args, output, error);
+		var code = new FileHashCommandLineService(new FakeIWebLogger(), output, error).Run(args);
 		return ( code, output.ToString(), error.ToString() );
 	}
 
@@ -56,7 +57,7 @@ public sealed class ProgramTest
 	public void Help_ReturnsOk()
 	{
 		var result = Run("--help");
-		Assert.AreEqual(Program.ExitOk, result.Code);
+		Assert.AreEqual(FileHashCommandLineService.ExitOk, result.Code);
 		StringAssert.Contains(result.Out, "Usage: starskyfilehashcli");
 	}
 
@@ -64,7 +65,7 @@ public sealed class ProgramTest
 	public void Version_ReturnsOk()
 	{
 		var result = Run("--version");
-		Assert.AreEqual(Program.ExitOk, result.Code);
+		Assert.AreEqual(FileHashCommandLineService.ExitOk, result.Code);
 		Assert.IsFalse(string.IsNullOrWhiteSpace(result.Out));
 	}
 
@@ -76,7 +77,7 @@ public sealed class ProgramTest
 	public void InvalidArguments_ReturnsUsage(params string[] args)
 	{
 		var result = Run(args);
-		Assert.AreEqual(Program.ExitUsage, result.Code);
+		Assert.AreEqual(FileHashCommandLineService.ExitUsage, result.Code);
 		Assert.AreNotEqual(string.Empty, result.Err);
 	}
 
@@ -89,7 +90,7 @@ public sealed class ProgramTest
 		var path = WriteFile("f01_small.bin", Pattern(100));
 		var result = Run("--mode", mode, path);
 
-		Assert.AreEqual(Program.ExitOk, result.Code);
+		Assert.AreEqual(FileHashCommandLineService.ExitOk, result.Code);
 		var columns = result.Out.TrimEnd().Split('\t');
 		Assert.AreEqual(mode, columns[0]);
 		Assert.AreEqual(expected, columns[1]);
@@ -129,7 +130,7 @@ public sealed class ProgramTest
 		var path = Path.Combine(_dir, "missing.bin");
 		var result = Run(path);
 
-		Assert.AreEqual(Program.ExitFileFailed, result.Code);
+		Assert.AreEqual(FileHashCommandLineService.ExitFileFailed, result.Code);
 		StringAssert.Contains(result.Err, "Not found");
 		Assert.AreEqual("false", result.Out.TrimEnd().Split('\t')[2]);
 	}
@@ -140,7 +141,7 @@ public sealed class ProgramTest
 		var path = WriteFile("f04_130k.bin", Pattern(130000));
 		var result = Run("--json", path);
 
-		Assert.AreEqual(Program.ExitOk, result.Code);
+		Assert.AreEqual(FileHashCommandLineService.ExitOk, result.Code);
 		using var doc = JsonDocument.Parse(result.Out);
 		var item = doc.RootElement[0];
 		Assert.AreEqual("subpath", item.GetProperty("mode").GetString());
