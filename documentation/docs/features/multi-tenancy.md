@@ -80,6 +80,8 @@ Every command line tool takes `--tenant acme` and then works on that tenant. Wit
 * A folder is a `--subpath` in the storage of the tenant. A full `--path` also works when it is inside the storage
   folder of the tenant, otherwise the tool stops with a message.
 * The import tool reads its source folders (`--path`) from the host, they do not have to be in a storage folder.
+* The file hash tool (`starskyfilehashcli`) accepts `--tenant` but ignores it: it only reads host files and the hash
+  depends on the content, so it uses no tenant storage or database.
 * The publish tool (`starskywebhtmlcli`) publishes a folder of the tenant (`--subpath`) to the temp folder of the
   tenant, the same place as the web app. The files are copied: the library is never changed.
 

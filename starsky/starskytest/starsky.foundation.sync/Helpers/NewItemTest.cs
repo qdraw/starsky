@@ -22,6 +22,8 @@ public class NewItemTest
 		Assert.AreEqual(FileIndexItem.ExifStatus.Ok, newItem.Status);
 
 		Assert.AreEqual(100, newItem.Size);
+		// sync never generates an InstanceId, only import does
+		Assert.AreEqual(string.Empty, newItem.InstanceId);
 	}
 
 	[TestMethod]

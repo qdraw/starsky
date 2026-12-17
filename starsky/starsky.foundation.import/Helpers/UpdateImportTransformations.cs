@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using starsky.foundation.database.Helpers;
 using starsky.foundation.database.Interfaces;
 using starsky.foundation.database.Models;
 using starsky.foundation.geo.ReverseGeoCode;
@@ -107,6 +108,8 @@ public class UpdateImportTransformations
 			comparedNamesList = AddReverseGeoCodeToComparedNamesList(comparedNamesList);
 		}
 
+		comparedNamesList = AddInstanceIdToComparedNamesList(comparedNamesList, fileIndexItem);
+
 		if ( comparedNamesList.Count == 0 )
 		{
 			return fileIndexItem;
@@ -148,6 +151,25 @@ public class UpdateImportTransformations
 	internal static List<string> AddColorClassToComparedNamesList(List<string> list)
 	{
 		list.Add(nameof(FileIndexItem.ColorClass).ToLowerInvariant());
+		return list;
+	}
+
+	/// <summary>
+	///     Assign a new xmpMM:InstanceID when the item has none, and flag it for writing
+	/// </summary>
+	/// <param name="list">names of changed fields</param>
+	/// <param name="fileIndexItem">item to update</param>
+	/// <returns>the list including instanceid when assigned</returns>
+	internal static List<string> AddInstanceIdToComparedNamesList(List<string> list,
+		FileIndexItem fileIndexItem)
+	{
+		if ( !string.IsNullOrWhiteSpace(fileIndexItem.InstanceId) )
+		{
+			return list;
+		}
+
+		fileIndexItem.InstanceId = InstanceId.CreateNewInstanceId();
+		list.Add(nameof(FileIndexItem.InstanceId).ToLowerInvariant());
 		return list;
 	}
 
