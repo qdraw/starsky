@@ -61,7 +61,7 @@ public class GpxThumbnailGenerator(
 		try
 		{
 			segments = await new ReadMetaGpx(logger)
-				.ReadGpxSegmentsAsync(_storage.ReadStream(singleSubPath));
+				.ReadGpxSegmentsAsync(_storage.ReadStream(singleSubPath), singleSubPath);
 		}
 		catch ( Exception exception )
 		{
