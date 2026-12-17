@@ -66,32 +66,6 @@ public sealed class MetaUpdateServiceTest
 	}
 
 	[TestMethod]
-	public async Task EnsureInstanceIdAsync_Missing_GeneratesAndAddsToList()
-	{
-		var item = new FileIndexItem("/test.jpg");
-		var input = new List<string> { "tags" };
-
-		var result = await CreateService().EnsureInstanceIdAsync(item, input);
-
-		Assert.StartsWith("xmp.iid:", item.InstanceId!);
-		Assert.AreSequenceEqual(new List<string> { "tags", "instanceid" }, result);
-		// input list is not changed
-		Assert.HasCount(1, input);
-	}
-
-	[TestMethod]
-	public async Task EnsureInstanceIdAsync_Existing_NotChanged()
-	{
-		var item = new FileIndexItem("/test.jpg") { InstanceId = "xmp.iid:existing" };
-		var input = new List<string> { "tags" };
-
-		var result = await CreateService().EnsureInstanceIdAsync(item, input);
-
-		Assert.AreEqual("xmp.iid:existing", item.InstanceId);
-		Assert.AreSequenceEqual(new List<string> { "tags" }, result);
-	}
-
-	[TestMethod]
 	public async Task UpdateService_Update_AddsInstanceIdToExifToolCommand()
 	{
 		var fileIndexResultsList = new List<FileIndexItem>

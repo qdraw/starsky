@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using starsky.foundation.database.Helpers;
 using starsky.foundation.database.Interfaces;
 using starsky.foundation.database.Models;
 using starsky.foundation.injection;
+using starsky.foundation.metaupdate.Helpers;
 using starsky.foundation.metaupdate.Interfaces;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
@@ -136,7 +136,8 @@ public class MetaUpdateService : IMetaUpdateService
 		if ( fileIndexItem.IsDirectory != true
 			 && ExtensionRolesHelper.IsExtensionExifToolSupported(fileIndexItem.FileName) )
 		{
-			comparedNamesList = await EnsureInstanceIdAsync(fileIndexItem, comparedNamesList);
+			comparedNamesList = await new EnsureInstanceIdHelper(_readMeta)
+				.EnsureAsync(fileIndexItem, comparedNamesList);
 
 			// feature to exif update
 			var exifUpdateFilePaths = new List<string> { fileIndexItem.FilePath! };
@@ -181,46 +182,6 @@ public class MetaUpdateService : IMetaUpdateService
 		// do not include thumbs in MetaCache
 		// only the full path url of the source image
 		_readMeta.RemoveReadMetaCache(fileIndexItem.FilePath!);
-	}
-
-	/// <summary>
-	///     Add an xmpMM:InstanceID when the item has none. A legacy database row can miss an
-	///     id that the file already has: that one is reused and never overwritten.
-	/// </summary>
-	/// <param name="fileIndexItem">item to update</param>
-	/// <param name="comparedNamesList">names of changed fields</param>
-	/// <returns>list (copy) including instanceid when it must be written to the file</returns>
-	internal async Task<List<string>> EnsureInstanceIdAsync(FileIndexItem fileIndexItem,
-		List<string> comparedNamesList)
-	{
-		if ( !string.IsNullOrWhiteSpace(fileIndexItem.InstanceId) )
-		{
-			return comparedNamesList;
-		}
-
-		// the sidecar wins: for RAW files that is the file ExifTool writes to, and the
-		// merged read can skip it for non-RAW files
-		var sidecarPath = ExtensionRolesHelper.ReplaceExtensionWithXmp(fileIndexItem.FilePath);
-		var existingId = string.Empty;
-		if ( _iStorage.ExistFile(sidecarPath) )
-		{
-			existingId = ( await _readMeta.ReadExifAndXmpFromFileAsync(sidecarPath) )?.InstanceId;
-		}
-
-		if ( string.IsNullOrWhiteSpace(existingId) )
-		{
-			existingId =
-				( await _readMeta.ReadExifAndXmpFromFileAsync(fileIndexItem.FilePath!) )?.InstanceId;
-		}
-
-		if ( !string.IsNullOrWhiteSpace(existingId) )
-		{
-			fileIndexItem.InstanceId = existingId;
-			return comparedNamesList;
-		}
-
-		fileIndexItem.InstanceId = InstanceId.CreateNewInstanceId();
-		return [.. comparedNamesList, nameof(FileIndexItem.InstanceId).ToLowerInvariant()];
 	}
 
 	internal async Task ApplyOrGenerateUpdatedFileHash(List<string> newFileHashes,
