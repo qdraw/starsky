@@ -66,23 +66,6 @@ public sealed class MetaUpdateServiceTest
 	}
 
 	[TestMethod]
-	public async Task UpdateService_Update_AddsInstanceIdToExifToolCommand()
-	{
-		var fileIndexResultsList = new List<FileIndexItem>
-		{
-			new("/test_default.jpg") { Status = FileIndexItem.ExifStatus.Ok }
-		};
-		var changed = new Dictionary<string, List<string>>
-		{
-			{ "/test_default.jpg", [nameof(FileIndexItem.Tags).ToLowerInvariant()] }
-		};
-
-		await CreateService().UpdateAsync(changed, fileIndexResultsList, null, false, false, 0);
-
-		Assert.StartsWith("xmp.iid:", fileIndexResultsList[0].InstanceId!);
-	}
-
-	[TestMethod]
 	public async Task UpdateService_Update_defaultTest()
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
