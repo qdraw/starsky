@@ -74,7 +74,7 @@ public sealed class MetaUpdateServiceTest
 		var result = await CreateService().EnsureInstanceIdAsync(item, input);
 
 		Assert.StartsWith("xmp.iid:", item.InstanceId!);
-		CollectionAssert.AreEqual(new List<string> { "tags", "instanceid" }, result);
+		Assert.AreSequenceEqual(new List<string> { "tags", "instanceid" }, result);
 		// input list is not changed
 		Assert.HasCount(1, input);
 	}
@@ -88,7 +88,7 @@ public sealed class MetaUpdateServiceTest
 		var result = await CreateService().EnsureInstanceIdAsync(item, input);
 
 		Assert.AreEqual("xmp.iid:existing", item.InstanceId);
-		CollectionAssert.AreEqual(new List<string> { "tags" }, result);
+		Assert.AreSequenceEqual(new List<string> { "tags" }, result);
 	}
 
 	[TestMethod]
