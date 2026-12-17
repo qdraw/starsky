@@ -73,6 +73,7 @@
         <ProjectReference Include="..\starskysynchronizecli\starskysynchronizecli.csproj" />
         <ProjectReference Include="..\starskythumbnailcli\starskythumbnailcli.csproj" />
         <ProjectReference Include="..\starskythumbnailmetacli\starskythumbnailmetacli.csproj" />
+        <ProjectReference Include="..\starskyfilehashcli\starskyfilehashcli.csproj" />
         <ProjectReference Include="..\starskywebftpcli\starskywebftpcli.csproj" />
         <ProjectReference Include="..\starskywebhtmlcli\starskywebhtmlcli.csproj" />
         <ProjectReference Include="..\starskydemoseedcli\starskydemoseedcli.csproj" />
