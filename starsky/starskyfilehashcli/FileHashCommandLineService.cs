@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
@@ -68,7 +67,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 
 		if ( args.Contains("--version") )
 		{
-			_output.WriteLine(GetVersion());
+			_output.WriteLine(new AppSettings().AppVersion);
 			return ExitOk;
 		}
 
@@ -209,12 +208,5 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 		{
 			output.WriteLine($"{r.Mode}\t{r.Hash}\t{r.Real.ToString().ToLowerInvariant()}\t{r.Path}");
 		}
-	}
-
-	private static string GetVersion()
-	{
-		return typeof(FileHashCommandLineService).Assembly
-			.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-			.Split('+')[0] ?? "unknown";
 	}
 }
