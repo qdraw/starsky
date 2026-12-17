@@ -78,7 +78,7 @@ const MenuTrash: React.FunctionComponent<IMenuTrashProps> = ({ state, dispatch }
     new FileListCache().CacheCleanEverything();
 
     // to replace
-    FetchPost(new UrlQuery().UrlReplaceApi(), bodyParams.toString()).then(() => {
+    void FetchPost(new UrlQuery().UrlReplaceApi(), bodyParams.toString()).then(() => {
       dispatch({ type: "remove", toRemoveFileList: toUndoTrashList });
       ClearSearchCache(history.location.search);
       setIsLoading(false);
@@ -115,6 +115,7 @@ const MenuTrash: React.FunctionComponent<IMenuTrashProps> = ({ state, dispatch }
 
           {!select && state.fileIndexItems.length >= 1 ? (
             <button
+              type="button"
               data-test="menu-trash-item-select"
               className="item item--select"
               onClick={() => {

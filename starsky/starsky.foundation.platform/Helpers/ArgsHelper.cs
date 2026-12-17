@@ -16,6 +16,7 @@ namespace starsky.foundation.platform.Helpers;
 public sealed class ArgsHelper
 {
 	private const string PathCommandLineArgLong = "--path";
+	private const string PathParameterHelp = "--path or -p == parameter: (string) ; ";
 
 	/// <summary>
 	///     name of the env__ (__=:) use this order as 'LongNameList' and 'ShortNameList'
@@ -31,7 +32,9 @@ public sealed class ArgsHelper
 		"app__subpathrelative",
 		"app__ExifToolImportXmpCreate",
 		"app__TempFolder",
-		"app__DependenciesFolder"
+		"app__DependenciesFolder",
+		"app__appsettingspath",
+		"app__appsettingslocalpath"
 	}.AsReadOnly();
 
 	/// <summary>
@@ -58,7 +61,9 @@ public sealed class ArgsHelper
 			"--subpathrelative",
 			"--clean",
 			"--tempfolder",
-			"--dependencies"
+			"--dependencies",
+			"--appsettingspath",
+			"--appsettingslocalpath"
 		}
 		.AsReadOnly();
 
@@ -76,10 +81,14 @@ public sealed class ArgsHelper
 		"-g",
 		"-x",
 		"-tf",
-		"-dep"
+		"-dep",
+		"-asp",
+		"-aspl"
 	}.AsReadOnly();
 	// Table of Content
 
+	// -asp > --appsettingspath
+	// -aspl > --appsettingslocalpath
 	// -j > free
 	// -k > free
 	// -l > free
@@ -109,6 +118,15 @@ public sealed class ArgsHelper
 	// -n --name
 	// -x --clean
 	// --colorclass (no shorthand)
+	// --output (no shorthand) importer console output mode
+	// --camera (no shorthand) importer
+	// --provider (no shorthand) importer cloud import
+	// --profile (no shorthand) webhtml / webftp
+	// --runtime (no shorthand) dependencies download
+	// --install, --uninstall, --status (no shorthand) mount watcher
+	// --password (no shorthand) admin
+	// --importindex-export-json (no shorthand)
+	// --importindex-import-json (no shorthand)
 
 	/// <summary>
 	///     Simple injection
@@ -142,15 +160,15 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--verbose", StringComparison.CurrentCultureIgnoreCase)
-			       || args[arg].Equals("-v", StringComparison.CurrentCultureIgnoreCase) )
-			     && arg + 1 != args.Count
-			     && bool.TryParse(args[arg + 1], out var needDebugParsed) )
+				   || args[arg].Equals("-v", StringComparison.CurrentCultureIgnoreCase) )
+				 && arg + 1 != args.Count
+				 && bool.TryParse(args[arg + 1], out var needDebugParsed) )
 			{
 				needDebug = needDebugParsed;
 			}
 
 			if ( args[arg].Equals("--verbose", StringComparison.CurrentCultureIgnoreCase) ||
-			     args[arg].Equals("-v", StringComparison.CurrentCultureIgnoreCase) )
+				 args[arg].Equals("-v", StringComparison.CurrentCultureIgnoreCase) )
 			{
 				needDebug = true;
 			}
@@ -173,10 +191,10 @@ public sealed class ArgsHelper
 			for ( var arg = 0; arg < args.Count; arg++ )
 			{
 				if ( ( args[arg].Equals(longNameList[i],
-					       StringComparison.CurrentCultureIgnoreCase) ||
-				       args[arg].Equals(shortNameList[i],
-					       StringComparison.CurrentCultureIgnoreCase) ) &&
-				     arg + 1 != args.Count )
+						   StringComparison.CurrentCultureIgnoreCase) ||
+					   args[arg].Equals(shortNameList[i],
+						   StringComparison.CurrentCultureIgnoreCase) ) &&
+					 arg + 1 != args.Count )
 				{
 					Environment.SetEnvironmentVariable(envNameList[i], args[arg + 1]);
 				}
@@ -195,15 +213,15 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--help", StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-h", StringComparison.CurrentCultureIgnoreCase) ) &&
-			     arg + 1 != args.Count
-			     && bool.TryParse(args[arg + 1], out var needHelp2) && needHelp2 )
+				   args[arg].Equals("-h", StringComparison.CurrentCultureIgnoreCase) ) &&
+				 arg + 1 != args.Count
+				 && bool.TryParse(args[arg + 1], out var needHelp2) && needHelp2 )
 			{
 				needHelp = true;
 			}
 
 			if ( args[arg].Equals("--help", StringComparison.CurrentCultureIgnoreCase) ||
-			     args[arg].Equals("-h", StringComparison.CurrentCultureIgnoreCase) )
+				 args[arg].Equals("-h", StringComparison.CurrentCultureIgnoreCase) )
 			{
 				needHelp = true;
 			}
@@ -234,21 +252,23 @@ public sealed class ArgsHelper
 
 				_console.WriteLine("-t == enable thumbnail (default true)");
 				_console.WriteLine("--path or (short) -p == parameter: (string) ; " +
-				                   "'full path', only child items of the database folder are supported," +
-				                   "search and replace first part of the filename, '/', use '-p' for current directory ");
+								   "'full path', only child items of the database folder are supported," +
+								   "search and replace first part of the filename, '/', use '-p' for current directory ");
 				_console.WriteLine(
 					"--subpath or -s == parameter: (string) ; relative path in the database");
 				_console.WriteLine(
 					"--subpathrelative or -g == Overwrite sub-path to use relative days to select a folder" +
 					", use for example '1' to select yesterday. (structure is required for this)");
 				_console.WriteLine("-p, -s, -g == on of those are required for this feature");
+				_console.WriteLine(
+					"--clean or -x == remove orphaned thumbnails (default false)");
 
 				_console.WriteLine("recursive is enabled by default");
 				break;
 			case AppSettings.StarskyAppType.MetaThumbnail:
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
-				                   "'full path', only child items of the database folder are supported," +
-				                   "search and replace first part of the filename, '/', use '-p' for current directory ");
+				_console.WriteLine(PathParameterHelp +
+								   "'full path', only child items of the database folder are supported," +
+								   "search and replace first part of the filename, '/', use '-p' for current directory ");
 				_console.WriteLine(
 					"--subpath or -s == parameter: (string) ; relative path in the database");
 				_console.WriteLine(
@@ -264,8 +284,8 @@ public sealed class ArgsHelper
 				break;
 			case AppSettings.StarskyAppType.Geo:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
-				                   "without addition is current directory, full path (all locations are supported) ");
+				_console.WriteLine(PathParameterHelp +
+								   "without addition is current directory, full path (all locations are supported) ");
 				_console.WriteLine(
 					"--subpath or -s == parameter: (string) ; relative path in the database ");
 				_console.WriteLine(
@@ -273,37 +293,40 @@ public sealed class ArgsHelper
 					", use for example '1' to select yesterday. (structure is required)");
 				_console.WriteLine("-p, -s, -g == you need to select one of those tags");
 				_console.WriteLine("--all or -a == overwrite reverse geotag location tags " +
-				                   "(default: false / ignore already taged files) ");
+								   "(default: false / ignore already taged files) ");
 				_console.WriteLine(
 					"--index or -i == parameter: (bool) ; gpx feature to index geo location, default true");
 				break;
 			case AppSettings.StarskyAppType.WebHtml:
 				// When this change please update ./readme.md
 				_console.WriteLine(
-					"--path or -p == parameter: (string) ; full path (select a folder), " +
+					PathParameterHelp + "full path (select a folder), " +
 					"use '-p' for current directory");
 				_console.WriteLine("--name or -n == parameter: (string) ; name of blog item ");
 				_console.WriteLine(
 					"--profile: (string) ; name of profile to select (default to first)");
 				break;
 			case AppSettings.StarskyAppType.WebFtp:
+				_console.WriteLine(PathParameterHelp +
+								   "full path of a folder or zip file to upload, " +
+								   "use '-p' for current directory");
 				_console.WriteLine(
 					"--profile: (string) ; name of profile to select (default to first)");
 				break;
 			case AppSettings.StarskyAppType.Importer:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; full path");
+				_console.WriteLine(PathParameterHelp + "full path");
 				_console.WriteLine(
 					"                can be an folder or file, use '-p' for current directory");
 				_console.WriteLine("                for multiple items use dot comma (;) " +
-				                   "to split and quotes (\") around the input string");
+								   "to split and quotes (\") around the input string");
 				_console.WriteLine("--camera ; scan for camera storages (sd-cards)" +
-				                   "works only when --path is not specified, " +
-				                   "recommend to to specify --recursive ");
+								   "works only when --path is not specified, " +
+								   "recommend to to specify --recursive ");
 				_console.WriteLine(
 					"--move or -m == delete file after importing (default false / copy file)");
 				_console.WriteLine("--recursive or -r == Import Directory recursive " +
-				                   "(default: false / only the selected folder) ");
+								   "(default: false / only the selected folder) ");
 				_console.WriteLine(
 					"--structure == overwrite app-settings with file-directory structure " +
 					"based on exif and filename create datetime; " +
@@ -322,12 +345,18 @@ public sealed class ArgsHelper
 					"--provider place-here-id-from-config ; use cloud import and select a provider within " +
 					"CloudImport Providers, used for example with Dropbox, " +
 					"skips local import");
+				_console.WriteLine(
+					"--output == parameter: (string) ; console output mode, default 'default'");
+				_console.WriteLine(
+					"--importindex-export-json == parameter: (string) ; full path of output json file");
+				_console.WriteLine(
+					"--importindex-import-json == parameter: (string) ; full path of input json file");
 				break;
 			case AppSettings.StarskyAppType.Sync:
 				// When this change please update ./readme.md
-				_console.WriteLine("--path or -p == parameter: (string) ; " +
-				                   "'full path', only child items of the database folder are supported," +
-				                   "search and replace first part of the filename, '/', use '-p' for current directory ");
+				_console.WriteLine(PathParameterHelp +
+								   "'full path', only child items of the database folder are supported," +
+								   "search and replace first part of the filename, '/', use '-p' for current directory ");
 				_console.WriteLine(
 					"--subpath or -s == parameter: (string) ; relative path in the database");
 				_console.WriteLine(
@@ -336,29 +365,42 @@ public sealed class ArgsHelper
 				_console.WriteLine("-p, -s, -g == you need to select one of those tags");
 				_console.WriteLine(
 					"--index or -i == parameter: (bool) ; enable indexing, default true");
+				break;
+			case AppSettings.StarskyAppType.DependenciesDownload:
 				_console.WriteLine(
-					"--thumbnail or -t == parameter: (bool) ; enable thumbnail, default false");
+					"--runtime == parameter: (string) ; comma separated runtime ids to download " +
+					"dependencies for, for example 'osx-arm64,linux-x64'");
+				break;
+			case AppSettings.StarskyAppType.DemoSeed:
+				_console.WriteLine("Downloads and indexes demo data, no extra arguments");
+				break;
+			case AppSettings.StarskyAppType.MountWatcher:
 				_console.WriteLine(
-					"--clean or -x == parameter: (bool) ; enable checks in thumbnail-temp-folder" +
-					" if thumbnails are needed, delete unused files");
-				_console.WriteLine(
-					"--orphanfolder or -o == To delete files without a parent folder " +
-					"(heavy cpu usage), default false");
-				_console.WriteLine("--verbose or -v == verbose, more detailed info");
-				_console.WriteLine(
-					"--databasetype or -d == Overwrite EnvironmentVariable for DatabaseType");
-				_console.WriteLine(
-					"--basepath or -b == Overwrite EnvironmentVariable for StorageFolder");
-				_console.WriteLine(
-					"--connection or -c == Overwrite EnvironmentVariable for DatabaseConnection");
-				_console.WriteLine(
-					"--thumbnailtempfolder or -f == Overwrite EnvironmentVariable for ThumbnailTempFolder");
-				_console.WriteLine(
-					"--exiftoolpath or -e == Overwrite EnvironmentVariable for ExifToolPath");
+					"--install       Install as OS service (launchd / systemd / Windows Service)");
+				_console.WriteLine("--uninstall     Remove the OS service");
+				_console.WriteLine("--status        Check if the service is running");
 				break;
 		}
 
 		_console.WriteLine("--verbose or -v == verbose, more detailed info");
+		_console.WriteLine(
+			"--databasetype or -d == Overwrite EnvironmentVariable for DatabaseType");
+		_console.WriteLine(
+			"--basepath or -b == Overwrite EnvironmentVariable for StorageFolder");
+		_console.WriteLine(
+			"--connection or -c == Overwrite EnvironmentVariable for DatabaseConnection");
+		_console.WriteLine(
+			"--thumbnailtempfolder or -f == Overwrite EnvironmentVariable for ThumbnailTempFolder");
+		_console.WriteLine(
+			"--exiftoolpath or -e == Overwrite EnvironmentVariable for ExifToolPath");
+		_console.WriteLine(
+			"--tempfolder or -tf == Overwrite EnvironmentVariable for TempFolder");
+		_console.WriteLine(
+			"--dependencies or -dep == Overwrite EnvironmentVariable for DependenciesFolder");
+		_console.WriteLine(
+			"--appsettingspath or -asp == Path to an extra appsettings.json file");
+		_console.WriteLine(
+			"--appsettingslocalpath or -aspl == Path to an extra local appsettings.json file");
 		_console.WriteLine("  use -v -help to show settings: ");
 
 		if ( !_appSettings.IsVerbose() )
@@ -370,7 +412,7 @@ public sealed class ArgsHelper
 		_console.WriteLine("AppSettings: " + _appSettings.ApplicationType);
 		_console.WriteLine("Database Type (-d --databasetype) " + _appSettings.DatabaseType);
 		_console.WriteLine("DatabaseConnection (-c --connection) " +
-		                   _appSettings.DatabaseConnection);
+						   _appSettings.DatabaseConnection);
 		_console.WriteLine($"StorageFolder (-b --basepath) {_appSettings.StorageFolder} ");
 		_console.WriteLine(
 			$"ThumbnailTempFolder (-f --thumbnailtempfolder) {_appSettings.ThumbnailTempFolder} ");
@@ -382,9 +424,9 @@ public sealed class ArgsHelper
 		_console.WriteLine($"TempFolder {_appSettings.TempFolder} ");
 		_console.WriteLine($"BaseDirectoryProject {_appSettings.BaseDirectoryProject} ");
 		_console.WriteLine("ExiftoolSkipDownloadOnStartup " +
-		                   _appSettings.ExiftoolSkipDownloadOnStartup);
+						   _appSettings.ExiftoolSkipDownloadOnStartup);
 		_console.WriteLine("GeoFilesSkipDownloadOnStartup " +
-		                   _appSettings.GeoFilesSkipDownloadOnStartup);
+						   _appSettings.GeoFilesSkipDownloadOnStartup);
 
 		_console.WriteLine($"MaxDegreesOfParallelism {_appSettings.MaxDegreesOfParallelism} ");
 
@@ -422,11 +464,15 @@ public sealed class ArgsHelper
 		}
 
 		_console.Write("\n");
+		_console.WriteLine(
+			$"ImportBackup Enabled: {_appSettings.ImportBackup.Enabled} StorageFolder: {_appSettings.ImportBackup.StorageFolder}");
+		_console.WriteLine(
+			$"ImportMountWatcher DeleteAfter: {_appSettings.ImportMountWatcher.DeleteAfter}");
 
 		if ( _appSettings.ApplicationType == AppSettings.StarskyAppType.Importer )
 		{
 			_console.WriteLine("Create xmp on import (ExifToolImportXmpCreate): " +
-			                   _appSettings.ExifToolImportXmpCreate);
+							   _appSettings.ExifToolImportXmpCreate);
 		}
 
 		if ( _appSettings.ApplicationType == AppSettings.StarskyAppType.WebFtp )
@@ -486,16 +532,16 @@ public sealed class ArgsHelper
 					foreach ( var publishProfile in publishProfiles.Value )
 					{
 						_console.WriteLine("--- " +
-						                   $"Path: {publishProfile.Path} " +
-						                   $"Append: {publishProfile.Append} " +
-						                   $"Copy: {publishProfile.Copy} " +
-						                   $"Folder: {publishProfile.Folder} " +
-						                   $"Prepend: {publishProfile.Prepend} " +
-						                   $"Template: {publishProfile.Template} " +
-						                   $"ContentType: {publishProfile.ContentType} " +
-						                   $"MetaData: {publishProfile.MetaData} " +
-						                   $"OverlayMaxWidth: {publishProfile.OverlayMaxWidth} " +
-						                   $"SourceMaxWidth: {publishProfile.SourceMaxWidth} ");
+										   $"Path: {publishProfile.Path} " +
+										   $"Append: {publishProfile.Append} " +
+										   $"Copy: {publishProfile.Copy} " +
+										   $"Folder: {publishProfile.Folder} " +
+										   $"Prepend: {publishProfile.Prepend} " +
+										   $"Template: {publishProfile.Template} " +
+										   $"ContentType: {publishProfile.ContentType} " +
+										   $"MetaData: {publishProfile.MetaData} " +
+										   $"OverlayMaxWidth: {publishProfile.OverlayMaxWidth} " +
+										   $"SourceMaxWidth: {publishProfile.SourceMaxWidth} ");
 					}
 				}
 
@@ -512,9 +558,9 @@ public sealed class ArgsHelper
 		var version = RuntimeInformation.FrameworkDescription;
 		_console.WriteLine($".NET Version - {version}");
 		_console.WriteLine($"Starsky Version - {_appSettings.AppVersion} " +
-		                   "- build at: " +
-		                   DateAssembly.GetBuildDate(Assembly.GetExecutingAssembly()).ToString(
-			                   new CultureInfo("nl-NL")));
+						   "- build at: " +
+						   DateAssembly.GetBuildDate(Assembly.GetExecutingAssembly()).ToString(
+							   new CultureInfo("nl-NL")));
 	}
 
 	/// <summary>
@@ -530,9 +576,9 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--index", StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-i", StringComparison.CurrentCultureIgnoreCase) )
-			     && arg + 1 != args.Count
-			     && bool.TryParse(args[arg + 1], out var isIndexMode2) )
+				   args[arg].Equals("-i", StringComparison.CurrentCultureIgnoreCase) )
+				 && arg + 1 != args.Count
+				 && bool.TryParse(args[arg + 1], out var isIndexMode2) )
 			{
 				isIndexMode = isIndexMode2;
 			}
@@ -560,7 +606,7 @@ public sealed class ArgsHelper
 
 		// To use only with -p or --path > current directory
 		if ( ( args.Contains("-p") || args.Contains(PathCommandLineArgLong) ) &&
-		     ( path == string.Empty || path[0] == "-"[0] ) )
+			 ( path == string.Empty || path[0] == "-"[0] ) )
 		{
 			path = Directory.GetCurrentDirectory();
 		}
@@ -588,9 +634,9 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals(PathCommandLineArgLong,
-				       StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-p", StringComparison.CurrentCultureIgnoreCase) ) &&
-			     arg + 1 != args.Count )
+					   StringComparison.CurrentCultureIgnoreCase) ||
+				   args[arg].Equals("-p", StringComparison.CurrentCultureIgnoreCase) ) &&
+				 arg + 1 != args.Count )
 			{
 				path = args[arg + 1];
 			}
@@ -610,8 +656,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--password", StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-p", StringComparison.CurrentCultureIgnoreCase) ) &&
-			     arg + 1 != args.Count )
+				   args[arg].Equals("-p", StringComparison.CurrentCultureIgnoreCase) ) &&
+				 arg + 1 != args.Count )
 			{
 				path = args[arg + 1];
 			}
@@ -631,7 +677,7 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( !args[arg].Equals("--output", StringComparison.CurrentCultureIgnoreCase) ||
-			     arg + 1 == args.Count )
+				 arg + 1 == args.Count )
 			{
 				continue;
 			}
@@ -654,8 +700,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--name", StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-n", StringComparison.CurrentCultureIgnoreCase) ) &&
-			     arg + 1 != args.Count )
+				   args[arg].Equals("-n", StringComparison.CurrentCultureIgnoreCase) ) &&
+				 arg + 1 != args.Count )
 			{
 				name = args[arg + 1];
 			}
@@ -682,7 +728,7 @@ public sealed class ArgsHelper
 
 		// To use only with -p or --path > current directory
 		if ( ( args.Contains("-p") || args.Contains(PathCommandLineArgLong) ) &&
-		     ( path == string.Empty || path[0] == "-"[0] ) )
+			 ( path == string.Empty || path[0] == "-"[0] ) )
 		{
 			var currentDirectory = Directory.GetCurrentDirectory();
 			if ( currentDirectory != _appSettings.BaseDirectoryProject )
@@ -715,8 +761,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--subpath", StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-s", StringComparison.CurrentCultureIgnoreCase) ) &&
-			     arg + 1 != args.Count )
+				   args[arg].Equals("-s", StringComparison.CurrentCultureIgnoreCase) ) &&
+				 arg + 1 != args.Count )
 			{
 				subPath = args[arg + 1];
 			}
@@ -743,9 +789,9 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--subpathrelative",
-				       StringComparison.InvariantCultureIgnoreCase) ||
-			       args[arg].Equals("-g", StringComparison.InvariantCultureIgnoreCase) ) &&
-			     arg + 1 != args.Count )
+					   StringComparison.InvariantCultureIgnoreCase) ||
+				   args[arg].Equals("-g", StringComparison.InvariantCultureIgnoreCase) ) &&
+				 arg + 1 != args.Count )
 			{
 				subPathRelative = args[arg + 1];
 			}
@@ -779,9 +825,9 @@ public sealed class ArgsHelper
 	{
 		// To use only with -p or --path > current directory
 		if ( args.Any(arg =>
-			    arg.Equals(PathCommandLineArgLong,
-				    StringComparison.CurrentCultureIgnoreCase) ||
-			    arg.Equals("-p", StringComparison.CurrentCultureIgnoreCase)) )
+				arg.Equals(PathCommandLineArgLong,
+					StringComparison.CurrentCultureIgnoreCase) ||
+				arg.Equals("-p", StringComparison.CurrentCultureIgnoreCase)) )
 		{
 			return false;
 		}
@@ -790,8 +836,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--subpath", StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-s", StringComparison.CurrentCultureIgnoreCase) ) &&
-			     arg + 1 != args.Count )
+				   args[arg].Equals("-s", StringComparison.CurrentCultureIgnoreCase) ) &&
+				 arg + 1 != args.Count )
 			{
 				return true;
 			}
@@ -838,9 +884,9 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--thumbnail", StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-t", StringComparison.CurrentCultureIgnoreCase) )
-			     && arg + 1 != args.Count &&
-			     bool.TryParse(args[arg + 1], out var isThumbnail2) )
+				   args[arg].Equals("-t", StringComparison.CurrentCultureIgnoreCase) )
+				 && arg + 1 != args.Count &&
+				 bool.TryParse(args[arg + 1], out var isThumbnail2) )
 			{
 				isThumbnail = isThumbnail2;
 			}
@@ -861,10 +907,10 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--orphanfolder",
-				       StringComparison.CurrentCultureIgnoreCase) ||
-			       args[arg].Equals("-o", StringComparison.CurrentCultureIgnoreCase) )
-			     && arg + 1 != args.Count &&
-			     bool.TryParse(args[arg + 1], out var isOrphanFolderCheck2) )
+					   StringComparison.CurrentCultureIgnoreCase) ||
+				   args[arg].Equals("-o", StringComparison.CurrentCultureIgnoreCase) )
+				 && arg + 1 != args.Count &&
+				 bool.TryParse(args[arg + 1], out var isOrphanFolderCheck2) )
 			{
 				isOrphanFolderCheck = isOrphanFolderCheck2;
 			}
@@ -890,16 +936,16 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( ( args[arg].Equals("--move", StringComparison.CurrentCultureIgnoreCase)
-			       || args[arg].Equals("-m", StringComparison.CurrentCultureIgnoreCase) )
-			     && arg + 1 != args.Count &&
-			     bool.TryParse(args[arg + 1], out var getMove2) )
+				   || args[arg].Equals("-m", StringComparison.CurrentCultureIgnoreCase) )
+				 && arg + 1 != args.Count &&
+				 bool.TryParse(args[arg + 1], out var getMove2) )
 			{
 				getMove = getMove2;
 				continue;
 			}
 
 			if ( args[arg].Equals("--move", StringComparison.CurrentCultureIgnoreCase) ||
-			     args[arg].Equals("-m", StringComparison.CurrentCultureIgnoreCase) )
+				 args[arg].Equals("-m", StringComparison.CurrentCultureIgnoreCase) )
 			{
 				getMove = true;
 			}
@@ -921,22 +967,22 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( args[arg].Equals("--all", StringComparison.CurrentCultureIgnoreCase) ||
-			     args[arg].Equals("-a", StringComparison.CurrentCultureIgnoreCase) )
+				 args[arg].Equals("-a", StringComparison.CurrentCultureIgnoreCase) )
 			{
 				getAll = true;
 			}
 
 			if ( ( !args[arg].Equals("--all",
-				       StringComparison.CurrentCultureIgnoreCase) &&
-			       !args[arg].Equals("-a",
-				       StringComparison.CurrentCultureIgnoreCase) ) ||
-			     arg + 1 == args.Count )
+					   StringComparison.CurrentCultureIgnoreCase) &&
+				   !args[arg].Equals("-a",
+					   StringComparison.CurrentCultureIgnoreCase) ) ||
+				 arg + 1 == args.Count )
 			{
 				continue;
 			}
 
 			if ( args[arg + 1].Equals("false",
-				    StringComparison.CurrentCultureIgnoreCase) )
+					StringComparison.CurrentCultureIgnoreCase) )
 			{
 				getAll = false;
 			}
@@ -989,8 +1035,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( !args[arg].Equals("--colorclass",
-				     StringComparison.CurrentCultureIgnoreCase) ||
-			     arg + 1 == args.Count )
+					 StringComparison.CurrentCultureIgnoreCase) ||
+				 arg + 1 == args.Count )
 			{
 				continue;
 			}
@@ -1016,8 +1062,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( !args[arg].Equals("--origin",
-				     StringComparison.CurrentCultureIgnoreCase) ||
-			     arg + 1 == args.Count )
+					 StringComparison.CurrentCultureIgnoreCase) ||
+				 arg + 1 == args.Count )
 			{
 				continue;
 			}
@@ -1041,8 +1087,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( !args[arg].Equals("--provider",
-				     StringComparison.CurrentCultureIgnoreCase) ||
-			     arg + 1 == args.Count )
+					 StringComparison.CurrentCultureIgnoreCase) ||
+				 arg + 1 == args.Count )
 			{
 				continue;
 			}
@@ -1066,8 +1112,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( !args[arg].Equals("--profile",
-				     StringComparison.CurrentCultureIgnoreCase) ||
-			     arg + 1 == args.Count )
+					 StringComparison.CurrentCultureIgnoreCase) ||
+				 arg + 1 == args.Count )
 			{
 				continue;
 			}
@@ -1076,6 +1122,55 @@ public sealed class ArgsHelper
 		}
 
 		return profile;
+	}
+
+	/// <summary>
+	///     Get ImportIndex export JSON output path
+	///     --importindex-export-json
+	/// </summary>
+	/// <param name="args">input args</param>
+	/// <returns>output JSON path</returns>
+	public static string GetImportIndexExportJsonPath(IReadOnlyList<string> args)
+	{
+		var jsonPath = string.Empty;
+
+		for ( var arg = 0; arg < args.Count; arg++ )
+		{
+			if ( !args[arg].Equals("--importindex-export-json",
+					 StringComparison.CurrentCultureIgnoreCase) ||
+				 arg + 1 == args.Count )
+			{
+				continue;
+			}
+
+			jsonPath = args[arg + 1];
+		}
+
+		return jsonPath;
+	}
+
+	/// <summary>
+	///     Get ImportIndex import JSON input path
+	/// </summary>
+	/// <param name="args">input args</param>
+	/// <returns>input json path</returns>
+	public static string GetImportIndexImportJsonPath(IReadOnlyList<string> args)
+	{
+		var jsonPath = string.Empty;
+
+		for ( var arg = 0; arg < args.Count; arg++ )
+		{
+			if ( !args[arg].Equals("--importindex-import-json",
+					 StringComparison.CurrentCultureIgnoreCase) ||
+				 arg + 1 == args.Count )
+			{
+				continue;
+			}
+
+			jsonPath = args[arg + 1];
+		}
+
+		return jsonPath;
 	}
 
 	public static List<string> GetRuntimes(List<string> args)
@@ -1088,8 +1183,8 @@ public sealed class ArgsHelper
 		for ( var arg = 0; arg < args.Count; arg++ )
 		{
 			if ( !args[arg].StartsWith(runtimeDash,
-				     StringComparison.CurrentCultureIgnoreCase) ||
-			     arg + 1 == args.Count )
+					 StringComparison.CurrentCultureIgnoreCase) ||
+				 arg + 1 == args.Count )
 			{
 				if ( args[arg].Contains(runtimeDashAndSpace) ) // and space
 				{

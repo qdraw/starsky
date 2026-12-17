@@ -22,13 +22,12 @@ public sealed class MetaExifThumbnailServiceTest
 	{
 		var imageFormat = new AppSettings().ThumbnailImageFormat;
 		_iStorageFake = new FakeIStorage(
-			new List<string> { "/" },
-			new List<string>
-			{
+			["/"],
+			[
 				"/no_thumbnail.jpg",
 				"/poppy.jpg",
 				ThumbnailNameHelper.Combine("test", ThumbnailSize.TinyMeta, imageFormat)
-			},
+			],
 			new List<byte[]>
 			{
 				CreateAnImage.Bytes.ToArray(),
@@ -167,7 +166,7 @@ public sealed class MetaExifThumbnailServiceTest
 		var result = await new MetaExifThumbnailService(new AppSettings(), selectorStorage,
 				new FakeIOffsetDataMetaExifThumbnail(), new FakeIWriteMetaThumbnailService(),
 				logger)
-			.AddMetaThumbnail(new List<(string, string)> { ( "/not_found.jpg", "hash" ) });
+			.AddMetaThumbnail(new List<(string, string)> { ("/not_found.jpg", "hash") });
 
 		Assert.IsFalse(result.FirstOrDefault().Item1);
 	}

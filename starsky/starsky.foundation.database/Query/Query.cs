@@ -89,12 +89,12 @@ public partial class Query : IQuery
 	{
 		// cache code:
 		if ( cacheTime != null &&
-		     _appSettings.AddMemoryCache == true &&
-		     _cache != null &&
-		     _cache.TryGetValue(
-			     GetObjectByFilePathAsyncCacheName(filePath), out var data) )
+			 _appSettings.AddMemoryCache == true &&
+			 _cache != null &&
+			 _cache.TryGetValue(
+				 GetObjectByFilePathAsyncCacheName(filePath), out var data) )
 		{
-			if ( !( data is FileIndexItem fileIndexItem ) )
+			if ( data is not FileIndexItem fileIndexItem )
 			{
 				return null;
 			}
@@ -150,15 +150,15 @@ public partial class Query : IQuery
 
 		// if the result is not null return cached value
 		if ( _cache!.TryGetValue(queryHashListCacheName, out var cachedSubPaths)
-		     && ( List<string>? ) cachedSubPaths != null &&
-		     ( ( List<string?> ) cachedSubPaths ).Any(p => p != null) )
+			 && ( List<string>? ) cachedSubPaths != null &&
+			 ( ( List<string?> ) cachedSubPaths ).Any(p => p != null) )
 		{
 			return ( List<string> ) cachedSubPaths;
 		}
 
 		cachedSubPaths = await QueryGetItemsByHashAsync(fileHash);
 
-		_cache.Set(queryHashListCacheName, cachedSubPaths, new TimeSpan(48, 0, 0));
+		_cache.Set(queryHashListCacheName, cachedSubPaths, new TimeSpan(1, 0, 0));
 		return ( List<string> ) cachedSubPaths;
 	}
 
@@ -188,24 +188,6 @@ public partial class Query : IQuery
 	/// <returns>this item</returns>
 	public async Task<FileIndexItem> UpdateItemAsync(FileIndexItem updateStatusContent)
 	{
-		async Task LocalQuery(ApplicationDbContext context, FileIndexItem fileIndexItem)
-		{
-			context.Attach(fileIndexItem).State = EntityState.Modified;
-			await context.SaveChangesAsync();
-			context.Attach(fileIndexItem).State = EntityState.Detached;
-			// Clone to avoid reference when cache exists
-			CacheUpdateItem(new List<FileIndexItem> { updateStatusContent.Clone() });
-			if ( _appSettings.Verbose == true )
-				// Ef core changes debug
-			{
-				_logger.LogDebug(context.ChangeTracker.DebugView.LongView);
-			}
-
-			// object cache path is used to avoid updates
-			SetGetObjectByFilePathCache(fileIndexItem.FilePath!, updateStatusContent,
-				TimeSpan.FromMinutes(1));
-		}
-
 		try
 		{
 			await LocalQuery(_context, updateStatusContent);
@@ -234,6 +216,21 @@ public partial class Query : IQuery
 					"[UpdateItemAsync] save failed after DbUpdateConcurrencyException");
 			}
 		}
+		catch ( DbUpdateException exception ) when ( exception.InnerException is MySqlException
+		{
+			ErrorCode: MySqlErrorCode.CommandTimeoutExpired or MySqlErrorCode.QueryTimeout
+			or MySqlErrorCode.LockWaitTimeout or MySqlErrorCode.QueryInterrupted
+		} )
+		{
+			// EF Core wraps the MySqlException in a DbUpdateException, so the catch below never
+			// sees it. Timeouts happen when the DB is busy (e.g. parallel sync/watcher writes);
+			// a fresh scope after a pause usually succeeds.
+			await RetryHelper.DoAsync(() => RetryQueryUpdateSaveChangesAsync(
+					updateStatusContent, exception,
+					$"UpdateItemAsync DbUpdateException timeout {updateStatusContent.FilePath}",
+					2000),
+				TimeSpan.FromSeconds(2), 3);
+		}
 		catch ( MySqlException exception )
 		{
 			// Skip if Duplicate entry
@@ -248,6 +245,24 @@ public partial class Query : IQuery
 		}
 
 		return updateStatusContent;
+
+		async Task LocalQuery(ApplicationDbContext context, FileIndexItem fileIndexItem)
+		{
+			context.Attach(fileIndexItem).State = EntityState.Modified;
+			await context.SaveChangesAsync();
+			context.Attach(fileIndexItem).State = EntityState.Detached;
+			// Clone to avoid reference when cache exists
+			CacheUpdateItem(new List<FileIndexItem> { updateStatusContent.Clone() });
+			if ( _appSettings.Verbose == true )
+			// Ef core changes debug
+			{
+				_logger.LogDebug(context.ChangeTracker.DebugView.LongView);
+			}
+
+			// object cache path is used to avoid updates
+			SetGetObjectByFilePathCache(fileIndexItem.FilePath!, updateStatusContent,
+				TimeSpan.FromMinutes(1));
+		}
 	}
 
 	/// <summary>
@@ -261,7 +276,7 @@ public partial class Query : IQuery
 	{
 		if ( updateStatusContentList.Count == 0 )
 		{
-			return new List<FileIndexItem>();
+			return [];
 		}
 
 		async Task<List<FileIndexItem>> LocalQuery(DbContext context,
@@ -345,7 +360,7 @@ public partial class Query : IQuery
 		foreach ( var item in updateStatusContent.ToList() )
 		{
 			if ( item.Status == FileIndexItem.ExifStatus.OkAndSame ||
-			     item.Status == FileIndexItem.ExifStatus.Default )
+				 item.Status == FileIndexItem.ExifStatus.Default )
 			{
 				item.Status = FileIndexItem.ExifStatus.Ok;
 			}
@@ -355,7 +370,7 @@ public partial class Query : IQuery
 				item.ParentDirectory!);
 
 			if ( !_cache.TryGetValue(queryCacheName,
-				    out var objectFileFolders) )
+					out var objectFileFolders) )
 			{
 				skippedCacheItems.Add(item.ParentDirectory!);
 				continue;
@@ -369,14 +384,14 @@ public partial class Query : IQuery
 
 			var obj = displayFileFolders.Find(p => p.FilePath == item.FilePath);
 			if ( obj != null )
-				// remove add again
+			// remove add again
 			{
 				displayFileFolders.Remove(obj);
 			}
 
 			if ( item.Status ==
-			     FileIndexItem.ExifStatus.Ok ) // ExifStatus.default is already changed
-				// Add here item to cached index
+				 FileIndexItem.ExifStatus.Ok ) // ExifStatus.default is already changed
+											   // Add here item to cached index
 			{
 				displayFileFolders.Add(item);
 			}
@@ -600,7 +615,7 @@ public partial class Query : IQuery
 		{
 			return await context.FileIndex.TagWith("QueryGetItemByHashAsync")
 				.Where(p => p.FileHash == fileHash
-				            && p.IsDirectory != true
+							&& p.IsDirectory != true
 				).Select(p => p.FilePath).Cast<string>().ToListAsync();
 		}
 

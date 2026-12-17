@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import L, { LatLng } from "leaflet";
 import { act } from "react";
 import * as Modal from "../../atoms/modal/modal";
@@ -31,7 +32,7 @@ describe("ModalGeo", () => {
   });
 
   it("renders", () => {
-    render(
+    const item = render(
       <ModalGeo
         parentDirectory="/"
         selectedSubPath="/test.jpg"
@@ -42,6 +43,7 @@ describe("ModalGeo", () => {
         isFormEnabled={false}
       ></ModalGeo>
     );
+    expect(item).toBeTruthy();
   });
 
   describe("getZoom", () => {

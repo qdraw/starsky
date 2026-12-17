@@ -68,7 +68,7 @@ public class StreamPrimitivesTests
 	public void ClampIndirectCount_BoundedByHardCapAndFile()
 	{
 		using var ms = new MemoryStream(new byte[100]); // available 100
-		// type 3 -> 2 bytes per value
+														// type 3 -> 2 bytes per value
 		var r = StreamPrimitives.ClampIndirectCount(ms, 0u, 3, 100u, 10u);
 		Assert.AreEqual(10u, r); // bounded by hardCap
 	}
@@ -112,7 +112,7 @@ public class StreamPrimitivesTests
 		var list = new List<uint>();
 		StreamPrimitives.ReadIndirectOffsets(ms, ( uint ) offset, 4, ( uint ) values.Length, true,
 			list);
-		CollectionAssert.AreEqual(new List<uint>(values), list);
+		Assert.AreSequenceEqual(new List<uint>(values), list);
 	}
 
 	[TestMethod]
@@ -135,7 +135,7 @@ public class StreamPrimitivesTests
 		var list = new List<uint>();
 		StreamPrimitives.ReadIndirectOffsets(ms, ( uint ) offset, 4, ( uint ) values.Length, false,
 			list);
-		CollectionAssert.AreEqual(new List<uint>(values), list);
+		Assert.AreSequenceEqual(new List<uint>(values), list);
 	}
 
 	[TestMethod]

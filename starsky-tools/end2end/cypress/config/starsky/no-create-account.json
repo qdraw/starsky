@@ -1,7 +1,7 @@
 {
     "baseUrl": "http://localhost:5000",
+    "expose": { "name": "no-create-account" },
     "env": {
-      "name": "no-create-account",
       "AUTH_USER": "demo@qdraw.nl",
       "AUTH_PASS": "demo@qdraw.nl"
     }

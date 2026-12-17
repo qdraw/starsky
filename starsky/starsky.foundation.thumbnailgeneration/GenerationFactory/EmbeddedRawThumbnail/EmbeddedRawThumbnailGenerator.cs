@@ -5,11 +5,11 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
+using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail.Interfaces;
-using starsky.foundation.thumbnailgeneration.GenerationFactory.ImageSharp;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Models;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Shared;
 using starsky.foundation.thumbnailgeneration.Models;
@@ -25,15 +25,18 @@ namespace starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawTh
 public class EmbeddedRawThumbnailGenerator(
 	ISelectorStorage selectorStorage,
 	IEmbeddedRawThumbnailService embeddedRawThumbnailService,
-	IWebLogger logger)
+	IWebLogger logger,
+	AppSettings appSettings)
 	: IEmbeddedRawThumbnailGenerator
 {
 	public async Task<IEnumerable<GenerationResultModel>> GenerateThumbnail(string singleSubPath,
 		string fileHash, ThumbnailImageFormat imageFormat,
 		List<ThumbnailSize> thumbnailSizes)
 	{
-		if ( !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
+		if ( appSettings.EmbeddedRawThumbnail == false ||
+			 !ExtensionRolesHelper.IsExtensionRawThumbnailSupported(singleSubPath) )
 		{
+			// Empty result: a composite moves on to its next generator
 			return [];
 		}
 
@@ -75,12 +78,13 @@ public class EmbeddedRawThumbnailGenerator(
 			{
 				// Resize the extracted preview to requested thumbnail sizes
 				var resizeHelper =
-					new ResizeThumbnailFromSourceImageHelper(selectorStorage, logger);
+					new ImageProviderFactory(selectorStorage, logger)
+						.CreateResizeThumbnailFromSourceImageHelper();
 				var generationResult = await resizeHelper.ResizeThumbnailFromSourceImage(
 					previewPath,
 					SelectorStorage.StorageServices.Temporary,
 					ThumbnailNameHelper.GetSize(biggestThumbnailSize), fileHash,
-					false, imageFormat);
+					imageFormat);
 
 				return generationResult;
 			}

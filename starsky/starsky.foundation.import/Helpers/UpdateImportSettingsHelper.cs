@@ -35,8 +35,8 @@ public class UpdateImportSettingsHelper(AppSettings appSettings)
 		foreach ( var rule in config.Rules )
 		{
 			if ( rule.Conditions.ImageFormats.Contains(imageFormat) ||
-			     ( !string.IsNullOrEmpty(rule.Conditions.Origin)
-			       && rule.Conditions.Origin == origin ) )
+				 ( !string.IsNullOrEmpty(rule.Conditions.Origin)
+				   && rule.Conditions.Origin == origin ) )
 			{
 				return rule;
 			}

@@ -6,6 +6,9 @@
     - [starsky](../starsky/starsky/readme.md) _web api application / interface_
         - [clientapp](../starsky/starsky/clientapp/readme.md) _react front-end application_
     - [starskyImporterCli](../starsky/starskyimportercli/readme.md) _import command line interface_
+    - [starskyMountWatcherCli](../starsky/starskymountwatchercli/readme.md) _watch sd cards_
+    - [starskyDemoSeedCli](../starsky/starskydemoseedcli/readme.md) _demo seed data_
+    - [starskyDependenciesDownloadCli](../starsky/starskydependenciesdownloadcli/readme.md) _make sure external dependencies are installed_
     - [starskyGeoCli](../starsky/starskygeocli/readme.md) _gpx sync and reverse 'geo tagging'_
     - [starskyWebHtmlCli](../starsky/starskywebhtmlcli/readme.md) _publish web images to a content
       package_
@@ -16,12 +19,13 @@
       updated in the database_
     - [starskyThumbnailCli](../starsky/starskythumbnailcli/readme.md) _speed web performance by
       generating smaller images_
+    - [starskyThumbnailMetaCli](../starsky/starskythumbnailmetacli/readme.md) _create small thumbnails from the embedded preview_
     - [Starsky Business Logic](../starsky/starskybusinesslogic/readme.md) _business logic
       libraries (.NET)_
     - [starskyTest](../starsky/starskytest/readme.md) _mstest unit tests (for .NET)_
 - [starsky-tools](../starsky-tools/readme.md) _nodejs tools to add-on tasks_
-- [Starsky Desktop](../starskydesktop/readme.md) _Desktop Application (Pre-alpha code)_
-    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and Mac OS version_
+- [Starsky Desktop](../readme-desktop.md) _Desktop Application_
+    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and macOS version_
 - [Changelog](../history.md) _Release notes and history_
 
 ## Run pre-build binaries (fastest)
@@ -42,9 +46,9 @@ to compile the application for development
 git clone "https://github.com/qdraw/starsky.git"
 ```
 
-2. Get the `dotnet` 8.0.420 SDK. To get the 'Build apps - SDK' .NET Core
+2. Get the `dotnet` 10.0.404 SDK. To get the 'Build apps - SDK' .NET Core
    from https://www.microsoft.com/net/download or https://versionsof.net/
-3. Get a recent version of node.js (20.x or newer)
+3. Get a recent version of node.js (24.x or newer)
 
 4. Make a build of all the projects and run the tests
    from the root folder of the repository
@@ -84,7 +88,7 @@ Windows Firewall has blocked some features of testhost on public and private net
 
 **You need to give permission to run the unit tests**
 
-_Or using bash (on Linux and Mac OS)_
+_Or using bash (on Linux and macOS)_
 
 ```sh
     ./build.sh
@@ -118,8 +122,7 @@ http://localhost:4000/account/register
 
 ## Build for Raspberry Pi (Raspbian/Linux ARM)
 
-From .NET Core 2.1 or newer there is a SDK available for Raspberry Pi (only ARMv7 or newer, so no
-ARMv6). We use NET Core
+There is a .NET SDK available for 64 bits Raspberry Pi's (ARM64, so no ARMv6 or ARMv7). We use NET Core
 But in this guide we build it first on your laptop and copy to your Raspberry Pi. Use the following
 steps to setup:
 
@@ -129,25 +132,25 @@ steps to setup:
 git clone "https://github.com/qdraw/starsky.git"
 ```
 
-2. On your laptop (x86/x64 machine). Get the `dotnet` 6.0 or newer SDK. To get the 'Build apps -
+2. On your laptop (x86/x64 machine). Get the `dotnet` 10.0 SDK (see `global.json` for the exact version). To get the 'Build apps -
    SDK' .NET Core from https://www.microsoft.com/net/download
 
-3. Compile the Starsky-installation on your x86/x64 machine first. The Nuke build script with
+3. Compile the Starsky-installation on your x86/x64 machine first. The Fallout (formerly Nuke) build script with
    parameters can be used to build for this runtime.
 
 _Using bash_
 
 ```sh
-./build.sh --runtime "linux-arm"
+./build.sh --runtime "linux-arm64"
 ```
 
 _Using Powershell_
 
 ```powershell
-powershell -File build.ps1 -ScriptArgs '-runtime "linux-arm"'
+powershell -File build.ps1 -ScriptArgs '-runtime "linux-arm64"'
 ```
 
-4. Copy contents from the `linux-arm` folder to your Raspberry Pi
+4. Copy contents from the `linux-arm64` folder to your Raspberry Pi
 
 5. On the Raspi, install the dependency packages first. Those are required by .NET Core
 
@@ -228,7 +231,7 @@ except for the executable files
 
 #### Startup problems with StarskyApp
 
-You could try to clean the temp Folder This is located on Mac OS:
+You could try to clean the temp Folder This is located on macOS:
 `~/Library/Application\ Support/starsky/` and Windows: `C:\Users\<user>\AppData\Roaming\starsky\`
 
 ### Bash build and configuration scripts
@@ -243,7 +246,7 @@ It uses the following default parameters
 
 ```sh
 --name starsky
---runtime linux-arm
+--runtime linux-arm64
 ```
 
 #### pm2 `./pm2-new-instance.sh`
@@ -283,9 +286,9 @@ If you prefer a Powershell script, you could use `pm2-warmup.ps1`
 The scripts that are used to create a full build. (Linux has `libunwind8` and `gettext` as
 dependency)
 
-The Nuke script (build.sh/build.ps1) provide options to build for specific runtimes.
+The Fallout (formerly Nuke) script (build.sh/build.ps1) provide options to build for specific runtimes.
 
-### To build server app for Mac OS
+### To build server app for macOS
 
 _Using bash_
 

@@ -140,11 +140,11 @@ public sealed class ExifToolDownloadTest
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
 			{
-				"https://exiftool.org/exiftool-11.99_64.zip",
+				"https://sourceforge.net/projects/exiftool/files/exiftool-11.99_64.zip/download",
 				new ByteArrayContent([.. CreateAnExifToolWindows.Bytes])
 			},
 			{
-				"https://exiftool.org/Image-ExifTool-11.99.tar.gz",
+				"https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download",
 				new ByteArrayContent([.. CreateAnExifToolTarGz.Bytes])
 			}
 		});
@@ -219,7 +219,7 @@ public sealed class ExifToolDownloadTest
 				new ByteArrayContent(CreateAnExifToolWindows.Bytes.ToArray())
 			},
 			{
-				"https://exiftool.org/Image-ExifTool-11.99.tar.gz",
+				"https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download",
 				new ByteArrayContent(CreateAnExifToolTarGz.Bytes.ToArray())
 			}
 		});
@@ -260,7 +260,7 @@ public sealed class ExifToolDownloadTest
 				new ByteArrayContent(CreateAnExifToolWindows.Bytes.ToArray())
 			},
 			{
-				"https://exiftool.org/Image-ExifTool-11.99.tar.gz",
+				"https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download",
 				new ByteArrayContent(CreateAnExifToolTarGz.Bytes.ToArray())
 			}
 		});
@@ -337,22 +337,23 @@ public sealed class ExifToolDownloadTest
 	}
 
 	[TestMethod]
-	public async Task DownloadExifTool_Skip_AddSwaggerExportExitAfter()
+	public async Task DownloadExifTool_Skip_AddOpenApiExportExitAfter()
 	{
 		var httpClientHelper = new HttpClientHelper(new FakeIHttpProvider(),
 			_serviceScopeFactory, new FakeIWebLogger());
 
 		var appSettings = new AppSettings
 		{
-			AddSwaggerExport = true, AddSwaggerExportExitAfter = true
+			AddOpenApiExport = true,
+			AddOpenApiExportExitAfter = true
 		};
 		var logger = new FakeIWebLogger();
 		var result = await new ExifToolDownload(httpClientHelper, appSettings, logger)
 			.DownloadExifTool(true);
 		Assert.IsFalse(result);
 		Assert.IsTrue(logger.TrackedInformation[0].Item2?.Contains(
-			"Skipped due true of AddSwaggerExport " +
-			"and AddSwaggerExportExitAfter setting"));
+			"Skipped due true of AddOpenApiExport " +
+			"and AddOpenApiExportExitAfter setting"));
 	}
 
 	[TestMethod]
@@ -387,7 +388,8 @@ public sealed class ExifToolDownloadTest
 	{
 		var appSettings = new AppSettings
 		{
-			DependenciesFolder = AppDomain.CurrentDomain.BaseDirectory, Verbose = true
+			DependenciesFolder = AppDomain.CurrentDomain.BaseDirectory,
+			Verbose = true
 		};
 		Directory.CreateDirectory(appSettings.DependenciesFolder);
 		Directory.CreateDirectory(Path.Combine(appSettings.DependenciesFolder,
@@ -448,7 +450,7 @@ public sealed class ExifToolDownloadTest
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
 			{
-				"https://exiftool.org/exiftool-11.99_64.zip",
+				"https://sourceforge.net/projects/exiftool/files/exiftool-11.99_64.zip/download",
 				new ByteArrayContent([.. CreateAnExifToolWindows.Bytes])
 			},
 			{
@@ -471,7 +473,7 @@ public sealed class ExifToolDownloadTest
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
 			{
-				"https://exiftool.org/exiftool-11.99_64.zip",
+				"https://sourceforge.net/projects/exiftool/files/exiftool-11.99_64.zip/download",
 				new ByteArrayContent([.. CreateAnExifToolWindows.Bytes])
 			}
 		});
@@ -533,7 +535,7 @@ public sealed class ExifToolDownloadTest
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
 			{
-				"https://exiftool.org/Image-ExifTool-11.99.tar.gz",
+				"https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download",
 				new ByteArrayContent([.. CreateAnExifToolTarGz.Bytes])
 			}
 		});
@@ -553,7 +555,7 @@ public sealed class ExifToolDownloadTest
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
 			{
-				"https://exiftool.org/Image-ExifTool-11.99.tar.gz",
+				"https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download",
 				new ByteArrayContent(CreateAnExifToolTarGz.Bytes.ToArray())
 			}
 		});
@@ -573,7 +575,7 @@ public sealed class ExifToolDownloadTest
 		var fakeIHttpProvider = new FakeIHttpProvider(new Dictionary<string, HttpContent>
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
-			{ "https://exiftool.org/Image-ExifTool-11.99.tar.gz", new StringContent("FAIL") },
+			{ "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download", new StringContent("FAIL") },
 			{
 				"https://qdraw.nl/special/mirror/exiftool/checksums.txt",
 				new StringContent(ExampleCheckSum)
@@ -603,7 +605,7 @@ public sealed class ExifToolDownloadTest
 		var fakeIHttpProvider = new FakeIHttpProvider(new Dictionary<string, HttpContent>
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
-			{ "https://exiftool.org/Image-ExifTool-11.99.tar.gz", new StringContent("FAIL") }
+			{ "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download", new StringContent("FAIL") }
 		});
 		var logger = new FakeIWebLogger();
 		var httpClientHelper = new HttpClientHelper(fakeIHttpProvider, _serviceScopeFactory,
@@ -626,7 +628,7 @@ public sealed class ExifToolDownloadTest
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
 			{ "https://qdraw.nl/special/mirror/exiftool/checksums.txt", new StringContent("") },
-			{ "https://exiftool.org/Image-ExifTool-11.99.tar.gz", new StringContent("FAIL") }
+			{ "https://sourceforge.net/projects/exiftool/files/Image-ExifTool-11.99.tar.gz/download", new StringContent("FAIL") }
 		});
 		var logger = new FakeIWebLogger();
 		var httpClientHelper = new HttpClientHelper(fakeIHttpProvider, _serviceScopeFactory,
@@ -647,7 +649,7 @@ public sealed class ExifToolDownloadTest
 		var fakeIHttpProvider = new FakeIHttpProvider(new Dictionary<string, HttpContent>
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
-			{ "https://exiftool.org/exiftool-11.99_64.zip", new StringContent("FAIL") }
+			{ "https://sourceforge.net/projects/exiftool/files/exiftool-11.99_64.zip/download", new StringContent("FAIL") }
 		});
 		var httpClientHelper = new HttpClientHelper(fakeIHttpProvider, _serviceScopeFactory,
 			new FakeIWebLogger());
@@ -751,7 +753,7 @@ public sealed class ExifToolDownloadTest
 		{
 			{ "https://exiftool.org/checksums.txt", new StringContent(ExampleCheckSum) },
 			{ "https://qdraw.nl/special/mirror/exiftool/checksums.txt", new StringContent("") },
-			{ "https://exiftool.org/exiftool-11.99_64.zip", new StringContent("FAIL") }
+			{ "https://sourceforge.net/projects/exiftool/files/exiftool-11.99_64.zip/download", new StringContent("FAIL") }
 		});
 		var logger = new FakeIWebLogger();
 		var httpClientHelper = new HttpClientHelper(fakeIHttpProvider, _serviceScopeFactory,

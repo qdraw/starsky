@@ -128,7 +128,7 @@ public class WebHtmlPublishService : IWebHtmlPublishService
 	internal List<FileIndexItem> AddFileHashIfNotExist(List<FileIndexItem> fileIndexItemsList)
 	{
 		foreach ( var item in fileIndexItemsList.Where(item =>
-			         string.IsNullOrEmpty(item.FileHash)) )
+					 string.IsNullOrEmpty(item.FileHash)) )
 		{
 			var fileHashService = new FileHash(_subPathStorage, _logger);
 			item.FileHash = fileHashService.GetHashCode(item.FilePath!, item.ImageFormat).Key;
@@ -284,7 +284,7 @@ public class WebHtmlPublishService : IWebHtmlPublishService
 		foreach ( var item in viewModel.FileIndexItems )
 		{
 			item.FileName = GenerateSlugHelper.GenerateSlug(item.FileCollectionName!, true) +
-			                Path.GetExtension(item.FileName);
+							Path.GetExtension(item.FileName);
 		}
 
 		try
@@ -388,22 +388,20 @@ public class WebHtmlPublishService : IWebHtmlPublishService
 	{
 		// for less than 1000px
 		if ( profile.SourceMaxWidth <= 1000 &&
-		     _thumbnailStorage.ExistFile(
-			     ThumbnailNameHelper.Combine(item.FileHash!, ThumbnailSize.Large,
-				     _appSettings.ThumbnailImageFormat)) )
+			 _thumbnailStorage.ExistFile(
+				 ThumbnailNameHelper.Combine(item.FileHash!, ThumbnailSize.Large,
+					 _appSettings.ThumbnailImageFormat)) )
 		{
-			await _overlayImage.ResizeOverlayImageThumbnails(item.FileHash!, outputPath,
-				profile);
+			await _overlayImage.ResizeOverlayImageThumbnails(item.FileHash!,
+				ThumbnailSize.Large, outputPath, profile);
 		}
 		else if ( profile.SourceMaxWidth <= 2000 &&
-		          _thumbnailStorage.ExistFile(
-			          ThumbnailNameHelper.Combine(item.FileHash!, ThumbnailSize.ExtraLarge,
-				          _appSettings.ThumbnailImageFormat)) )
+				  _thumbnailStorage.ExistFile(
+					  ThumbnailNameHelper.Combine(item.FileHash!, ThumbnailSize.ExtraLarge,
+						  _appSettings.ThumbnailImageFormat)) )
 		{
-			await _overlayImage.ResizeOverlayImageThumbnails(
-				ThumbnailNameHelper.Combine(item.FileHash!, ThumbnailSize.ExtraLarge,
-					_appSettings.ThumbnailImageFormat),
-				outputPath, profile);
+			await _overlayImage.ResizeOverlayImageThumbnails(item.FileHash!,
+				ThumbnailSize.ExtraLarge, outputPath, profile);
 		}
 		else if ( _subPathStorage.ExistFile(item.FilePath!) )
 		{
@@ -414,7 +412,9 @@ public class WebHtmlPublishService : IWebHtmlPublishService
 		await _imageOptimisationService.Optimize(
 			new ImageOptimisationItem
 			{
-				InputPath = outputPath, OutputPath = outputPath, ImageFormat = item.ImageFormat
+				InputPath = outputPath,
+				OutputPath = outputPath,
+				ImageFormat = item.ImageFormat
 			},
 			ResolveOptimizers(profile));
 

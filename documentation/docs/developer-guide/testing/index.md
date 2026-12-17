@@ -1,3 +1,9 @@
+---
+description: "How unit tests are written and run in Starsky: MSTest conventions, fake objects and the in-memory database."
+title: "Unit Testing in Starsky (MSTest)"
+sidebar_label: "Unit tests"
+---
+
 # Unit tests
 
 In this project, we use unit tests to verify the correctness of individual components

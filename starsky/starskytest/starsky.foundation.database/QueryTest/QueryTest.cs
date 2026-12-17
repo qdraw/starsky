@@ -316,8 +316,7 @@ public sealed class QueryTest
 
 		Assert.HasCount(getAllRecursive123.Count, getAllRecursiveExpectedResult123);
 
-		CollectionAssert.AreEqual(getAllRecursive123.Select(p => p.FileHash).ToList(),
-			getAllRecursiveExpectedResult123.Select(p => p.FileHash).ToList());
+		Assert.AreSequenceEqual(getAllRecursive123.Select(p => p.FileHash).ToList(), getAllRecursiveExpectedResult123.Select(p => p.FileHash).ToList());
 
 		await _query.RemoveItemAsync(getAllRecursive123);
 	}
@@ -667,7 +666,7 @@ public sealed class QueryTest
 
 		var expectedOutput = new List<string> { "/", "/bread" };
 		var output = _query.SingleItem("/bread/hi3.jpg")?.Breadcrumb;
-		CollectionAssert.AreEqual(expectedOutput, output);
+		Assert.AreSequenceEqual(expectedOutput, output);
 	}
 
 	[TestMethod]
@@ -1203,7 +1202,10 @@ public sealed class QueryTest
 	{
 		var item1 = new FileIndexItem
 		{
-			Id = 400, Tags = "hi", ParentDirectory = "/_fail_test1", FileName = "cache"
+			Id = 400,
+			Tags = "hi",
+			ParentDirectory = "/_fail_test1",
+			FileName = "cache"
 		};
 		_query.CacheUpdateItem([item1]);
 
@@ -1220,7 +1222,10 @@ public sealed class QueryTest
 
 		var item1 = new FileIndexItem
 		{
-			Id = 400, Tags = "hi", ParentDirectory = "/456789", FileName = "cache"
+			Id = 400,
+			Tags = "hi",
+			ParentDirectory = "/456789",
+			FileName = "cache"
 		};
 		_query.CacheUpdateItem([item1]);
 
@@ -1246,7 +1251,10 @@ public sealed class QueryTest
 
 		var item1 = new FileIndexItem
 		{
-			Id = 400, Tags = "hi", ParentDirectory = "/3479824783", FileName = "cache"
+			Id = 400,
+			Tags = "hi",
+			ParentDirectory = "/3479824783",
+			FileName = "cache"
 		};
 		_query.CacheUpdateItem([item1]);
 
@@ -1264,7 +1272,10 @@ public sealed class QueryTest
 
 		var item1 = new FileIndexItem
 		{
-			Id = 400, Tags = "hi", ParentDirectory = "/_fail_test2", FileName = "cache"
+			Id = 400,
+			Tags = "hi",
+			ParentDirectory = "/_fail_test2",
+			FileName = "cache"
 		};
 		query.CacheUpdateItem([item1]);
 
@@ -1287,7 +1298,10 @@ public sealed class QueryTest
 
 		var item1 = new FileIndexItem
 		{
-			Id = 400, Tags = "hi", ParentDirectory = folderPath, FileName = "cache"
+			Id = 400,
+			Tags = "hi",
+			ParentDirectory = folderPath,
+			FileName = "cache"
 		};
 		_query.CacheUpdateItem([item1]);
 

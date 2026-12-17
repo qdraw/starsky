@@ -4,6 +4,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -21,9 +23,6 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
 using AuthenticationProperties = Microsoft.AspNetCore.Authentication.AuthenticationProperties;
-
-// Copyright © 2017 Dmitry Sikorsky. All rights reserved.
-// Licensed under the Apache License, Version 2.0. See License.txt in the project root for license information.
 
 [assembly: InternalsVisibleTo("starskytest")]
 
@@ -237,8 +236,8 @@ public sealed class UserManager : IUserManager
 
 	public void RemoveFromRole(User user, string roleCode)
 	{
-		var role = _dbContext.Roles.TagWith("RemoveFromRole").FirstOrDefault(
-			r => string.Equals(r.Code, roleCode, StringComparison.OrdinalIgnoreCase));
+		var role = _dbContext.Roles.TagWith("RemoveFromRole").FirstOrDefault(r =>
+			string.Equals(r.Code, roleCode, StringComparison.OrdinalIgnoreCase));
 
 		if ( role == null )
 		{
@@ -264,16 +263,16 @@ public sealed class UserManager : IUserManager
 	public ChangeSecretResult ChangeSecret(string credentialTypeCode, string? identifier,
 		string secret)
 	{
-		var credentialType = _dbContext.CredentialTypes.FirstOrDefault(
-			ct => ct.Code != null && ct.Code.ToLower().Equals(credentialTypeCode.ToLower()));
+		var credentialType = _dbContext.CredentialTypes.FirstOrDefault(ct =>
+			ct.Code != null && ct.Code.ToLower().Equals(credentialTypeCode.ToLower()));
 
 		if ( credentialType == null )
 		{
 			return new ChangeSecretResult(false, ChangeSecretResultError.CredentialTypeNotFound);
 		}
 
-		var credential = _dbContext.Credentials.TagWith("ChangeSecret").FirstOrDefault(
-			c => c.CredentialTypeId == credentialType.Id && c.Identifier == identifier);
+		var credential = _dbContext.Credentials.TagWith("ChangeSecret").FirstOrDefault(c =>
+			c.CredentialTypeId == credentialType.Id && c.Identifier == identifier);
 
 		if ( credential == null || identifier == null )
 		{
@@ -315,8 +314,8 @@ public sealed class UserManager : IUserManager
 		}
 
 		var credentialTypeSelect = _dbContext.CredentialTypes.AsNoTracking()
-			.TagWith("CredentialType").Where(
-				ct => ct.Code != null && ct.Code.ToLower().Equals(credentialTypeCode.ToLower()))
+			.TagWith("CredentialType").Where(ct =>
+				ct.Code != null && ct.Code.ToLower().Equals(credentialTypeCode.ToLower()))
 			.Select(x => new { x.Id, x.Code, x.Name, x.Position }).FirstOrDefault();
 
 		if ( credentialTypeSelect == null )
@@ -386,6 +385,9 @@ public sealed class UserManager : IUserManager
 
 		if ( credential?.Extra == null )
 		{
+			// Do the same hashing work as for a known account, so the response time does not
+			// tell whether the identifier exists
+			Pbkdf2Hasher.ComputeHash(secret, UnknownIdentifierSalt);
 			return new ValidateResult(success: false,
 				error: ValidateResultError.CredentialNotFound);
 		}
@@ -408,7 +410,7 @@ public sealed class UserManager : IUserManager
 		var hashedPassword =
 			Pbkdf2Hasher.ComputeHash(secret, salt, iterationSecure, iterationSecure);
 
-		if ( credential.Secret == hashedPassword )
+		if ( IsSecretEqual(credential.Secret, hashedPassword) )
 		{
 			// to be removed in future releases
 			await TransformToNewIterationAsync(credential, salt, secret, credentialType);
@@ -417,6 +419,17 @@ public sealed class UserManager : IUserManager
 		}
 
 		return await SetLockIfFailedCountIsToHigh(credential.UserId);
+	}
+
+	private static readonly byte[] UnknownIdentifierSalt = new byte[16];
+
+	/// <summary>
+	///     Compare hashes without an early exit on the first different character
+	/// </summary>
+	internal static bool IsSecretEqual(string? storedHash, string computedHash)
+	{
+		return storedHash != null && CryptographicOperations.FixedTimeEquals(
+			Encoding.UTF8.GetBytes(storedHash), Encoding.UTF8.GetBytes(computedHash));
 	}
 
 	public async Task<bool> SignIn(HttpContext httpContext, User? user, bool isPersistent = false)
@@ -466,8 +479,8 @@ public sealed class UserManager : IUserManager
 			};
 		}
 
-		var credential = await _dbContext.Credentials.FirstOrDefaultAsync(
-			c => c.CredentialTypeId == credentialType.Id && c.Identifier == identifier);
+		var credential = await _dbContext.Credentials.FirstOrDefaultAsync(c =>
+			c.CredentialTypeId == credentialType.Id && c.Identifier == identifier);
 
 		if ( credential == null )
 		{
@@ -502,7 +515,7 @@ public sealed class UserManager : IUserManager
 		return new ValidateResult { Success = true };
 	}
 
-	public async void SignOut(HttpContext httpContext)
+	public async Task SignOut(HttpContext httpContext)
 	{
 		await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 	}
@@ -545,8 +558,8 @@ public sealed class UserManager : IUserManager
 			return null;
 		}
 
-		var credential = _dbContext.Credentials.FirstOrDefault(
-			c => c.CredentialTypeId == credentialType.Id && c.Identifier == identifier);
+		var credential = _dbContext.Credentials.FirstOrDefault(c =>
+			c.CredentialTypeId == credentialType.Id && c.Identifier == identifier);
 		if ( credential == null )
 		{
 			return null;
@@ -767,18 +780,19 @@ public sealed class UserManager : IUserManager
 			return ( Credential? ) objectCredentialTypeCode;
 		}
 
-		var credentialSelect = _dbContext.Credentials.AsNoTracking().TagWith("Credential").Where(
-			c => c.CredentialTypeId == credentialType.Id && c.Identifier == identifier).Select(x =>
-			new
-			{
-				x.Id,
-				x.UserId,
-				x.CredentialTypeId,
-				x.Secret,
-				x.Extra,
-				x.IterationCount,
-				x.Identifier
-			}).FirstOrDefault();
+		var credentialSelect = _dbContext.Credentials.AsNoTracking().TagWith("Credential")
+			.Where(c => c.CredentialTypeId == credentialType.Id && c.Identifier == identifier)
+			.Select(x =>
+				new
+				{
+					x.Id,
+					x.UserId,
+					x.CredentialTypeId,
+					x.Secret,
+					x.Extra,
+					x.IterationCount,
+					x.Identifier
+				}).FirstOrDefault();
 
 		if ( credentialSelect == null )
 		{
@@ -893,8 +907,8 @@ public sealed class UserManager : IUserManager
 	private List<Claim> GetUserRoleClaims(User user)
 	{
 		var claims = new List<Claim>();
-		IEnumerable<int> roleIds = _dbContext.UserRoles.TagWith("GetUserRoleClaims").Where(
-			ur => ur.UserId == user.Id).Select(ur => ur.RoleId).ToList();
+		IEnumerable<int> roleIds = _dbContext.UserRoles.TagWith("GetUserRoleClaims")
+			.Where(ur => ur.UserId == user.Id).Select(ur => ur.RoleId).ToList();
 
 		foreach ( var roleId in roleIds )
 		{
@@ -914,8 +928,7 @@ public sealed class UserManager : IUserManager
 	internal IEnumerable<Claim> GetUserPermissionClaims(Role role)
 	{
 		var claims = new List<Claim>();
-		var rolePermissions = _dbContext.RolePermissions.Where(
-			rp => rp.RoleId == role.Id);
+		var rolePermissions = _dbContext.RolePermissions.Where(rp => rp.RoleId == role.Id);
 		IEnumerable<int> permissionIds = rolePermissions.Select(rp => rp.PermissionId).ToList();
 
 		foreach ( var permissionId in permissionIds )
@@ -926,7 +939,7 @@ public sealed class UserManager : IUserManager
 				continue;
 			}
 
-			claims.Add(new Claim("Permission", permission.Code!));
+			claims.Add(new Claim("Permission", permission.Code));
 		}
 
 		return claims;

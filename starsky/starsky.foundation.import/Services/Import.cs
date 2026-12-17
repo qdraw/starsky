@@ -164,6 +164,7 @@ public class Import : IImport
 	public async Task<List<ImportIndexItem>> Importer(IEnumerable<string> inputFullPathList,
 		ImportSettingsModel importSettings)
 	{
+		AddedParentDirectories.Clear();
 		var preflightItemList = await Preflight(inputFullPathList.ToList(), importSettings);
 
 		// When directory is empty 
@@ -197,7 +198,7 @@ public class Import : IImport
 
 		var parentFolders = new List<Tuple<string?, List<string>>>();
 		foreach ( var itemSourceFullFilePath in importIndexItemsList.Select(item =>
-			         item.SourceFullFilePath) )
+					 item.SourceFullFilePath) )
 		{
 			var parentFolder = Directory.GetParent(itemSourceFullFilePath)
 				?.FullName;
@@ -217,8 +218,8 @@ public class Import : IImport
 		{
 			var fileStorageInfo = _filesystemStorage.Info(parentFolder.Item1!);
 			if ( fileStorageInfo.IsFolderOrFile !=
-			     FolderOrFileModel.FolderOrFileTypeList.Folder ||
-			     fileStorageInfo.IsFileSystemReadOnly != true )
+				 FolderOrFileModel.FolderOrFileTypeList.Folder ||
+				 fileStorageInfo.IsFileSystemReadOnly != true )
 			{
 				continue;
 			}
@@ -254,11 +255,11 @@ public class Import : IImport
 	{
 		var directoriesContent = new Dictionary<string, List<string>>();
 		foreach ( var importIndexItemFileIndexItemParentDirectory in importIndexItemsList.Where(p =>
-				         p.Status == ImportStatus.Ok)
-			         .Select(p => p.FileIndexItem?.ParentDirectory) )
+						 p.Status == ImportStatus.Ok)
+					 .Select(p => p.FileIndexItem?.ParentDirectory) )
 		{
 			if ( importIndexItemFileIndexItemParentDirectory == null ||
-			     directoriesContent.ContainsKey(importIndexItemFileIndexItemParentDirectory) )
+				 directoriesContent.ContainsKey(importIndexItemFileIndexItemParentDirectory) )
 			{
 				continue;
 			}
@@ -286,7 +287,7 @@ public class Import : IImport
 		Dictionary<string, List<string>> directoriesContent)
 	{
 		foreach ( var importIndexItem in importIndexItemsList.Where(p =>
-			         p.Status == ImportStatus.Ok) )
+					 p.Status == ImportStatus.Ok) )
 		{
 			if ( importIndexItem.FileIndexItem == null )
 			{
@@ -300,8 +301,8 @@ public class Import : IImport
 			for ( var i = 0; i < MaxTryGetDestinationPath; i++ )
 			{
 				updatedFilePath = AppendIndexerToFilePath(
-					importIndexItem.FileIndexItem!.ParentDirectory!,
-					importIndexItem.FileIndexItem!.FileName!, indexer);
+					importIndexItem.FileIndexItem.ParentDirectory!,
+					importIndexItem.FileIndexItem.FileName!, indexer);
 
 				var currentDirectoryContent =
 					directoriesContent[importIndexItem.FileIndexItem.ParentDirectory!];
@@ -321,7 +322,7 @@ public class Import : IImport
 				throw new AggregateException($"tried after {MaxTryGetDestinationPath} times");
 			}
 
-			importIndexItem.FileIndexItem!.FilePath = updatedFilePath;
+			importIndexItem.FileIndexItem.FilePath = updatedFilePath;
 			importIndexItem.FileIndexItem.FileName = PathHelper.GetFileName(updatedFilePath);
 			importIndexItem.FilePath = updatedFilePath;
 		}
@@ -342,7 +343,7 @@ public class Import : IImport
 		foreach ( var fullFilePath in fullFilePathsList )
 		{
 			if ( _filesystemStorage.ExistFolder(fullFilePath) &&
-			     importSettings.RecursiveDirectory )
+				 importSettings.RecursiveDirectory )
 			{
 				// recursive
 				includedDirectoryFilePaths.AddRange(_filesystemStorage
@@ -353,7 +354,7 @@ public class Import : IImport
 			}
 
 			if ( _filesystemStorage.ExistFolder(fullFilePath) &&
-			     !importSettings.RecursiveDirectory )
+				 !importSettings.RecursiveDirectory )
 			{
 				// non-recursive
 				includedDirectoryFilePaths.AddRange(_filesystemStorage
@@ -406,7 +407,7 @@ public class Import : IImport
 
 		// Check if extension is correct && Check if the file is correct
 		if ( !ExtensionRolesHelper.IsExtensionSyncSupported(inputFileFullPath.Key) ||
-		     !ExtensionRolesHelper.IsExtensionSyncSupported($".{imageFormat}") )
+			 !ExtensionRolesHelper.IsExtensionSyncSupported($".{imageFormat}") )
 		{
 			ConsoleIfVerbose($"❌ extension not supported: {inputFileFullPath.Key}");
 			return new ImportIndexItem
@@ -432,7 +433,7 @@ public class Import : IImport
 		}
 
 		if ( importSettings.IndexMode &&
-		     await _importQuery!.IsHashInImportDbAsync(hashList.Key) )
+			 await _importQuery?.IsHashInImportDbAsync(hashList.Key)! )
 		{
 			ConsoleIfVerbose($"🤷 Ignored, exist already {inputFileFullPath.Key}");
 			return new ImportIndexItem
@@ -497,7 +498,7 @@ public class Import : IImport
 			importIndexItem.FileIndexItem.ImageFormat,
 			settings.Origin);
 
-		importIndexItem.FileIndexItem!.ParentDirectory =
+		importIndexItem.FileIndexItem.ParentDirectory =
 			structureService.ParseSubfolders(inputModel);
 		importIndexItem.FileIndexItem.FileName = structureService.ParseFileName(inputModel);
 		importIndexItem.FilePath = importIndexItem.FileIndexItem.FilePath;
@@ -516,14 +517,14 @@ public class Import : IImport
 			importIndexItemsList, ImportSettingsModel importSettings)
 	{
 		if ( _appSettings.MetaThumbnailOnImport == false ||
-		     !importSettings.IndexMode )
+			 !importSettings.IndexMode )
 		{
 			return new List<(bool, bool, string, string?)>();
 		}
 
 		var items = importIndexItemsList
 			.Where(p => p.Status == ImportStatus.Ok)
-			.Select(p => ( p.FilePath, p.FileIndexItem!.FileHash )).Cast<(string, string)>()
+			.Select(p => (p.FilePath, p.FileIndexItem!.FileHash)).Cast<(string, string)>()
 			.ToList();
 
 		if ( items.Count == 0 )
@@ -555,8 +556,8 @@ public class Import : IImport
 		var xmpExistForThisFileType = ExistXmpSidecarForThisFileType(importIndexItem);
 
 		if ( xmpExistForThisFileType || ( _appSettings.ExifToolImportXmpCreate
-		                                  && ExtensionRolesHelper.IsExtensionForceXmp(
-			                                  importIndexItem.FilePath) ) )
+										  && ExtensionRolesHelper.IsExtensionForceXmp(
+											  importIndexItem.FilePath) ) )
 		{
 			// When a xmp file already exist (only for raws)
 			// AND when this created afterward with the ExifToolImportXmpCreate setting  (only for raws)
@@ -635,7 +636,7 @@ public class Import : IImport
 		if ( _appSettings.IsVerbose() )
 		{
 			_logger.LogInformation("[Import] Next Action = Copy" +
-			                       $" {importIndexItem.SourceFullFilePath} {importIndexItem.FilePath}");
+								   $" {importIndexItem.SourceFullFilePath} {importIndexItem.FilePath}");
 		}
 
 		var hostStorageFileSize = _filesystemStorage.Info(importIndexItem.SourceFullFilePath).Size;
@@ -675,7 +676,7 @@ public class Import : IImport
 		string? fileHash, bool indexMode)
 	{
 		if ( fileHash == null || _appSettings.MetaThumbnailOnImport == false || !indexMode ||
-		     queryThumbnailUpdateDelegate == null )
+			 queryThumbnailUpdateDelegate == null )
 		{
 			return;
 		}
@@ -747,8 +748,8 @@ public class Import : IImport
 			ExtensionRolesHelper.ReplaceExtensionWithXmp(importIndexItem
 				.SourceFullFilePath);
 		return ExtensionRolesHelper.IsExtensionForceXmp(importIndexItem
-			       .SourceFullFilePath) &&
-		       _filesystemStorage.ExistFile(xmpSourceFullFilePath);
+				   .SourceFullFilePath) &&
+			   _filesystemStorage.ExistFile(xmpSourceFullFilePath);
 	}
 
 	/// <summary>
@@ -763,8 +764,8 @@ public class Import : IImport
 			if ( _appSettings.IsVerbose() )
 			{
 				_logger.LogInformation(" AddToQueryAndImportDatabaseAsync Ignored - " +
-				                       $"IndexMode {importSettings.IndexMode} " +
-				                       $"TestConnection {_importQuery?.TestConnection()}");
+									   $"IndexMode {importSettings.IndexMode} " +
+									   $"TestConnection {_importQuery?.TestConnection()}");
 			}
 
 			return;
@@ -774,14 +775,14 @@ public class Import : IImport
 		var queryFactory = new QueryFactory(
 			new SetupDatabaseTypes(_appSettings), _query,
 			_memoryCache, _appSettings, _serviceScopeFactory, _logger);
-		var query = queryFactory.Query();
-		await query!.AddItemAsync(importIndexItem.FileIndexItem!);
+		var query = queryFactory.Query()!;
+		await query.AddItemAsync(importIndexItem.FileIndexItem!);
 		await query.DisposeAsync();
 
 		// Add to import db, to avoid duplicate input
 		var importQuery = new ImportQueryFactory(new SetupDatabaseTypes(_appSettings),
-			_importQuery, _console, _logger).ImportQuery();
-		await importQuery!.AddAsync(importIndexItem,
+			_importQuery, _console, _logger).ImportQuery()!;
+		await importQuery.AddAsync(importIndexItem,
 			importSettings.IsConsoleOutputModeDefault());
 	}
 
@@ -797,8 +798,8 @@ public class Import : IImport
 			if ( _appSettings.IsVerbose() )
 			{
 				_logger.LogInformation(" RemoveToQueryAndImportDatabaseAsync Ignored - " +
-				                       $"IndexMode {importSettings.IndexMode} " +
-				                       $"TestConnection {_importQuery?.TestConnection()}");
+									   $"IndexMode {importSettings.IndexMode} " +
+									   $"TestConnection {_importQuery?.TestConnection()}");
 			}
 
 			return;
@@ -808,14 +809,14 @@ public class Import : IImport
 		var queryFactory = new QueryFactory(
 			new SetupDatabaseTypes(_appSettings), _query,
 			_memoryCache, _appSettings, _serviceScopeFactory, _logger);
-		var query = queryFactory.Query();
-		await query!.RemoveItemAsync(importIndexItem.FileIndexItem!);
+		var query = queryFactory.Query()!;
+		await query.RemoveItemAsync(importIndexItem.FileIndexItem!);
 		await query.DisposeAsync();
 
 		// Remove from import db
 		var importQuery = new ImportQueryFactory(new SetupDatabaseTypes(_appSettings),
-			_importQuery, _console, _logger).ImportQuery();
-		await importQuery!.RemoveItemAsync(importIndexItem);
+			_importQuery, _console, _logger).ImportQuery()!;
+		await importQuery.RemoveItemAsync(importIndexItem);
 	}
 
 	/// <summary>
@@ -883,7 +884,7 @@ public class Import : IImport
 	private async Task CreateNewDatabaseDirectory(string parentPath)
 	{
 		if ( AddedParentDirectories.Contains(parentPath) ||
-		     _query.SingleItem(parentPath) != null )
+			 _query.SingleItem(parentPath) != null )
 		{
 			return;
 		}

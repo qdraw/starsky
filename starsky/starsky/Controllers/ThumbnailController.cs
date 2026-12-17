@@ -85,7 +85,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Small, _imageFormat)) )
+				ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Small, _imageFormat)) )
 		{
 			var stream =
 				_thumbnailStorage.ReadStream(
@@ -96,7 +96,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.TinyMeta, _imageFormat)) )
+				ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.TinyMeta, _imageFormat)) )
 		{
 			var stream =
 				_thumbnailStorage.ReadStream(
@@ -107,7 +107,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( !_thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Large, _imageFormat)) )
+				ThumbnailNameHelper.Combine(fileHash, ThumbnailSize.Large, _imageFormat)) )
 		{
 			_smallThumbnailBgService.CreateJob(HttpContext.User.Identity?.IsAuthenticated, f);
 			SetExpiresResponseHeadersToZero();
@@ -181,7 +181,9 @@ public sealed class ThumbnailController : Controller
 		var sourcePath = ( await _query.GetSubPathsByHashAsync(f) ).FirstOrDefaultWithFallback(f);
 
 		var isThumbnailSupported =
-			ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported(sourcePath);
+			ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(sourcePath) ||
+			ExtensionRolesHelper.IsExtensionRawThumbnailSupported(sourcePath) ||
+			ExtensionRolesHelper.IsExtensionForceGpx(sourcePath);
 		switch ( isThumbnailSupported )
 		{
 			case true when !string.IsNullOrEmpty(sourcePath):
@@ -294,7 +296,7 @@ public sealed class ThumbnailController : Controller
 		}
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
+				ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
 		{
 			return ReturnThumbnailResult(f, json, preferredSize);
 		}
@@ -304,6 +306,8 @@ public sealed class ThumbnailController : Controller
 			return ReturnThumbnailResult(f, json, altSize);
 		}
 
+		var isAuthenticated = HttpContext.User.Identity?.IsAuthenticated == true;
+
 		// Cached view of item
 		// Need to check again for recently moved files
 		var sourcePath = ( await _query.GetSubPathsByHashAsync(f) ).FirstOrDefaultWithFallback(f);
@@ -312,8 +316,10 @@ public sealed class ThumbnailController : Controller
 			// remove from cache
 			_query.ResetItemByHash(f);
 
-			if ( string.IsNullOrEmpty(filePath) ||
-			     await _query.GetObjectByFilePathAsync(filePath) == null )
+			// the path fallback is only for logged-in users; the endpoint is anonymous,
+			// so otherwise any indexed path could be requested through an unknown hash
+			if ( !isAuthenticated || string.IsNullOrEmpty(filePath) ||
+				 await _query.GetObjectByFilePathAsync(filePath) == null )
 			{
 				SetExpiresResponseHeadersToZero();
 				return NotFound("not in index");
@@ -325,7 +331,7 @@ public sealed class ThumbnailController : Controller
 		if ( !_iStorage.ExistFile(sourcePath) )
 		{
 			return NotFound("There is no thumbnail image " + f + " and no source image " +
-			                sourcePath);
+							sourcePath);
 		}
 
 		if ( !isSingleItem )
@@ -336,7 +342,13 @@ public sealed class ThumbnailController : Controller
 			return Json("Thumbnail is not ready yet");
 		}
 
-		if ( ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported(sourcePath) )
+		// thumbnails are public, the original file and manual jobs are not
+		if ( !isAuthenticated )
+		{
+			return Unauthorized("Login required to view the original");
+		}
+
+		if ( ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(sourcePath) )
 		{
 			var fs1 = _iStorage.ReadStream(sourcePath);
 
@@ -404,7 +416,7 @@ public sealed class ThumbnailController : Controller
 			sourcePath = filePath;
 		}
 
-		if ( ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported(sourcePath) )
+		if ( ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(sourcePath) )
 		{
 			var fs1 = _iStorage.ReadStream(sourcePath);
 
@@ -417,7 +429,7 @@ public sealed class ThumbnailController : Controller
 		const ThumbnailSize altSize = ThumbnailSize.Large;
 
 		if ( _thumbnailStorage.ExistFile(
-			    ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
+				ThumbnailNameHelper.Combine(f, preferredSize, _imageFormat)) )
 		{
 			return ReturnThumbnailResult(f, false, preferredSize);
 		}

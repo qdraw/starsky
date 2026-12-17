@@ -1,3 +1,7 @@
+---
+description: "Static application security testing (SAST) in Starsky: which tools scan the source code and how findings are handled."
+---
+
 # Static Application Security Testing 
 
 Analyzing the source code before compilation provides a highly scalable method of

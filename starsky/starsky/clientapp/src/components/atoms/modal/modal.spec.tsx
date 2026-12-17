@@ -1,14 +1,16 @@
-import { fireEvent, render, RenderResult, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
+import { render, RenderResult } from "@testing-library/react";
 import Modal from "./modal";
 
 describe("Modal", () => {
   it("renders", () => {
     globalThis.scrollTo = jest.fn();
-    render(
+    const item = render(
       <Modal id="test2-modal" isOpen={true} handleExit={() => {}}>
         &nbsp;
       </Modal>
     );
+    expect(item).toBeTruthy();
   });
 
   describe("Close Modal", () => {

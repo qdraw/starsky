@@ -14,7 +14,7 @@ namespace starskytest.starsky.foundation.database.Helpers;
 [TestClass]
 public class ExecuteWithRetryTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static IServiceScopeFactory CreateNewScope(string name)
 	{
@@ -220,6 +220,12 @@ public class ExecuteWithRetryTest
 		var outer = new Exception("outer", inner);
 
 		Assert.IsTrue(ExecuteWithRetry.IsTransientDbException(outer));
+	}
+
+	[TestMethod]
+	public void IsTransientDbException_DbUpdateConcurrencyException_ReturnsFalse()
+	{
+		Assert.IsFalse(ExecuteWithRetry.IsTransientDbException(new DbUpdateConcurrencyException()));
 	}
 
 	[TestMethod]

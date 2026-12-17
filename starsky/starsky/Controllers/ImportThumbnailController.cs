@@ -15,7 +15,7 @@ using starsky.foundation.storage.Interfaces;
 namespace starsky.Controllers;
 
 [SuppressMessage("Usage", "S5693:Make sure the content " +
-                          "length limit is safe here", Justification = "Is checked")]
+						  "length limit is safe here", Justification = "Is checked")]
 [Authorize]
 public class ImportThumbnailController : Controller
 {

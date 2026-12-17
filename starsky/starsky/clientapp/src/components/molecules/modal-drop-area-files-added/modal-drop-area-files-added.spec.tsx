@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { IFileIndexItem } from "../../../interfaces/IFileIndexItem";
 import * as Modal from "../../atoms/modal/modal";
 import * as ItemTextListView from "../../molecules/item-text-list-view/item-text-list-view";
@@ -11,6 +12,7 @@ describe("ModalDropAreaFilesAdded", () => {
     const component = render(
       <ModalDropAreaFilesAdded isOpen={true} uploadFilesList={[]} handleExit={() => {}} />
     );
+    expect(component).toBeTruthy();
     component.unmount();
   });
 

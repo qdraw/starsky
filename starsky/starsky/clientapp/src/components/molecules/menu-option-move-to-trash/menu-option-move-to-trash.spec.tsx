@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import * as useLocation from "../../../hooks/use-location/use-location";
 import { newIArchive } from "../../../interfaces/IArchive";
@@ -18,7 +19,7 @@ describe("MenuOptionMoveToTrash", () => {
       ...newIArchive(),
       fileIndexItems: newIFileIndexItemArray()
     } as IArchiveProps;
-    render(
+    const item = render(
       <MenuOptionMoveToTrash
         setSelect={jest.fn()}
         select={["test.jpg"]}
@@ -27,6 +28,7 @@ describe("MenuOptionMoveToTrash", () => {
         dispatch={jest.fn()}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   describe("context", () => {

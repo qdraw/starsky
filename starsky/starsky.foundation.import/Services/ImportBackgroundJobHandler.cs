@@ -38,7 +38,7 @@ public sealed class ImportBackgroundJobHandler(
 		}
 
 		var payload = JsonSerializer.Deserialize<ImportBackgroundPayload>(payloadJson)
-		              ?? throw new ArgumentException("Invalid payload");
+					  ?? throw new ArgumentException("Invalid payload");
 
 		await ImportPostBackgroundTask(payload.TempImportPaths, payload.ImportSettings);
 	}

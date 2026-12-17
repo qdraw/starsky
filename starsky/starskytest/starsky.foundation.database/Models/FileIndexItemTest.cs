@@ -33,7 +33,7 @@ public sealed class FileIndexItemTest
 		var item = new FileIndexItem
 		{
 			Tags = "test0, test1  ,   test2,   test3, " +
-			       "test4,   test5, test6, test7,   "
+				   "test4,   test5, test6, test7,   "
 		};
 
 		Assert.AreEqual("test1", item.Keywords?.ToList()[1]);
@@ -155,7 +155,7 @@ public sealed class FileIndexItemTest
 			ColorClassParser.Color.Trash, ColorClassParser.Color.Extras
 		};
 		var output = FileIndexItem.GetColorClassList(input);
-		CollectionAssert.AreEqual(eightSeven, output);
+		Assert.AreSequenceEqual(eightSeven, output);
 	}
 
 	[TestMethod]
@@ -499,14 +499,14 @@ public sealed class FileIndexItemTest
 	public void SidecarExtensions_read()
 	{
 		var item = new FileIndexItem { SidecarExtensions = "xmp|test" };
-		Assert.AreEqual("xmp", item.SidecarExtensionsList.FirstOrDefault());
+		Assert.AreEqual("xmp", item.GetSidecarExtensionsList().FirstOrDefault());
 	}
 
 	[TestMethod]
 	public void SidecarExtensions_read_null()
 	{
 		var item = new FileIndexItem { SidecarExtensions = null };
-		Assert.IsEmpty(item.SidecarExtensionsList);
+		Assert.IsEmpty(item.GetSidecarExtensionsList());
 	}
 
 	[TestMethod]
@@ -515,9 +515,9 @@ public sealed class FileIndexItemTest
 		var item = new FileIndexItem { SidecarExtensions = "xmp" };
 		item.AddSidecarExtension("xmp");
 
-		Assert.AreEqual("xmp", item.SidecarExtensionsList.FirstOrDefault());
+		Assert.AreEqual("xmp", item.GetSidecarExtensionsList().FirstOrDefault());
 		// no duplicates please
-		Assert.HasCount(1, item.SidecarExtensionsList);
+		Assert.HasCount(1, item.GetSidecarExtensionsList());
 	}
 
 	[TestMethod]
@@ -526,7 +526,7 @@ public sealed class FileIndexItemTest
 		var item = new FileIndexItem { SidecarExtensions = "xmp" };
 		item.RemoveSidecarExtension("xmp");
 
-		Assert.IsEmpty(item.SidecarExtensionsList);
+		Assert.IsEmpty(item.GetSidecarExtensionsList());
 	}
 
 	[TestMethod]
@@ -617,5 +617,47 @@ public sealed class FileIndexItemTest
 	{
 		Assert.AreEqual("test|test2",
 			FileIndexItem.FixedListToString(new List<string> { "test", "test2" }));
+	}
+
+	[TestMethod]
+	[DataRow(double.PositiveInfinity)]
+	[DataRow(double.NegativeInfinity)]
+	[DataRow(double.NaN)]
+	public void NonFiniteNumbers_AreStoredAsZero_AndSerializable(double value)
+	{
+		var item = new FileIndexItem
+		{
+			Latitude = value,
+			Longitude = value,
+			LocationAltitude = value,
+			FocalLength = value,
+			Aperture = value
+		};
+
+		Assert.AreEqual(0d, item.Latitude);
+		Assert.AreEqual(0d, item.Longitude);
+		Assert.AreEqual(0d, item.LocationAltitude);
+		Assert.AreEqual(0d, item.FocalLength);
+		Assert.AreEqual(0d, item.Aperture);
+
+		// must not throw
+		Assert.IsFalse(string.IsNullOrEmpty(System.Text.Json.JsonSerializer.Serialize(item)));
+	}
+
+	[TestMethod]
+	[DataRow("_latitude")]
+	[DataRow("_longitude")]
+	[DataRow("_locationAltitude")]
+	[DataRow("_focalLength")]
+	[DataRow("_aperture")]
+	public void NonFiniteBackingField_SetByDatabase_IsSerializable(string fieldName)
+	{
+		// EF Core fills the backing fields directly and bypasses the setters
+		var item = new FileIndexItem();
+		typeof(FileIndexItem).GetField(fieldName,
+				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+			.SetValue(item, double.PositiveInfinity);
+
+		Assert.IsFalse(string.IsNullOrEmpty(System.Text.Json.JsonSerializer.Serialize(item)));
 	}
 }

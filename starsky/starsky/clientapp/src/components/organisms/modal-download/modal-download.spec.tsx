@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import * as useFetch from "../../../hooks/use-fetch";
 import * as useInterval from "../../../hooks/use-interval";
@@ -13,12 +14,7 @@ describe("ModalDownload", () => {
   });
 
   it("renders", () => {
-    // interface IModalExportProps {
-    //   isOpen: boolean;
-    //   select: Array<string> | undefined;
-    //   handleExit: Function;
-    // }
-    render(
+    const item = render(
       <ModalDownload
         collections={false}
         select={["/"]}
@@ -26,9 +22,8 @@ describe("ModalDownload", () => {
         handleExit={() => {}}
       ></ModalDownload>
     );
+    expect(item).toBeTruthy();
   });
-
-  beforeEach(() => {});
 
   it("Single File", () => {
     // use ==> import * as useFetch from '../hooks/use-fetch';

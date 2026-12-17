@@ -16,8 +16,8 @@ public class TimezoneHelperEdgeCasesTest
 	[DataRow("America/Sao_Paulo", "2026-01-01T00:00:00Z", false)] // No DST in Brazil (abolished)
 	[DataRow("America/Argentina/Buenos_Aires", "2026-01-01T00:00:00Z",
 		false)] // No DST in Argentina
-	// Turkey used DST until 2016, then switched to permanent UTC+3
-	// Mid-year during DST: a future offset change (fall back) will still occur
+				// Turkey used DST until 2016, then switched to permanent UTC+3
+				// Mid-year during DST: a future offset change (fall back) will still occur
 	[DataRow("Europe/Istanbul", "2015-06-01T00:00:00Z", true)]
 	// After DST abolition: no future DST changes anymore
 	[DataRow("Europe/Istanbul", "2017-01-01T00:00:00Z", false)]
@@ -39,9 +39,9 @@ public class TimezoneHelperEdgeCasesTest
 	[DataRow("Europe/Moscow", "2026-01-01T00:00:00Z", false)] // No DST rules
 	[DataRow("America/Sao_Paulo", "2026-01-01T00:00:00Z", false)] // No DST rules
 	[DataRow("America/Argentina/Buenos_Aires", "2026-01-01T00:00:00Z", false)] // No DST rules
-	// Winter before DST abolition: standard time "2015-01-01T12:00:00Z"
-	// can be true or false depending on the platform
-	// Summer after DST abolition: permanent UTC+3, no DST
+																			   // Winter before DST abolition: standard time "2015-01-01T12:00:00Z"
+																			   // can be true or false depending on the platform
+																			   // Summer after DST abolition: permanent UTC+3, no DST
 	[DataRow("Europe/Istanbul", "2018-07-01T12:00:00Z", false)]
 	// Winter after DST abolition: still no DST
 	[DataRow("Europe/Istanbul", "2024-01-01T12:00:00Z", false)]

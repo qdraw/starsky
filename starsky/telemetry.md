@@ -51,9 +51,10 @@ Specifically, we track the following anonymously on startup:
 [EnablePackageTelemetryDebug] AppSettingsExifToolImportXmpCreate - True
 [EnablePackageTelemetryDebug] AppSettingsReadOnlyFolders - ["/0001"]
 [EnablePackageTelemetryDebug] AppSettingsAddMemoryCache - True
-[EnablePackageTelemetryDebug] AppSettingsAddSwagger - True
-[EnablePackageTelemetryDebug] AppSettingsAddSwaggerExport - True
-[EnablePackageTelemetryDebug] AppSettingsAddSwaggerExportExitAfter - False
+[EnablePackageTelemetryDebug] AppSettingsAddOpenApi - True
+[EnablePackageTelemetryDebug] AppSettingsAddScalar - True
+[EnablePackageTelemetryDebug] AppSettingsAddOpenApiExport - True
+[EnablePackageTelemetryDebug] AppSettingsAddOpenApiExportExitAfter - False
 [EnablePackageTelemetryDebug] AppSettingsMetaThumbnailOnImport - True
 [EnablePackageTelemetryDebug] AppSettingsPublishProfiles - {"_default":[{"ContentType":"Html","SourceMaxWidth":100,"OverlayMaxWidth":100,"Path":"warning: The field is not empty but for security reasons it is not shown","Folder":"","Append":"","Template":"Index.cshtml","Prepend":"","MetaData":true,"Copy":true},{"ContentType":"Html","SourceMaxWidth":100,"OverlayMaxWidth":100,"Path":"warning: The field is not empty but for security reasons it is not shown","Folder":"","Append":"","Template":"Index.cshtml","Prepend":"warning: The field is not empty but for security reasons it is not shown","MetaData":true,"Copy":true},{"ContentType":"Html","SourceMaxWidth":100,"OverlayMaxWidth":100,"Path":"warning: The field is not empty but for security reasons it is not shown","Folder":"","Append":"","Template":"Autopost.cshtml","Prepend":"warning: The field is not empty but for security reasons it is not shown","MetaData":true,"Copy":true},{"ContentType":"Jpeg","SourceMaxWidth":1000,"OverlayMaxWidth":380,"Path":"warning: The field is not empty but for security reasons it is not shown","Folder":"1000/","Append":"_kl1k","Template":"","Prepend":"","MetaData":true,"Copy":true},{"ContentType":"Jpeg","SourceMaxWidth":500,"OverlayMaxWidth":200,"Path":"warning: The field is not empty but for security reasons it is not shown","Folder":"500/","Append":"_kl","Template":"","Prepend":"","MetaData":false,"Copy":true},{"ContentType":"MoveSourceFiles","SourceMaxWidth":100,"OverlayMaxWidth":100,"Path":"","Folder":"origineel/","Append":"","Template":"","Prepend":"","MetaData":true,"Copy":false},{"ContentType":"PublishContent","SourceMaxWidth":100,"OverlayMaxWidth":100,"Path":"","Folder":"","Append":"","Template":"","Prepend":"","MetaData":true,"Copy":true},{"ContentType":"PublishManifest","SourceMaxWidth":100,"OverlayMaxWidth":100,"Path":"","Folder":"","Append":"","Template":"","Prepend":"","MetaData":true,"Copy":true},{"ContentType":"OnlyFirstJpeg","SourceMaxWidth":213,"OverlayMaxWidth":100,"Path":"","Folder":"","Append":"___og_image","Template":"","Prepend":"","MetaData":false,"Copy":true}],"no_logo_2000px":[{"ContentType":"Jpeg","SourceMaxWidth":2000,"OverlayMaxWidth":100,"Path":"","Folder":"","Append":"_kl2k","Template":"","Prepend":"","MetaData":true,"Copy":true}]}
 [EnablePackageTelemetryDebug] AppSettingsIsAccountRegisterOpen - True
@@ -118,6 +119,31 @@ go to the application url: for example http://localhost:4000/api/env
 You may re-enable telemetry if you'd like to re-join the program by running the following in the root of your project directory:
 
 `app__EnablePackageTelemetry=true`
+
+## Crash reports
+
+Release builds can send a crash report when the application crashes with an unhandled exception.
+This is separate from the usage telemetry above and is enabled by default.
+
+- Only unhandled exceptions are sent. There are no events for normal log lines, requests,
+  performance traces or sessions, so a run without a crash sends nothing at all.
+- The last log lines (information and above) are kept in memory and only leave the machine
+  as breadcrumbs of a crash report. Request urls and database queries are never included.
+- No personal data: no user name, IP address, machine name or request data.
+  Paths are replaced by `<path:hash.ext>`, a short hash of the full path plus the file
+  extension, so the same file stays recognizable without naming it. File paths of loaded
+  assemblies are removed.
+- A stack trace keeps the source file and line number, but only the part inside the
+  repository; the folders of the build machine are removed.
+- The crash report id is written to the local log, so a crash can be reported by sharing
+  only that id.
+- Debug builds and builds without a DSN never send anything.
+
+To opt out set the following env variable:
+
+`app__EnableCrashReports=false`
+
+To send the reports to your own Sentry compatible server use `app__Sentry__Dsn`.
 
 ## OpenTelemetry
 

@@ -26,9 +26,11 @@ public class FakeDiskWatcherUpdateBackgroundTaskQueue : IDiskWatcherBackgroundTa
 	public bool QueueBackgroundWorkItemCalled { get; set; }
 	public int QueueBackgroundWorkItemCalledCounter { get; set; }
 	public int DequeueAsyncCounter { get; set; }
+	public int CountCalledCounter { get; private set; }
 
 	public int Count()
 	{
+		CountCalledCounter++;
 		return _count;
 	}
 

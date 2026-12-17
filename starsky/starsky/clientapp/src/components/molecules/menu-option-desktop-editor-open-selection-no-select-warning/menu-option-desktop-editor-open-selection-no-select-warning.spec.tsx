@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import * as useFetch from "../../../hooks/use-fetch";
 import useGlobalSettings from "../../../hooks/use-global-settings";
 import * as useHotKeys from "../../../hooks/use-keyboard/use-hotkeys";
@@ -11,7 +12,11 @@ import MenuOptionDesktopEditorOpenSelectionNoSelectWarning from "./menu-option-d
 
 describe("MenuOptionDesktopEditorOpenSelectionNoSelectWarning", () => {
   it("should render without crashing", () => {
-    render(<MenuOptionDesktopEditorOpenSelectionNoSelectWarning select={[]} isReadOnly={false} />);
+    const item = render(
+      <MenuOptionDesktopEditorOpenSelectionNoSelectWarning select={[]} isReadOnly={false} />
+    );
+
+    expect(item).toBeTruthy();
   });
 
   it("should show error notification when trying to open editor without selecting anything", () => {
@@ -124,17 +129,13 @@ describe("MenuOptionDesktopEditorOpenSelectionNoSelectWarning", () => {
 
     fireEvent.keyDown(component.container, { key: "e", ctrlKey: true });
 
-    expect(screen.queryByTestId("notification-spy")).toBeTruthy();
+    const notification = screen.getByTestId("notification-spy");
 
-    const errorMessage = screen.queryByTestId("notification-spy")?.innerHTML;
-
-    expect(errorMessage).toBe(MessageItemSelectionRequired);
-
-    expect(screen.queryByTestId("notification-spy")?.innerHTML).toBeTruthy();
+    expect(notification).toBeInTheDocument();
+    expect(notification).toHaveTextContent(MessageItemSelectionRequired);
 
     expect(notificationSpy).toHaveBeenCalledTimes(1);
     expect(useHotKeysSpy).toHaveBeenCalledTimes(2);
-
     expect(useFetchSpy).toHaveBeenCalled();
   });
 
@@ -183,23 +184,17 @@ describe("MenuOptionDesktopEditorOpenSelectionNoSelectWarning", () => {
 
     fireEvent.keyDown(component.container, { key: "e", ctrlKey: true });
 
-    expect(screen.queryByTestId("notification-spy")).toBeTruthy();
+    const notification = screen.getByTestId("notification-spy");
 
-    const errorMessage = screen.queryByTestId("notification-spy")?.innerHTML;
-
-    expect(errorMessage).toBe(MessageItemSelectionRequired);
-
-    expect(screen.queryByTestId("notification-spy")?.innerHTML).toBeTruthy();
+    expect(notification).toBeInTheDocument();
+    expect(notification).toHaveTextContent(MessageItemSelectionRequired);
 
     expect(notificationSpy).toHaveBeenCalledTimes(1);
     expect(useHotKeysSpy).toHaveBeenCalledTimes(2);
-
     expect(useFetchSpy).toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId("notification-spy-button"));
 
-    const errorMessage2 = screen.queryByTestId("notification-spy")?.innerHTML;
-
-    expect(errorMessage2).toBe(undefined);
+    expect(screen.queryByTestId("notification-spy")).not.toBeInTheDocument();
   });
 });

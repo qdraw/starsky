@@ -5,12 +5,12 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using build;
-using Nuke.Common.IO;
-using Nuke.Common.ProjectModel;
-using Nuke.Common.Tooling;
-using Nuke.Common.Tools.DotNet;
+using Fallout.Common.IO;
+using Fallout.Solutions;
+using Fallout.Common.Tooling;
+using Fallout.Common.Tools.DotNet;
 using Serilog;
-using static Nuke.Common.Tools.DotNet.DotNetTasks;
+using static Fallout.Common.Tools.DotNet.DotNetTasks;
 
 namespace helpers;
 
@@ -40,7 +40,7 @@ public static class DotnetRuntimeSpecificHelper
 			var runtimeZip = $"{ZipperHelper.ZipPrefix}{runtime}.zip";
 
 			Log.Information("\tRuntimeZip: " + runtimeZip + " exists: " +
-			                File.Exists(runtimeZip));
+							File.Exists(runtimeZip));
 			if ( File.Exists(runtimeZip) )
 			{
 				File.Delete(runtimeZip);
@@ -112,13 +112,13 @@ public static class DotnetRuntimeSpecificHelper
 	/// </summary>
 	/// <param name="solution">the solution file (sln)</param>
 	/// <param name="configuration">Config file</param>
-	/// <param name="runtime">which runtime e.g. linux-arm or osx-x64</param>
+	/// <param name="runtime">which runtime e.g. linux-arm64 or osx-x64</param>
 	/// <param name="isReadyToRunEnabled">Is Ready To Run Enabled</param>
 	public static void BuildNetCoreCommand(Solution solution, Configuration
 		configuration, string runtime, bool isReadyToRunEnabled)
 	{
 		Log.Information("> dotnet build next for: solution: " + solution + " runtime: " +
-		                runtime);
+						runtime);
 
 		var readyToRunArgument =
 			RuntimeIdentifier.IsReadyToRunSupported(runtime) && isReadyToRunEnabled
@@ -160,7 +160,7 @@ public static class DotnetRuntimeSpecificHelper
 		foreach ( var publishProject in Build.PublishProjectsList )
 		{
 			Log.Information(">> next publishProject: " +
-			                publishProject + " runtime: " + runtime);
+							publishProject + " runtime: " + runtime);
 
 			var publishProjectFullPath = Path.Combine(
 				WorkingDirectory.GetSolutionParentFolder(),

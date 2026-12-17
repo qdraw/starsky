@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
 using RabbitMQ.Client.Exceptions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Models;
@@ -28,7 +29,7 @@ public sealed class RabbitMqQueueBackendTest
 		var adapter = new FakeRabbitMqChannelAdapter();
 		var logger = new FakeIWebLogger();
 		var backend = new RabbitMqQueueBackend(appSettings, logger, "TestQueue", adapter);
-		return ( backend, adapter, logger );
+		return (backend, adapter, logger);
 	}
 
 	[TestMethod]
@@ -53,7 +54,9 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, _) = CreateBackend();
 		var job = new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", MetaData = "meta", PayloadJson = "{\"k\":1}"
+			JobType = "Rabbit.v1",
+			MetaData = "meta",
+			PayloadJson = "{\"k\":1}"
 		};
 
 		await backend.QueueJobAsync(job);
@@ -87,17 +90,19 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, _) = CreateBackend();
 		var payload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 100, Body = Encoding.UTF8.GetBytes(payload)
+			DeliveryTag = 100,
+			Body = Encoding.UTF8.GetBytes(payload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
 
 		Assert.AreEqual("Rabbit.v1", dequeued.JobType);
-		CollectionAssert.AreEqual(new List<ulong> { 100 }, adapter.Acked.ToList());
+		Assert.AreSequenceEqual(new List<ulong> { 100 }, adapter.Acked.ToList());
 		Assert.IsEmpty(adapter.Nacked);
 	}
 
@@ -107,24 +112,26 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, logger) = CreateBackend();
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 10, Body = Encoding.UTF8.GetBytes("{")
+			DeliveryTag = 10,
+			Body = Encoding.UTF8.GetBytes("{")
 		});
 
 		var validPayload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 11, Body = Encoding.UTF8.GetBytes(validPayload)
+			DeliveryTag = 11,
+			Body = Encoding.UTF8.GetBytes(validPayload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
 
 		Assert.AreEqual("Rabbit.v1", dequeued.JobType);
-		CollectionAssert.AreEqual(new List<ulong> { 10 },
-			adapter.Nacked.Select(p => p.DeliveryTag).ToList());
-		CollectionAssert.AreEqual(new List<ulong> { 11 }, adapter.Acked.ToList());
+		Assert.AreSequenceEqual(new List<ulong> { 10 }, adapter.Nacked.Select(p => p.DeliveryTag).ToList());
+		Assert.AreSequenceEqual(new List<ulong> { 11 }, adapter.Acked.ToList());
 		Assert.Contains(p =>
 			( p.Item2 ?? string.Empty ).Contains("Invalid message payload"), logger.TrackedExceptions);
 	}
@@ -135,24 +142,26 @@ public sealed class RabbitMqQueueBackendTest
 		var (backend, adapter, _) = CreateBackend();
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 20, Body = Encoding.UTF8.GetBytes("null")
+			DeliveryTag = 20,
+			Body = Encoding.UTF8.GetBytes("null")
 		});
 
 		var validPayload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 21, Body = Encoding.UTF8.GetBytes(validPayload)
+			DeliveryTag = 21,
+			Body = Encoding.UTF8.GetBytes(validPayload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
 
 		Assert.AreEqual("Rabbit.v1", dequeued.JobType);
-		CollectionAssert.AreEqual(new List<ulong> { 20 },
-			adapter.Nacked.Select(p => p.DeliveryTag).ToList());
-		CollectionAssert.AreEqual(new List<ulong> { 21 }, adapter.Acked.ToList());
+		Assert.AreSequenceEqual(new List<ulong> { 20 }, adapter.Nacked.Select(p => p.DeliveryTag).ToList());
+		Assert.AreSequenceEqual(new List<ulong> { 21 }, adapter.Acked.ToList());
 	}
 
 	[TestMethod]
@@ -172,7 +181,7 @@ public sealed class RabbitMqQueueBackendTest
 	public void Count_OperationInterrupted_ReturnsZeroAndLogsWarning()
 	{
 		var (backend, adapter, logger) = CreateBackend();
-		var shutdownArgs = new ShutdownEventArgs(ShutdownInitiator.Library, 541, "shutdown");
+		var shutdownArgs = new ShutdownEventArgs(ShutdownInitiator.Library, 541, "shutdown", CancellationToken.None);
 		adapter.GetMessageCountException = new OperationInterruptedException(shutdownArgs);
 
 		var count = backend.Count();
@@ -206,11 +215,13 @@ public sealed class RabbitMqQueueBackendTest
 
 		var validPayload = JsonSerializer.Serialize(new BackgroundTaskQueueJob
 		{
-			JobType = "Rabbit.v1", PayloadJson = "ok"
+			JobType = "Rabbit.v1",
+			PayloadJson = "ok"
 		});
 		adapter.Messages.Enqueue(new RabbitMqGetResult
 		{
-			DeliveryTag = 100, Body = Encoding.UTF8.GetBytes(validPayload)
+			DeliveryTag = 100,
+			Body = Encoding.UTF8.GetBytes(validPayload)
 		});
 
 		var dequeued = await backend.DequeueJobAsync(CancellationToken.None);
@@ -218,7 +229,7 @@ public sealed class RabbitMqQueueBackendTest
 		Assert.AreEqual("Rabbit.v1", dequeued.JobType);
 		Assert.IsTrue(adapter.GetWasCalledTwice,
 			"TryGet should have been called at least twice (first empty, then with message)");
-		CollectionAssert.AreEqual(new List<ulong> { 100 }, adapter.Acked.ToList());
+		Assert.AreSequenceEqual(new List<ulong> { 100 }, adapter.Acked.ToList());
 	}
 
 	[TestMethod]
@@ -270,7 +281,7 @@ internal sealed class FakeRabbitMqChannelAdapter : IRabbitMqChannelAdapter
 
 	public void Publish(string queueName, byte[] body, bool persistent)
 	{
-		Published.Add(( queueName, body, persistent ));
+		Published.Add((queueName, body, persistent));
 	}
 
 	public RabbitMqGetResult? TryGet(string queueName)
@@ -285,7 +296,7 @@ internal sealed class FakeRabbitMqChannelAdapter : IRabbitMqChannelAdapter
 
 	public void Nack(ulong deliveryTag, bool requeue)
 	{
-		Nacked.Add(( deliveryTag, requeue ));
+		Nacked.Add((deliveryTag, requeue));
 	}
 }
 

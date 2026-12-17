@@ -1,11 +1,13 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import SwitchButton from "./switch-button";
 
 describe("SwitchButton", () => {
   it("renders", () => {
     const toggle = jest.fn();
-    render(<SwitchButton onToggle={toggle} leftLabel={"on"} rightLabel={"off"} />);
+    const item = render(<SwitchButton onToggle={toggle} leftLabel={"on"} rightLabel={"off"} />);
+    expect(item).toBeTruthy();
   });
 
   it("renders (disabled:state)", () => {

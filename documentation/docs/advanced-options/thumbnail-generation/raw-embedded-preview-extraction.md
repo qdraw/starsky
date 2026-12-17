@@ -1,6 +1,10 @@
-﻿---
-sidebar_position: 16
 ---
+sidebar_position: 16
+title: "RAW Embedded JPEG Preview Extraction (CR2, ARW, NEF)"
+sidebar_label: "RAW Embedded Preview Extraction"
+description: "How Starsky extracts embedded JPEG previews from RAW files such as Canon CR2, Sony ARW, Nikon NEF and Fujifilm RAF to build thumbnails fast."
+---
+
 
 # RAW Embedded Preview Extraction
 

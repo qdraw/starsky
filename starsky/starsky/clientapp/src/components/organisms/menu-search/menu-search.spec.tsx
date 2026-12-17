@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import * as useHotKeys from "../../../hooks/use-keyboard/use-hotkeys";
 import { IArchive } from "../../../interfaces/IArchive";
@@ -10,7 +11,10 @@ import MenuSearch from "./menu-search";
 
 describe("MenuSearch", () => {
   it("renders", () => {
-    render(<MenuSearch state={undefined as unknown as IArchiveProps} dispatch={jest.fn()} />);
+    const item = render(
+      <MenuSearch state={undefined as unknown as IArchiveProps} dispatch={jest.fn()} />
+    );
+    expect(item).toBeTruthy();
   });
 
   describe("with Context", () => {
@@ -55,6 +59,32 @@ describe("MenuSearch", () => {
       });
 
       expect(globalThis.location.search).toBe("");
+
+      component.unmount();
+      Router.navigate("/");
+    });
+
+    it("shows selected-item actions when every item is selected", () => {
+      Router.navigate("/?select=1");
+      const component = render(
+        <MenuSearch
+          state={
+            {
+              fileIndexItems: [{ filePath: "/test.jpg", status: IExifStatus.Ok }]
+            } as unknown as IArchiveProps
+          }
+          dispatch={jest.fn()}
+        />
+      );
+
+      act(() => {
+        (screen.queryByTestId("menu-menu-button") as HTMLButtonElement).click();
+      });
+
+      expect(screen.getByTestId("undo-selection")).toBeTruthy();
+      expect(screen.getByTestId("export")).toBeTruthy();
+      expect(screen.getByTestId("publish")).toBeTruthy();
+      expect(screen.getByTestId("select-further")).toBeTruthy();
 
       component.unmount();
       Router.navigate("/");

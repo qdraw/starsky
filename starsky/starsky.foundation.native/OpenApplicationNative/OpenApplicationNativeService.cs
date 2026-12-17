@@ -76,13 +76,13 @@ public class OpenApplicationNativeService : IOpenApplicationNativeService
 	{
 		// Linux is not supported yet
 		if ( runtimeInformationIsOsPlatform(OSPlatform.Linux) ||
-		     runtimeInformationIsOsPlatform(OSPlatform.FreeBSD) )
+			 runtimeInformationIsOsPlatform(OSPlatform.FreeBSD) )
 		{
 			return false;
 		}
 
 		// When running in Windows as Service it does not open the application
-		// On Mac OS it does open the application
+		// On macOS it does open the application
 		if ( !environmentUserInteractive && runtimeInformationIsOsPlatform(OSPlatform.Windows) )
 		{
 			return false;
@@ -121,7 +121,7 @@ public class OpenApplicationNativeService : IOpenApplicationNativeService
 		{
 			var fullPaths = group.Select(item => item.Item1).ToList();
 			var applicationUrl = group.Key;
-			results.Add(( fullPaths, applicationUrl ));
+			results.Add((fullPaths, applicationUrl));
 		}
 
 		return results;

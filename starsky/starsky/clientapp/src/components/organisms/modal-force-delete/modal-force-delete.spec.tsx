@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { newIArchive } from "../../../interfaces/IArchive";
 import { IArchiveProps } from "../../../interfaces/IArchiveProps";
 import { IConnectionDefault } from "../../../interfaces/IConnectionDefault";
@@ -13,7 +14,7 @@ describe("ModalForceDelete", () => {
   });
 
   it("renders", () => {
-    render(
+    const item = render(
       <ModalForceDelete
         isOpen={true}
         handleExit={() => {}}
@@ -24,6 +25,7 @@ describe("ModalForceDelete", () => {
         state={newIArchive()}
       ></ModalForceDelete>
     );
+    expect(item).toBeTruthy();
   });
 
   it("should fetchPost and dispatch", async () => {

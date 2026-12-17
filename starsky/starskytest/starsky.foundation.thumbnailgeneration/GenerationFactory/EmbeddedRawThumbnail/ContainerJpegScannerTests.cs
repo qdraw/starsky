@@ -608,7 +608,7 @@ public class ContainerJpegScannerTests
 
 			return
 				-1; // Or throw, but TrySeek expects false which comes from Catch in some implementations, 
-			// but StreamPrimitives.TrySeek uses try-catch.
+					// but StreamPrimitives.TrySeek uses try-catch.
 		}
 	}
 

@@ -93,7 +93,9 @@ public sealed class GeoController(
 			JobType = GeoSyncBackgroundJobHandler.GeoSync,
 			PayloadJson = JsonSerializer.Serialize(new GeoSyncBackgroundPayload
 			{
-				SubPath = f, Index = index, OverwriteLocationNames = overwriteLocationNames
+				SubPath = f,
+				Index = index,
+				OverwriteLocationNames = overwriteLocationNames
 			})
 		});
 

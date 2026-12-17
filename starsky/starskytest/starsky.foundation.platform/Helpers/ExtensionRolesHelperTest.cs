@@ -8,6 +8,7 @@ using starskytest.FakeCreateAn.CreateAnImageA6600Raw;
 using starskytest.FakeCreateAn.CreateAnImageCorrupt;
 using starskytest.FakeCreateAn.CreateAnImagePsd;
 using starskytest.FakeCreateAn.CreateAnImageWebP;
+using starskytest.FakeCreateAn.CreateAnAudioM4a;
 using starskytest.FakeCreateAn.CreateAnQuickTimeMp4;
 using starskytest.FakeMocks;
 
@@ -19,10 +20,10 @@ public sealed class ExtensionRolesHelperTest
 	[TestMethod]
 	public void Files_ExtensionThumbSupportedList_TiffMp4MovXMPCheck()
 	{
-		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("file.tiff"));
-		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("file.mp4"));
-		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("file.mov"));
-		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("file.xmp"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.tiff"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.mp4"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.mov"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.xmp"));
 	}
 
 	[TestMethod]
@@ -33,7 +34,7 @@ public sealed class ExtensionRolesHelperTest
 	{
 		// Check if Video is supported and NOT Image
 		Assert.IsTrue(ExtensionRolesHelper.IsExtensionVideoSupported(filePath));
-		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported(filePath));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(filePath));
 	}
 
 	[TestMethod]
@@ -47,16 +48,16 @@ public sealed class ExtensionRolesHelperTest
 	[TestMethod]
 	public void Files_ExtensionThumbSupportedList_JpgCheck()
 	{
-		Assert.IsTrue(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("file.jpg"));
-		Assert.IsTrue(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("file.bmp"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.jpg"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.bmp"));
 	}
 
 	[TestMethod]
 	public void Files_ExtensionThumbSupportedList_null()
 	{
-		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported(null));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(null));
 		// equal or less then three chars
-		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("nul"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("nul"));
 		Assert.IsFalse(ExtensionRolesHelper.IsExtensionNativeSupported(null));
 		Assert.IsFalse(ExtensionRolesHelper.IsExtensionVideoSupported(null));
 	}
@@ -65,7 +66,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_ExtensionThumbSupportedList_FolderName()
 	{
 		Assert.IsFalse(
-			ExtensionRolesHelper.IsExtensionImageSharpThumbnailSupported("Some Foldername"));
+			ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("Some Foldername"));
 	}
 
 	[TestMethod]
@@ -79,7 +80,7 @@ public sealed class ExtensionRolesHelperTest
 	[TestMethod]
 	public void Files_GetImageFormat_png_Test()
 	{
-		var fileType = ExtensionRolesHelper.GetImageFormat(new byte[] { 137, 80, 78, 71 });
+		var fileType = ExtensionRolesHelper.GetImageFormat([137, 80, 78, 71]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.png, fileType);
 	}
 
@@ -94,7 +95,7 @@ public sealed class ExtensionRolesHelperTest
 	[TestMethod]
 	public void Files_GetImageFormat_jpeg2_Test()
 	{
-		var fileType = ExtensionRolesHelper.GetImageFormat(new byte[] { 255, 216, 255, 225 });
+		var fileType = ExtensionRolesHelper.GetImageFormat([255, 216, 255, 225]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.jpg, fileType);
 	}
 
@@ -205,26 +206,26 @@ public sealed class ExtensionRolesHelperTest
 
 	[TestMethod]
 	[DataRow("47 40 11 10 00 42 F0 25 00 01 C1 00 00 FF 01 FF 00 01 FC 80 14 " +
-	         "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
+			 "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
 		ExtensionRolesHelper.ImageFormat.mts,
 		DisplayName = "Valid MTS Pattern 1")]
 	[DataRow("00 00 00 00 47 40 00 10 00 00 B0 11 00 00 C1 00 00 00 00 E0 1F " +
-	         "00 01 E1 00 23 5A AB 82 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
+			 "00 01 E1 00 23 5A AB 82 FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF",
 		ExtensionRolesHelper.ImageFormat.mts,
 		DisplayName = "Valid MTS Pattern 2")]
 	[DataRow("47 40 11 10 00 42 F0 25 00 01 C1 00 00",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "To short for MTS")]
 	[DataRow("47 5F FF 10 00 42 F0 25 00 01 C1 00 00 FF 01 FF 00 01 FC 80 14 " +
-	         "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
+			 "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "Invalid PID (0x1FFF)")]
 	[DataRow("47 40 11 00 00 42 F0 25 00 01 C1 00 00 FF 01 FF 00 01 FC 80 14 " +
-	         "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
+			 "48 12 01 06 46 46 6D 70 65 67 09 53 65 72 76 69 63 65 30 31 77 7C 43 CA",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "Adaptation field control = 0 (invalid)")]
 	[DataRow("00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 " +
-	         "14 15 16 17 18 19 1A 1B 1C 1D 1E 1F 20 21 22 23 24 25 26 27 28 29 2A 2B",
+			 "14 15 16 17 18 19 1A 1B 1C 1D 1E 1F 20 21 22 23 24 25 26 27 28 29 2A 2B",
 		ExtensionRolesHelper.ImageFormat.unknown,
 		DisplayName = "No sync byte at offset 0 or 4")]
 	[DataRow("47 40 11",
@@ -251,7 +252,7 @@ public sealed class ExtensionRolesHelperTest
 	{
 		// Provide proper little-endian TIFF header with Olympus marker
 		var bytes = "II*\0"u8.ToArray();
-		var fullBytes = bytes.Concat("OLYMP"u8.ToArray()).ToArray();
+		var fullBytes = bytes.Concat([.. "OLYMP"u8]).ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(fullBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.orf, fileType);
 	}
@@ -261,7 +262,7 @@ public sealed class ExtensionRolesHelperTest
 	{
 		// Fuji RAF files start with FUJI marker (not standard TIFF header at start)
 		var fileType =
-			ExtensionRolesHelper.GetImageFormat("FUJI"u8.ToArray()); // FUJI
+			ExtensionRolesHelper.GetImageFormat([.. "FUJI"u8]); // FUJI
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.raf, fileType);
 	}
 
@@ -270,7 +271,7 @@ public sealed class ExtensionRolesHelperTest
 	{
 		// Provide proper little-endian TIFF header with Panasonic marker
 		var bytes = "II*\0"u8.ToArray();
-		var fullBytes = bytes.Concat("Panasonic"u8.ToArray()).ToArray();
+		var fullBytes = bytes.Concat([.. "Panasonic"u8]).ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(fullBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.rw2, fileType);
 	}
@@ -287,7 +288,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_Rw2_IiuHeader_ReturnsRw2()
 	{
 		var fileType = ExtensionRolesHelper.GetImageFormat(
-			new byte[] { 0x49, 0x49, 0x55, 0x00, 0x18, 0x00, 0x00, 0x00 });
+			[0x49, 0x49, 0x55, 0x00, 0x18, 0x00, 0x00, 0x00]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.rw2, fileType);
 	}
 
@@ -295,7 +296,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_X3f_FovbHeader_ReturnsX3f()
 	{
 		var fileType = ExtensionRolesHelper.GetImageFormat(
-			new byte[] { 0x46, 0x4F, 0x56, 0x62, 0x03, 0x00, 0x02, 0x00 });
+			[0x46, 0x4F, 0x56, 0x62, 0x03, 0x00, 0x02, 0x00]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.x3f, fileType);
 	}
 
@@ -303,7 +304,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_Cr2_NativeHeader_ReturnsCr2()
 	{
 		var fileType = ExtensionRolesHelper.GetImageFormat(
-			new byte[] { 0x49, 0x49, 0x2A, 0x00, 0x10, 0x00, 0x00, 0x00, 0x43, 0x52, 0x02, 0x00 });
+			[0x49, 0x49, 0x2A, 0x00, 0x10, 0x00, 0x00, 0x00, 0x43, 0x52, 0x02, 0x00]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.cr2, fileType);
 	}
 
@@ -313,7 +314,7 @@ public sealed class ExtensionRolesHelperTest
 	{
 		// Sony ARW files have little-endian TIFF header + SONY marker
 		var bytes = "II*\0"u8.ToArray();
-		var fullBytes = bytes.Concat("SONY"u8.ToArray()).ToArray();
+		var fullBytes = bytes.Concat([.. "SONY"u8]).ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(fullBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.arw, fileType);
 	}
@@ -399,6 +400,131 @@ public sealed class ExtensionRolesHelperTest
 	}
 
 	[TestMethod]
+	public void Files_GetImageFormat_M4aFixture_ReturnsM4aAudioOnly()
+	{
+		var fileType = ExtensionRolesHelper.GetImageFormat(
+			[.. new CreateAnAudioM4a().Bytes]);
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.m4a, fileType);
+	}
+
+	[TestMethod]
+	public void Files_IsExtensionAudioSupported_M4aIsAudioNotVideoNorImage()
+	{
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported("file.m4a"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionVideoSupported("file.m4a"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.m4a"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionAudioSupported("file.mp4"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionAudioSupported(null));
+	}
+
+	[TestMethod]
+	public void Files_IsExtensionAudioSupported_Mp3()
+	{
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported("file.mp3"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported("FILE.MP3"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionVideoSupported("file.mp3"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("file.mp3"));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.MapFileTypesToExtension("file.mp3"));
+		Assert.Contains("mp3", ExtensionRolesHelper.ExtensionSyncSupportedList);
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_Id3Tag()
+	{
+		byte[] bytes = [.. "ID3"u8.ToArray(), 4, 0, 0, 0, 0, 0, 0x21];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	[DataRow(( byte ) 0xFB)]
+	[DataRow(( byte ) 0xFA)]
+	[DataRow(( byte ) 0xF3)]
+	[DataRow(( byte ) 0xF2)]
+	public void Files_GetImageFormat_Mp3_FrameSyncWithoutTag(byte second)
+	{
+		byte[] bytes = [0xFF, second, 0x90, 0x44, 0, 0, 0, 0];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp3,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_TooShortOrNoSync_IsUnknown()
+	{
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0xFB]));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0x00, 0x01, 0x02]));
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0x01, 0xFB, 0x01, 0x02]));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Mp3_JpegIsNotMp3()
+	{
+		byte[] bytes = [0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, 0x4A, 0x46, 0x49, 0x46];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.jpg,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	[DataRow("aac", ExtensionRolesHelper.ImageFormat.aac)]
+	[DataRow("wav", ExtensionRolesHelper.ImageFormat.wav)]
+	public void Files_IsExtensionAudioSupported_AacAndWav(string ext,
+		ExtensionRolesHelper.ImageFormat format)
+	{
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported($"file.{ext}"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionAudioSupported($"FILE.{ext.ToUpperInvariant()}"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionVideoSupported($"file.{ext}"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported($"file.{ext}"));
+		Assert.AreEqual(format, ExtensionRolesHelper.MapFileTypesToExtension($"file.{ext}"));
+		Assert.Contains(ext, ExtensionRolesHelper.ExtensionSyncSupportedList);
+	}
+
+	[TestMethod]
+	[DataRow(( byte ) 0xF1)]
+	[DataRow(( byte ) 0xF9)]
+	[DataRow(( byte ) 0xF0)]
+	[DataRow(( byte ) 0xF8)]
+	public void Files_GetImageFormat_Aac_AdtsFrameSync(byte second)
+	{
+		byte[] bytes = [0xFF, second, 0x50, 0x80, 0x2A, 0x1F, 0xFC, 0xDE];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.aac,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Wav_RiffWave()
+	{
+		byte[] bytes = [.. "RIFF"u8.ToArray(), 0x24, 0, 0, 0, .. "WAVEfmt "u8.ToArray()];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.wav,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Wav_WebpIsStillWebp()
+	{
+		byte[] bytes = [.. "RIFF"u8.ToArray(), 0x24, 0, 0, 0, .. "WEBPVP8 "u8.ToArray()];
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.webp,
+			ExtensionRolesHelper.GetImageFormat(bytes));
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_Aac_TooShort_IsUnknown()
+	{
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown,
+			ExtensionRolesHelper.GetImageFormat([0xFF, 0xF1]));
+	}
+
+	[TestMethod]
+	public void Files_MapFileTypesToExtension_M4a()
+	{
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.m4a,
+			ExtensionRolesHelper.MapFileTypesToExtension("file.m4a"));
+	}
+
+	[TestMethod]
 	public void Files_CreateAnQuickTimeMp4A6700()
 	{
 		var fileType = ExtensionRolesHelper.GetImageFormat(
@@ -411,7 +537,7 @@ public sealed class ExtensionRolesHelperTest
 	{
 		// Nikon NEF files have TIFF header + NIKON marker
 		var bytes = "MM\0*"u8.ToArray(); // Big-endian TIFF
-		var fullBytes = bytes.Concat("NIKON"u8.ToArray()).ToArray();
+		var fullBytes = bytes.Concat([.. "NIKON"u8]).ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(fullBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.nef, fileType);
 	}
@@ -421,7 +547,7 @@ public sealed class ExtensionRolesHelperTest
 	{
 		// Pentax PEF files have TIFF header + PENTAX marker
 		var bytes = "MM\0*"u8.ToArray(); // Big-endian TIFF
-		var fullBytes = bytes.Concat("PENTAX"u8.ToArray()).ToArray();
+		var fullBytes = bytes.Concat([.. "PENTAX"u8]).ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(fullBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.pef, fileType);
 	}
@@ -434,7 +560,7 @@ public sealed class ExtensionRolesHelperTest
 		// SONY marker at offset 20
 		var fullBytes = bytes
 			.Concat(new byte[16])
-			.Concat("SONY"u8.ToArray())
+			.Concat([.. "SONY"u8])
 			.ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(fullBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.arw, fileType);
@@ -498,7 +624,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_corrupt_Test()
 	{
 		var fileType =
-			ExtensionRolesHelper.GetImageFormat(new CreateAnImageCorrupt().Bytes.ToArray());
+			ExtensionRolesHelper.GetImageFormat([.. new CreateAnImageCorrupt().Bytes]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown, fileType);
 	}
 
@@ -514,7 +640,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_tiff2_Test()
 	{
 		// Valid little-endian TIFF header: II* (0x49 0x49 0x2A 0x00)
-		var fileType = ExtensionRolesHelper.GetImageFormat("II*\0"u8.ToArray());
+		var fileType = ExtensionRolesHelper.GetImageFormat([.. "II*\0"u8]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.tiff, fileType);
 	}
 
@@ -522,7 +648,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_tiff3_Test()
 	{
 		// Valid big-endian TIFF header: MM\0* (0x4D 0x4D 0x00 0x2A)
-		var fileType = ExtensionRolesHelper.GetImageFormat("MM\0*"u8.ToArray());
+		var fileType = ExtensionRolesHelper.GetImageFormat([.. "MM\0*"u8]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.tiff, fileType);
 	}
 
@@ -576,6 +702,26 @@ public sealed class ExtensionRolesHelperTest
 				.ToArray();
 		var fileType = ExtensionRolesHelper.GetImageFormat(bmBytes);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.gpx, fileType);
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_gpx_LongXmlHeader_Test()
+	{
+		var bmBytes =
+			( "\uFEFF<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\" ?>\r\n" +
+			 "<!-- exported by a tracker app, with a long comment before the root tag -->\r\n" +
+			 "<gpx creator=\"x\">" )
+			.Select(c => ( byte ) c).Where(c => c < 128).ToArray();
+		var fileType = ExtensionRolesHelper.GetImageFormat(bmBytes);
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.gpx, fileType);
+	}
+
+	[TestMethod]
+	public void Files_GetImageFormat_xmlWithoutGpx_Test()
+	{
+		var bmBytes = "<?xml version=\"1.0\"?>\n<note>hi</note>"u8.ToArray();
+		var fileType = ExtensionRolesHelper.GetImageFormat(bmBytes);
+		Assert.AreNotEqual(ExtensionRolesHelper.ImageFormat.gpx, fileType);
 	}
 
 	[TestMethod]
@@ -792,7 +938,7 @@ public sealed class ExtensionRolesHelperTest
 	public void Files_GetImageFormat_h264_Test()
 	{
 		var fileType = ExtensionRolesHelper.GetImageFormat(
-			new byte[] { 00, 00, 00, 20, 102, 116, 121, 112 });
+			[00, 00, 00, 20, 102, 116, 121, 112]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.mp4, fileType);
 	}
 
@@ -869,7 +1015,7 @@ public sealed class ExtensionRolesHelperTest
 	[TestMethod]
 	public void Gpx_CreateAnGpx()
 	{
-		var result = ExtensionRolesHelper.GetImageFormat(CreateAnGpx.Bytes.ToArray());
+		var result = ExtensionRolesHelper.GetImageFormat([.. CreateAnGpx.Bytes]);
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.gpx, result);
 	}
 

@@ -62,15 +62,27 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 
 	public bool CreateDirectory(string path)
 	{
+		// Fail if a file exists at this path (consistent behavior across platforms)
+		if ( File.Exists(path) )
+		{
+			return false;
+		}
+
 		try
 		{
 			Directory.CreateDirectory(path);
 			return true;
 		}
+		catch ( UnauthorizedAccessException exception )
+		{
+			_logger.LogError($"[CreateDirectory] UnauthorizedAccessException caught, " +
+							 $"{path}", exception);
+			return false;
+		}
 		catch ( IOException exception )
 		{
 			_logger.LogError($"[CreateDirectory] IOException caught, " +
-			                 $"{path}", exception);
+							 $"{path}", exception);
 			return false;
 		}
 	}
@@ -121,8 +133,8 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 		}
 		catch ( Exception exception )
 		{
-			if ( exception is not (UnauthorizedAccessException
-			    or DirectoryNotFoundException) )
+			if ( exception is not ( UnauthorizedAccessException
+				or DirectoryNotFoundException ) )
 			{
 				throw;
 			}
@@ -137,7 +149,7 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 			// Path.GetExtension uses (.ext)
 			// the same check in SingleFile
 			// Recruisive >= same check
-			// ignore Files with ._ names, this is Mac OS specific
+			// ignore Files with ._ names, this is macOS specific
 			var isAppleDouble = Path.GetFileName(file).StartsWith("._");
 			if ( !isAppleDouble )
 			{
@@ -182,7 +194,7 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 			var (currentFolder, _) = folders.Dequeue();
 			var isRootFolder = string.Equals(currentFolder, path, StringComparison.Ordinal);
 			if ( ShouldSkipInnerLookup(isRootFolder, innerChildLookupCount,
-				     maxInnerChildDirectoryLookups) )
+					maxInnerChildDirectoryLookups) )
 			{
 				continue;
 			}
@@ -211,8 +223,8 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 				when ( exception is UnauthorizedAccessException or DirectoryNotFoundException )
 			{
 				_logger?.LogDebug("[StorageHostFullPathFilesystem] Catch-ed " +
-				                  "DirectoryNotFoundException/UnauthorizedAccessException => " +
-				                  exception.Message);
+								  "DirectoryNotFoundException/UnauthorizedAccessException => " +
+								  exception.Message);
 			}
 		}
 
@@ -222,7 +234,7 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 			int? maxInnerChildDirectoryLookups)
 		{
 			return !isRootFolder && maxInnerChildDirectoryLookups is >= 0 &&
-			       innerChildLookupCount >= maxInnerChildDirectoryLookups.Value;
+				   innerChildLookupCount >= maxInnerChildDirectoryLookups.Value;
 		}
 	}
 
@@ -420,10 +432,10 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 			stream.Seek(0, SeekOrigin.Begin);
 
 			using ( var fileStream = new FileStream(path,
-				       FileMode.Create,
-				       FileAccess.Write, FileShare.ReadWrite,
-				       4096,
-				       FileOptions.Asynchronous) )
+					   FileMode.Create,
+					   FileAccess.Write, FileShare.ReadWrite,
+					   4096,
+					   FileOptions.Asynchronous) )
 			{
 				stream.CopyTo(fileStream);
 				// fileStream is disposed due using
@@ -450,10 +462,10 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 		stream.Seek(0, SeekOrigin.Begin);
 
 		using ( var fileStream = new FileStream(path,
-			       FileMode.OpenOrCreate, // <= that's the difference
-			       FileAccess.Write, FileShare.ReadWrite,
-			       4096,
-			       FileOptions.Asynchronous) )
+				   FileMode.OpenOrCreate, // <= that's the difference
+				   FileAccess.Write, FileShare.ReadWrite,
+				   4096,
+				   FileOptions.Asynchronous) )
 		{
 			stream.CopyTo(fileStream);
 		}
@@ -504,10 +516,18 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 			catch ( DirectoryNotFoundException exception )
 			{
 				var dir = Path.GetDirectoryName(path)!;
-				CreateDirectory(dir);
+				var created = CreateDirectory(dir);
+				if ( !created )
+				{
+					_logger.LogError("[WriteStreamAsync] " +
+									 "DirectoryNotFoundException and CreateDirectory failed for: " + dir,
+						exception);
+					return false;
+				}
+
 				_logger.LogInformation("[WriteStreamAsync] " +
-				                       "DirectoryNotFoundException " +
-				                       "Auto-created directory: " + dir, exception);
+									   "DirectoryNotFoundException " +
+									   "Auto-created directory: " + dir, exception);
 				try
 				{
 					await LocalCopy();
@@ -515,14 +535,14 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 				catch ( UnauthorizedAccessException )
 				{
 					_logger.LogError($"[WriteStreamAsync] UnauthorizedAccessException [dir] " +
-					                 $"for path: {path}");
+									 $"for path: {path}");
 					return false;
 				}
 			}
 			catch ( UnauthorizedAccessException )
 			{
 				_logger.LogError($"[WriteStreamAsync] UnauthorizedAccessException " +
-				                 $"for path: {path}");
+								 $"for path: {path}");
 				return false;
 			}
 			finally
@@ -601,7 +621,7 @@ public sealed class StorageHostFullPathFilesystem : IStorage
 		catch ( Exception exception )
 		{
 			_logger.LogInformation($"[StorageHostFullPathFilesystem] " +
-			                       $"catch-ed ex: {exception.Message} -  {path}");
+								   $"catch-ed ex: {exception.Message} -  {path}");
 			return new Tuple<string[], string[]>(
 				new List<string>().ToArray(),
 				new List<string>().ToArray()

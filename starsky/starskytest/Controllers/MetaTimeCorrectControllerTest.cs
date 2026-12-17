@@ -21,7 +21,7 @@ namespace starskytest.Controllers;
 [TestClass]
 public sealed class MetaTimeCorrectControllerTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static MetaTimeCorrectController CreateController(
 		IExifTimezoneCorrectionService? timezoneService = null,
@@ -34,7 +34,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var controller = new MetaTimeCorrectController(
 			timezoneService,
-			logger) { ControllerContext = { HttpContext = new DefaultHttpContext() } };
+			logger)
+		{ ControllerContext = { HttpContext = new DefaultHttpContext() } };
 
 		return controller;
 	}
@@ -64,7 +65,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -121,7 +123,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -145,7 +148,8 @@ public sealed class MetaTimeCorrectControllerTest
 		var controller = CreateController();
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -168,7 +172,8 @@ public sealed class MetaTimeCorrectControllerTest
 		var controller = CreateController();
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -204,7 +209,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -247,7 +253,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -337,7 +344,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -379,7 +387,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -415,7 +424,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "InvalidTZ", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "InvalidTZ",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -457,7 +467,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "UTC"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "UTC"
 		};
 
 		// Act
@@ -481,7 +492,8 @@ public sealed class MetaTimeCorrectControllerTest
 		var controller = CreateController();
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -520,7 +532,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -573,7 +586,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -598,7 +612,8 @@ public sealed class MetaTimeCorrectControllerTest
 		var controller = CreateController();
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -621,7 +636,8 @@ public sealed class MetaTimeCorrectControllerTest
 		var controller = CreateController();
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -644,7 +660,8 @@ public sealed class MetaTimeCorrectControllerTest
 		var controller = CreateController();
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -669,7 +686,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -705,7 +723,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -750,7 +769,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -794,7 +814,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -837,7 +858,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -879,7 +901,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -915,7 +938,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "InvalidTZ", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "InvalidTZ",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -956,7 +980,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "UTC"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "UTC"
 		};
 
 		// Act
@@ -998,7 +1023,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -1050,7 +1076,8 @@ public sealed class MetaTimeCorrectControllerTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -1242,7 +1269,8 @@ public sealed class MetaTimeCorrectControllerTest
 		{
 			var request = new ExifTimezoneBasedCorrectionRequest
 			{
-				RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+				RecordedTimezoneId = "UTC",
+				CorrectTimezoneId = "Europe/Amsterdam"
 			};
 
 			// Act

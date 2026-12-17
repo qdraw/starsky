@@ -1,6 +1,6 @@
 {
   "name": "mock",
-  "version": "0.7.18",
+  "version": "0.9.12",
   "description": "",
   "main": "mock.js",
   "scripts": {

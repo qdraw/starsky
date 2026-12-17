@@ -1,3 +1,9 @@
+---
+description: "Starsky updates the web interface in real time over WebSockets, so new and changed photos appear without refreshing."
+title: "Realtime Photo Library Updates over WebSockets"
+sidebar_label: "Realtime updates"
+---
+
 # Realtime updates
 
 The app gives you real-time updates of the view of your image software, 
@@ -29,3 +35,16 @@ when this is not the case the disk watcher will not work.
 
 ![Meta data usage](../assets/realtime_disk_watcher_v050.gif)
 _Realtime updates from your hard disk_
+
+## Missed updates
+
+When the browser was disconnected for a moment (for example a phone that went to sleep), the user
+interface can ask for the notifications it missed with `GET /api/notification/notification`. Use
+`dateTime` with a UTC date time (`2022-04-16T17:33:10.323974Z`) or a number of hours back (`1` is the
+last hour). Requests for more than one day back are rejected.
+
+## Related features
+
+- [Synchronization](synchronization.md): keep the library in sync with disk
+- [Files and folders](files-and-folders.md): changes on disk appear automatically
+- [Search](search.md): find new photos right away

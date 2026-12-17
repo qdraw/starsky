@@ -90,8 +90,8 @@ public sealed class DiskControllerTest
 
 	private async Task InsertSearchData()
 	{
-		_iStorage = new FakeIStorage(new List<string> { "/" },
-			new List<string> { _createAnImage.DbPath });
+		_iStorage = new FakeIStorage(["/"],
+			[_createAnImage.DbPath]);
 		var fileHashCode =
 			( await new FileHash(_iStorage, new FakeIWebLogger()).GetHashCodeAsync(_createAnImage
 				.DbPath, ExtensionRolesHelper.ImageFormat.jpg) ).Key;
@@ -101,7 +101,9 @@ public sealed class DiskControllerTest
 		{
 			await _query.AddItemAsync(new FileIndexItem
 			{
-				FileName = "/", ParentDirectory = "/", IsDirectory = true
+				FileName = "/",
+				ParentDirectory = "/",
+				IsDirectory = true
 			});
 
 			await _query.AddItemAsync(new FileIndexItem
@@ -180,14 +182,15 @@ public sealed class DiskControllerTest
 
 		var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
-		var fakeStorage = new FakeIStorage(new List<string> { "/" },
-			new List<string> { _createAnImage.DbPath });
+		var fakeStorage = new FakeIStorage(["/"],
+			[_createAnImage.DbPath]);
 		var storageSelector = new FakeSelectorStorage(fakeStorage);
 
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result = await controller.Rename(_createAnImage.DbPath, "/test.jpg") as JsonResult;
 		var list = result?.Value as List<FileIndexItem>;
@@ -204,14 +207,15 @@ public sealed class DiskControllerTest
 
 		var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
-		var fakeStorage = new FakeIStorage(new List<string> { "/" },
-			new List<string> { _createAnImage.DbPath });
+		var fakeStorage = new FakeIStorage(["/"],
+			[_createAnImage.DbPath]);
 		var storageSelector = new FakeSelectorStorage(fakeStorage);
 
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result =
 			await controller.Rename(_createAnImage.DbPath, "/test.jpg", true, false) as
@@ -232,8 +236,8 @@ public sealed class DiskControllerTest
 		var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
 		var socket = new FakeIWebSocketConnectionsService();
 
-		var fakeStorage = new FakeIStorage(new List<string> { "/" },
-			new List<string> { _createAnImage.DbPath });
+		var fakeStorage = new FakeIStorage(["/"],
+			[_createAnImage.DbPath]);
 		var storageSelector = new FakeSelectorStorage(fakeStorage);
 
 		var controller =
@@ -257,14 +261,15 @@ public sealed class DiskControllerTest
 		await InsertSearchData();
 		var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
-		var fakeStorage = new FakeIStorage(new List<string> { "/" },
-			new List<string> { _createAnImage.DbPath });
+		var fakeStorage = new FakeIStorage(["/"],
+			[_createAnImage.DbPath]);
 		var storageSelector = new FakeSelectorStorage(fakeStorage);
 
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result = await controller.Mkdir("/test_dir") as JsonResult;
 		var list = result?.Value as List<SyncViewModel>;
@@ -297,8 +302,8 @@ public sealed class DiskControllerTest
 		var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
 		var socket = new FakeIWebSocketConnectionsService();
-		var fakeStorage = new FakeIStorage(new List<string> { "/" },
-			new List<string> { _createAnImage.DbPath });
+		var fakeStorage = new FakeIStorage(["/"],
+			[_createAnImage.DbPath]);
 		var storageSelector = new FakeSelectorStorage(fakeStorage);
 
 		var controller =
@@ -323,14 +328,15 @@ public sealed class DiskControllerTest
 		await InsertSearchData();
 		var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
-		var fakeStorage = new FakeIStorage(new List<string> { "/", "/test_dir" },
-			new List<string> { _createAnImage.DbPath });
+		var fakeStorage = new FakeIStorage(["/", "/test_dir"],
+			[_createAnImage.DbPath]);
 		var storageSelector = new FakeSelectorStorage(fakeStorage);
 
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		var result = await controller.Mkdir("/test_dir") as JsonResult;
 		var list = result?.Value as List<SyncViewModel>;
@@ -344,14 +350,15 @@ public sealed class DiskControllerTest
 	{
 		var context = new ControllerContext { HttpContext = new DefaultHttpContext() };
 
-		var fakeStorage = new FakeIStorage(new List<string> { "/", "/test_dir" },
-			new List<string> { _createAnImage.DbPath });
+		var fakeStorage = new FakeIStorage(["/", "/test_dir"],
+			[_createAnImage.DbPath]);
 		var storageSelector = new FakeSelectorStorage(fakeStorage);
 
 		var controller =
 			new DiskController(_query, storageSelector,
 				new FakeIWebSocketConnectionsService(), new FakeINotificationQuery(),
-				new FakeIWebLogger()) { ControllerContext = context };
+				new FakeIWebLogger())
+			{ ControllerContext = context };
 
 		await controller.Mkdir(string.Empty);
 

@@ -16,7 +16,7 @@ public partial class TiffEmbeddedPreviewExtractor
 	/// <summary>
 	///     Returns true when the JPEG at <paramref name="offset" /> is lossless.
 	///     Canon CR2 stores lossless raw strips starting with FF D8 FF C4 (SOI + DHT, no DQT).
-	///     ImageSharp cannot decode these; they must be excluded from preview candidates.
+	///     SkiaSharp cannot decode these; they must be excluded from preview candidates.
 	/// </summary>
 	internal static bool IsLosslessJpegAtOffset(Stream input, uint offset)
 	{
@@ -97,8 +97,8 @@ public partial class TiffEmbeddedPreviewExtractor
 
 					var soi = ( uint ) ( rangeOffset + scanned + i - 2 );
 					if ( TryBuildScanCandidate(input, soi,
-						    maxScan - ( scanned + i - 2 ),
-						    out var candidate) )
+							maxScan - ( scanned + i - 2 ),
+							out var candidate) )
 					{
 						yield return candidate;
 					}

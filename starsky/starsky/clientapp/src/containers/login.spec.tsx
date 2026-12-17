@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import * as useFetch from "../hooks/use-fetch";
 import { IConnectionDefault } from "../interfaces/IConnectionDefault";
@@ -9,7 +10,8 @@ import { Login } from "./login";
 
 describe("Login", () => {
   it("renders", () => {
-    render(<Login />);
+    const item = render(<Login />);
+    expect(item).toBeTruthy();
   });
 
   it("account already logged in", () => {
@@ -31,7 +33,7 @@ describe("Login", () => {
     expect(useFetchSpy).toHaveBeenCalled();
     expect(useFetchSpy).toHaveBeenCalledWith(new UrlQuery().UrlAccountStatus(), "get");
 
-    const err = screen.queryByTestId("logout-content");
+    const err = screen.getByTestId("logout-content");
     expect(err).toBeTruthy();
 
     act(() => {
@@ -59,7 +61,7 @@ describe("Login", () => {
     expect(useFetchSpy).toHaveBeenCalled();
     expect(useFetchSpy).toHaveBeenCalledWith(new UrlQuery().UrlAccountStatus(), "get");
 
-    const err = screen.queryByTestId("message-database-connection");
+    const err = screen.getByTestId("message-database-connection");
     expect(err).toBeTruthy();
 
     act(() => {
@@ -86,7 +88,7 @@ describe("Login", () => {
 
     expect(useFetchSpy).toHaveBeenCalled();
     expect(screen.getByTestId("logout")).toBeTruthy();
-    expect(screen.queryAllByTestId("stayLoggedin")).toBeTruthy();
+    expect(screen.getAllByTestId("stayLoggedin").length).toBeGreaterThan(0);
 
     // no prefix (starsky in url)
     expect((screen.queryByTestId("logout") as HTMLAnchorElement).href).toBe(
@@ -121,7 +123,7 @@ describe("Login", () => {
 
     expect(useFetchSpy).toHaveBeenCalled();
     expect(screen.getByTestId("logout")).toBeTruthy();
-    expect(login.queryAllByTestId("stayLoggedin")).toBeTruthy();
+    expect(login.getAllByTestId("stayLoggedin").length).toBeGreaterThan(0);
 
     // including starsky prefix
     expect((screen.getByTestId("logout") as HTMLAnchorElement).href).toBe(

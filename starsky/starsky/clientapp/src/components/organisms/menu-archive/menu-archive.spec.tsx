@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import React, { act } from "react";
+import { fireEvent, screen, waitFor } from "@testing-library/dom";
+import { render } from "@testing-library/react";
+import React, { act, JSX } from "react";
 import * as useFetch from "../../../hooks/use-fetch";
 import * as useHotKeys from "../../../hooks/use-keyboard/use-hotkeys";
 import { IArchive } from "../../../interfaces/IArchive";
@@ -24,7 +25,8 @@ import MenuArchive from "./menu-archive";
 
 describe("MenuArchive", () => {
   it("renders", () => {
-    render(<MenuArchive />);
+    const item = render(<MenuArchive />);
+    expect(item).toBeTruthy();
   });
 
   describe("with Context", () => {
@@ -329,6 +331,7 @@ describe("MenuArchive", () => {
 
       const state = {
         subPath: "/",
+        isReadOnly: false,
         fileIndexItems: [
           {
             status: IExifStatus.Ok,
@@ -354,14 +357,15 @@ describe("MenuArchive", () => {
 
       expect(mkdir).toBeTruthy();
 
-      console.log(mkdir.innerHTML);
-
       // need async
       await act(async () => {
         await mkdir?.click();
       });
 
-      waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), { timeout: 3000, interval: 50 });
+      await waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), {
+        timeout: 3000,
+        interval: 50
+      });
 
       component.unmount();
     });
@@ -416,6 +420,7 @@ describe("MenuArchive", () => {
 
       const state = {
         subPath: "/",
+        isReadOnly: false,
         fileIndexItems: [
           {
             status: IExifStatus.Ok,
@@ -448,7 +453,10 @@ describe("MenuArchive", () => {
         key: "Enter"
       });
 
-      waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), { timeout: 3000, interval: 50 });
+      await waitFor(() => expect(mkdirModalSpy).toHaveBeenCalled(), {
+        timeout: 3000,
+        interval: 50
+      });
 
       component.unmount();
     });

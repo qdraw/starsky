@@ -21,12 +21,13 @@
       changes are updated in the database__
     * [starskyThumbnailCli](../../starsky/starskythumbnailcli/readme.md)  _speed web performance by
       generating smaller images_
+    * [starskyThumbnailMetaCli](../../starsky/starskythumbnailmetacli/readme.md)  _create small thumbnails from the embedded preview_
     * [Starsky Business Logic](../../starsky/starskybusinesslogic/readme.md) _business logic
       libraries (.NET)_
     * [starskyTest](../../starsky/starskytest/readme.md)  _mstest unit tests (for .NET)_
 * [starsky-tools](../../starsky-tools/readme.md) _nodejs tools to add-on tasks_
-* [Starsky Desktop](../../starskydesktop/readme.md) _Desktop Application_
-    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and Mac OS version_
+* [Starsky Desktop](../../readme-desktop.md) _Desktop Application_
+    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and macOS version_
 * [Changelog](../../history.md) _Release notes and history_
 
 ## Synchronize Cli Options
@@ -74,7 +75,7 @@ When you start this application at first please update the `appsettings.json`
 ### To the help dialog:
 
 ```sh
-./starskysynccli --help
+./starskysynchronizecli --help
 ```
 
 ### The Sync --Help window:

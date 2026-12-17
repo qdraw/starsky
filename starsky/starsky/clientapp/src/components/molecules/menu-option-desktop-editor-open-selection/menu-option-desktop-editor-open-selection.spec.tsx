@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import * as useFetch from "../../../hooks/use-fetch";
 import * as useHotKeys from "../../../hooks/use-keyboard/use-hotkeys";
 import * as useLocation from "../../../hooks/use-location/use-location";
@@ -49,7 +50,7 @@ describe("ModalDesktopEditorOpenConfirmation", () => {
 
   describe("default function", () => {
     it("renders without crashing", () => {
-      render(
+      const item = render(
         <MenuOptionDesktopEditorOpenSelection
           isReadOnly={true}
           select={[]}
@@ -57,6 +58,7 @@ describe("ModalDesktopEditorOpenConfirmation", () => {
           setEnableMoreMenu={() => {}}
         />
       );
+      expect(item).toBeTruthy();
     });
 
     it("-- calls StartMenuOptionDesktopEditorOpenSelection on hotkey trigger", async () => {

@@ -298,7 +298,9 @@ public sealed class ExportControllerTest
 
 		var item = new FileIndexItem
 		{
-			ParentDirectory = "/", FileHash = null, Status = FileIndexItem.ExifStatus.Ok
+			ParentDirectory = "/",
+			FileHash = null,
+			Status = FileIndexItem.ExifStatus.Ok
 		};
 
 		await _query.AddItemAsync(item);
@@ -313,14 +315,13 @@ public sealed class ExportControllerTest
 	[TestMethod]
 	public async Task ExportControllerTest__ThumbFalse_AddXmpFile_CreateListToExport()
 	{
-		var storage = new FakeIStorage(new List<string> { "/" },
-			new List<string>
-			{
-				_appSettings.DatabasePathToFilePath("/test.dng"),
-				_appSettings.DatabasePathToFilePath("/test.xmp"),
-				"/test.dng",
-				"/test.xmp"
-			});
+		var storage = new FakeIStorage(["/"],
+		[
+			_appSettings.DatabasePathToFilePath("/test.dng"),
+			_appSettings.DatabasePathToFilePath("/test.xmp"),
+			"/test.dng",
+			"/test.xmp"
+		]);
 
 		var selectorStorage = new FakeSelectorStorage(storage);
 
@@ -408,7 +409,9 @@ public sealed class ExportControllerTest
 
 		await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "file.jpg", ParentDirectory = "/test", FileHash = "thumb"
+			FileName = "file.jpg",
+			ParentDirectory = "/test",
+			FileHash = "thumb"
 		});
 
 		var fileNames = await export.FilePathToFileNameAsync(filePaths, true);
@@ -466,13 +469,14 @@ public sealed class ExportControllerTest
 		var httpContext = new DefaultHttpContext();
 		var exportController =
 			new ExportController(_bgTaskQueue, new FakeSelectorStorage(fakeStorage),
-				fakeExportService) { ControllerContext = { HttpContext = httpContext } };
+				fakeExportService)
+			{ ControllerContext = { HttpContext = httpContext } };
 
 		// Act
 		var result = exportController.Status(f);
 
 		// Assert
-		Assert.IsInstanceOfType(result, typeof(JsonResult));
+		Assert.IsInstanceOfType<JsonResult>(result);
 		var jsonResult = ( JsonResult ) result;
 		Assert.AreEqual("Not Ready", jsonResult.Value);
 		Assert.AreEqual(206, httpContext.Response.StatusCode);
@@ -512,7 +516,7 @@ public sealed class ExportControllerTest
 		var result = exportController.Status(f, json);
 
 		// Assert
-		Assert.IsInstanceOfType(result, typeof(JsonResult));
+		Assert.IsInstanceOfType<JsonResult>(result);
 		var jsonResult = ( JsonResult ) result;
 		Assert.AreEqual("OK", jsonResult.Value);
 	}
@@ -522,8 +526,8 @@ public sealed class ExportControllerTest
 	{
 		// Arrange
 		const string f = "TNA995920129";
-		var fakeStorage = new FakeIStorage(new List<string>(),
-			new List<string> { f }, new List<byte[]> { CreateAnImageNoExif.Bytes.ToArray() });
+		var fakeStorage = new FakeIStorage([],
+			[f], new List<byte[]> { CreateAnImageNoExif.Bytes.ToArray() });
 
 		var fakeExportService =
 			new FakeIExport(new Dictionary<string, bool> { { f, true } });
@@ -535,7 +539,7 @@ public sealed class ExportControllerTest
 		var result = exportController.Status(f);
 
 		// Assert
-		Assert.IsInstanceOfType(result, typeof(FileResult));
+		Assert.IsInstanceOfType<FileResult>(result);
 		var fileResult = ( FileResult ) result;
 		Assert.AreEqual("application/octet-stream", fileResult.ContentType);
 	}

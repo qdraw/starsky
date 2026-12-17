@@ -65,30 +65,30 @@ public partial class TheSolutionShould
 		{
 			if ( project.Key.Contains(Foundation, StringComparison.OrdinalIgnoreCase) )
 			{
-				GetInvalidReferences(project, new[] { Feature, Project },
+				GetInvalidReferences(project, [Feature, Project],
 					invalidFoundationReferences);
 				continue;
 			}
 
 			if ( project.Key.Contains(Feature, StringComparison.OrdinalIgnoreCase) )
 			{
-				GetInvalidReferences(project, new[] { Feature, Project },
+				GetInvalidReferences(project, [Feature, Project],
 					invalidFeatureReferences);
 				continue;
 			}
 
 			if ( project.Key.Contains(Project, StringComparison.OrdinalIgnoreCase) &&
-			     project.Key != MainProjectWeb && project.Key != MainProject )
+				 project.Key != MainProjectWeb && project.Key != MainProject )
 			{
-				GetInvalidReferences(project, new[] { Project }, invalidProjectReferences);
+				GetInvalidReferences(project, [Project], invalidProjectReferences);
 				continue;
 			}
 
 			if ( project.Key.Contains(ProjectCli, StringComparison.OrdinalIgnoreCase) ||
-			     project.Key.Contains(TestProjectSuffix,
-				     StringComparison.OrdinalIgnoreCase) || project.Key == BuildProject ||
-			     project.Key == DocsProject || project.Key == MainProjectWeb ||
-			     project.Key == MainProject )
+				 project.Key.Contains(TestProjectSuffix,
+					 StringComparison.OrdinalIgnoreCase) || project.Key == BuildProject ||
+				 project.Key == DocsProject || project.Key == MainProjectWeb ||
+				 project.Key == MainProject )
 			{
 				continue;
 			}
@@ -189,10 +189,10 @@ public partial class TheSolutionShould
 	{
 		return invalidLayers
 			.Any(x => ProjectReferencesInvalidLayer(referencedProjectName, x) &&
-			          !ReferencedProjectIsFromDedicatedTestProject(projectName,
-				          referencedProjectName) &&
-			          !ReferencedProjectIsPartOfSubFeature(projectName,
-				          referencedProjectName));
+					  !ReferencedProjectIsFromDedicatedTestProject(projectName,
+						  referencedProjectName) &&
+					  !ReferencedProjectIsPartOfSubFeature(projectName,
+						  referencedProjectName));
 	}
 
 	private static bool ProjectReferencesInvalidLayer(string referencedProject,
@@ -215,7 +215,7 @@ public partial class TheSolutionShould
 		// we should allow these to be valid.
 		// E.g. MySolution.Feature.FeatureName.Api references MySolution.Feature.FeatureName.Model
 		if ( projectName.Split('.').Length <= 3 ||
-		     referencedProject.Split('.').Length <= 3 )
+			 referencedProject.Split('.').Length <= 3 )
 		{
 			// Not a sub-feature
 			return false;
@@ -224,7 +224,7 @@ public partial class TheSolutionShould
 		return projectName.Split('.')[2] == referencedProject.Split('.')[2];
 	}
 
-	private static void AssertLayerReferences(IReadOnlyCollection<string> invalidReferences,
+	private static void AssertLayerReferences(List<string> invalidReferences,
 		string layer)
 	{
 		Assert.IsEmpty(invalidReferences,

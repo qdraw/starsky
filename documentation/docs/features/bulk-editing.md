@@ -1,3 +1,9 @@
+---
+description: "Edit tags, descriptions and other metadata of many photos at once in Starsky with bulk editing."
+title: "Bulk Edit Photo Metadata and Tags"
+sidebar_label: "Bulk editing"
+---
+
 # Bulk editing
 
 Bulk editing is a feature that allows you to edit multiple files at once.
@@ -90,3 +96,16 @@ See [Desktop Open](../getting-started/configuration/desktop-open.md) for more in
 
 > Note: This works also in the detailed view, so you can open a single file in your editor.
 > Use the same shortcut Command + E (Mac) or Control + E (Windows/Linux) to open the file.
+
+## Keyboard shortcuts
+
+Use Command (Mac) or Control (Windows/Linux):
+
+| Shortcut | Action |
+|---|---|
+| `Delete` | Move the selection to the trash |
+| Cmd/Ctrl + A | Select all (archive, search and trash) |
+| Cmd/Ctrl + `[` / `]` | Previous / next item or page |
+| Cmd/Ctrl + `=` / `-` / `0` | Zoom in / out / reset in the image viewer |
+| Cmd/Ctrl + E | Open the selection in the desktop editor |
+| Cmd/Ctrl + Shift + K | Go to preferences |

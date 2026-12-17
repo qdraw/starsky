@@ -26,7 +26,8 @@ public class ImportCli
 
 	public ImportCli(IImport importService, AppSettings appSettings, IConsole console,
 		IWebLogger logger, IExifToolDownload exifToolDownload,
-		IGeoFileDownload geoFileDownload, ICameraStorageDetector cameraStorageDetector)
+		IGeoFileDownload geoFileDownload, ICameraStorageDetector cameraStorageDetector
+	)
 	{
 		_importService = importService;
 		_appSettings = appSettings;
@@ -53,16 +54,27 @@ public class ImportCli
 
 		_appSettings.ApplicationType = AppSettings.StarskyAppType.Importer;
 
+		var importSettings = new ImportSettingsModel
+		{
+			DeleteAfter = ArgsHelper.GetMove(args),
+			RecursiveDirectory = ArgsHelper.NeedRecursive(args),
+			IndexMode = ArgsHelper.GetIndexMode(args),
+			ColorClass = ArgsHelper.GetColorClass(args),
+			ConsoleOutputMode = ArgsHelper.GetConsoleOutputMode(args),
+			Origin = ArgsHelper.GetOrigin(args)
+		};
+
 		var inputPathListFormArgs = new ArgsHelper(_appSettings).GetPathListFormArgs(args).ToList();
 		if ( inputPathListFormArgs.Count == 0 && ArgsHelper.NeedCamera(args) )
 		{
 			if ( !ArgsHelper.NeedRecursive(args) )
 			{
 				_logger.LogInformation("Camera storage detection " +
-				                       "recommends -r or --recursive to be enabled. " +
-				                       "If not you only importing from the root " +
-				                       "of the camera storage.");
+									   "recommends -r or --recursive to be enabled. " +
+									   "If not you only importing from the root " +
+									   "of the camera storage.");
 			}
+
 			var cameraPaths = _cameraStorageDetector.FindCameraStorages().ToList();
 			inputPathListFormArgs.AddRange(cameraPaths);
 			if ( cameraPaths.Count == 0 )
@@ -85,24 +97,14 @@ public class ImportCli
 			}
 		}
 
-		var importSettings = new ImportSettingsModel
-		{
-			DeleteAfter = ArgsHelper.GetMove(args),
-			RecursiveDirectory = ArgsHelper.NeedRecursive(args),
-			IndexMode = ArgsHelper.GetIndexMode(args),
-			ColorClass = ArgsHelper.GetColorClass(args),
-			ConsoleOutputMode = ArgsHelper.GetConsoleOutputMode(args),
-			Origin = ArgsHelper.GetOrigin(args)
-		};
-
 		if ( _appSettings.IsVerbose() )
 		{
 			_console.WriteLine($"Options: DeleteAfter: {importSettings.DeleteAfter}, " +
-			                   $"RecursiveDirectory {importSettings.RecursiveDirectory}, " +
-			                   $"ColorClass (overwrite) {importSettings.ColorClass}, " +
-			                   $"Structure {_appSettings.Structure}, " +
-			                   $"IndexMode {importSettings.IndexMode}" +
-			                   $"Source {importSettings.Origin}");
+							   $"RecursiveDirectory {importSettings.RecursiveDirectory}, " +
+							   $"ColorClass (overwrite) {importSettings.ColorClass}, " +
+							   $"Structure {_appSettings.Structure}, " +
+							   $"IndexMode {importSettings.IndexMode}" +
+							   $"Source {importSettings.Origin}");
 		}
 
 		var stopWatch = Stopwatch.StartNew();
@@ -151,9 +153,9 @@ public class ImportCli
 				? item.FilePath
 				: "";
 			_console.WriteLine($"{item.Id};{item.Status};" +
-			                   $"{item.SourceFullFilePath};" +
-			                   $"{filePath};" +
-			                   $"{item.GetFileHashWithUpdate()}");
+							   $"{item.SourceFullFilePath};" +
+							   $"{filePath};" +
+							   $"{item.GetFileHashWithUpdate()}");
 		}
 	}
 }

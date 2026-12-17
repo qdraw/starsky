@@ -68,8 +68,9 @@ public class NewUpdateItemWrapperTest
 			new FakeIWebLogger());
 
 		var syncResult = await updateItem.NewItem(
-			[new FileIndexItem("/sub/test8495.jpg") { Status = FileIndexItem.ExifStatus.Ok }],
-			true); // <- - - - add parent item is True
+		[
+			new("/sub/test8495.jpg") { Status = FileIndexItem.ExifStatus.Ok }
+		], true); // <- - - - add parent item is True
 
 		Assert.IsNotNull(syncResult);
 		var dbResult = await fakeQuery.GetAllRecursiveAsync();
@@ -95,8 +96,9 @@ public class NewUpdateItemWrapperTest
 			new FakeIWebLogger());
 
 		var syncResult = await updateItem.NewItem(
-			[new FileIndexItem("/sub/test8495.jpg") { Status = FileIndexItem.ExifStatus.Ok }],
-			false); // <- - - - add parent item is FALSE
+		[
+			new("/sub/test8495.jpg") { Status = FileIndexItem.ExifStatus.Ok }
+		], false); // <- - - - add parent item is FALSE
 
 		Assert.IsNotNull(syncResult);
 		var dbResult = await fakeQuery.GetAllRecursiveAsync();

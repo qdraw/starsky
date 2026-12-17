@@ -1,20 +1,22 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { IArchiveProps } from "../../../interfaces/IArchiveProps";
 import { MenuOptionSelectionUndo } from "./menu-option-selection-undo";
 
 describe("MenuOptionSelectionUndo", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <MenuOptionSelectionUndo
         select={[]}
         state={{} as unknown as IArchiveProps}
         undoSelection={() => {}}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   it("renders 2", () => {
-    render(
+    const item = render(
       <MenuOptionSelectionUndo
         select={[]}
         state={
@@ -25,6 +27,7 @@ describe("MenuOptionSelectionUndo", () => {
         undoSelection={() => {}}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   it("keyDown tab skipped", () => {

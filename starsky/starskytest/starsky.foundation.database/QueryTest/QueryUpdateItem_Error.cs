@@ -8,6 +8,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Update;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +37,8 @@ public sealed class QueryUpdateItemError
 
 	private static bool IsCalledMySqlSaveDbExceptionContext { get; set; }
 
+	private static bool IsCalledMySqlTimeoutContext { get; set; }
+
 	// ReSharper disable once UnusedAutoPropertyAccessor.Global
 	public bool IsWrittenConcurrencyException { get; set; }
 
@@ -47,6 +50,22 @@ public sealed class QueryUpdateItemError
 		var serviceProvider = services.BuildServiceProvider();
 		return serviceProvider.GetRequiredService<IServiceScopeFactory>();
 	}
+
+	/// <summary>
+	///     EF Core's PropertyValues constructor now dereferences the InternalEntityEntry
+	///     immediately, so FakePropertyValues needs a real tracked entry instead of null
+	/// </summary>
+#pragma warning disable EF1001
+	private static InternalEntityEntry CreateInternalEntityEntry()
+	{
+		var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+			.UseInMemoryDatabase(Guid.NewGuid().ToString())
+			.Options;
+		using var context = new ApplicationDbContext(options);
+		var entry = context.Add(new FileIndexItem("/fake-property-values.jpg"));
+		return ( ( IInfrastructure<InternalEntityEntry> ) entry ).Instance;
+	}
+#pragma warning restore EF1001
 
 	[TestMethod]
 	public async Task Query_UpdateItem_DbUpdateConcurrencyException()
@@ -143,6 +162,53 @@ public sealed class QueryUpdateItemError
 	}
 
 	[TestMethod]
+	[DataRow(MySqlErrorCode.CommandTimeoutExpired)]
+	[DataRow(MySqlErrorCode.QueryTimeout)]
+	[DataRow(MySqlErrorCode.LockWaitTimeout)]
+	[DataRow(MySqlErrorCode.QueryInterrupted)]
+	public async Task UpdateItemAsync_DbUpdateExceptionTimeout_IsRetried(MySqlErrorCode code)
+	{
+		IsCalledMySqlTimeoutContext = false;
+		var scopeFactory = CreateNewScopeSqliteException();
+		var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+			.UseInMemoryDatabase("DbUpdateExceptionTimeout" + code)
+			.Options;
+
+		// item must exist in the database used by the retry scope
+		var item = new FileIndexItem("/timeout_" + code + ".jpg");
+		var seedScope = scopeFactory.CreateScope();
+		var seedContext = seedScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+		seedContext.FileIndex.Add(item);
+		await seedContext.SaveChangesAsync(TestContext.CancellationTokenSource.Token);
+		Assert.AreNotEqual(0, item.Id);
+
+		var fakeQuery = new Query(new MySqlTimeoutDbUpdateExceptionContext(options, code),
+			null!, scopeFactory, new FakeIWebLogger());
+
+		var result = await fakeQuery.UpdateItemAsync(item);
+
+		Assert.IsTrue(IsCalledMySqlTimeoutContext);
+		Assert.AreEqual(item.FilePath, result.FilePath);
+	}
+
+	[TestMethod]
+	public async Task UpdateItemAsync_DbUpdateExceptionOtherMySqlError_IsThrown()
+	{
+		IsCalledMySqlTimeoutContext = false;
+		var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+			.UseInMemoryDatabase("DbUpdateExceptionOther")
+			.Options;
+
+		var fakeQuery = new Query(
+			new MySqlTimeoutDbUpdateExceptionContext(options, MySqlErrorCode.AccessDenied),
+			null!, null!, new FakeIWebLogger());
+
+		await Assert.ThrowsExactlyAsync<DbUpdateException>(async () =>
+			await fakeQuery.UpdateItemAsync(new FileIndexItem("test")));
+		Assert.IsTrue(IsCalledMySqlTimeoutContext);
+	}
+
+	[TestMethod]
 	public async Task UpdateItemAsync_ShouldCatchPrimaryKeyHit()
 	{
 		IsCalledMySqlSaveDbExceptionContext = false;
@@ -169,7 +235,7 @@ public sealed class QueryUpdateItemError
 
 		var fakeQuery = new Query(new AppDbContextConcurrencyException(options), null!, null!,
 			null!);
-		await fakeQuery.UpdateItemAsync(new List<FileIndexItem> { new("test") });
+		await fakeQuery.UpdateItemAsync([new("test")]);
 
 		Assert.IsTrue(IsCalledDbUpdateConcurrency);
 	}
@@ -229,7 +295,7 @@ public sealed class QueryUpdateItemError
 
 		var fakeQuery =
 			new Query(sqLiteFailContext, new AppSettings(), scope, new FakeIWebLogger());
-		await fakeQuery.RemoveItemAsync(new List<FileIndexItem> { item! });
+		await fakeQuery.RemoveItemAsync([item!]);
 
 		Assert.AreEqual(1, sqLiteFailContext.Count);
 	}
@@ -256,8 +322,11 @@ public sealed class QueryUpdateItemError
 	[TestMethod]
 	public void SolveConcurrencyException_should_callDelegate()
 	{
+#pragma warning disable EF1001
+		var internalEntry = CreateInternalEntityEntry();
+#pragma warning restore EF1001
 		SolveConcurrency.SolveConcurrencyException(new FileIndexItem(),
-			new FakePropertyValues(null!), new FakePropertyValues(null!),
+			new FakePropertyValues(internalEntry), new FakePropertyValues(internalEntry),
 			"", _ => IsWrittenConcurrencyException = true);
 
 		Assert.IsTrue(IsCalledDbUpdateConcurrency);
@@ -266,9 +335,12 @@ public sealed class QueryUpdateItemError
 	[TestMethod]
 	public void Query_UpdateItem_NotSupportedException()
 	{
+#pragma warning disable EF1001
+		var internalEntry = CreateInternalEntityEntry();
+#pragma warning restore EF1001
 		Assert.ThrowsExactly<NotSupportedException>(() =>
 			SolveConcurrency.SolveConcurrencyException(null!,
-				new FakePropertyValues(null!), new FakePropertyValues(null!),
+				new FakePropertyValues(internalEntry), new FakePropertyValues(internalEntry),
 				"", _ => IsWrittenConcurrencyException = true));
 	}
 
@@ -289,7 +361,7 @@ public sealed class QueryUpdateItemError
 		var fakeQuery = new Query(appDbInvalidOperationException, new AppSettings(), scope,
 			new FakeIWebLogger());
 
-		await fakeQuery.UpdateItemAsync(new List<FileIndexItem>());
+		await fakeQuery.UpdateItemAsync([]);
 
 		Assert.AreEqual(1, appDbInvalidOperationException.Count);
 	}
@@ -386,7 +458,7 @@ public sealed class QueryUpdateItemError
 		var query = new Query(appDbInvalidOperationException, new AppSettings(), scope,
 			new FakeIWebLogger());
 
-		await query.RemoveItemAsync(new List<FileIndexItem> { testItem1, testItem2 });
+		await query.RemoveItemAsync([testItem1, testItem2]);
 
 		var afterResult1 = await dbContext.FileIndex.FirstOrDefaultAsync(p => p.FilePath == path1, TestContext.CancellationTokenSource.Token);
 		Assert.IsNull(afterResult1);
@@ -405,7 +477,7 @@ public sealed class QueryUpdateItemError
 
 		var fakeQuery = new Query(new AppDbContextConcurrencyException(options), null!, null!,
 			new FakeIWebLogger());
-		await fakeQuery.RemoveItemAsync(new List<FileIndexItem> { new("test") });
+		await fakeQuery.RemoveItemAsync([new("test")]);
 
 		Assert.IsTrue(IsCalledDbUpdateConcurrency);
 	}
@@ -486,7 +558,7 @@ public sealed class QueryUpdateItemError
 			.Options;
 
 		var fakeQuery = new Query(new AppDbContextConcurrencyException(options) { MinCount = 2 },
-			new AppSettings { Verbose = false }, null!, null!);
+			new AppSettings { Verbose = false }, null!, new FakeIWebLogger());
 
 		var fileIndexItemList = new List<FileIndexItem>
 		{
@@ -507,7 +579,7 @@ public sealed class QueryUpdateItemError
 			.Options;
 
 		var fakeQuery = new Query(new AppDbContextConcurrencyException(options) { MinCount = 3 },
-			new AppSettings { Verbose = true }, null!, null!);
+			new AppSettings { Verbose = true }, null!, new FakeIWebLogger());
 
 		var fileIndexItemList = new List<FileIndexItem>
 		{
@@ -648,6 +720,11 @@ public sealed class QueryUpdateItemError
 		// ReSharper disable once UnassignedGetOnlyAutoProperty
 		public IUpdateEntry SharedIdentityEntry { get; }
 #pragma warning restore 8618
+
+		public bool IsModified(IComplexProperty property) => throw new NotImplementedException();
+		public bool HasExplicitValue(IProperty property) => throw new NotImplementedException();
+		public bool HasStoreGeneratedValue(IProperty property) => throw new NotImplementedException();
+		public bool CanHaveOriginalValue(IPropertyBase propertyBase) => throw new NotImplementedException();
 	}
 
 	private sealed class UpdateEntryEntityEntryProxy : IUpdateEntry
@@ -726,6 +803,26 @@ public sealed class QueryUpdateItemError
 		}
 
 		public bool IsConceptualNull(IProperty property)
+		{
+			throw new NotImplementedException();
+		}
+
+		public bool IsModified(IComplexProperty property)
+		{
+			throw new NotImplementedException();
+		}
+
+		public bool HasExplicitValue(IProperty property)
+		{
+			throw new NotImplementedException();
+		}
+
+		public bool HasStoreGeneratedValue(IProperty property)
+		{
+			throw new NotImplementedException();
+		}
+
+		public bool CanHaveOriginalValue(IPropertyBase propertyBase)
 		{
 			throw new NotImplementedException();
 		}
@@ -894,6 +991,32 @@ public sealed class QueryUpdateItemError
 		}
 	}
 
+	private sealed class MySqlTimeoutDbUpdateExceptionContext : ApplicationDbContext
+	{
+		private readonly MySqlErrorCode _code;
+
+		public MySqlTimeoutDbUpdateExceptionContext(DbContextOptions options,
+			MySqlErrorCode code) : base(options)
+		{
+			_code = code;
+		}
+
+		public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+		{
+			IsCalledMySqlTimeoutContext = true;
+			var ctor = typeof(MySqlException).GetConstructors(
+					BindingFlags.Instance | BindingFlags.NonPublic)
+				.First(p => p.ToString() ==
+							"Void .ctor(MySqlConnector.MySqlErrorCode, System.String, System.String, System.Exception)");
+			var inner = ( MySqlException ) ctor.Invoke([
+				_code, "test", "The Command Timeout expired", new Exception()
+			]);
+			// EF Core wraps the provider exception like this
+			throw new DbUpdateException("An error occurred while saving the entity changes.",
+				inner);
+		}
+	}
+
 	private sealed class FakePropertyValues : PropertyValues
 	{
 #pragma warning disable EF1001
@@ -917,6 +1040,12 @@ public sealed class QueryUpdateItemError
 			set => throw new NotImplementedException();
 		}
 
+		public override System.Collections.IList? this[IComplexProperty property]
+		{
+			get => throw new NotImplementedException();
+			set => throw new NotImplementedException();
+		}
+
 		public override object ToObject()
 		{
 			throw new NotImplementedException();
@@ -928,6 +1057,11 @@ public sealed class QueryUpdateItemError
 		}
 
 		public override void SetValues(PropertyValues propertyValues)
+		{
+			throw new NotImplementedException();
+		}
+
+		public override void SetValues<TProperty>(IDictionary<string, TProperty> propertyValues)
 		{
 			throw new NotImplementedException();
 		}
@@ -979,5 +1113,56 @@ public sealed class QueryUpdateItemError
 		}
 	}
 
-	public TestContext TestContext { get; set; }
+	[TestMethod]
+	public void SolveConcurrencyExceptionLoop_DeletedRow_DetachesEntry()
+	{
+		var dbName = nameof(SolveConcurrencyExceptionLoop_DeletedRow_DetachesEntry);
+		var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+			.UseInMemoryDatabase(dbName)
+			.Options;
+
+		using var context1 = new ApplicationDbContext(options);
+		var item = new ThumbnailItem("hash_deleted_concurrency", null, null, null, null, null);
+		context1.Thumbnails.Add(item);
+		context1.SaveChanges();
+
+		// Delete the row via a second context so context1 still tracks it.
+		using var context2 = new ApplicationDbContext(options);
+		var toDelete = context2.Thumbnails.First(t => t.FileHash == "hash_deleted_concurrency");
+		context2.Thumbnails.Remove(toDelete);
+		context2.SaveChanges();
+
+		// Mark the tracked entry as Modified to simulate an in-flight update.
+		var entry = context1.Entry(item);
+		entry.State = EntityState.Modified;
+
+		SolveConcurrency.SolveConcurrencyExceptionLoop(new List<EntityEntry> { entry });
+
+		// Row is gone → entry must be detached so SaveChangesAsync won't send a ghost UPDATE.
+		Assert.AreEqual(EntityState.Detached, entry.State);
+	}
+
+	[TestMethod]
+	public void SolveConcurrencyExceptionLoop_ExistingRow_PreservesModifiedState()
+	{
+		var dbName = nameof(SolveConcurrencyExceptionLoop_ExistingRow_PreservesModifiedState);
+		var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+			.UseInMemoryDatabase(dbName)
+			.Options;
+
+		using var context = new ApplicationDbContext(options);
+		var item = new ThumbnailItem("hash_existing_concurrency", null, null, null, null, null);
+		context.Thumbnails.Add(item);
+		context.SaveChanges();
+
+		var entry = context.Entry(item);
+		entry.State = EntityState.Modified;
+
+		SolveConcurrency.SolveConcurrencyExceptionLoop(new List<EntityEntry> { entry });
+
+		// Row still exists → original values are refreshed but the entry is NOT detached.
+		Assert.AreNotEqual(EntityState.Detached, entry.State);
+	}
+
+	public required TestContext TestContext { get; set; }
 }

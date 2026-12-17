@@ -7,6 +7,10 @@
         * [clientapp](../../starsky/starsky/clientapp/readme.md) _react front-end application_
     * [starskyImporterCli](../../starsky/starskyimportercli/readme.md)  _import command line
       interface_
+    * [starskyMountWatcherCli](../../starsky/starskymountwatchercli/readme.md)  _watch sd cards_
+    * [starskyDemoSeedCli](../../starsky/starskydemoseedcli/readme.md)  _demo seed data_
+    * [starskyDependenciesDownloadCli](../../starsky/starskydependenciesdownloadcli/readme.md)
+      _make sure external dependencies are installed_
     * [starskyGeoCli](../../starsky/starskygeocli/readme.md)  _gpx sync and reverse 'geo tagging'_
     * [starskyWebHtmlCli](../../starsky/starskywebhtmlcli/readme.md)  _publish web images to a
       content package_
@@ -17,12 +21,13 @@
       are updated in the database_
     * [starskyThumbnailCli](../../starsky/starskythumbnailcli/readme.md)  _speed web performance by
       generating smaller images_
+    * [starskyThumbnailMetaCli](../../starsky/starskythumbnailmetacli/readme.md)  _create small thumbnails from the embedded preview_
     * [Starsky Business Logic](../../starsky/starskybusinesslogic/readme.md) _business logic
       libraries (.NET)_
     * [starskyTest](../../starsky/starskytest/readme.md)  _mstest unit tests (for .NET)_
 * [starsky-tools](../../starsky-tools/readme.md) _nodejs tools to add-on tasks_
-* [Starsky Desktop](../../starskydesktop/readme.md) _Desktop Application_
-    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and Mac OS version_
+* [Starsky Desktop](../../readme-desktop.md) _Desktop Application_
+    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and macOS version_
 * [Changelog](../../history.md) _Release notes and history_
 
 ## starsky/starsky docs
@@ -40,18 +45,24 @@ You could use machine specific configuration files: appsettings.machinename.json
 machinename with your computer name in lowercase)_
 
 1. You can use `appsettings.json` inside the application folder to set base settings.
-   The order of this files is used to get the values from the appsettings
-    - `/bin/Debug/net8.0/appsettings.patch.json`
-    - `/bin/Debug/net8.0/appsettings.default.json`
-    - `/bin/Debug/net8.0/appsettings.computername.patch.json`
-    - `/bin/Debug/net8.0/appsettings.json`
-    - `/bin/Debug/net8.0/appsettings.computername.json`
+   The files are read in this order, a value in a later file overwrites an earlier one
+   (files that do not exist are skipped):
+    - `appsettings.json`
+    - `appsettings.default.json`
+    - `appsettings.patch.json`
+    - `appsettings.computername.json`
+    - `appsettings.computername.patch.json`
+    - the file set by `app__appsettingspath` (settings saved by the user in the app)
+    - the file set by `app__appsettingslocalpath` (manual settings)
 
 2. Use Environment variables to overwrite those base settings
    For `ThumbnailTempFolder` use `app__ThumbnailTempFolder`
    ([source](https://github.com/aspnet/Configuration/commit/cafd2e53eb71a6d0cecc60a9e38ea1df2dafb916))  
    Dictionaries can be used this way: `app__accountRolesByEmailRegisterOverwrite__test@mail.be`
-3. Command line arguments in the Cli applications to set in-app environment variables
+3. Command line arguments. The Cli applications accept shortcuts such as `--basepath`,
+   `--thumbnailtempfolder`, `--tempfolder`, `--dependencies`, `--appsettingspath` and
+   `--appsettingslocalpath` that set the matching `app__*` environment variable. Run a Cli
+   application with `--help` to see the options it supports
 
 ### Required settings to start
 
@@ -60,12 +71,15 @@ machinename with your computer name in lowercase)_
 
 ### Recommend settings {#recommend-settings}
 
+The defaults below are those of a development build (`./bin/Debug/net10.0/`). In the Docker image
+and the desktop app other locations are used, see the matching getting-started page.
+
 1. `ThumbnailTempFolder` - For storing thumbnails (
-   default: `./bin/Debug/net8.0/thumbnailTempFolder`)
-2. `StorageFolder` - For the main photo directory (default: `./bin/Debug/net8.0/storageFolder`)
+   default: `./bin/Debug/net10.0/thumbnailTempFolder`)
+2. `StorageFolder` - For the main photo directory (default: `./bin/Debug/net10.0/storageFolder`)
 3. `DatabaseType` - `mysql`, `sqlite` or  `inmemorydatabase` are supported (default: `sqlite`)
 4. `DatabaseConnection` - The connection-string to the database (
-   default: `./bin/Debug/net8.0/data.db`)
+   default: `./bin/Debug/net10.0/data.db`)
 5. `CameraTimeZone` - The timezone of the Camera, for example `Europe/Amsterdam` (defaults to your
    local timezone)
 
@@ -76,17 +90,15 @@ machinename with your computer name in lowercase)_
    project_
 3. `ReadOnlyFolders` - Accepts a list of folders that never may be edited, _defaults a empty list_
 4. `AddMemoryCache` - Enable caching _(default true)_
-   The only 2 build-in exceptions are when there are no accounts or you already logged in _(default
-   false)_
-5. `AddSwagger` - To show a user interface to show al REST-services _(default false)_
+5. `AddOpenApi` - To expose the OpenAPI document of all REST-services at `/openapi/starsky.json` _(default false)_. Use `AddScalar` to show the Scalar user interface at `/scalar`, this also enables `AddOpenApi` _(default false)_
 6. `ExifToolImportXmpCreate` - is used to create at import time a xmp file based on the raw image _(
-   default false)_
-7. `AddSwaggerExport` - To Export Swagger definitions on startup _(default false)_
-8. `AddLegacyOverwrite`- Read Only value for ("Mono.Runtime") _(default false)_
-9. `Verbose` - show more console logging  _(default false)_
-10. `WebFtp` - ftp path, this is used by starskyWebFtpCli
-11. `PublishProfiles` - settings to configure publish output, used by starskyWebHtmlCli and publish
-    button
+   default true)_
+7. `AddOpenApiExport` - To Export the OpenAPI definitions on startup _(default false)_
+   `McpEnabled`, `McpAllowWrite` and `McpMaxItemsPerCall` configure the MCP endpoint for AI agents,
+   see [MCP for AI agents](/docs/features/mcp)
+8. `Verbose` - show more console logging  _(default false)_
+9. `PublishProfiles` - settings to configure publish output, used by starskyWebHtmlCli and publish
+    button. The ftp targets used by starskyWebFtpCli are configured with `PublishProfilesRemote`
 12. `ExifToolPath` - A path to Exiftool.exe _to ignore the included ExifTool_
 13. `isAccountRegisterOpen` - Allow everyone to register an account _(default false)_
 14. `AccountRegisterDefaultRole` When a user is new and register an account, give it the role User
@@ -104,14 +116,14 @@ machinename with your computer name in lowercase)_
 21. `UseDiskWatcher` Watch the disk for changes and update the database _default true_
 22. `CheckForUpdates` Check if there are updates on github and notify the user _default true_
 23. `SyncIgnore` Ignore pattern to not include disk items while running sync, uses always unix style
-    and startsWith _default list with: /lost+found_
+    and startsWith _default list with: /lost+found, /.stfolder, /.git_
 24. `ImportIgnore` ImportIgnore filter  _default list with: "lost+found" ".Trashes"_
 25. `MaxDegreesOfParallelism` Number of jobs running in background _default 6_
 26. `MetaThumbnailOnImport` Create small thumbnails after import, is very fast _default true_
 27. `EnablePackageTelemetry` Telemetry is send for service improvement _default true_
 28. `EnablePackageTelemetryDebug` Debug Telemetry _default false_
-29. `AddSwaggerExportExitAfter` Quit application after exporting swagger files, should
-    have `AddSwagger` and `AddSwaggerExport` enabled _default false_
+29. `AddOpenApiExportExitAfter` Quit application after exporting the OpenAPI file, should
+    have `AddOpenApi` and `AddOpenApiExport` enabled _default false_
 30. `NoAccountLocalhost` No login needed when on localhost, used in Desktop App
 31. `VideoUseLocalTime` Use localtime by Camera make and model instead of UTC
 32. `SyncOnStartup` Sync Database on changes since latest start _default true_
@@ -141,6 +153,82 @@ machinename with your computer name in lowercase)_
 47. `Queue` - Configure background queues per queue name. Use `InMemory`, `Database` or `RabbitMq`.
     Existing queues stay `InMemory` by default. `Queue.Default` is the fallback,
     `Queue.Queues` contains per-queue overrides, and `Queue.RabbitMq` stores shared broker settings.
+48. `DataProtectionCertificatePath` - Optional path to a PKCS#12 (`.pfx`) certificate. When set, new
+    data protection keys (these sign the login cookie) are encrypted with it before they are stored in
+    the database, so reading the database alone is not enough to forge a login cookie. Existing keys
+    stay readable and are replaced by encrypted ones when the key rotates (every 90 days). The app
+    does not start when the file is missing or the password is wrong. This setting is never written
+    to the settings file by the settings API, set it with the environment variable
+    `app__DataProtectionCertificatePath` _(default empty, keys are stored unencrypted)_
+49. `DataProtectionCertificatePassword` - Password for the certificate above, can be empty. Use
+    the environment variable `app__DataProtectionCertificatePassword`
+50. `UseRateLimiting` - Limit the requests per client IP on the endpoints that work without a login
+    (login, register, health check for updates, geo lookup, search suggest). Turn off when a
+    reverse proxy already does this. Use the environment variable `app__UseRateLimiting`
+    _(default true)_
+51. `TrustedProxies` - List of IP addresses or CIDR ranges of reverse proxies whose
+    `X-Forwarded-For`/`X-Forwarded-Proto` headers are trusted, for example
+    `app__TrustedProxies__0=172.17.0.1`. When this list (or `TrustedProxiesCloudflare`) is not empty,
+    only these addresses are trusted and the default trust of loopback (`127.0.0.1`/`::1`) is
+    dropped, add them yourself when the proxy runs on the same host. Hostnames are not supported and
+    invalid entries are ignored. See [nginx](/docs/getting-started/proxies/nginx) and
+    [Cloudflare](/docs/getting-started/proxies/cloudflare) _(default empty, only loopback is
+    trusted)_
+52. `TrustedProxiesCloudflare` - Trust the published Cloudflare IP ranges, use this when Cloudflare is
+    your reverse proxy. Can be combined with `TrustedProxies` _(default false)_
+53. `StorageFolderMappings` - Map a sub folder of the storage folder to another location on disk,
+    see [Storage Folder Mappings](/docs/getting-started/configuration/config-options#storage-folder-mappings-example)
+54. `AccountRegisterFirstRoleAdmin` - The first account that is created becomes an administrator, other
+    accounts get `AccountRegisterDefaultRole` _(default true)_
+55. `MaxDegreesOfParallelismThumbnail` - Number of thumbnail jobs running in the background at the same
+    time _(default 3)_
+56. `ThumbnailImageFormat` - Image format of the generated thumbnails: `jpg`, `png` or `webp`
+    _(default webp)_
+57. `UseDiskWatcherIntervalInMilliseconds` - Time to wait before the same disk watcher request is
+    accepted again, to avoid duplicate requests _(default 10000)_
+58. `ImageOptimisationDownloadOnStartup` - Download the image optimisation tools on startup,
+    _recommend to keep this false_ _(default false)_
+59. `EnableCrashReports` - Send anonymous crash reports (unhandled exceptions only, no personal data).
+    Only active when a DSN is available. Disable with `app__EnableCrashReports=false` _(default true)_
+60. `CloudImport` - Automatic import from cloud storage, see
+    [Cloud import](/docs/getting-started/cloud-import/)
+61. `DesktopCollectionsOpen` - Which files are opened when a collection is opened in the desktop
+    editor, see [Open in desktop editor](/docs/getting-started/configuration/desktop-open)
+62. `DesktopEditorAmountBeforeConfirmation` - Number of files that can be opened in the desktop editor
+    before the user needs to confirm _(default not set)_
+63. `TempFolder` - Location of the temp folder, for example used while importing and exporting. The
+    CLI option is `--tempfolder` _(default folder in the application folder)_
+64. `PublishProfilesDefaults` and `PublishProfilesRemote` - Default values for publish profiles and
+    the remote (ftp) targets, see [Publish remote](/docs/features/publish-remote)
+65. `DemoUnsafeDeleteStorageFolder` and `DemoData` - Only for demo environments. When
+    `DemoUnsafeDeleteStorageFolder` is enabled **the storage folder is deleted on every startup**, use
+    it only together with a throwaway `app__storageFolder` _(default false)_. `DemoData` contains the
+    data used to seed the demo
+66. `McpEnabled` _(default false)_, `McpAllowWrite` _(default false)_ and `McpMaxItemsPerCall`
+    _(default 25)_ - see [MCP for AI agents](/docs/features/mcp)
+67. `RawDecodeThumbnail` - Make thumbnails of RAW files by decoding the sensor data (managed code,
+    no embedded preview). Slower; unsupported formats fall back to the embedded preview
+    _(default true)_
+68. `NativePreviewThumbnail` - Use the operating system preview (macOS) as a source for thumbnails;
+    set to false to skip it _(default true)_
+69. `EmbeddedRawThumbnail` - Use the preview embedded in RAW files as a source for thumbnails;
+    set to false to skip it _(default true)_
+70. `HeifDecodeThumbnail` - Make thumbnails of HEIC files with the built-in managed decoder when the
+    operating system preview fails (e.g. Linux and Docker). Slower than a native decoder; HEIC
+    files with inter-coded frames, overlays or more than 10 bits fall back to no thumbnail
+    _(default true)_
+71. `GpxThumbnailOpenStreetMap` - Use OpenStreetMap tiles as background of GPX thumbnails (landscape 3:2
+    image, one line per track segment). The tile coordinates, so the rough location of the
+    track, are sent to tile.openstreetmap.org. When that server is not reachable the background
+    is white; set to false to never make a request _(default true)_
+
+#### Properties that are not settings
+
+- `ApplicationType` is set by each application on startup (web, or a Cli tool such as `Thumbnail`
+  or `DemoSeed`). Do not set it, it is overwritten.
+- `CameraTimeZoneInfo` is derived from `CameraTimeZone`. Set `CameraTimeZone` instead.
+
+For the settings grouped by topic, see [Config options](/docs/getting-started/configuration/config-options#settings-by-topic).
 
 ### Appsettings.json example
 
@@ -340,31 +428,31 @@ __All text (not number or date) driven search queries use a contain search__
 | __software__          | -software:"photoshop"                | Last edited this app          |
 | __artist__            | -artist:"your-name"                  | Some cameras store an artist  |
 
-
 ### Rest API documentation
 
-Starsky has a Json restful API. There is a Swagger documentation available at `/swagger/index.html`
+Starsky has a Json restful API. There is a Scalar API reference available at `/scalar`
 and in the documentation there is a API chapter
 
 > Tip: Breaking changes are documented in `./history.md`
 
-### Swagger / OpenAPI
+### OpenAPI / Scalar
 
-Swagger is an open-source software framework backed by a large ecosystem
-of tools that helps developers design, build, document, and consume RESTful Web services.
-There is an swagger definition. You could enable this by setting the following values:
+There is an OpenAPI definition, shown with [Scalar](https://scalar.com/).
+You could enable this by setting the following values:
 
-By default this feature is disabled, please use the `AddSwagger` definition in the AppSettings or
-use the following environment variable:
-
-```
-app__AddSwagger=true
-```
-
-This is the default location of the swagger documentation
+By default this feature is disabled, please use the `AddOpenApi` and `AddScalar` definitions in
+the AppSettings or use the following environment variables:
 
 ```
-http://localhost:4000/swagger
+app__AddOpenApi=true
+app__AddScalar=true
+```
+
+This is the default location of the Scalar API reference and the OpenAPI document
+
+```
+http://localhost:4000/scalar
+http://localhost:4000/openapi/starsky.json
 ```
 
 ### Known 'There are critical errors in the following components:'
@@ -419,11 +507,11 @@ Then DiskWatcher is stopping and retry 20 times before the state will be disable
 
 Solution: make sure that all child folder are accessible
 
-#### DiskWatcher in combination with Mac OS APFS Disk
+#### DiskWatcher in combination with macOS APFS Disk
 
 When you set `/System/Volumes/Data` to watch for changes this makes the application crash with
 `System.ArgumentOutOfRangeException` when a single file is changed. There is currently no solution
-for this problem other then don't use the Diskwatcher with this location.
+for this problem other than don't use the Diskwatcher with this location.
 
 ```c#
 Unhandled exception. System.ArgumentOutOfRangeException: Specified argument was out of the range of valid values.

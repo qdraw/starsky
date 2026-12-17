@@ -1,8 +1,11 @@
 {
     "strictVersion": true,
     "sdk": {
-        "version": "8.0.420",
+        "version": "10.0.405",
         "rollForward": "disable",
         "allowPrerelease": false
+    },
+    "test": {
+        "runner": "Microsoft.Testing.Platform"
     }
 }

@@ -24,7 +24,7 @@ jobs:
       WEBSITE_SITE_NAME: "ci"
     steps:
       - name: Checkout code
-        uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Create temp folder
         shell: powershell
@@ -67,8 +67,13 @@ jobs:
         working-directory: ./starsky/starsky
         run: .\pm2-warmup.ps1 -port 4000
 
-      - name: Run Cypress in Electron 
-        uses: cypress-io/github-action@783cb3f07983868532cabaedaa1e6c00ff4786a8
+      - name: Setup Node.js (Cypress 16 needs Node 22, 24 or 26+)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+
+      - name: Run Cypress tests
+        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601
         env:
           CYPRESS_BASE_URL: http://localhost:4000
           cypress_name: local
@@ -78,18 +83,25 @@ jobs:
           CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
         with:
           install-command: npm ci --legacy-peer-deps --no-fund --no-audit
-          command: npm run e2e:env:record -- --tag "windows-ci"
+          command: ${{ secrets.CYPRESS_RECORD_KEY != '' && 'npm run e2e:env:record -- --tag "windows-ci"' || 'npm run e2e:env' }}
           working-directory: starsky-tools/end2end  
 
       - name: Upload screenshots (always)
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ always() }}
         with:
           name: cypress-screenshots
           path: starsky-tools/end2end/cypress/screenshots
 
+      - name: Upload test results (always)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ always() }}
+        with:
+          name: cypress-results
+          path: starsky-tools/end2end/results
+
       - name: Upload videos (always)
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: ${{ always() }}
         with:
           name: cypress-videos

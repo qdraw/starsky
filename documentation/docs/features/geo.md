@@ -1,3 +1,9 @@
+---
+description: "Geotagging in Starsky: store and edit GPS coordinates, sync locations from GPX tracks and see where your photos were taken."
+title: "Geotagging Photos: GPS Coordinates and GPX Sync"
+sidebar_label: "Geo Features"
+---
+
 # Geo Features
 
 Starsky provides comprehensive geolocation features to help you manage and visualize where your photos were taken. From storing GPS coordinates to syncing location data from GPX files and viewing maps, Starsky makes it easy to organize your photos by location.
@@ -44,6 +50,10 @@ GPX (GPS Exchange Format) files contain location tracks recorded by GPS devices,
 4. **Sync Locations** - Use the geo sync feature to match photo timestamps with GPS track points
 
 The sync process matches the date and time of each photo with the corresponding location in the GPX track. **Important:** Your camera clock must be accurate for the locations to match correctly.
+
+### Supported GPX files
+
+Starsky reads GPX 1.1 track points (`trkpt` with `lat`, `lon`, `ele` and `time`). Timestamps with or without fractional seconds are supported. Files from apps such as Komoot and TrailTrackr that use extension prefixes (for example `gpxtpx:`) without declaring them are also accepted, even though strict XML validators report this as an error.
 
 ### Viewing GPX Files
 
@@ -108,6 +118,15 @@ Perform reverse lookup for geo information and/or add geo location based on a GP
 
 ### `/api/geo-reverse-lookup` (GET)
 Perform reverse geo lookup for specific coordinates. Returns city, state, and country information.
+
+### `/api/geo-reverse-nominatim` (GET)
+Reverse lookup with OpenStreetMap Nominatim for `lat` and `lon`. Nominatim does not allow batch requests, so send one request at a time and wait at least one second between requests.
+
+### `/api/geo-location-name/city` (GET)
+Search for a city by name (`city`).
+
+### `/api/geo-location-name/city-timezone` (GET)
+Search for the timezone of a city (`city`) at a given date and time (`dateTime`).
 
 ---
 

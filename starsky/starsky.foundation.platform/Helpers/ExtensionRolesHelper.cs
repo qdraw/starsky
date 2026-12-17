@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using starsky.foundation.platform.Interfaces;
 
@@ -39,7 +40,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		rw2 = 27, // Panasonic
 		pef = 28, // pentax
 		x3f = 29, // sigma
-		// fff hasselblad has tiff previews
+				  // fff hasselblad has tiff previews
 
 		heic = 32,
 
@@ -51,6 +52,12 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		mp4 = 50,
 		mjpeg = 51,
 		mts = 52,
+
+		// audio
+		m4a = 53,
+		mp3 = 54,
+		aac = 55,
+		wav = 56,
 
 		// archives
 		zip = 60,
@@ -183,6 +190,26 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	private static readonly List<string> ExtensionMp4 = ["mp4", "mov"];
 
 	/// <summary>
+	///     Audio-only in an MP4 container (ftyp brand "M4A ")
+	/// </summary>
+	private static readonly List<string> ExtensionM4A = ["m4a"];
+
+	/// <summary>
+	///     Audio-only MPEG layer 3, with or without ID3 tag
+	/// </summary>
+	private static readonly List<string> ExtensionMp3 = ["mp3"];
+
+	/// <summary>
+	///     Raw AAC stream (ADTS frames), not the MP4 container (that is m4a)
+	/// </summary>
+	private static readonly List<string> ExtensionAac = ["aac"];
+
+	/// <summary>
+	///     RIFF WAVE audio
+	/// </summary>
+	private static readonly List<string> ExtensionWav = ["wav"];
+
+	/// <summary>
 	///     Video with MTS stream
 	/// </summary>
 	private static readonly List<string> ExtensionMts = ["mts"];
@@ -225,6 +252,10 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 				{ ImageFormat.gpx, ExtensionGpx },
 				{ ImageFormat.mp4, ExtensionMp4 },
 				{ ImageFormat.mts, ExtensionMts },
+				{ ImageFormat.m4a, ExtensionM4A },
+				{ ImageFormat.mp3, ExtensionMp3 },
+				{ ImageFormat.aac, ExtensionAac },
+				{ ImageFormat.wav, ExtensionWav },
 				{ ImageFormat.xmp, ExtensionXmp },
 				{ ImageFormat.webp, ExtensionWebp },
 				{ ImageFormat.psd, ExtensionPsd }
@@ -260,6 +291,10 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMp4);
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
+			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			extensionList.AddRange(ExtensionXmp);
 			extensionList.AddRange(ExtensionJsonSidecar);
 			extensionList.AddRange(ExtensionWebp);
@@ -284,6 +319,10 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMp4);
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
+			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			extensionList.AddRange(ExtensionWebp);
 			extensionList.AddRange(ExtensionPsd);
 			extensionList.AddRange(ExtensionRawSony);
@@ -304,13 +343,13 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 	/// <summary>
 	///     Gets the extension thumb supported list.
-	///     ImageSharp => The IImageFormat interface, Jpeg, Png, Bmp, and Gif formats.
+	///     SkiaSharp => Jpeg, Png, Bmp, Gif and WebP formats.
 	///     Tiff based images are not supported by the thumbnail application
 	/// </summary>
 	/// <value>
 	///     The extension thumb supported list.
 	/// </value>
-	public static List<string> ExtensionImageSharpThumbnailSupportedList
+	public static List<string> ExtensionSkiaSharpThumbnailSupportedList
 	{
 		get
 		{
@@ -357,6 +396,9 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		}
 	}
 
+	public static List<string> GetExtensionAudioSupportedList() =>
+		[.. ExtensionM4A, .. ExtensionMp3, .. ExtensionAac, .. ExtensionWav];
+
 	/// <summary>
 	///     List of extension that are forced to use site car xmp files
 	/// </summary>
@@ -395,6 +437,10 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionMp4);
 			extensionList.AddRange(ExtensionMts);
 			extensionList.AddRange(ExtensionMjpeg);
+			extensionList.AddRange(ExtensionM4A);
+			extensionList.AddRange(ExtensionMp3);
+			extensionList.AddRange(ExtensionAac);
+			extensionList.AddRange(ExtensionWav);
 			return extensionList;
 		}
 	}
@@ -484,20 +530,20 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	}
 
 	/// <summary>
-	///     is this filename with extension a filetype that imageSharp can read/write
+	///     is this filename with extension a filetype that SkiaSharp can read/write
 	/// </summary>
 	/// <param name="filename">the name of the file with extenstion</param>
-	/// <returns>true, if imageSharp can write to this</returns>
-	public static bool IsExtensionImageSharpThumbnailSupported(string? filename)
+	/// <returns>true, if SkiaSharp can write to this</returns>
+	public static bool IsExtensionSkiaSharpThumbnailSupported(string? filename)
 	{
 		return IsExtensionForce(filename?.ToLowerInvariant(),
-			ExtensionImageSharpThumbnailSupportedList);
+			ExtensionSkiaSharpThumbnailSupportedList);
 	}
 
 	public static bool IsExtensionNativeSupported(string? filename)
 	{
 		List<string> nativeSupportList =
-			[..ExtensionImageSharpThumbnailSupportedList, ..ExtensionHeic];
+			[.. ExtensionSkiaSharpThumbnailSupportedList, .. ExtensionHeic];
 		return IsExtensionForce(filename?.ToLowerInvariant(),
 			nativeSupportList);
 	}
@@ -505,6 +551,11 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	public static bool IsExtensionVideoSupported(string? fileName)
 	{
 		return IsExtensionForce(fileName?.ToLowerInvariant(), ExtensionVideoSupportedList);
+	}
+
+	public static bool IsExtensionAudioSupported(string? fileName)
+	{
+		return IsExtensionForce(fileName?.ToLowerInvariant(), GetExtensionAudioSupportedList());
 	}
 
 	public static bool IsExtensionRawThumbnailSupported(string? filename)
@@ -581,7 +632,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 		// ReSharper disable once ConvertIfStatementToReturnStatement
 		if ( filename.ToLowerInvariant().EndsWith(".meta.json") &&
-		     checkThisList.Contains("meta.json") )
+			 checkThisList.Contains("meta.json") )
 		{
 			return true;
 		}
@@ -645,6 +696,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	[SuppressMessage("ReSharper", "MustUseReturnValue")]
 	[SuppressMessage("Sonar", "S2674: stream.Read return value isn't used")]
 	[SuppressMessage("ReSharper", "StreamReadReturnValueIgnored")]
+	[SuppressMessage("Reliability", "CA2022:Avoid inexact read with 'System.IO.Stream.Read(byte[], int, int)'")]
 	private byte[] ReadBuffer(Stream stream, int size)
 	{
 		var buffer = new byte[size];
@@ -690,24 +742,12 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	{
 		// see http://web.archive.org/web/20150524232918/http://www.mikekunz.com/image_file_header.html
 		// on posix: 'od -t x1 -N 10 file.mp4'  
-		var bmp = "BM"u8.ToArray(); // BMP
-		var gif = "GIF"u8.ToArray(); // GIF
-		var png = new byte[] { 137, 80, 78, 71 }; // PNG
 		var pdf = "%PDF-"u8.ToArray(); // pdf
 
-		if ( bmp.SequenceEqual(bytes.Take(bmp.Length)) )
+		var bmpGifPng = GetImageFormatBmpGifPng(bytes);
+		if ( bmpGifPng != null )
 		{
-			return ImageFormat.bmp;
-		}
-
-		if ( gif.SequenceEqual(bytes.Take(gif.Length)) )
-		{
-			return ImageFormat.gif;
-		}
-
-		if ( png.SequenceEqual(bytes.Take(png.Length)) )
-		{
-			return ImageFormat.png;
+			return bmpGifPng.Value;
 		}
 
 		var tiff = GetImageFormatRawTiff(bytes);
@@ -772,7 +812,90 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			return ImageFormat.psd;
 		}
 
-		return ImageFormat.unknown;
+		return GetImageFormatAudio(bytes) ?? ImageFormat.unknown;
+	}
+
+	/// <summary>
+	///     Audio formats that are recognised by header bytes (mp3, aac, wav)
+	/// </summary>
+	private static ImageFormat? GetImageFormatAudio(byte[] bytes)
+	{
+		return GetImageFormatMp3(bytes) ?? GetImageFormatAac(bytes) ?? GetImageFormatWav(bytes);
+	}
+
+	/// <summary>
+	///     BMP, GIF and PNG: recognised by a short magic number at the start of the file
+	/// </summary>
+	private static ImageFormat? GetImageFormatBmpGifPng(byte[] bytes)
+	{
+		var bmp = "BM"u8.ToArray(); // BMP
+		var gif = "GIF"u8.ToArray(); // GIF
+		var png = new byte[] { 137, 80, 78, 71 }; // PNG
+
+		if ( bmp.SequenceEqual(bytes.Take(bmp.Length)) )
+		{
+			return ImageFormat.bmp;
+		}
+
+		if ( gif.SequenceEqual(bytes.Take(gif.Length)) )
+		{
+			return ImageFormat.gif;
+		}
+
+		return png.SequenceEqual(bytes.Take(png.Length)) ? ImageFormat.png : null;
+	}
+
+	/// <summary>
+	///     ID3v2 tag, or a bare MPEG-1/2 layer 3 frame sync (FF FB, FF FA, FF F3, FF F2)
+	/// </summary>
+	private static ImageFormat? GetImageFormatMp3(byte[] bytes)
+	{
+		if ( bytes.Length < 3 )
+		{
+			return null;
+		}
+
+		if ( "ID3"u8.ToArray().SequenceEqual(bytes.Take(3)) )
+		{
+			return ImageFormat.mp3;
+		}
+
+		if ( bytes[0] == 0xFF && bytes[1] is 0xFB or 0xFA or 0xF3 or 0xF2 )
+		{
+			return ImageFormat.mp3;
+		}
+
+		return null;
+	}
+
+	/// <summary>
+	///     ADTS frame sync: 12 bits set, layer 00 (FF F1, FF F9 and the CRC variants FF F0, FF F8).
+	///     Layer 00 keeps this apart from mp3 (layer 01)
+	/// </summary>
+	private static ImageFormat? GetImageFormatAac(byte[] bytes)
+	{
+		if ( bytes.Length < 3 )
+		{
+			return null;
+		}
+
+		return bytes[0] == 0xFF && bytes[1] is 0xF1 or 0xF9 or 0xF0 or 0xF8
+			? ImageFormat.aac
+			: null;
+	}
+
+	/// <summary>
+	///     RIFF container with the WAVE form type (webp is RIFF with WEBP)
+	/// </summary>
+	private static ImageFormat? GetImageFormatWav(byte[] bytes)
+	{
+		var riff = "RIFF"u8.ToArray();
+		var wave = "WAVE"u8.ToArray();
+
+		return riff.SequenceEqual(bytes.Take(riff.Length)) &&
+		       wave.SequenceEqual(bytes.Skip(8).Take(wave.Length))
+			? ImageFormat.wav
+			: null;
 	}
 
 	private static ImageFormat? GetImageFormatPsd(byte[] bytes)
@@ -883,8 +1006,15 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			return ImageFormat.heic;
 		}
 
+		// audio-only; checked before the generic ftyp match, which would call it a video
+		var fTypM4A = "ftypM4A "u8.ToArray();
+		if ( fTypM4A.SequenceEqual(bytes.Skip(4).Take(fTypM4A.Length)) )
+		{
+			return ImageFormat.m4a;
+		}
+
 		var fTypMp4 = "ftyp"u8.ToArray(); //  00 00 00 [skip this byte]
-		// 66 74 79 70 QuickTime Container 3GG, 3GP, 3G2 	FLV
+										  // 66 74 79 70 QuickTime Container 3GG, 3GP, 3G2 	FLV
 
 		if ( fTypMp4.SequenceEqual(bytes.Skip(4).Take(fTypMp4.Length)) )
 		{
@@ -950,23 +1080,15 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 
 	private static ImageFormat? GetImageFormatGpx(byte[] bytes)
 	{
-		var gpx = new byte[] { 60, 103, 112 }; // <gpx
-
-		if ( gpx.SequenceEqual(bytes.Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(21).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(38).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(39).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(1).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(56).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(57).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(60).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(58).Take(gpx.Length)) ||
-		     gpx.SequenceEqual(bytes.Skip(55).Take(gpx.Length)) )
+		// The <gpx root tag follows an xml declaration (and optional comments) of varying
+		// length, so a fixed offset is not reliable; search the header instead
+		var header = Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
+		if ( !header.StartsWith('<') )
 		{
-			return ImageFormat.gpx;
+			return null;
 		}
 
-		return null;
+		return header.Contains("<gpx", StringComparison.Ordinal) ? ImageFormat.gpx : null;
 	}
 
 	private static ImageFormat? GetImageFormatZip(IEnumerable<byte> bytes)

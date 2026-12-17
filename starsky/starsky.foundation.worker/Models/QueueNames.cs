@@ -1,4 +1,4 @@
-﻿namespace starsky.foundation.worker.Models;
+namespace starsky.foundation.worker.Models;
 
 /// <summary>
 ///     Queue names used for settings keys, database QueueName discriminator and RabbitMQ queue names.

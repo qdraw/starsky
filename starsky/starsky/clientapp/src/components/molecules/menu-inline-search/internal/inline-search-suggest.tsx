@@ -11,7 +11,7 @@ import Navigate from "./navigate";
 export interface IInlineSearchSuggestProps {
   suggest: string[];
   setFormFocus: React.Dispatch<React.SetStateAction<boolean>>;
-  inputFormControlReference: React.RefObject<HTMLInputElement>;
+  inputFormControlReference: React.RefObject<HTMLInputElement | null>;
   featuresResult: IConnectionDefault;
   defaultText?: string;
   callback?: (query: string) => void;
@@ -96,6 +96,7 @@ const InlineSearchSuggest: React.FunctionComponent<IInlineSearchSuggestProps> = 
             className="menu-item menu-item--results"
           >
             <button
+              type="button"
               onClick={() =>
                 Navigate(
                   history,

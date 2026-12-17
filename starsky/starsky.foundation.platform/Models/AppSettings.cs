@@ -102,46 +102,9 @@ public sealed class AppSettings
 	public const string CloneToDisplaySecurityWarning =
 		"warning: The field is not empty but for security reasons it is not shown";
 
-	/// <summary>
-	///     Private: Location of AppSettings Path
-	/// </summary>
-	private string? _appSettingsLocalPathPrivate;
-
-	/// <summary>
-	///     Private: Location of AppSettings Path
-	/// </summary>
-	private string? _appSettingsPathPrivate;
-
-	// DatabaseType > above this one
-	private string _databaseConnection = string.Empty;
-
-	/// <summary>
-	///     Private: Location of dependencies folder
-	/// </summary>
-	private string? _dependenciesFolder;
-
-	// Used in the webHtmlCli to store the log item name
-	// used for the url
-	private string? _name;
-
-	/// <summary>
-	///     Can be used in the cli session to select files out of the file database system
-	/// </summary>
-	private string _storageFolder = string.Empty;
-
-	/// <summary>
-	///     Private: Location of the temp folder
-	/// </summary>
-	private string? _tempFolder;
-
-	/// <summary>
-	///     Private: Location of storage of Thumbnails
-	/// </summary>
-	private string? _thumbnailTempFolder;
-
 	public AppSettings()
 	{
-		ReadOnlyFolders = new List<string>();
+		ReadOnlyFolders = [];
 		DatabaseConnection = SqLiteFullPath("Data Source=data.db", BaseDirectoryProject);
 
 		// Cache for thumbs
@@ -154,21 +117,13 @@ public sealed class AppSettings
 
 		ExifToolPathDefaultPrivate = GetDefaultExifToolPath();
 
-		try
-		{
-			CreateDefaultFolders();
-		}
-		catch ( FileNotFoundException e )
-		{
-			Console.WriteLine("> Not allowed to create default folders: ");
-			Console.WriteLine(e);
-		}
+		var helper = new AppSettingsCreateDefaultFolders(BaseDirectoryProject, ThumbnailTempFolder,
+			StorageFolder, TempFolder, DependenciesFolder);
+		helper.CreateDefaultFolders();
 
 		// Set the default write to appSettings file
 		AppSettingsPath = Path.Combine(BaseDirectoryProject, "appsettings.patch.json");
 		AppSettingsLocalPath = Path.Combine(BaseDirectoryProject, "appsettings.local.json");
-
-		// AddMemoryCache defaults in prop
 	}
 
 	/// <summary>
@@ -204,6 +159,12 @@ public sealed class AppSettings
 		DateAssembly.GetBuildDate(Assembly.GetExecutingAssembly());
 
 	/// <summary>
+	///     Get the git commit hash of the current build (if available).
+	/// </summary>
+	[PackageTelemetry]
+	public string AppVersionCommitHash => GitShaAssembly.GitHash(Assembly.GetExecutingAssembly());
+
+	/// <summary>
 	///     Main Storage provider on disk
 	/// </summary>
 	public string StorageFolder
@@ -211,17 +172,17 @@ public sealed class AppSettings
 		get
 		{
 			// ReSharper disable once ArrangeAccessorOwnerBody
-			return string.IsNullOrEmpty(_storageFolder)
+			return string.IsNullOrEmpty(field)
 				? Path.Combine(BaseDirectoryProject, "storageFolder")
-				: _storageFolder;
+				: field;
 		}
 		set
 		{
 			var storageFolder = ReplaceEnvironmentVariable(value);
 			// ReSharper disable once ArrangeAccessorOwnerBody
-			_storageFolder = PathHelper.AddBackslash(storageFolder);
+			field = PathHelper.AddBackslash(storageFolder);
 		}
-	}
+	} = string.Empty;
 
 	/// <summary>
 	///     Allow overwriting this name in AppSettingsController
@@ -230,21 +191,32 @@ public sealed class AppSettings
 		string.IsNullOrEmpty(
 			Environment.GetEnvironmentVariable("app__storageFolder"));
 
+	/// <summary>
+	///     Maps virtual subPaths to physical paths outside StorageFolder.
+	///     Key: subPath (e.g. "/2024"), Value: physical OS path (e.g. "/data/archive/2024").
+	///     Longer keys take precedence over shorter ones.
+	/// </summary>
+	public Dictionary<string, string> StorageFolderMappings
+	{
+		get;
+		set => field = value?.ToDictionary(mapping => mapping.Key.Trim(), mapping => mapping.Value)!;
+	} = new();
+
 	[PackageTelemetry] public bool? Verbose { get; set; }
 
 	[PackageTelemetry]
 	public string Name
 	{
-		get => _name ?? "Starsky"; // defaults to this
+		get => field ?? "Starsky"; // defaults to this
 		set
 		{
 			if ( string.IsNullOrWhiteSpace(value) )
 			{
-				_name = string.Empty;
+				field = string.Empty;
 				return;
 			}
 
-			_name = value;
+			field = value;
 		}
 	}
 
@@ -261,11 +233,11 @@ public sealed class AppSettings
 	/// </summary>
 	public string DatabaseConnection
 	{
-		get => _databaseConnection;
+		get;
 		set
 		{
 			var connection = ReplaceEnvironmentVariable(value);
-			_databaseConnection = SqLiteFullPath(connection, BaseDirectoryProject);
+			field = SqLiteFullPath(connection, BaseDirectoryProject);
 		}
 	}
 
@@ -294,15 +266,7 @@ public sealed class AppSettings
 	[PackageTelemetry]
 	public string CameraTimeZone
 	{
-		get
-		{
-			if ( CameraTimeZoneInfo == null )
-			{
-				return string.Empty;
-			}
-
-			return CameraTimeZoneInfo.Id;
-		}
+		get => CameraTimeZoneInfo == null ? string.Empty : CameraTimeZoneInfo.Id;
 		set => CameraTimeZoneInfo = ConvertTimeZoneId(value);
 	}
 
@@ -313,11 +277,11 @@ public sealed class AppSettings
 	/// </summary>
 	public string ThumbnailTempFolder
 	{
-		get => _thumbnailTempFolder ??= string.Empty;
+		get => field ??= string.Empty;
 		set
 		{
 			var thumbnailTempFolder = ReplaceEnvironmentVariable(value);
-			_thumbnailTempFolder = PathHelper.AddBackslash(thumbnailTempFolder);
+			field = PathHelper.AddBackslash(thumbnailTempFolder);
 		}
 	}
 
@@ -334,11 +298,11 @@ public sealed class AppSettings
 	/// </summary>
 	public string TempFolder
 	{
-		get => AssemblyDirectoryReplacer(_tempFolder);
+		get => AssemblyDirectoryReplacer(field);
 		set
 		{
 			var tempFolder = ReplaceEnvironmentVariable(value);
-			_tempFolder = PathHelper.AddBackslash(tempFolder);
+			field = PathHelper.AddBackslash(tempFolder);
 		}
 	}
 
@@ -347,11 +311,11 @@ public sealed class AppSettings
 	/// </summary>
 	public string DependenciesFolder
 	{
-		get => AssemblyDirectoryReplacer(_dependenciesFolder);
+		get => AssemblyDirectoryReplacer(field);
 		set
 		{
 			var dependenciesFolder = ReplaceEnvironmentVariable(value);
-			_dependenciesFolder = PathHelper.AddBackslash(dependenciesFolder);
+			field = PathHelper.AddBackslash(dependenciesFolder);
 		}
 	}
 
@@ -362,9 +326,10 @@ public sealed class AppSettings
 	/// </summary>
 	public string AppSettingsPath
 	{
-		get => AssemblyDirectoryReplacer(_appSettingsPathPrivate);
+		get => AssemblyDirectoryReplacer(field);
 		// ReSharper disable once MemberCanBePrivate.Global
-		set => _appSettingsPathPrivate = value; // set by ctor
+		set;
+		// set by ctor
 	}
 
 	/// <summary>
@@ -374,9 +339,10 @@ public sealed class AppSettings
 	/// </summary>
 	public string AppSettingsLocalPath
 	{
-		get => AssemblyDirectoryReplacer(_appSettingsLocalPathPrivate);
+		get => AssemblyDirectoryReplacer(field);
 		// ReSharper disable once MemberCanBePrivate.Global
-		set => _appSettingsLocalPathPrivate = value; // set by ctor
+		set;
+		// set by ctor
 	}
 
 	/// <summary>
@@ -418,11 +384,6 @@ public sealed class AppSettings
 	public bool ExifToolImportXmpCreate { get; set; } = true; // -x -clean command
 
 	/// <summary>
-	/// Default is to add an InstanceId to the imported file
-	/// </summary>
-	public bool ExifToolImportSkipAddInstanceId { get; set; }
-
-	/// <summary>
 	///     fallback in constructor
 	///     use env variable: app__ReadOnlyFolders__0 - value
 	/// </summary>
@@ -436,23 +397,48 @@ public sealed class AppSettings
 	public bool? AddMemoryCache { get; set; } = true;
 
 	/// <summary>
-	///     Display swagger pages
+	///     Expose the OpenAPI document at `/openapi/{Name}.json`
 	/// </summary>
 	[PackageTelemetry]
-	public bool? AddSwagger { get; set; } = false;
+	public bool? AddOpenApi { get; set; } = false;
 
 	/// <summary>
-	///     Export swagger pages (use AddSwagger and AddSwaggerExport to export)
+	///     Show the Scalar API reference at `/scalar`. Implies AddOpenApi
 	/// </summary>
 	[PackageTelemetry]
-	public bool? AddSwaggerExport { get; set; } = false;
+	public bool? AddScalar { get; set; } = false;
 
 	/// <summary>
-	///     Stop application after swagger Export.
-	///     Need to set AddSwagger and AddSwaggerExport also to true to take effect
+	///     Expose the Model Context Protocol (MCP) endpoint for AI agents at `/starsky/mcp`
+	///     Only read-only tools unless McpAllowWrite is true
 	/// </summary>
 	[PackageTelemetry]
-	public bool? AddSwaggerExportExitAfter { get; set; } = false;
+	public bool? McpEnabled { get; set; } = false;
+
+	/// <summary>
+	///     Register the tools that change files (move to trash) in the MCP endpoint
+	///     Each call needs a confirmation step. Requires McpEnabled
+	/// </summary>
+	[PackageTelemetry]
+	public bool? McpAllowWrite { get; set; } = false;
+
+	/// <summary>
+	///     Maximum number of files that a single MCP write call may touch
+	/// </summary>
+	public int McpMaxItemsPerCall { get; set; } = 25;
+
+	/// <summary>
+	///     Export the OpenAPI document (use AddOpenApi and AddOpenApiExport to export)
+	/// </summary>
+	[PackageTelemetry]
+	public bool? AddOpenApiExport { get; set; } = false;
+
+	/// <summary>
+	///     Stop application after OpenAPI export.
+	///     Need to set AddOpenApi and AddOpenApiExport also to true to take effect
+	/// </summary>
+	[PackageTelemetry]
+	public bool? AddOpenApiExportExitAfter { get; set; } = false;
 
 	/// <summary>
 	///     Set Meta Thumbnails on import
@@ -497,7 +483,8 @@ public sealed class AppSettings
 				return;
 			}
 
-			PublishProfilesPrivate = value.OrderBy(obj => obj.Key)
+			PublishProfilesPrivate = value
+				.OrderBy(obj => obj.Key)
 				.ToDictionary(obj => obj.Key,
 					obj => obj.Value);
 		}
@@ -544,10 +531,61 @@ public sealed class AppSettings
 
 
 	/// <summary>
+	///     Limit the requests per client IP on the endpoints that work without a login
+	///     (login, register, health check for updates, geo lookup, search suggest).
+	///     Turn off when a reverse proxy already does this.
+	///     use env variable: app__UseRateLimiting
+	///     Can be switched at runtime when the limiter was enabled at startup (end-to-end tests)
+	/// </summary>
+	public bool? UseRateLimiting { get; set; } = true;
+
+	/// <summary>
+	///     IP addresses or CIDR networks (e.g. "172.17.0.1" or "10.0.0.0/8") of reverse proxies
+	///     that are trusted to set the X-Forwarded-For / X-Forwarded-Proto headers.
+	///     Leave empty (the default) to trust only loopback, which is enough when the reverse
+	///     proxy connects to this app over localhost (e.g. NgInx on the same host).
+	///     Only set this when the proxy connects from a different host/container (e.g. Docker),
+	///     and only to that proxy's own address — do NOT use this to "trust everyone", that lets
+	///     any client spoof their IP and bypass the login/register rate limiter and the
+	///     NoAccountLocalhost auto-login check.
+	///     use env variable: app__TrustedProxies__0, app__TrustedProxies__1, ...
+	/// </summary>
+	public List<string>? TrustedProxies { get; set; }
+
+	/// <summary>
+	///     Add Cloudflare's published edge IP ranges to TrustedProxies automatically (see
+	///     CloudflareTrustedProxiesHelper for the list), instead of pasting them into
+	///     TrustedProxies by hand. Only enable this when Cloudflare is actually in front of this
+	///     app, and the origin is not otherwise reachable directly (firewall it to Cloudflare's
+	///     IPs, use Cloudflare Tunnel, or Authenticated Origin Pulls) — trusting the header is not
+	///     a substitute for that.
+	///     use env variable: app__TrustedProxiesCloudflare
+	/// </summary>
+	public bool? TrustedProxiesCloudflare { get; set; } = false;
+
+	/// <summary>
+	///     Optional path to a PKCS#12 (.pfx) certificate. When set, new ASP.NET data protection keys
+	///     (used to sign the login cookie) are encrypted with it before they are stored in the
+	///     database. Existing keys stay readable and are replaced by encrypted ones on key rotation.
+	///     use env variable: app__DataProtectionCertificatePath
+	///     Not part of the settings file written by the settings API (JsonIgnore).
+	/// </summary>
+	[JsonIgnore]
+	public string? DataProtectionCertificatePath { get; set; }
+
+	/// <summary>
+	///     Password for the certificate in DataProtectionCertificatePath (can be empty)
+	///     use env variable: app__DataProtectionCertificatePassword
+	/// </summary>
+	[JsonIgnore]
+	public string? DataProtectionCertificatePassword { get; set; }
+
+	/// <summary>
 	///     Value for AccountRolesDefaultByEmailRegisterOverwrite
 	/// </summary>
 	private Dictionary<string, string>
-		AccountRolesByEmailRegisterOverwritePrivate { get; } =
+		AccountRolesByEmailRegisterOverwritePrivate
+	{ get; } =
 		new();
 
 	/// <summary>
@@ -569,7 +607,7 @@ public sealed class AppSettings
 			}
 
 			foreach ( var singleValue in value.Where(singleValue =>
-				         AccountRoles.GetAllRoles().Contains(singleValue.Value)) )
+						 AccountRoles.GetAllRoles().Contains(singleValue.Value)) )
 			{
 				AccountRolesByEmailRegisterOverwritePrivate.TryAdd(
 					singleValue.Key, singleValue.Value);
@@ -626,7 +664,7 @@ public sealed class AppSettings
 	///     use env variable: app__SyncIgnore__0 - value
 	///     Use always UNIX style
 	/// </summary>
-	public List<string> SyncIgnore { get; set; } = new() { "/lost+found", "/.stfolder", "/.git" };
+	public List<string> SyncIgnore { get; set; } = ["/lost+found", "/.stfolder", "/.git"];
 
 	/// <summary>
 	///     Auto Sync on Startup
@@ -641,7 +679,7 @@ public sealed class AppSettings
 	///     Ignore folders
 	/// </summary>
 	public List<string> ImportIgnore { get; set; } =
-		new() { "lost+found", ".Trashes" };
+		["lost+found", ".Trashes"];
 
 	/// <summary>
 	///     According to Phil Harvey (exiftool's creator),
@@ -653,7 +691,7 @@ public sealed class AppSettings
 	/// </summary>
 	[PackageTelemetry]
 	public List<CameraMakeModel>? VideoUseLocalTime { get; set; } =
-		new() { new CameraMakeModel("Sony", "A58") };
+		[new CameraMakeModel("Sony", "A58")];
 
 	/// <summary>
 	///     Private storage for EnablePackageTelemetry
@@ -734,7 +772,7 @@ public sealed class AppSettings
 	/// <summary>
 	///     Use the system trash (if available)
 	///     This system trash is not supported on all platforms
-	///     or when running as a windows service its not supported
+	///     or when running as a Windows service it's not supported
 	///     Please check IMoveToTrashService.IsEnabled() instead
 	/// </summary>
 	[PackageTelemetry]
@@ -742,10 +780,49 @@ public sealed class AppSettings
 
 	/// <summary>
 	///     For background task with lower priority e.g. thumbnails
-	///     it skips the current task if the current process is to busy
+	///     it skips the current task if the current process is too busy
 	/// </summary>
 	[PackageTelemetry]
 	public double CpuUsageMaxPercentage { get; set; } = 75;
+
+	/// <summary>
+	///     Use the preview embedded in RAW (and JPEG) files as a source for thumbnails. On by
+	///     default; set to false to skip it, e.g. to test the other generators locally.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? EmbeddedRawThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Use the operating system preview (macOS) as a source for thumbnails. On by default;
+	///     set to false to skip it, e.g. to test the other generators locally.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? NativePreviewThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Decode the sensor data of RAW files (managed code, no embedded preview) to make
+	///     thumbnails. Slower than reading the embedded preview, which stays the fallback for
+	///     formats that cannot be decoded. On by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? RawDecodeThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Decode HEIC/HEIF files with the managed HEVC decoder (starsky.foundation.heifdecode) to
+	///     make thumbnails, after the operating system preview failed. Useful on Linux and Docker,
+	///     where no system decoder exists. On by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? HeifDecodeThumbnail { get; set; } = true;
+
+	/// <summary>
+	///     Use OpenStreetMap (tile.openstreetmap.org) as background of GPX thumbnails. Tile
+	///     coordinates, so the rough location of the track, are sent to that server.
+	///     When the server cannot be reached the background is white. Set to false to never
+	///     make a request. On by default.
+	/// </summary>
+	[PackageTelemetry]
+	public bool? GpxThumbnailOpenStreetMap { get; set; } = true;
 
 	/// <summary>
 	///     Background Task to run when the CPU is not busy
@@ -808,39 +885,14 @@ public sealed class AppSettings
 	public OpenTelemetrySettings? OpenTelemetry { get; set; } = new();
 
 	/// <summary>
-	///     @see: https://tomasherceg.com/blog/post/
-	///     azure-app-service-cannot-create-directories-and-write-to-filesystem-when-deployed-using-azure-devops
+	///     Send anonymous crash reports (unhandled exceptions only, no personal data)
+	///     Only active when a DSN is available
+	///     Disable with: app__EnableCrashReports=false
 	/// </summary>
-	private void CreateDefaultFolders()
-	{
-		if ( !Directory.Exists(BaseDirectoryProject) )
-		{
-			Directory.CreateDirectory(BaseDirectoryProject);
-		}
+	public bool? EnableCrashReports { get; set; } = true;
 
-		// Cache for thumbs
-		if ( !Directory.Exists(ThumbnailTempFolder) )
-		{
-			Directory.CreateDirectory(ThumbnailTempFolder);
-		}
+	public SentrySettings? Sentry { get; set; } = new();
 
-		// default location to store source images. you should change this
-		if ( !Directory.Exists(StorageFolder) )
-		{
-			Directory.CreateDirectory(StorageFolder);
-		}
-
-		// may be cleaned after restart (not implemented)
-		if ( !Directory.Exists(TempFolder) )
-		{
-			Directory.CreateDirectory(TempFolder);
-		}
-
-		if ( !Directory.Exists(DependenciesFolder) )
-		{
-			Directory.CreateDirectory(DependenciesFolder);
-		}
-	}
 
 	public bool IsVerbose()
 	{
@@ -863,7 +915,8 @@ public sealed class AppSettings
 		}
 
 		// when Windows 2019 is more common: TimeZoneInfo FindSystemTimeZoneById
-		// Windows 10 May 2019 https://learn.microsoft.com/en-us/dotnet/core/extensions/globalization-icu
+		// Windows 10 May 2019
+		// https://learn.microsoft.com/en-us/dotnet/core/extensions/globalization-icu
 		return TZConvert.GetTimeZoneInfo(value);
 	}
 
@@ -922,7 +975,7 @@ public sealed class AppSettings
 		}
 
 		if ( appSettings.DatabaseType == DatabaseTypeList.Sqlite &&
-		     !string.IsNullOrEmpty(userProfileFolder) )
+			 !string.IsNullOrEmpty(userProfileFolder) )
 		{
 			appSettings.DatabaseConnection =
 				appSettings.DatabaseConnection.Replace(userProfileFolder, "~");
@@ -932,14 +985,14 @@ public sealed class AppSettings
 			appSettings.PublishProfilesRemote.DisplaySecurity(CloneToDisplaySecurityWarning);
 
 		if ( !string.IsNullOrEmpty(appSettings.AppSettingsPath) &&
-		     !string.IsNullOrEmpty(userProfileFolder) )
+			 !string.IsNullOrEmpty(userProfileFolder) )
 		{
 			appSettings.AppSettingsPath =
 				appSettings.AppSettingsPath.Replace(userProfileFolder, "~");
 		}
 
 		if ( !string.IsNullOrEmpty(appSettings.AppSettingsLocalPath) &&
-		     !string.IsNullOrEmpty(userProfileFolder) )
+			 !string.IsNullOrEmpty(userProfileFolder) )
 		{
 			appSettings.AppSettingsLocalPath =
 				appSettings.AppSettingsLocalPath.Replace(userProfileFolder, "~");
@@ -947,14 +1000,20 @@ public sealed class AppSettings
 
 		if ( appSettings.PublishProfiles != null )
 		{
-			foreach ( var value in appSettings.PublishProfiles.SelectMany(profile =>
-				         profile.Value) )
+			foreach ( var value in
+					 appSettings.PublishProfiles.SelectMany(profile =>
+						 profile.Value) )
 			{
 				ReplaceAppSettingsPublishProfilesCloneToDisplay(value);
 			}
 		}
 
 		ReplaceOpenTelemetryData(appSettings);
+		if ( !string.IsNullOrEmpty(appSettings.Sentry?.Dsn) )
+		{
+			appSettings.Sentry.Dsn = CloneToDisplaySecurityWarning;
+		}
+
 		ReplaceCloudImportData(appSettings);
 
 		Queue.RabbitMq.Password = CloneToDisplaySecurityWarning;
@@ -1009,7 +1068,7 @@ public sealed class AppSettings
 		AppSettingsPublishProfiles value)
 	{
 		if ( !string.IsNullOrEmpty(value.Path) &&
-		     value.Path != AppSettingsPublishProfiles.GetDefaultPath() )
+			 value.Path != AppSettingsPublishProfiles.GetDefaultPath() )
 		{
 			value.Path = CloneToDisplaySecurityWarning;
 		}
@@ -1031,6 +1090,27 @@ public sealed class AppSettings
 	/// <returns></returns>
 	public string FullPathStorageFolderToDatabaseStyle(string subpath)
 	{
+		foreach ( var mapping in
+				 StorageFolderMappings
+					 .OrderByDescending(m => m.Value.Length) )
+		{
+			var physicalBase = mapping.Value.TrimEnd('/', '\\');
+			if ( Path.DirectorySeparatorChar == '\\' )
+			{
+				physicalBase = physicalBase.Replace('/', '\\');
+			}
+
+			if ( subpath != physicalBase &&
+				 !subpath.StartsWith(physicalBase + Path.DirectorySeparatorChar) )
+			{
+				continue;
+			}
+
+			var remainder = subpath[physicalBase.Length..];
+			var dbKey = mapping.Key.TrimEnd('/');
+			return PathHelper.PrefixDbSlash(dbKey + PathReplaceToDatabaseStyle(remainder));
+		}
+
 		var databaseFilePath = subpath.Replace(StorageFolder, string.Empty);
 		databaseFilePath = PathReplaceToDatabaseStyle(databaseFilePath);
 
@@ -1121,11 +1201,59 @@ public sealed class AppSettings
 	/// <returns></returns>
 	public string DatabasePathToFilePath(string databaseFilePath)
 	{
-		var filepath = StorageFolder + databaseFilePath;
+		foreach ( var mapping in
+				 StorageFolderMappings.OrderByDescending(m => m.Key.Length) )
+		{
+			var key = mapping.Key.TrimEnd('/');
+			if ( databaseFilePath != key &&
+				 !databaseFilePath.StartsWith(key + "/") )
+			{
+				continue;
+			}
 
-		filepath = PathToFileReplacePathStyle(filepath);
+			var remainder = databaseFilePath[key.Length..];
+			var physicalBase = mapping.Value.TrimEnd('/', '\\');
+			var combined = PathToFileReplacePathStyle(physicalBase + remainder);
+			var canonical = Path.GetFullPath(combined);
+			var canonicalBase = Path.GetFullPath(physicalBase);
+			if ( canonical != canonicalBase &&
+				 !canonical.StartsWith(canonicalBase + Path.DirectorySeparatorChar,
+					 StringComparison.OrdinalIgnoreCase) )
+			{
+				throw new UnauthorizedAccessException(
+					"Path traversal detected: resolved path is outside the mapped root.");
+			}
 
+			return canonical;
+		}
+
+		var filepath = PathToFileReplacePathStyle(StorageFolder + databaseFilePath);
+		EnsureInsideStorageFolder(databaseFilePath, filepath);
 		return filepath;
+	}
+
+	/// <summary>
+	///     Same protection as the mapped roots: a subPath is user input (mkdir, rename,
+	///     upload target, import structure) and must not leave the storage folder via '..'
+	/// </summary>
+	private void EnsureInsideStorageFolder(string databaseFilePath, string filepath)
+	{
+		// only paths with a '..' can leave the root, so skip the canonicalisation otherwise
+		if ( !databaseFilePath.Contains("..", StringComparison.Ordinal) )
+		{
+			return;
+		}
+
+		var canonicalBase = Path.GetFullPath(StorageFolder)
+			.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+		var canonical = Path.GetFullPath(filepath);
+		if ( canonical != canonicalBase &&
+			 !canonical.StartsWith(canonicalBase + Path.DirectorySeparatorChar,
+				 StringComparison.OrdinalIgnoreCase) )
+		{
+			throw new UnauthorizedAccessException(
+				"Path traversal detected: resolved path is outside the storage folder.");
+		}
 	}
 
 	/// <summary>
@@ -1171,7 +1299,7 @@ public sealed class AppSettings
 	public string SqLiteFullPath(string connectionString, string baseDirectoryProject)
 	{
 		if ( DatabaseType == DatabaseTypeList.Mysql &&
-		     string.IsNullOrWhiteSpace(connectionString) )
+			 string.IsNullOrWhiteSpace(connectionString) )
 		{
 			throw new ArgumentException("The 'DatabaseConnection' field is null or empty");
 		}
@@ -1207,7 +1335,7 @@ public sealed class AppSettings
 		}
 
 		var dataSource = "Data Source=" + baseDirectoryProject +
-		                 Path.DirectorySeparatorChar + databaseFileName;
+						 Path.DirectorySeparatorChar + databaseFileName;
 		return dataSource;
 	}
 
@@ -1236,7 +1364,7 @@ public sealed class AppSettings
 			var destinationProperty = destinationType.GetProperty(sourceProperty.Name);
 
 			if ( destinationProperty == null ||
-			     !destinationProperty.CanWrite )
+				 !destinationProperty.CanWrite )
 			{
 				continue;
 			}

@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import MenuDefault from "./menu-default";
 
 describe("MenuDefault", () => {
   it("renders", () => {
-    render(<MenuDefault isEnabled={false} />);
+    const item = render(<MenuDefault isEnabled={false} />);
+    expect(item).toBeTruthy();
   });
 
   describe("with Context", () => {

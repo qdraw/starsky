@@ -1,9 +1,11 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { MenuSelectCount } from "./menu-select-count";
 
 describe("MenuOptionSelectionAll", () => {
   it("renders", () => {
-    render(<MenuSelectCount select={["test"]} removeSidebarSelection={() => {}} />);
+    const item = render(<MenuSelectCount select={["test"]} removeSidebarSelection={() => {}} />);
+    expect(item).toBeTruthy();
   });
 
   it("selected-0 keyDown tab skipped", () => {

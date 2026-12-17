@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import ButtonStyled from "./button-styled";
 
 describe("CurrentLocationButton", () => {
   it("renders", () => {
-    render(<ButtonStyled />);
+    const item = render(<ButtonStyled />);
+    expect(item).toBeTruthy();
   });
 
   describe("ButtonStyled", () => {

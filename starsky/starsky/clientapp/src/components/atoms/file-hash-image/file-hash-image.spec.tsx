@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
-import { act } from "react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
+import { act, JSX } from "react";
 import { IConnectionDefault } from "../../../interfaces/IConnectionDefault";
 import { IDetailView, PageType } from "../../../interfaces/IDetailView";
 import { IExifStatus } from "../../../interfaces/IExifStatus";
@@ -11,14 +12,15 @@ import FileHashImage from "./file-hash-image";
 import * as PanAndZoomImage from "./pan-and-zoom-image";
 
 describe("FileHashImage", () => {
-  it("renders", () => {
-    render(<FileHashImage fileHash={""} />);
-  });
-
   beforeEach(() => {
     jest
       .spyOn(DetectAutomaticRotation, "default")
       .mockImplementationOnce(() => Promise.resolve(true));
+  });
+
+  it("renders", () => {
+    const item = render(<FileHashImage fileHash={""} />);
+    expect(item).toBeTruthy();
   });
 
   function createPanZoomObjectWheelCallback(): (props: {
@@ -29,7 +31,7 @@ describe("FileHashImage", () => {
       return (
         <>
           <img src={props.src} alt="test" />
-          <button onClick={() => props.onWheelCallback(1)}></button>
+          <button type="button" onClick={() => props.onWheelCallback(1)}></button>
         </>
       );
     };

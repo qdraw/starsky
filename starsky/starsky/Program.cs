@@ -4,8 +4,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.webtelemetry.Helpers;
 using starsky.project.web.Helpers;
 
 namespace starsky;
@@ -13,7 +16,7 @@ namespace starsky;
 public static class Program
 {
 	[SuppressMessage("Usage", "S6603: The collection-specific TrueForAll " +
-	                          "method should be used instead of the All extension")]
+							  "method should be used instead of the All extension")]
 	public static async Task Main(string[] args)
 	{
 		var appSettingsPath = Path.Join(
@@ -27,6 +30,9 @@ public static class Program
 		builder.Host.UseWindowsService();
 
 		var app = builder.Build();
+		using var crashReports = SetupSentry.Init(
+			app.Services.GetRequiredService<AppSettings>(),
+			webLogger: app.Services.GetRequiredService<IWebLogger>());
 		startup.Configure(app, builder.Environment);
 
 		await RunAsync(app, args.All(p => p != "--do-not-start"));
@@ -67,7 +73,7 @@ public static class Program
 		builder.WebHost.ConfigureKestrel(k =>
 		{
 			k.Limits.MaxRequestLineSize = 65536; //64Kb
-			// AddServerHeader false: removes the header: Server: Kestrel
+												 // AddServerHeader false: removes the header: Server: Kestrel
 			k.AddServerHeader = false;
 		});
 

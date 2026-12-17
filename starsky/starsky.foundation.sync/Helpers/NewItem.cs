@@ -85,12 +85,12 @@ public sealed class NewItem
 	/// <param name="size">byte size</param>
 	/// <returns>the updated item</returns>
 	public async Task<FileIndexItem> PrepareUpdateFileItemAsync(FileIndexItem dbItem,
-		long size, bool appSettingsExifToolImportSkipAddInstanceId)
+		long size)
 	{
 		var metaDataItem = await _readMeta.ReadExifAndXmpFromFileAsync(dbItem.FilePath!);
 		var compare = FileIndexCompareHelper.Compare(dbItem, metaDataItem);
 
-		AddInstanceIdToDatabaseItem(appSettingsExifToolImportSkipAddInstanceId, dbItem, compare);
+		AddInstanceIdToDatabaseItem(dbItem, compare);
 
 		dbItem.Size = size;
 		await SetFileHashStatus(dbItem.FilePath!, dbItem.FileHash!, dbItem);
@@ -103,11 +103,9 @@ public sealed class NewItem
 		return dbItem;
 	}
 
-	private static void AddInstanceIdToDatabaseItem(bool appSettingsExifToolImportSkipAddInstanceId,
-		FileIndexItem dbItem, List<string> compare)
+	private static void AddInstanceIdToDatabaseItem(FileIndexItem dbItem, List<string> compare)
 	{
-		if ( !string.IsNullOrWhiteSpace(dbItem.InstanceId) ||
-		     appSettingsExifToolImportSkipAddInstanceId )
+		if ( !string.IsNullOrWhiteSpace(dbItem.InstanceId) )
 		{
 			return;
 		}

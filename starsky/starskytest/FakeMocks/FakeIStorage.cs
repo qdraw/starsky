@@ -63,7 +63,7 @@ public class FakeIStorage : IStorage
 		}
 
 		if ( byteListSource != null &&
-		     byteListSource.Count == _outputSubPathFiles.Count )
+			 byteListSource.Count == _outputSubPathFiles.Count )
 		{
 			for ( var i = 0; i < _outputSubPathFiles.Count; i++ )
 			{
@@ -245,7 +245,7 @@ public class FakeIStorage : IStorage
 		for ( var i = 0; i < _outputSubPathFolders.Count; i++ )
 		{
 			if ( _outputSubPathFolders[i] != null &&
-			     _outputSubPathFolders[i]!.StartsWith(path) )
+				 _outputSubPathFolders[i]!.StartsWith(path) )
 			{
 				_outputSubPathFolders[i] = null;
 			}
@@ -276,7 +276,7 @@ public class FakeIStorage : IStorage
 		}
 
 		if ( pathNoEndSlash != string.Empty &&
-		     !ExistFolder(pathNoEndSlash) )
+			 !ExistFolder(pathNoEndSlash) )
 		{
 			return new List<string>();
 		}
@@ -328,8 +328,8 @@ public class FakeIStorage : IStorage
 		// even if the parent folder doesn't explicitly exist
 		var result = new List<KeyValuePair<string, DateTime>>();
 		foreach ( var item in _outputSubPathFolders.Where(p =>
-				         p?.StartsWith(path) == true && p != path)
-			         .AsEnumerable() )
+						 p?.StartsWith(path) == true && p != path)
+					 .AsEnumerable() )
 		{
 			result.Add(
 				new KeyValuePair<string, DateTime>(item!, DateTime.Now));
@@ -531,7 +531,7 @@ public class FakeIStorage : IStorage
 	{
 		var replaced = childFolder.Replace(parentFolder, childFolder);
 		if ( replaced.Contains('/') ||
-		     replaced.Contains(Path.DirectorySeparatorChar) )
+			 replaced.Contains(Path.DirectorySeparatorChar) )
 		{
 			return true;
 		}
@@ -543,16 +543,14 @@ public class FakeIStorage : IStorage
 		string filePath)
 	{
 		if ( parentFolder != string.Empty &&
-		     !filePath.StartsWith(parentFolder) )
+			 !filePath.StartsWith(parentFolder) )
 		{
 			return false;
 		}
 
 		// unescaped: (\/|\\)\w+.[a-z]{1,4}$
-		return Regex.Match(filePath,
-				$"^{Regex.Escape(parentFolder)}" +
-				"(\\/|\\\\)\\w+.[a-z]{1,4}$")
-			.Success;
+		return Regex.IsMatch(filePath, $"^{Regex.Escape(parentFolder)}" +
+									   "(\\/|\\\\)\\w+.[a-z0-9]{1,4}$");
 	}
 
 	public DateTime SetLastWriteTime(string path, DateTime? dateTime = null)

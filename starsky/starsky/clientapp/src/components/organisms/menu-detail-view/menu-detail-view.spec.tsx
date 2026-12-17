@@ -1,4 +1,5 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import { BrowserRouter, MemoryRouter } from "react-router-dom";
 import { IConnectionDefault } from "../../../interfaces/IConnectionDefault";
@@ -29,11 +30,12 @@ describe("MenuDetailView", () => {
         parentDirectory: "/test"
       }
     } as IDetailView;
-    render(
+    const item = render(
       <MemoryRouter>
         <MenuDetailView state={state} dispatch={jest.fn()} />
       </MemoryRouter>
     );
+    expect(item).toBeTruthy();
   });
 
   describe("readonly status context", () => {

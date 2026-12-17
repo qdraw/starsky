@@ -3,7 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SixLabors.ImageSharp;
+using SkiaSharp;
 using starsky.foundation.native.PreviewImageNative.Helpers;
 using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Storage;
@@ -15,7 +15,7 @@ namespace starskytest.starsky.foundation.native.PreviewImageNative.Helpers;
 [TestClass]
 public class ShellThumbnailExtractionWindowsTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static async Task<(string, string)> CreateTempImage(string testName,
 		bool corrupt = false, bool doubleSlash = false)
@@ -38,7 +38,7 @@ public class ShellThumbnailExtractionWindowsTest
 		}
 
 		var tempOutputPath = Path.Combine(tempFolder, $"{testName}_output.bmp");
-		return ( tempInputPath, tempOutputPath );
+		return (tempInputPath, tempOutputPath);
 	}
 
 	[TestMethod]
@@ -53,8 +53,8 @@ public class ShellThumbnailExtractionWindowsTest
 	{
 		var result = ShellThumbnailExtractionWindows.IsSupported();
 		var expectedResult = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
-		                     RuntimeInformation.OSArchitecture ==
-		                     System.Runtime.InteropServices.Architecture.X64;
+							 RuntimeInformation.OSArchitecture ==
+							 System.Runtime.InteropServices.Architecture.X64;
 		Assert.AreEqual(expectedResult, result);
 	}
 
@@ -127,9 +127,8 @@ public class ShellThumbnailExtractionWindowsTest
 			Assert.IsTrue(result, "Expected GenerateThumbnail to return true.");
 			Assert.IsTrue(File.Exists(output), "Output file was not created.");
 
-			// test with imageSharp if the image is valid
-			using var image =
-				await Image.LoadAsync(output, TestContext.CancellationTokenSource.Token);
+			// test with SkiaSharp if the image is valid
+			using var image = SKBitmap.Decode(output);
 			Assert.IsNotNull(image, "Image should not be null.");
 			Assert.AreEqual(100, image.Width, "Image width is not as expected.");
 			Assert.AreEqual(67, image.Height, "Image height is not as expected.");
@@ -211,12 +210,12 @@ public class ShellThumbnailExtractionWindowsTest
 		if ( ShellThumbnailExtractionWindows.IsSupported() )
 		{
 			Assert.Inconclusive("This test is only valid on " +
-			                    "unsupported platforms (Linux, MacOS).");
+								"unsupported platforms (Linux, MacOS).");
 		}
 
 		if ( RuntimeInformation.IsOSPlatform(OSPlatform.Windows) &&
-		     RuntimeInformation.OSArchitecture ==
-		     System.Runtime.InteropServices.Architecture.Arm64 )
+			 RuntimeInformation.OSArchitecture ==
+			 System.Runtime.InteropServices.Architecture.Arm64 )
 		{
 			Assert.Inconclusive("This test is only valid on Windows x64.");
 		}
@@ -245,7 +244,9 @@ public class ShellThumbnailExtractionWindowsTest
 		// Arrange
 		var bmp = new ShellThumbnailExtractionWindows.BITMAP
 		{
-			bmWidth = 3, bmHeight = 2, bmWidthBytes = 3
+			bmWidth = 3,
+			bmHeight = 2,
+			bmWidthBytes = 3
 		};
 
 		// Pixel data for a 3x2 image (2 rows, 3 pixels each)
@@ -259,7 +260,7 @@ public class ShellThumbnailExtractionWindowsTest
 			ShellThumbnailExtractionWindows.FlipImage(bmp, pixelBytes, pixelBytes.Length);
 
 		// Assert
-		CollectionAssert.AreEqual(expectedFlippedBytes, flippedBytes);
+		Assert.AreSequenceEqual(expectedFlippedBytes, flippedBytes);
 	}
 
 	[TestMethod]

@@ -41,8 +41,8 @@ public sealed class ToManyUsageExceptionTest
 
 		var ctor =
 			typeof(ToManyUsageException).GetConstructors(BindingFlags.Instance |
-			                                             BindingFlags.NonPublic |
-			                                             BindingFlags.InvokeMethod)
+														 BindingFlags.NonPublic |
+														 BindingFlags.InvokeMethod)
 				.FirstOrDefault();
 		if ( ctor == null )
 		{
@@ -50,10 +50,9 @@ public sealed class ToManyUsageExceptionTest
 		}
 
 		var instance =
-			( ToManyUsageException ) ctor.Invoke(new object[]
-			{
+			( ToManyUsageException ) ctor.Invoke([
 				info, new StreamingContext(StreamingContextStates.All)
-			});
+			]);
 
 		Assert.ThrowsExactly<ToManyUsageException>(() => throw instance);
 #pragma warning restore SYSLIB0050

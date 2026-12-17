@@ -40,7 +40,8 @@ public class SettingsServiceTest
 		var value = DateTime.UtcNow.ToDefaultSettingsFormat();
 		dbContext.Settings.Add(new SettingsItem
 		{
-			Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = value
+			Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+			Value = value
 		});
 		await dbContext.SaveChangesAsync(TestContext.CancellationTokenSource.Token);
 
@@ -81,7 +82,8 @@ public class SettingsServiceTest
 		var dbContext = SetScope();
 		dbContext.Settings.Add(new SettingsItem
 		{
-			Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = "test"
+			Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+			Value = "test"
 		});
 		await dbContext.SaveChangesAsync(TestContext.CancellationTokenSource.Token);
 
@@ -135,7 +137,8 @@ public class SettingsServiceTest
 			await new SettingsService(dbContext, null!).AddOrUpdateSetting(
 				new SettingsItem
 				{
-					Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = "test"
+					Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+					Value = "test"
 				});
 		Assert.IsNotNull(item);
 		Assert.AreEqual("test", item.Value);
@@ -171,7 +174,8 @@ public class SettingsServiceTest
 			await new SettingsService(dbContext, scopeFactory).AddOrUpdateSetting(
 				new SettingsItem
 				{
-					Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = "test"
+					Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+					Value = "test"
 				});
 		Assert.IsNotNull(item);
 		Assert.AreEqual("test", item.Value);
@@ -222,13 +226,15 @@ public class SettingsServiceTest
 		await new SettingsService(dbContext, scopeFactory).AddOrUpdateSetting(
 			new SettingsItem
 			{
-				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = "test0"
+				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+				Value = "test0"
 			});
 
 		var item = await new SettingsService(dbContext, scopeFactory).AddOrUpdateSetting(
 			new SettingsItem
 			{
-				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = "test"
+				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+				Value = "test"
 			});
 
 		Assert.IsNotNull(item);
@@ -254,13 +260,15 @@ public class SettingsServiceTest
 		await new SettingsService(dbContext, null!).AddOrUpdateSetting(
 			new SettingsItem
 			{
-				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = "test0"
+				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+				Value = "test0"
 			});
 
 		var item = await new SettingsService(dbContext, null!).AddOrUpdateSetting(
 			new SettingsItem
 			{
-				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!, Value = "test"
+				Key = Enum.GetName(SettingsType.LastSyncBackgroundDateTime)!,
+				Value = "test"
 			});
 
 		Assert.IsNotNull(item);
@@ -309,5 +317,5 @@ public class SettingsServiceTest
 		}
 	}
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 }

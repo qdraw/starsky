@@ -1,4 +1,4 @@
-name: MacOS Webapp .NET only build
+name: WebApp Build .NET macOS
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ on:
     paths:
     - 'starsky/**'
     - '!starsky/starsky/clientapp/**'
-    - '.github/workflows/**'
+    - '.github/workflows/webapp-build-net-macos.yml'
     - '!starsky/Dockerfile'
     - '!starsky/docker_demo_setup.sh'
 
@@ -40,12 +40,12 @@ jobs:
       WEBSITE_SITE_NAME: "ci"
 
     steps:
-    - uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
       with:
-        dotnet-version: 8.0.420
+        dotnet-version: 10.0.405
 
     - name: "BuildNetCore (MacOS ${{ matrix.arch }})"
       shell: bash

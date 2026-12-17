@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/dom";
+import { act, render } from "@testing-library/react";
 import React from "react";
 import { MemoryRouter } from "react-router-dom";
 import * as useFetch from "../../../hooks/use-fetch";
@@ -10,7 +11,8 @@ import MenuInlineSearch from "./menu-inline-search";
 
 describe("menu-inline-search", () => {
   it("renders", () => {
-    render(<MenuInlineSearch />);
+    const item = render(<MenuInlineSearch />);
+    expect(item).toBeTruthy();
   });
 
   describe("with Context", () => {
@@ -51,11 +53,8 @@ describe("menu-inline-search", () => {
     });
 
     it("menu searchBar - blur", async () => {
-      console.log("menu searchBar - blur");
-
       jest.spyOn(React, "useEffect").mockReset();
 
-      // usage ==> import * as useFetch from '../hooks/use-fetch';
       jest
         .spyOn(useFetch, "default")
         .mockReset()
@@ -63,31 +62,23 @@ describe("menu-inline-search", () => {
         .mockImplementationOnce(() => newIConnectionDefault())
         .mockImplementationOnce(() => newIConnectionDefault());
 
-      let menuBar = render(<></>);
-      act(() => {
-        menuBar = render(<MenuInlineSearch />);
-      });
+      const menuBar = render(<MenuInlineSearch />);
 
-      const input = screen.queryByTestId("menu-inline-search") as HTMLInputElement;
-
-      expect(input).not.toBeNull();
+      const input = screen.getByTestId("menu-inline-search") as HTMLInputElement;
 
       act(() => {
         input.focus();
       });
 
-      expect(menuBar?.container.querySelector("label")?.classList).toContain(
+      expect(menuBar.container.querySelector("label")?.classList).toContain(
         "icon-addon--search-focus"
       );
 
-      // go to blur
       act(() => {
         input.blur();
       });
 
       expect(menuBar.container.querySelector("label")?.classList).toContain("icon-addon--search");
-
-      expect(menuBar.findByTestId("menu-inline-search-search-icon")).toBeTruthy();
 
       menuBar.unmount();
     });

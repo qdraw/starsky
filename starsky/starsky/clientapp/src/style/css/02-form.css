@@ -25,7 +25,14 @@
     box-shadow ease-in-out 0.15s,
     background-color ease-in-out 0.15s;
   font-family: "Gloriola Std", sans-serif;
-  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Placeholder for contentEditable form controls */
+.form-control[contenteditable="true"][data-placeholder]:empty:not(:focus)::before {
+  content: attr(data-placeholder);
+  color: #90a4ae;
+  pointer-events: none;
 }
 
 /* for safari you should not break words in a single line*/

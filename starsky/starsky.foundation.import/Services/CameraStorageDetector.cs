@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -90,7 +90,7 @@ public class CameraStorageDetector(ISelectorStorage selectorStorage, IWebLogger 
 		catch ( Exception exception )
 		{
 			logger.LogError($"Drive root failed: '{driveRoot}' " +
-			                $"{exception.Message} {exception.StackTrace}", exception);
+							$"{exception.Message} {exception.StackTrace}", exception);
 			return false;
 		}
 	}
@@ -124,7 +124,7 @@ public class CameraStorageDetector(ISelectorStorage selectorStorage, IWebLogger 
 		// 3. File system heuristic (portable, but soft)
 		if ( !IsCameraFriendlyFileSystem(drive.DriveFormat) )
 		{
-			logger.LogError(
+			logger.LogInformation(
 				$"[CameraStorageDetector] IS NOT IsCameraFriendlyFileSystem " +
 				$"Path: \"{drive.RootDirectory.FullName}\" " +
 				$"DriveFormat: \"{drive.DriveFormat}\"");
@@ -142,8 +142,8 @@ public class CameraStorageDetector(ISelectorStorage selectorStorage, IWebLogger 
 		var dcimLowerCasePath = Path.Combine(drive.RootDirectory.FullName, "dcim");
 
 		var hasDcim = _hostStorage.ExistFolder(dcimPath) ||
-		              _hostStorage.ExistFolder(dcimLowerCasePath) ||
-		              HasCameraDirectoryStructure(drive.RootDirectory.FullName);
+					  _hostStorage.ExistFolder(dcimLowerCasePath) ||
+					  HasCameraDirectoryStructure(drive.RootDirectory.FullName);
 
 		logger.LogDebug($"[IsCameraStorage] HasDcim: {hasDcim}");
 		return hasDcim;

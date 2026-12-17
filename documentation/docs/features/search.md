@@ -1,3 +1,9 @@
+---
+description: "Search your photo library in Starsky by tag, description, date, location, camera data and file type with fast filters."
+title: "Search Photos by Tag, Date, Location and Camera"
+sidebar_label: "Search"
+---
+
 # Search
 
 The app lets you search and find based on meta data, with easy to use filters and fast results. 
@@ -8,12 +14,30 @@ Search and find photos based on keywords through the whole photo library.
 ![Rename](../assets/search_cloud_v050.gif)
 _Screenshot from: https://demo.qdraw.nl and `search?t=wolken` page_
 
-## A Painless Search Pane
+## Search syntax
 
-Make the challenge of hunting for files a thing of the past with the new Advanced Search feature.
-Choose from numerous search criteria, including XMP Metadata
-and EXIF & IPTC fields. Built-in logic for AND/OR states
-let you narrow down results to a microscopic level.
+Words without a prefix search in the tags. Use `-Field` prefixes to search other fields, for example
+`-Description:holiday` or `-FileName:IMG_`. The query is sent to `/api/search?t=<query>&p=<page>&collections=<bool>`.
+
+| Syntax | Meaning |
+|---|---|
+| `-Tags:sunset` | Field contains the value (`:` and `=` are the same, `;` also works) |
+| `-DateTime>2024` or `-DateTime<2024` | Greater than / less than, for example for dates and ratings |
+| `-Tags-sunset` | Field does not contain the value (`-` after the field name) |
+| `-Tags:a,b` | Any of the comma separated values (OR) |
+| `A && B` / `A \|\| B` | Combine terms with AND / OR |
+| `"quoted text"` | Search for a phrase that contains spaces |
+| `-inurl:folder` | Shortcut for `-FilePath` (search in the path) |
+
+Field names are the properties of a file, such as `Tags`, `Description`, `Title`, `FileName`,
+`FilePath`, `DateTime`, `ColorClass` and `Software`.
+Related endpoints: `/api/suggest` (suggestions while typing) and `/api/search/relative-objects`
+(previous and next item within the search result).
+
+## Search in the app
+
+Use the search bar to combine criteria with the query syntax above: `&&` for AND and `||` for OR,
+on file properties such as tags, description, date and camera data.
 
 ## Unrivalled Digital Asset Management
 
@@ -23,7 +47,11 @@ you need for complete mastery over your photography workflow is right here,
 at your fingertips. No uploading or importing of images needed. 
 
 Add ratings, tags, location data and (customizable) color labels 
-to your files for easy sorting. Manage the people in your photos 
-and search by person to effortlessly recall special moments. 
-Keep a closer eye on your data with the Info Palette.
+to your files for easy sorting. 
 
+## Related features
+
+- [Metadata: IPTC, XMP and EXIF compatibility](metadata.md): how tags and descriptions are stored in your files
+- [Geotagging](geo.md): search photos by location
+- [Bulk editing](bulk-editing.md): tag many photos at once
+- [Stacks](stacks.md): RAW and JPEG files shown as one photo

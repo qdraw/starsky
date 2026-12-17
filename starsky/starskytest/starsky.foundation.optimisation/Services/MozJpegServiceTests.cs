@@ -230,7 +230,7 @@ public sealed class MozJpegServiceTests
 	{
 		var exePath = new ImageOptimisationExePath(appSettings).GetExePath("mozjpeg",
 			CurrentArchitecture.GetCurrentRuntimeIdentifier());
-		
+
 		var parentFolder = new ImageOptimisationExePath(appSettings).GetExeParentFolder("mozjpeg",
 			CurrentArchitecture.GetCurrentRuntimeIdentifier());
 		_hostFileSystem.CreateDirectory(parentFolder);

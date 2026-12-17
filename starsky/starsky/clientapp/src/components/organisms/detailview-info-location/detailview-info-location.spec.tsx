@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import * as useLocation from "../../../hooks/use-location/use-location";
 
 import React, { act } from "react";
@@ -11,7 +12,7 @@ import DetailViewInfoLocation from "./detailview-info-location";
 
 describe("DetailViewInfoLocation", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <DetailViewInfoLocation
         fileIndexItem={{} as IFileIndexItem}
         isFormEnabled={false}
@@ -19,6 +20,7 @@ describe("DetailViewInfoLocation", () => {
         setFileIndexItem={jest.fn()}
       ></DetailViewInfoLocation>
     );
+    expect(item).toBeTruthy();
   });
 
   it("[DetailViewInfoLocation] should open modal", async () => {
@@ -37,7 +39,7 @@ describe("DetailViewInfoLocation", () => {
     );
 
     const modalObject1 = screen.queryByTestId("modal-geo-tmp");
-    expect(modalObject1).toBe(null);
+    expect(modalObject1).toBeNull();
 
     await act(async () => {
       (await screen.findByTestId("detailview-info-location-open-modal")).click();

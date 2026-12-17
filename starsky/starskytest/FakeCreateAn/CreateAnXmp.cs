@@ -31,5 +31,5 @@ public static class CreateAnXmp
 		"</x:xmpmeta>";
 
 	public static readonly ImmutableArray<byte> Bytes =
-		[..Encoding.ASCII.GetBytes(XmpString)];
+		[.. Encoding.ASCII.GetBytes(XmpString)];
 }

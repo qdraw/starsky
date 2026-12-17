@@ -22,7 +22,7 @@ public class CreateAnImageA6700
 			"CreateAnImageA6700", "a6700.jpg");
 
 		FullFilePath = path;
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	public string FullFilePath { get; set; } = string.Empty;

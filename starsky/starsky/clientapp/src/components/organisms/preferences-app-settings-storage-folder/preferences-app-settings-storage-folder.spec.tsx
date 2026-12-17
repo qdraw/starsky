@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import * as useFetch from "../../../hooks/use-fetch";
 import { IConnectionDefault, newIConnectionDefault } from "../../../interfaces/IConnectionDefault";
@@ -10,7 +11,8 @@ import PreferencesAppSettingsStorageFolder, {
 
 describe("PreferencesAppSettings", () => {
   it("renders", () => {
-    render(<PreferencesAppSettingsStorageFolder />);
+    const item = render(<PreferencesAppSettingsStorageFolder />);
+    expect(item).toBeTruthy();
   });
 
   describe("context", () => {

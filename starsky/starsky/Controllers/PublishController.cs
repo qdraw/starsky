@@ -89,15 +89,15 @@ public sealed class PublishController : Controller
 		var inputFilePaths = PathHelper.SplitInputFilePaths(f).ToList();
 		var info = await _metaInfo.GetInfoAsync(inputFilePaths, false);
 		if ( info.TrueForAll(p =>
-			    p.Status != FileIndexItem.ExifStatus.Ok &&
-			    p.Status != FileIndexItem.ExifStatus.ReadOnly) )
+				p.Status != FileIndexItem.ExifStatus.Ok &&
+				p.Status != FileIndexItem.ExifStatus.ReadOnly) )
 		{
 			return NotFound(info);
 		}
 
 		var slugItemName = GenerateSlugHelper.GenerateSlug(itemName, true);
 		_webLogger.LogInformation($"[/api/publish/create] Press publish: " +
-		                          $"{slugItemName} {f} {DateTime.UtcNow}");
+								  $"{slugItemName} {f} {DateTime.UtcNow}");
 
 		var location = Path.Combine(_appSettings.TempFolder, slugItemName);
 
@@ -175,6 +175,13 @@ public sealed class PublishController : Controller
 		if ( _hostStorage.ExistFile(location + ".zip") )
 		{
 			_hostStorage.FileDelete(location + ".zip");
+		}
+
+		// A stale .done marker makes the status endpoint report 'ready' while the new zip
+		// is still being written, which triggers the remote publish too early
+		if ( _hostStorage.ExistFile(location + ".done") )
+		{
+			_hostStorage.FileDelete(location + ".done");
 		}
 	}
 }

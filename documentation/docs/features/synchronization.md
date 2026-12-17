@@ -1,3 +1,9 @@
+---
+description: "Keep the Starsky database in sync with the files on disk: manual and automatic synchronization of folders."
+title: "Sync Your Photo Library with Files on Disk"
+sidebar_label: "Synchronization"
+---
+
 # Synchronization
 
 Starsky includes powerful synchronization features to keep your photo library in sync with your file system. The synchronization tools monitor changes, detect new files, and ensure your database accurately reflects what's on disk.
@@ -10,7 +16,7 @@ Starsky can automatically detect changes to your photo library:
 
 - **Real-time Detection** - Notices when files are added, modified, or deleted
 - **DiskWatcher** - Background service that monitors file system changes
-- **Fast Performance** - Optimized to check for duplicate events and filter them (max 20 seconds)
+- **Fast Performance** - Optimized to check for duplicate events and filter them (10 seconds by default, see `UseDiskWatcherIntervalInMilliseconds`)
 - **Database Updates** - Automatically updates the database when changes are detected
 
 ### Manual Synchronization
@@ -53,7 +59,7 @@ Starsky stores metadata in the actual image files:
 The DiskWatcher service provides automatic synchronization:
 
 - **Event Detection** - Monitors create, modify, delete, and rename events
-- **Duplicate Filtering** - Filters out duplicate events within 20 seconds
+- **Duplicate Filtering** - Filters out duplicate events within 10 seconds by default (`UseDiskWatcherIntervalInMilliseconds`)
 - **Performance Optimized** - Major rewrite in v0.5.x for better performance
 - **Background Operation** - Runs continuously without blocking other operations
 
@@ -72,7 +78,7 @@ The DiskWatcher service provides automatic synchronization:
 
 The `starskySynchronizeCli` tool synchronizes file system changes with the database:
 
-- **Manual Sync** - Run synchronization on demand
+- **Synchronize manually** - Run synchronization on demand
 - **Scheduled Jobs** - Integrate with cron or task scheduler
 - **Comprehensive** - Scans entire library or specific folders
 - **Verification** - Ensures database integrity
@@ -187,7 +193,7 @@ Restore from backup without losing metadata:
 - Initial sync of large libraries may take time
 - Use `starskySynchronizeCli` for first-time indexing
 - Enable DiskWatcher after initial sync completes
-- Monitor performance and adjust buffer sizes if needed
+- Monitor performance and adjust `UseDiskWatcherIntervalInMilliseconds` if needed
 
 ---
 
@@ -202,7 +208,7 @@ Restore from backup without losing metadata:
 
 ### Performance Issues
 
-- Increase DiskWatcher buffer size (v0.7.2+)
+- Increase `UseDiskWatcherIntervalInMilliseconds` to filter more duplicate events
 - Reduce number of monitored directories
 - Schedule intensive syncs during off-hours
 - Check disk I/O performance

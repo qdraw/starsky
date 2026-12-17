@@ -7,14 +7,15 @@ interface ITagAutocompleteProps {
   className?: string;
   contentEditable: boolean;
   spellcheck?: boolean;
-  reference?: React.RefObject<HTMLDivElement>;
+  reference?: React.RefObject<HTMLDivElement | null>;
   onInput?: (
     event: React.ChangeEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>
   ) => void;
   children?: React.ReactNode;
-  onBlur?(event: React.ChangeEvent<HTMLDivElement>): void;
   maxlength?: number;
   "data-test"?: string;
+
+  onBlur?(event: React.ChangeEvent<HTMLDivElement>): void;
 }
 
 function normalizeTagText(value: string): string {
@@ -169,6 +170,7 @@ const TagAutocomplete: React.FunctionComponent<ITagAutocompleteProps> = (props) 
           {tagSuggest.map((suggestion, index) => (
             <button
               key={suggestion}
+              type="button"
               data-selected={index === tagKeyDownIndex}
               className={
                 index === tagKeyDownIndex

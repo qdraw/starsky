@@ -15,6 +15,26 @@ import MarkerShadowPng from "../../../style/images/marker-shadow.png";
 import CurrentLocationButton from "../../atoms/current-location-button/current-location-button";
 import Preloader from "../../atoms/preloader/preloader";
 
+function readPoints(parent: ParentNode): [number, number][] {
+  return Array.from(parent.querySelectorAll("trkpt")).map((element) => [
+    Number.parseFloat(element.getAttribute("lat") as string),
+    Number.parseFloat(element.getAttribute("lon") as string)
+  ]);
+}
+
+/**
+ * One list of points per track segment (trkseg). Files without trkseg are one segment
+ */
+function readSegments(document: XMLDocument): [number, number][][] {
+  const segments = Array.from(document.querySelectorAll("trkseg"))
+    .map((segment) => readPoints(segment))
+    .filter((points) => points.length > 0);
+  if (segments.length > 0) return segments;
+
+  const points = readPoints(document);
+  return points.length > 0 ? [points] : [];
+}
+
 const DetailViewGpx: React.FC = () => {
   const history = useLocation();
 
@@ -35,17 +55,8 @@ const DetailViewGpx: React.FC = () => {
       (container as unknown as { _leaflet_id: null })._leaflet_id = null;
     }
 
-    const tracks: [number, number][] = [];
-    const tracksNodeList: NodeListOf<Element> = (response.data as XMLDocument).querySelectorAll(
-      "trkpt"
-    );
-
-    for (const element of Array.from(tracksNodeList)) {
-      tracks.push([
-        Number.parseFloat(element.getAttribute("lat") as string),
-        Number.parseFloat(element.getAttribute("lon") as string)
-      ]);
-    }
+    const segments = readSegments(response.data as XMLDocument);
+    const tracks = segments.flat();
 
     // to avoid short inputs
     if (!tracks || tracks.length <= 2) return;
@@ -88,7 +99,8 @@ const DetailViewGpx: React.FC = () => {
       L.marker(lastTrack, { icon: blueIcon }).addTo(map);
     }
 
-    L.polyline(tracks, { color: "#455A64", fill: false }).addTo(map);
+    // one line per segment, otherwise the end of a segment is connected to the next start
+    L.polyline(segments, { color: "#455A64", fill: false }).addTo(map);
     setMapState(map);
   }
 
@@ -111,10 +123,12 @@ const DetailViewGpx: React.FC = () => {
   /** update only on initial load */
   useEffect(() => {
     setIsLoading(true);
-    FetchXml(new UrlQuery().UrlDownloadPhotoApi(filePathEncoded, false, true)).then((response) => {
-      updateMap(response);
-      setIsLoading(false);
-    });
+    void FetchXml(new UrlQuery().UrlDownloadPhotoApi(filePathEncoded, false, true)).then(
+      (response) => {
+        updateMap(response);
+        setIsLoading(false);
+      }
+    );
   }, [filePathEncoded]);
 
   function unLockLockToggle() {
@@ -163,6 +177,7 @@ const DetailViewGpx: React.FC = () => {
         <div className="gpx-controls--button">
           <button
             data-test="lock"
+            type="button"
             className={isMapLocked ? "icon icon--lock" : "icon icon--lock_open"}
             onClick={unLockLockToggle}
           >
@@ -170,12 +185,22 @@ const DetailViewGpx: React.FC = () => {
           </button>
         </div>
         <div className="gpx-controls--button">
-          <button data-test="zoom_in" className="icon icon--zoom_in" onClick={zoomIn}>
+          <button
+            type={"button"}
+            data-test="zoom_in"
+            className="icon icon--zoom_in"
+            onClick={zoomIn}
+          >
             Zoom in
           </button>
         </div>
         <div className="gpx-controls--button">
-          <button data-test="zoom_out" className="icon icon--zoom_out" onClick={zoomOut}>
+          <button
+            type={"button"}
+            data-test="zoom_out"
+            className="icon icon--zoom_out"
+            onClick={zoomOut}
+          >
             Zoom out
           </button>
         </div>

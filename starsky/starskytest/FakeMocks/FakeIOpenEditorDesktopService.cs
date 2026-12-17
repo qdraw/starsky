@@ -48,6 +48,6 @@ public class FakeIOpenEditorDesktopService : IOpenEditorDesktopService
 			}
 		};
 
-		return ( _isEnabled, "Opened", list );
+		return (_isEnabled, "Opened", list);
 	}
 }

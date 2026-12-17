@@ -1,11 +1,15 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { IExifStatus } from "../../../interfaces/IExifStatus";
 import { IFileIndexItem, newIFileIndexItemArray } from "../../../interfaces/IFileIndexItem";
 import ItemTextListView from "./item-text-list-view";
 
 describe("ItemTextListView", () => {
   it("renders (without state component)", () => {
-    render(<ItemTextListView fileIndexItems={newIFileIndexItemArray()} callback={() => {}} />);
+    const item = render(
+      <ItemTextListView fileIndexItems={newIFileIndexItemArray()} callback={() => {}} />
+    );
+    expect(item).toBeTruthy();
   });
 
   it("renders undefined", () => {

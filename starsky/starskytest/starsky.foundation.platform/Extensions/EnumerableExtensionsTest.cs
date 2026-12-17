@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,7 +23,7 @@ public class EnumerableExtensionsTest
 
 		var list = results?.ToList();
 		Assert.IsNotNull(list);
-		CollectionAssert.AreEquivalent(new List<int> { 2, 4, 6 }, list);
+		Assert.AreSequenceEqual(new List<int> { 2, 4, 6 }, list, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 		Assert.HasCount(3, list);
 	}
 
@@ -40,7 +40,7 @@ public class EnumerableExtensionsTest
 		// Implementation uses BufferBlock Try receive All which returns false and sets out var to null when empty
 		Assert.IsNull(results);
 	}
-	
+
 	[TestMethod]
 	[DataRow(null)]
 	[DataRow("")]

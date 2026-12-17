@@ -93,7 +93,7 @@ public sealed class ExifToolCmdHelper
 		var command = string.Empty;
 
 		// Update AI config needed first to be working
-		command = UpdateAiConfig(command, comparedNames);
+		command = UpdateAiConfig(command, comparedNames, updateModel);
 
 		const string initCommand = "-json -overwrite_original"; // to check if nothing
 		command += initCommand;
@@ -153,24 +153,37 @@ public sealed class ExifToolCmdHelper
 	internal string GetConfigPath()
 	{
 		var appSettingsDirectory = Path.GetDirectoryName(_appSettings.AppSettingsPath);
-		var configBaseDirectory = string.IsNullOrWhiteSpace(appSettingsDirectory)
-			? _appSettings.BaseDirectoryProject
-			: appSettingsDirectory;
-		var configPath = Path.Combine(configBaseDirectory, ExifToolConfigFileName);
-		return configPath;
+		if ( !string.IsNullOrWhiteSpace(appSettingsDirectory) )
+		{
+			var appSettingsConfigPath = Path.Combine(appSettingsDirectory, ExifToolConfigFileName);
+			if ( File.Exists(appSettingsConfigPath) )
+			{
+				return appSettingsConfigPath;
+			}
+		}
+
+		// Fall back to the binary directory where exiftool.config is deployed
+		return Path.Combine(_appSettings.BaseDirectoryProject, ExifToolConfigFileName);
 	}
 
-	private string UpdateAiConfig(string command, List<string> comparedNames)
+	private string UpdateAiConfig(string command, List<string> comparedNames,
+		FileIndexItem updateModel)
 	{
-		var required = new[]
+		var required = new List<string>
 			{
 				nameof(FileIndexItem.SuggestedTags), nameof(FileIndexItem.RejectedTags),
 				nameof(FileIndexItem.ImageClassificationModel),
 				nameof(FileIndexItem.ImageClassificationGeneratedAt)
-			}
-			.Select(x => x.ToLowerInvariant());
+			};
 
-		if ( !comparedNames.Intersect(required).Any() )
+		if ( updateModel.ImageStabilisation != ImageStabilisationType.Unknown )
+		{
+			required.Add(nameof(FileIndexItem.ImageStabilisation));
+		}
+
+		var requiredLower = required.Select(x => x.ToLowerInvariant());
+
+		if ( !comparedNames.Intersect(requiredLower).Any() )
 		{
 			return command;
 		}
@@ -191,8 +204,8 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( comparedNames.Contains(nameof(FileIndexItem.Artist)
-			     .ToLowerInvariant()) &&
-		     !string.IsNullOrEmpty(updateModel.Artist) )
+				 .ToLowerInvariant()) &&
+			 !string.IsNullOrEmpty(updateModel.Artist) )
 		{
 			// ExifTool supports composite tags.
 			// ExifTool will automatically write:
@@ -200,7 +213,7 @@ public sealed class ExifToolCmdHelper
 			// EXIF:Artist
 			// IPTC:By-line
 			command +=
-				$" -Artist=\"{updateModel.Artist}\" -XMP-dc:Creator=\"{updateModel.Artist}\" ";
+				$" -Artist=\"{updateModel.Artist.QuotesCommandLineEscape()}\" -XMP-dc:Creator=\"{updateModel.Artist.QuotesCommandLineEscape()}\" ";
 		}
 
 		return command;
@@ -210,13 +223,13 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( !comparedNames.Contains(nameof(FileIndexItem.SuggestedTags).ToLowerInvariant()) ||
-		     string.IsNullOrWhiteSpace(updateModel.SuggestedTags) )
+			 string.IsNullOrWhiteSpace(updateModel.SuggestedTags) )
 		{
 			return command;
 		}
 
 		var value = updateModel.SuggestedTags.QuotesCommandLineEscape();
-		command += $" -sep \", \" -XMP-ai:SuggestedTags=\"{value}\" ";
+		command += $" -sep \", \" -XMP-qdraw:SuggestedTags=\"{value}\" ";
 
 		return command;
 	}
@@ -225,13 +238,13 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( !comparedNames.Contains(nameof(FileIndexItem.RejectedTags).ToLowerInvariant()) ||
-		     string.IsNullOrWhiteSpace(updateModel.RejectedTags) )
+			 string.IsNullOrWhiteSpace(updateModel.RejectedTags) )
 		{
 			return command;
 		}
 
 		var value = updateModel.RejectedTags.QuotesCommandLineEscape();
-		command += $" -sep \", \" -XMP-ai:RejectedTags=\"{value}\" ";
+		command += $" -sep \", \" -XMP-qdraw:RejectedTags=\"{value}\" ";
 
 		return command;
 	}
@@ -241,14 +254,14 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( !comparedNames.Contains(nameof(FileIndexItem.ImageClassificationModel)
-			     .ToLowerInvariant()) ||
-		     string.IsNullOrWhiteSpace(updateModel.ImageClassificationModel) )
+				 .ToLowerInvariant()) ||
+			 string.IsNullOrWhiteSpace(updateModel.ImageClassificationModel) )
 		{
 			return command;
 		}
 
 		var value = updateModel.ImageClassificationModel.QuotesCommandLineEscape();
-		command += $" -XMP-ai:ImageClassificationModel=\"{value}\" ";
+		command += $" -XMP-qdraw:ImageClassificationModel=\"{value}\" ";
 
 		return command;
 	}
@@ -258,15 +271,15 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( !comparedNames.Contains(nameof(FileIndexItem.ImageClassificationGeneratedAt)
-			     .ToLowerInvariant()) ||
-		     updateModel.ImageClassificationGeneratedAt.Year < 2 )
+				 .ToLowerInvariant()) ||
+			 updateModel.ImageClassificationGeneratedAt.Year < 2 )
 		{
 			return command;
 		}
 
 		var value = updateModel.ImageClassificationGeneratedAt.ToString("o",
 			CultureInfo.InvariantCulture);
-		command += $" -XMP-ai:ImageClassificationGeneratedAt=\"{value}\" ";
+		command += $" -XMP-qdraw:ImageClassificationGeneratedAt=\"{value}\" ";
 
 		return command;
 	}
@@ -372,7 +385,7 @@ public sealed class ExifToolCmdHelper
 		}
 
 		var fileHashService = new FileHash(_iStorage, _webLogger);
-		return ( await fileHashService.GetHashCodeAsync(path, updateModel.ImageFormat) ).Key;
+		return ( await fileHashService.GetHashCodeAsync(path, null) ).Key;
 	}
 
 	/// <summary>
@@ -397,8 +410,8 @@ public sealed class ExifToolCmdHelper
 			{
 				gpsAltitudeRef = "1";
 				gpsAltitude = "-" +
-				              ( updateModel.LocationAltitude * -1 ).ToString(CultureInfo
-					              .InvariantCulture);
+							  ( updateModel.LocationAltitude * -1 ).ToString(CultureInfo
+								  .InvariantCulture);
 			}
 
 			command +=
@@ -453,7 +466,7 @@ public sealed class ExifToolCmdHelper
 
 		var tags = updateModel.Tags.QuotesCommandLineEscape();
 		command += " -sep \", \" \"-xmp:subject\"=\"" + tags
-		                                              + $" \" -Keywords=\"{tags}\""; // space before
+													  + $" \" -Keywords=\"{tags}\""; // space before
 
 		return command;
 	}
@@ -478,8 +491,8 @@ public sealed class ExifToolCmdHelper
 	{
 		if ( comparedNames.Contains(nameof(FileIndexItem.LocationCity).ToLowerInvariant()) )
 		{
-			command += " -City=\"" + updateModel.LocationCity
-			                       + "\" -xmp:City=\"" + updateModel.LocationCity + "\"";
+			command += " -City=\"" + updateModel.LocationCity.QuotesCommandLineEscape()
+								   + "\" -xmp:City=\"" + updateModel.LocationCity.QuotesCommandLineEscape() + "\"";
 		}
 
 		return command;
@@ -501,9 +514,9 @@ public sealed class ExifToolCmdHelper
 	{
 		if ( comparedNames.Contains(nameof(FileIndexItem.LocationState).ToLowerInvariant()) )
 		{
-			command += " -State=\"" + updateModel.LocationState
-			                        + "\" -Province-State=\"" + updateModel.LocationState +
-			                        "\"";
+			command += " -State=\"" + updateModel.LocationState.QuotesCommandLineEscape()
+									+ "\" -Province-State=\"" + updateModel.LocationState.QuotesCommandLineEscape() +
+									"\"";
 		}
 
 		return command;
@@ -514,9 +527,9 @@ public sealed class ExifToolCmdHelper
 	{
 		if ( comparedNames.Contains(nameof(FileIndexItem.LocationCountry).ToLowerInvariant()) )
 		{
-			command += " -Country=\"" + updateModel.LocationCountry
-			                          + "\" -Country-PrimaryLocationName=\"" +
-			                          updateModel.LocationCountry + "\"";
+			command += " -Country=\"" + updateModel.LocationCountry.QuotesCommandLineEscape()
+									  + "\" -Country-PrimaryLocationName=\"" +
+									  updateModel.LocationCountry.QuotesCommandLineEscape() + "\"";
 		}
 
 		return command;
@@ -526,12 +539,12 @@ public sealed class ExifToolCmdHelper
 		string command, List<string> comparedNames, FileIndexItem updateModel)
 	{
 		if ( comparedNames.Contains(
-			    nameof(FileIndexItem.LocationCountryCode).ToLowerInvariant()) )
+				nameof(FileIndexItem.LocationCountryCode).ToLowerInvariant()) )
 		{
-			command += " -Country-PrimaryLocationCode=\"" + updateModel.LocationCountryCode
-			                                              + "\" -XMP:CountryCode=\"" +
-			                                              updateModel.LocationCountryCode +
-			                                              "\"";
+			command += " -Country-PrimaryLocationCode=\"" + updateModel.LocationCountryCode.QuotesCommandLineEscape()
+														  + "\" -XMP:CountryCode=\"" +
+														  updateModel.LocationCountryCode.QuotesCommandLineEscape() +
+														  "\"";
 		}
 
 		return command;
@@ -548,9 +561,9 @@ public sealed class ExifToolCmdHelper
 
 		var description = updateModel.Description.QuotesCommandLineEscape();
 		command += " -Caption-Abstract=\"" + description
-		                                   + "\" -Description=\"" +
-		                                   description + "\""
-		                                   + $" \"-xmp-dc:description={description}\"";
+										   + "\" -Description=\"" +
+										   description + "\""
+										   + $" \"-xmp-dc:description={description}\"";
 
 		return command;
 	}
@@ -575,8 +588,8 @@ public sealed class ExifToolCmdHelper
 		{
 			// add space before
 			command +=
-				$" -Software=\"{updateModel.Software}\" -CreatorTool=\"{updateModel.Software}\" " +
-				$"-HistorySoftwareAgent=\"{updateModel.Software}\" " +
+				$" -Software=\"{updateModel.Software.QuotesCommandLineEscape()}\" -CreatorTool=\"{updateModel.Software.QuotesCommandLineEscape()}\" " +
+				$"-HistorySoftwareAgent=\"{updateModel.Software.QuotesCommandLineEscape()}\" " +
 				"-HistoryParameters=\"\" -PMVersion=\"\" ";
 		}
 		else
@@ -644,8 +657,8 @@ public sealed class ExifToolCmdHelper
 
 		var title = updateModel.Title.QuotesCommandLineEscape();
 		command += " -ObjectName=\"" + title + "\""
-		           + " \"-title\"=" + "\"" + title + "\""
-		           + $" \"-xmp-dc:title={title}\"";
+				   + " \"-title\"=" + "\"" + title + "\""
+				   + $" \"-xmp-dc:title={title}\"";
 
 		return command;
 	}
@@ -654,15 +667,15 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( comparedNames.Contains(nameof(FileIndexItem.ColorClass).ToLowerInvariant()) &&
-		     updateModel.ColorClass != ColorClassParser.Color.DoNotChange )
+			 updateModel.ColorClass != ColorClassParser.Color.DoNotChange )
 		{
 			var intColorClass = ( int ) updateModel.ColorClass;
 
 			var colorDisplayName = EnumHelper.GetDisplayName(updateModel.ColorClass);
 			command += " \"-xmp:Label\"=" + "\"" + colorDisplayName + "\"" + " -ColorClass=\"" +
-			           intColorClass +
-			           "\" -Prefs=\"Tagged:0 ColorClass:" + intColorClass +
-			           " Rating:0 FrameNum:0\" ";
+					   intColorClass +
+					   "\" -Prefs=\"Tagged:0 ColorClass:" + intColorClass +
+					   " Rating:0 FrameNum:0\" ";
 		}
 
 		return command;
@@ -673,7 +686,7 @@ public sealed class ExifToolCmdHelper
 	{
 		// // exiftool -Orientation#=5
 		if ( comparedNames.Contains(nameof(FileIndexItem.Orientation).ToLowerInvariant()) &&
-		     updateModel.Orientation != ImageRotation.Rotation.DoNotChange )
+			 updateModel.Orientation != ImageRotation.Rotation.DoNotChange )
 		{
 			var intOrientation = ( int ) updateModel.Orientation;
 			command += " \"-Orientation#=" + intOrientation + "\" ";
@@ -686,7 +699,7 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( comparedNames.Contains(nameof(FileIndexItem.DateTime).ToLowerInvariant()) &&
-		     updateModel.DateTime.Year > 2 )
+			 updateModel.DateTime.Year > 2 )
 		{
 			var exifToolDatetimeString = updateModel.DateTime.ToString(
 				"yyyy:MM:dd HH:mm:ss",
@@ -735,7 +748,7 @@ public sealed class ExifToolCmdHelper
 		}
 
 		command +=
-			$" -ExposureTime=\"{updateModel.ShutterSpeed}\" \"-xmp:ExposureTime={updateModel.ShutterSpeed}\" ";
+			$" -ExposureTime=\"{updateModel.ShutterSpeed.QuotesCommandLineEscape()}\" \"-xmp:ExposureTime={updateModel.ShutterSpeed.QuotesCommandLineEscape()}\" ";
 
 		return command;
 	}
@@ -749,22 +762,22 @@ public sealed class ExifToolCmdHelper
 			return command;
 		}
 
-		var make = updateModel.Make;
-		var model = updateModel.Model;
+		var make = updateModel.Make.QuotesCommandLineEscape();
+		var model = updateModel.Model.QuotesCommandLineEscape();
 		command += " -make=\"" + make + "\"" + " -model=\"" + model + "\"";
 
 		if ( !string.IsNullOrWhiteSpace(updateModel.LensModel) )
 		{
 			// add space before
 			command +=
-				$" -lensmodel=\"{updateModel.LensModel}\" -xmp:lensmodel=\"{updateModel.LensModel}\"";
+				$" -lensmodel=\"{updateModel.LensModel.QuotesCommandLineEscape()}\" -xmp:lensmodel=\"{updateModel.LensModel.QuotesCommandLineEscape()}\"";
 		}
 
 		if ( !string.IsNullOrWhiteSpace(updateModel.MakeCameraSerial) )
 		{
 			// add space before
 			command +=
-				$" -SerialNumber=\"{updateModel.MakeCameraSerial}\" -xmp:SerialNumber=\"{updateModel.MakeCameraSerial}\"";
+				$" -SerialNumber=\"{updateModel.MakeCameraSerial.QuotesCommandLineEscape()}\" -xmp:SerialNumber=\"{updateModel.MakeCameraSerial.QuotesCommandLineEscape()}\"";
 		}
 
 		return command;
@@ -789,11 +802,11 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( comparedNames.Contains(nameof(FileIndexItem.ImageStabilisation)
-			     .ToLowerInvariant()) &&
-		     updateModel.ImageStabilisation != ImageStabilisationType.Unknown )
+				 .ToLowerInvariant()) &&
+			 updateModel.ImageStabilisation != ImageStabilisationType.Unknown )
 		{
-			// there is no XMP version of the name
-			command += $" -ImageStabilization=\"{updateModel.ImageStabilisation}\" ";
+			command += $" -ImageStabilization=\"{updateModel.ImageStabilisation}\" " +
+					   $"-XMP-qdraw:ImageStabilization=\"{updateModel.ImageStabilisation}\" ";
 		}
 
 		return command;

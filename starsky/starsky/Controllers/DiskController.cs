@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using starsky.feature.rename.Helpers;
 using starsky.feature.rename.Services;
 using starsky.foundation.database.Interfaces;
 using starsky.foundation.database.Models;
@@ -74,7 +75,8 @@ public sealed class DiskController : Controller
 		{
 			var toAddStatus = new SyncViewModel
 			{
-				FilePath = subPath, Status = FileIndexItem.ExifStatus.Ok
+				FilePath = subPath,
+				Status = FileIndexItem.ExifStatus.Ok
 			};
 
 			// if it exists make sure the item is added to the database
@@ -109,7 +111,8 @@ public sealed class DiskController : Controller
 			{
 				await _query.AddItemAsync(new FileIndexItem(subPath)
 				{
-					IsDirectory = true, ImageFormat = ExtensionRolesHelper.ImageFormat.directory
+					IsDirectory = true,
+					ImageFormat = ExtensionRolesHelper.ImageFormat.directory
 				});
 			}
 		}
@@ -126,7 +129,8 @@ public sealed class DiskController : Controller
 	{
 		var list = syncResultsList.Select(t => new FileIndexItem(t.FilePath)
 		{
-			Status = t.Status, IsDirectory = true
+			Status = t.Status,
+			IsDirectory = true
 		}).ToList();
 
 		var webSocketResponse = new ApiNotificationResponseModel<
@@ -168,16 +172,11 @@ public sealed class DiskController : Controller
 			return NotFound(rename);
 		}
 
-		var webSocketResponse =
-			new ApiNotificationResponseModel<List<FileIndexItem>>(rename,
-				ApiNotificationType.Rename);
-
-		await _notificationQuery.AddNotification(webSocketResponse);
-		await _connectionsService.SendToAllAsync(webSocketResponse, CancellationToken.None);
+		await RenameNotification.SendAsync(rename, _notificationQuery, _connectionsService);
 
 		return Json(currentStatus
 			? rename.Where(p => p.Status
-			                    != FileIndexItem.ExifStatus.NotFoundSourceMissing).ToList()
+								!= FileIndexItem.ExifStatus.NotFoundSourceMissing).ToList()
 			: rename);
 	}
 }

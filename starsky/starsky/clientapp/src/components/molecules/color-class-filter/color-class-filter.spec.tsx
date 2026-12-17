@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { Router } from "../../../router-app/router-app";
@@ -7,7 +8,7 @@ import ColorClassFilter from "./color-class-filter";
 
 describe("ColorClassFilter", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <MemoryRouter>
         <ColorClassFilter
           itemsCount={1}
@@ -17,6 +18,7 @@ describe("ColorClassFilter", () => {
         ></ColorClassFilter>
       </MemoryRouter>
     );
+    expect(item).toBeTruthy();
   });
 
   it("onClick value", () => {

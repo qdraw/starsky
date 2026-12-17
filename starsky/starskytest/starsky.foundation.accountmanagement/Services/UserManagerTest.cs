@@ -41,6 +41,17 @@ public sealed class UserManagerTest
 	public TestContext TestContext { get; set; }
 
 	[TestMethod]
+	[DataRow("abc", "abc", true)]
+	[DataRow("abc", "abd", false)]
+	[DataRow("abc", "abcd", false)]
+	[DataRow("", "abc", false)]
+	[DataRow(null, "abc", false)]
+	public void IsSecretEqual_ComparesHashes(string? stored, string computed, bool expected)
+	{
+		Assert.AreEqual(expected, UserManager.IsSecretEqual(stored, computed));
+	}
+
+	[TestMethod]
 	public async Task ValidateAsync_CredentialType_NotFound()
 	{
 		var userManager = new UserManager(_dbContext, new AppSettings(), new FakeIWebLogger(),
@@ -453,8 +464,8 @@ public sealed class UserManagerTest
 			}, new FakeIWebLogger(), _memoryCache);
 
 		foreach ( var user in await _dbContext.Users.Include(p => p.Credentials)
-			         .Where(p => p.Credentials != null && p.Credentials.Count != 0)
-			         .ToListAsync(TestContext.CancellationTokenSource.Token) )
+					 .Where(p => p.Credentials != null && p.Credentials.Count != 0)
+					 .ToListAsync(TestContext.CancellationTokenSource.Token) )
 		{
 			await userManager.RemoveUser("email",
 				user.Credentials!.FirstOrDefault()!.Identifier!);
@@ -1074,7 +1085,7 @@ public sealed class UserManagerTest
 		const string id = "4859353904354";
 
 		foreach ( var user in await _dbContext.Users.ToListAsync(TestContext.CancellationTokenSource
-			         .Token) )
+					 .Token) )
 		{
 			_dbContext.Users.Remove(user);
 		}

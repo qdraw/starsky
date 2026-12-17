@@ -1,3 +1,7 @@
+---
+description: "Fix photo timestamps taken with the wrong camera timezone, or shift the time of many photos at once in Starsky."
+---
+
 # Timezone Shift: Adjust Photo Timestamps Easily
 
 The Timezone Shift feature in Starsky lets you quickly correct the date and time of your photos when your camera was set to the wrong timezone, or when you’ve moved to a different location. This is especially useful for keeping your photo library organized and accurate, no matter where or when your pictures were taken.
@@ -13,11 +17,11 @@ The Timezone Shift feature in Starsky lets you quickly correct the date and time
 ## How It Works
 
 1. **Select your photos** in the archive view.
-2. Click the **“Shift photo time”** option in the menu.
+2. Click the **“Shift Photo Time”** option in the menu.
 3. The Timezone Shift window opens. Choose one of two modes:
     - **Fixed Offset**: Enter how much to shift the time (for example, +3 hours if your camera was set to the wrong timezone).
     - **Timezone Conversion**: Select the original and correct timezone (for example, from “Europe/Amsterdam” to “Europe/London”).
-4. Click **“Generate Preview”** to see how the change will affect a sample photo.
+4. Click **“Preview”** to see how the change will affect a sample photo.
 5. If you’re happy with the preview, click **“Apply Shift”** to update all selected photos.
 6. The app will show you which files were updated, and if there were any issues.
 
@@ -37,7 +41,7 @@ After applying a timezone or offset shift, the modal provides an optional step t
     - Errors are highlighted, and the user is prevented from proceeding if there are unresolved issues.
 
 - **API Integration:**
-    - The component calls the batch rename API endpoint with the selected files and new names.
+    - The component calls the `/api/batch-rename-datetime/*` endpoints with the selected files and the correction details.
     - On success, the archive state is updated and the modal closes.
 
 This feature ensures that filenames remain meaningful and consistent with the new date/time metadata, improving organization and searchability.
@@ -57,3 +61,30 @@ This feature ensures that filenames remain meaningful and consistent with the ne
 ## Where to Find It
 
 - The Timezone Shift option is available in the archive view menu when you have one or more files selected.
+
+## API
+
+The shift is done by the `meta-time-correct` endpoints. Every endpoint has a preview (dry-run) and an
+execute variant. The files are selected with the `f` query parameter (sub paths separated by `;`)
+and the correction details are sent in the request body.
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/meta-time-correct/offset-preview` | POST | Preview a fixed offset (years, months, days, hours, minutes, seconds) |
+| `/api/meta-time-correct/offset-execute` | POST | Apply a fixed offset |
+| `/api/meta-time-correct/timezone-preview` | POST | Preview a conversion between two timezones (DST-aware) |
+| `/api/meta-time-correct/timezone-execute` | POST | Apply a timezone conversion |
+
+The optional rename step after a shift renames files that contain a date time pattern in their name
+(for example `20240131_142530.jpg`). It uses the `/api/batch-rename-datetime/offset-preview`,
+`offset-execute`, `timezone-preview` and `timezone-execute` endpoints. These take the same correction
+details as a JSON body together with the file paths and the `collections` flag, and return the
+before and after file names.
+
+See the [API reference](../developer-guide/api/readme.md) for all endpoints.
+
+## Related features
+
+- [Metadata](metadata.md): where the date and time are stored
+- [Geotagging](geo.md): time zones matter for GPX sync
+- [Batch rename by date and time](rename-by-datetime.md): rename after shifting

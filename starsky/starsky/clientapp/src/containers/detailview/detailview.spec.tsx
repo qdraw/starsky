@@ -1,5 +1,6 @@
-import { fireEvent, render, RenderResult } from "@testing-library/react";
-import { act, useState } from "react";
+import { fireEvent } from "@testing-library/dom";
+import { render, RenderResult } from "@testing-library/react";
+import { act, JSX, useState } from "react";
 import { BrowserRouter } from "react-router-dom";
 import * as FileHashImage from "../../components/atoms/file-hash-image/file-hash-image";
 import { IFileHashImageProps } from "../../components/atoms/file-hash-image/file-hash-image";
@@ -49,7 +50,8 @@ describe("DetailView", () => {
     jest
       .spyOn(FileHashImage, "default")
       .mockImplementationOnce((props) => fileHashImageMock(props));
-    render(<DetailView {...newDetailView()} />);
+    const item = render(<DetailView {...newDetailView()} />);
+    expect(item).toBeTruthy();
   });
 
   const defaultState = {

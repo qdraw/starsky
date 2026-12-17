@@ -28,7 +28,8 @@ using starskytest.FakeCreateAn.CreateAnImageA6700;
 using starskytest.FakeCreateAn.CreateAnImageEOS7DRawCr2;
 using starskytest.FakeCreateAn.CreateAnQuickTimeMp4;
 using starskytest.FakeMocks;
-using VerifyMSTest;
+using Snapshooter;
+using Snapshooter.MSTest;
 
 namespace starskytest.starsky.foundation.import.Services;
 
@@ -36,7 +37,7 @@ namespace starskytest.starsky.foundation.import.Services;
 ///     ImportTest.cs / ImportServiceTest
 /// </summary>
 [TestClass]
-public sealed class ImportTest : VerifyBase
+public sealed class ImportTest
 {
 	private readonly IConsole _console;
 	private readonly string _exampleHash;
@@ -96,7 +97,7 @@ public sealed class ImportTest : VerifyBase
 		Assert.IsNotNull(result.FirstOrDefault()?.FileIndexItem?.FilePath);
 		Assert.AreNotEqual(0, result.FirstOrDefault()?.FileIndexItem?.Size);
 
-		await Verify(result);
+		Verify(result);
 	}
 
 	[TestMethod]
@@ -136,25 +137,29 @@ public sealed class ImportTest : VerifyBase
 		Assert.IsNotNull(result.FirstOrDefault()?.FileIndexItem?.FilePath);
 		Assert.AreNotEqual(0, result.FirstOrDefault()?.FileIndexItem?.Size);
 
-		await Verify(result, filePath);
+		Verify(result, filePath);
 	}
 
 	/// <summary>
 	///     Validator for the ImportIndexItem
 	/// </summary>
 	/// <param name="result">List of items</param>
-	private static async Task Verify(List<ImportIndexItem> result, params object?[] parameters)
+	private static void Verify(List<ImportIndexItem> result, params object?[] parameters)
 	{
 		result[0].FileIndexItem!.Id = 1;
 		result[0].AddToDatabase = DateTime.MinValue;
 		result[0].FileIndexItem!.AddToDatabase = DateTime.MinValue;
+		// Local-kind dates serialize with the machine's UTC offset, which differs between dev machines and CI
+		result[0].DateTime = DateTime.SpecifyKind(result[0].DateTime, DateTimeKind.Unspecified);
+		result[0].FileIndexItem!.DateTime =
+			DateTime.SpecifyKind(result[0].FileIndexItem!.DateTime, DateTimeKind.Unspecified);
 		if ( parameters.Length > 0 )
 		{
-			await Verifier.Verify(result).DontScrubDateTimes().UseParameters(parameters);
+			Snapshot.Match(result, SnapshotNameExtension.Create(parameters!));
 		}
 		else
 		{
-			await Verifier.Verify(result).DontScrubDateTimes();
+			Snapshot.Match(result);
 		}
 	}
 
@@ -163,7 +168,8 @@ public sealed class ImportTest : VerifyBase
 	{
 		var appSettings = new AppSettings
 		{
-			Verbose = true, ImportIgnore = ["test"]
+			Verbose = true,
+			ImportIgnore = ["test"]
 		};
 		var importService = new Import(new FakeSelectorStorage(_iStorageFake), appSettings,
 			new FakeIImportQuery(),
@@ -196,7 +202,8 @@ public sealed class ImportTest : VerifyBase
 
 		var appSettings = new AppSettings
 		{
-			Verbose = true, ImportIgnore = [directoryName]
+			Verbose = true,
+			ImportIgnore = [directoryName]
 		};
 		var importService = new Import(new FakeSelectorStorage(fakeStorage), appSettings,
 			new FakeIImportQuery(),
@@ -228,7 +235,8 @@ public sealed class ImportTest : VerifyBase
 
 		var appSettings = new AppSettings
 		{
-			Verbose = true, ImportIgnore = [directoryPath]
+			Verbose = true,
+			ImportIgnore = [directoryPath]
 		};
 		var importService = new Import(new FakeSelectorStorage(fakeStorage), appSettings,
 			new FakeIImportQuery(),
@@ -295,7 +303,7 @@ public sealed class ImportTest : VerifyBase
 		Assert.AreNotEqual(0, result.FirstOrDefault()?.FileIndexItem?.Size);
 		Assert.AreEqual(ColorClassParser.Color.Typical,
 			result.FirstOrDefault()?.FileIndexItem?.ColorClass);
-		await Verify(result);
+		Verify(result);
 	}
 
 	[TestMethod]
@@ -654,7 +662,7 @@ public sealed class ImportTest : VerifyBase
 
 		// create a temp folder
 		if ( !new StorageHostFullPathFilesystem(new FakeIWebLogger()).ExistFolder(appSettings
-			    .DependenciesFolder) )
+				.DependenciesFolder) )
 		{
 			new StorageHostFullPathFilesystem(new FakeIWebLogger()).CreateDirectory(appSettings
 				.DependenciesFolder);
@@ -680,11 +688,11 @@ public sealed class ImportTest : VerifyBase
 		// map the state and country
 
 		const string admin1CodesAscii = "NL.07\tNorth Holland\tNorth Holland\t2749879\r\n" +
-		                                "NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
-		                                "NL.05\tLimburg\tLimburg\t2751596\r\n" +
-		                                "NL.03\tGelderland\tGelderland\t2755634\r\n" +
-		                                "AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n" +
-		                                "NL.15\tOverijssel\tOverijssel\t2748838\n";
+										"NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
+										"NL.05\tLimburg\tLimburg\t2751596\r\n" +
+										"NL.03\tGelderland\tGelderland\t2755634\r\n" +
+										"AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n" +
+										"NL.15\tOverijssel\tOverijssel\t2748838\n";
 
 		new StorageHostFullPathFilesystem(new FakeIWebLogger()).WriteStream(
 			StringToStreamHelper.StringToStream(admin1CodesAscii),
@@ -794,9 +802,9 @@ public sealed class ImportTest : VerifyBase
 			new ImportSettingsModel());
 
 		Assert.HasCount(1, result);
-		Assert.AreEqual(1, result[0].FileIndexItem?.SidecarExtensionsList.Count);
+		Assert.AreEqual(1, result[0].FileIndexItem?.GetSidecarExtensionsList().Count);
 
-		var sidecarExtList = result[0].FileIndexItem?.SidecarExtensionsList.ToList();
+		var sidecarExtList = result[0].FileIndexItem?.GetSidecarExtensionsList().ToList();
 		Assert.AreEqual("xmp", sidecarExtList?[0]);
 	}
 
@@ -942,8 +950,8 @@ public sealed class ImportTest : VerifyBase
 		// AddToDatabase is Used by the importer History agent
 
 		Assert.IsTrue(result[0].FileIndexItem?.AddToDatabase >=
-		              DateTime.UtcNow.AddMinutes(-10));
-		Assert.IsTrue(result[0].AddToDatabase >= DateTime.UtcNow.AddMinutes(-10));
+					  DateTime.UtcNow.AddMinutes(-10));
+		Assert.IsGreaterThanOrEqualTo(DateTime.UtcNow.AddMinutes(-10), result[0].AddToDatabase);
 	}
 
 	[TestMethod]
@@ -1217,7 +1225,7 @@ public sealed class ImportTest : VerifyBase
 				Array.Empty<byte>(),
 				Array.Empty<byte>()
 			}
-			// instead of new byte[0]
+		// instead of new byte[0]
 		);
 
 		var importService = new Import(new FakeSelectorStorage(storage), appSettings,

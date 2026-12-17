@@ -22,12 +22,13 @@
       are updated in the database_
     * [starskyThumbnailCli](../../starsky/starskythumbnailcli/readme.md)  _speed web performance by
       generating smaller images_
+    * [starskyThumbnailMetaCli](../../starsky/starskythumbnailmetacli/readme.md)  _create small thumbnails from the embedded preview_
     * [Starsky Business Logic](../../starsky/starskybusinesslogic/readme.md) _business logic
       libraries (.NET)_
     * [starskyTest](../../starsky/starskytest/readme.md)  _mstest unit tests (for .NET)_
 * [starsky-tools](../../starsky-tools/readme.md) _nodejs tools to add-on tasks_
-* [Starsky Desktop](../../starskydesktop/readme.md) _Desktop Application_
-    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and Mac OS version_
+* [Starsky Desktop](../../readme-desktop.md) _Desktop Application_
+    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and macOS version_
 * [Changelog](../../history.md) _Release notes and history_
 
 ## starskyWebHtmlCli docs
@@ -52,7 +53,8 @@ The `publishProfiles` are executed during runtime.
 Starksy WebHtml Cli ~ Help:
 --help or -h == help (this window)
 --path or -p == parameter: (string) ; fullpath (select a folder), use '-p' for current directory
---name or -n == parameter: (string) ; name of blogitem
+--name or -n == parameter: (string) ; name of blog item
+--profile: (string) ; name of profile to select (default to first)
 --verbose or -v == verbose, more detailed info
   use -v -help to show settings:
 ```

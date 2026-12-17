@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
-using Nuke.Common.Tooling;
+using Fallout.Common.Tooling;
 
 // ReSharper disable once CheckNamespace
 namespace build;

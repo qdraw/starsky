@@ -91,7 +91,7 @@ public class GeoBackgroundTask : IGeoBackgroundTask
 
 		// update thumbs to avoid unnecessary re-generation
 		foreach ( var item in fileIndexList.GroupBy(i => i.FilePath).Select(g => g.First())
-			         .ToList() )
+					 .ToList() )
 		{
 			var fileHashService = new FileHash(_iStorage, _logger);
 			var newThumb =
@@ -108,7 +108,7 @@ public class GeoBackgroundTask : IGeoBackgroundTask
 			if ( _appSettings.IsVerbose() )
 			{
 				_logger.LogInformation("[/api/geo/sync] thumb rename + `" + item.FileHash + "`" +
-				                       newThumb);
+									   newThumb);
 			}
 		}
 

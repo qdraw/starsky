@@ -40,7 +40,8 @@ public class FilenameDatetimeRepairServiceTest
 		var filePaths = new List<string> { "/test/image.jpg" };
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -71,7 +72,8 @@ public class FilenameDatetimeRepairServiceTest
 		var filePaths = new List<string> { "/test/20240313_011530_IMG_001.jpg" };
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -106,7 +108,8 @@ public class FilenameDatetimeRepairServiceTest
 		var filePaths = new List<string> { "/test/20240313_0115_photo.jpg" };
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "UTC"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "UTC"
 		};
 
 		// Act
@@ -139,7 +142,8 @@ public class FilenameDatetimeRepairServiceTest
 		var filePaths = new List<string> { "/test/20240313_vacation.jpg" };
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "UTC"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "UTC"
 		};
 
 		// Act
@@ -392,7 +396,7 @@ public class FilenameDatetimeRepairServiceTest
 		var result = await sut.ExecuteRepairAsync(mappings);
 
 		// Assert
-		Assert.HasCount(0, result, "No items should be returned");
+		Assert.IsEmpty(result, "No items should be returned");
 		Assert.Contains("File not found", logger.TrackedExceptions.LastOrDefault().Item2!);
 	}
 
@@ -420,7 +424,7 @@ public class FilenameDatetimeRepairServiceTest
 		var result = await sut.ExecuteRepairAsync(mappings);
 
 		// Assert
-		Assert.HasCount(0, result, "No items should be returned");
+		Assert.IsEmpty(result, "No items should be returned");
 		Assert.Contains("Failed to rename", logger.TrackedExceptions.LastOrDefault().Item2!);
 	}
 
@@ -676,7 +680,8 @@ public class FilenameDatetimeRepairServiceTest
 		var filePaths = new List<string> { filePath };
 		var correctionRequest = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "UTC"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "UTC"
 		};
 
 		// Act
@@ -700,7 +705,8 @@ public class FilenameDatetimeRepairServiceTest
 		var filePaths = new List<string> { "/test/20230101_120000.jpg" };
 		var correctionRequest = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "UTC"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "UTC"
 		};
 
 		// Act

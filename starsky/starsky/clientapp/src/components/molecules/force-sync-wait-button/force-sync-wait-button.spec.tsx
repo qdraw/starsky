@@ -1,5 +1,6 @@
+import { screen, waitFor } from "@testing-library/dom";
 import "@testing-library/jest-dom";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { IConnectionDefault, newIConnectionDefault } from "../../../interfaces/IConnectionDefault";
 import { PageType } from "../../../interfaces/IDetailView";
 import * as FetchGet from "../../../shared/fetch/fetch-get";
@@ -10,7 +11,7 @@ import ForceSyncWaitButton, { ForceSyncRequestNewContent } from "./force-sync-wa
 
 describe("ForceSyncWaitButton", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <ForceSyncWaitButton
         historyLocationSearch={""}
         dispatch={jest.fn()}
@@ -18,6 +19,7 @@ describe("ForceSyncWaitButton", () => {
         isShortLabel={false}
       ></ForceSyncWaitButton>
     );
+    expect(item).toBeTruthy();
   });
 
   const mockIConnectionDefault: Promise<IConnectionDefault> = Promise.resolve({

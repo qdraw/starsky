@@ -22,27 +22,15 @@ public class FfMpegDownloadIndexTest
 	{
 		_example = new FfmpegBinariesIndex
 		{
-			Binaries = new List<BinaryIndex>
-			{
-				new()
-				{
-					Architecture = "win-x64",
-					FileName = "test.zip",
-					Sha256 = "test-sha256"
-				},
-				new()
-				{
-					Architecture = "osx-x64",
-					FileName = "test.zip",
-					Sha256 = "test-sha256"
-				},
-				new()
-				{
-					Architecture = "linux-x64",
-					FileName = "test.zip",
-					Sha256 = "test-sha256"
-				}
-			}
+			Binaries =
+			[
+
+				new() { Architecture = "win-x64", FileName = "test.zip", Sha256 = "test-sha256" },
+
+				new() { Architecture = "osx-x64", FileName = "test.zip", Sha256 = "test-sha256" },
+
+				new() { Architecture = "linux-x64", FileName = "test.zip", Sha256 = "test-sha256" }
+			]
 		};
 
 		_httpClientHelperFirstSource =
@@ -95,10 +83,10 @@ public class FfMpegDownloadIndexTest
 		var sut = new FfMpegDownloadIndex(
 			new FakeIHttpClientHelper(new FakeIStorage(),
 				new Dictionary<string, KeyValuePair<bool, string>>()), new FakeIWebLogger());
-		
+
 		// Act
 		var result = await sut.DownloadIndex();
-		
+
 		// Assert
 		Assert.IsNull(result.Data);
 		Assert.IsFalse(result.Success);

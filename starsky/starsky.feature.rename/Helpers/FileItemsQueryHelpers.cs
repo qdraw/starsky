@@ -37,8 +37,9 @@ public class FileItemsQueryHelpers(IQuery query, IWebLogger logger)
 					continue;
 				}
 
-				foreach ( var collectionPath in detailView.FileIndexItem!.CollectionPaths.Where(p =>
-					         p != filePath) )
+				foreach ( var collectionPath in
+						 detailView.FileIndexItem.CollectionPaths.Where(p =>
+							 p != filePath) )
 				{
 					if ( fileItems.ContainsKey(collectionPath) )
 					{

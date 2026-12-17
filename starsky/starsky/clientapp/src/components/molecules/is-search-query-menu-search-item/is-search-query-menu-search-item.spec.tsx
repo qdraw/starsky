@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import { IUseLocation } from "../../../hooks/use-location/interfaces/IUseLocation";
 import { IDetailView } from "../../../interfaces/IDetailView";
@@ -14,7 +15,7 @@ describe("IsSearchQueryMenuSearchItem", () => {
       },
       navigate: jest.fn()
     } as unknown as IUseLocation;
-    render(
+    const item = render(
       <BrowserRouter>
         <IsSearchQueryMenuSearchItem
           history={history}
@@ -24,6 +25,7 @@ describe("IsSearchQueryMenuSearchItem", () => {
         />
       </BrowserRouter>
     );
+    expect(item).toBeTruthy();
   });
 
   it("should contain test id", () => {

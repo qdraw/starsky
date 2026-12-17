@@ -16,7 +16,7 @@ public class ContainerFormatPreviewExtractorTests
 	private const string InputSubPath = "/raw/test.cr3";
 	private const string OutputSubPath = "/tmp/output.jpg";
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static FakeSelectorStorageByType CreateSelectorStorage(byte[]? inputBytes,
 		string inputSubPath,

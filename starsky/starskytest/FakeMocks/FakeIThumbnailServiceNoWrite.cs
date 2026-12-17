@@ -33,7 +33,10 @@ public sealed class FakeIThumbnailServiceNoWrite : IThumbnailService
 		return Task.FromResult(new ValueTuple<Stream?, GenerationResultModel>(null,
 			new GenerationResultModel
 			{
-				FileHash = fileHash, Size = size, ImageFormat = imageFormat, Success = true
+				FileHash = fileHash,
+				Size = size,
+				ImageFormat = imageFormat,
+				Success = true
 			}));
 	}
 

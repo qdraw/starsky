@@ -58,14 +58,14 @@ const ModalArchiveSynchronizeManually: React.FunctionComponent<IModalDisplayOpti
 
     const bodyParams = new URLSearchParams();
     bodyParams.set("f", parentFolder);
-    FetchPost(new UrlQuery().UrlGeoSync(), bodyParams.toString()).then(() => {
+    void FetchPost(new UrlQuery().UrlGeoSync(), bodyParams.toString()).then(() => {
       // do nothing with result
     });
   }
 
   function fetchGeoSyncStatus() {
     const parentFolder = props.parentFolder ?? "/";
-    FetchGet(new UrlQuery().UrlGeoStatus(new URLPath().encodeURI(parentFolder))).then(
+    void FetchGet(new UrlQuery().UrlGeoStatus(new URLPath().encodeURI(parentFolder))).then(
       (anyData: unknown) => {
         const containerData = anyData as {
           statusCode: number;
@@ -94,7 +94,7 @@ const ModalArchiveSynchronizeManually: React.FunctionComponent<IModalDisplayOpti
     bodyParams.set("f", parentFolder);
     setIsLoading(true);
 
-    FetchPost(new UrlQuery().UrlThumbnailGeneration(), bodyParams.toString()).then(() => {
+    void FetchPost(new UrlQuery().UrlThumbnailGeneration(), bodyParams.toString()).then(() => {
       setTimeout(() => {
         setIsLoading(false);
         props.handleExit();
@@ -124,6 +124,7 @@ const ModalArchiveSynchronizeManually: React.FunctionComponent<IModalDisplayOpti
           ></ForceSyncWaitButton>
           <button
             className="btn btn--default"
+            type="button"
             data-test="remove-cache"
             onClick={() =>
               RemoveCache(
@@ -138,6 +139,7 @@ const ModalArchiveSynchronizeManually: React.FunctionComponent<IModalDisplayOpti
             {MessageRemoveCache}
           </button>
           <button
+            type="button"
             className="btn btn--info btn--percentage"
             data-test="geo-sync"
             onClick={() => geoSync()}
@@ -146,6 +148,7 @@ const ModalArchiveSynchronizeManually: React.FunctionComponent<IModalDisplayOpti
           </button>
           <p>{MessageGeoSyncExplainer}</p>
           <button
+            type="button"
             className="btn btn--info"
             data-test="thumbnail-generation"
             onClick={() => manualThumbnailSync()}

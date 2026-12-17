@@ -14,10 +14,10 @@ using starsky.foundation.storage.Helpers;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Services;
 using starsky.foundation.storage.Storage;
+using starsky.foundation.thumbnailgeneration.GenerationFactory.Skia;
 using starsky.foundation.thumbnailgeneration.GenerationFactory;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail.Interfaces;
-using starsky.foundation.thumbnailgeneration.GenerationFactory.ImageSharp;
 using starsky.foundation.thumbnailgeneration.Interfaces;
 using starsky.foundation.thumbnailgeneration.Models;
 using starskytest.FakeCreateAn;
@@ -27,12 +27,12 @@ using starskytest.FakeCreateAn.CreateAnImageEOSM50RawCr3;
 using starskytest.FakeCreateAn.CreateAnImageWebP;
 using starskytest.FakeCreateAn.CreateAnQuickTimeMp4;
 using starskytest.FakeMocks;
-using VerifyMSTest;
+using Snapshooter.MSTest;
 
 namespace starskytest.starsky.foundation.thumbnailgeneration.GenerationFactory;
 
 [TestClass]
-public sealed class ThumbnailServiceTests : VerifyBase
+public sealed class ThumbnailServiceTests
 {
 	private readonly AppSettings _appSettings;
 	private readonly string _fakeIStorageImageSubPath;
@@ -101,7 +101,7 @@ public sealed class ThumbnailServiceTests : VerifyBase
 			new FakeINativePreviewThumbnailGenerator(),
 			new EmbeddedRawThumbnailGenerator(selectorStorage,
 				service,
-				new FakeIWebLogger()));
+				new FakeIWebLogger(), new AppSettings()));
 
 		return new ThumbnailService(selectorStorage,
 			new FakeIWebLogger(), _appSettings,
@@ -157,12 +157,13 @@ public sealed class ThumbnailServiceTests : VerifyBase
 		var isCreated = await sut.GenerateThumbnail(
 			"/notfound.dng", _fakeIStorageImageSubPath);
 
-		await Verify(isCreated);
+		Assert.IsNotNull(isCreated);
+		Verify(isCreated);
 	}
 
-	private static async Task Verify(List<GenerationResultModel> result)
+	private static void Verify(List<GenerationResultModel> result)
 	{
-		await Verifier.Verify(result).DontScrubDateTimes();
+		Snapshot.Match(result);
 	}
 
 	[TestMethod]
@@ -266,7 +267,7 @@ public sealed class ThumbnailServiceTests : VerifyBase
 			$"preview_{output}.jpg",
 			SelectorStorage.StorageServices.Temporary,
 			1000, output,
-			true, ThumbnailImageFormat.jpg);
+			ThumbnailImageFormat.jpg);
 
 		var stream = _selectorStorage.Get(SelectorStorage.StorageServices.Thumbnail)
 			.ReadStream($"{output}.jpg");
@@ -501,7 +502,7 @@ public sealed class ThumbnailServiceTests : VerifyBase
 		var storage = new FakeSelectorStorage(new FakeIStorage([],
 			[], [[.. CreateAnImage.Bytes]]));
 
-		var hashService = new FakeIFileHashSubPathStorage([( "/test.jpg", "hash", false )]);
+		var hashService = new FakeIFileHashSubPathStorage([("/test.jpg", "hash", false)]);
 		var sut = CreateSut(storage, hashService);
 
 		var (stream, resultModels) = await sut.GenerateThumbnail("/test.jpg",
@@ -517,7 +518,7 @@ public sealed class ThumbnailServiceTests : VerifyBase
 		var storage = new FakeSelectorStorage(new FakeIStorage([],
 			["/test.jpg"], [[.. CreateAnImage.Bytes]]));
 
-		var hashService = new FakeIFileHashSubPathStorage([( "/test.jpg", "hash", false )]);
+		var hashService = new FakeIFileHashSubPathStorage([("/test.jpg", "hash", false)]);
 
 		var sut = CreateSut(storage, hashService);
 

@@ -1,3 +1,9 @@
+---
+description: "Video support in Starsky: playback in the browser, thumbnail generation and metadata for MP4, MOV and other formats."
+title: "Video Support: Playback, Thumbnails and Metadata"
+sidebar_label: "Video Support"
+---
+
 # Video Support
 
 Starsky provides comprehensive support for video files, including playback, thumbnail generation, and metadata management. Since version 0.7.0, video thumbnails are automatically generated for quick preview and browsing.
@@ -8,9 +14,9 @@ Starsky provides comprehensive support for video files, including playback, thum
 
 Starsky can handle various video formats, though browser playback support depends on your browser and operating system:
 
-- **Common Formats** - MP4, MOV, AVI, MKV, and more
+- **Common Formats** - MP4, MOV, MTS and MJPEG
 - **Codec Support** - H.264, H.265/HEVC, VP9, and others
-- **Audio Formats** - Are not supported yet
+- **Audio Formats** - See [Audio Support](audio.md) for `.m4a`, `.mp3`, `.aac` and `.wav`
 
 ---
 

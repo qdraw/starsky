@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Models;
@@ -42,7 +42,7 @@ public sealed class RabbitMqChannelAdapterTest
 	{
 		var firstClient = new FakeRabbitMqChannelClient { IsOpenValue = true, MessageCount = 1 };
 		var secondClient = new FakeRabbitMqChannelClient { IsOpenValue = true, MessageCount = 2 };
-		var clients = new Queue<FakeRabbitMqChannelClient>(new[] { firstClient, secondClient });
+		var clients = new Queue<FakeRabbitMqChannelClient>([firstClient, secondClient]);
 		var createCount = 0;
 		var adapter = new RabbitMqChannelAdapter(_ =>
 		{
@@ -70,7 +70,7 @@ public sealed class RabbitMqChannelAdapterTest
 		adapter.Publish("queue", body, true);
 
 		Assert.AreEqual("queue", fakeClient.LastPublishedQueueName);
-		CollectionAssert.AreEqual(body, fakeClient.LastPublishedBody!);
+		Assert.AreSequenceEqual(body, fakeClient.LastPublishedBody!);
 		Assert.IsTrue(fakeClient.LastPublishedPersistent);
 	}
 
@@ -84,7 +84,8 @@ public sealed class RabbitMqChannelAdapterTest
 
 		fakeClient.NextResult = new RabbitMqGetResult
 		{
-			DeliveryTag = 42, Body = Encoding.UTF8.GetBytes("abc")
+			DeliveryTag = 42,
+			Body = Encoding.UTF8.GetBytes("abc")
 		};
 		var result = adapter.TryGet("queue");
 		Assert.IsNotNull(result);

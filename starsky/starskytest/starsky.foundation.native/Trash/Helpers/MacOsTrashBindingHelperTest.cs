@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -15,11 +16,13 @@ namespace starskytest.starsky.foundation.native.Trash.Helpers;
 [TestClass]
 public class MacOsTrashBindingHelperTest
 {
+	public required TestContext TestContext { get; set; }
+
 	[TestMethod]
 	public void MacOsTrashBindingHelper_Non_SupportOs()
 	{
 		var result =
-			MacOsTrashBindingHelper.Trash(new List<string> { "destPath" }, OSPlatform.Linux);
+			MacOsTrashBindingHelper.Trash(["destPath"], OSPlatform.Linux);
 
 		Assert.IsNull(result);
 	}
@@ -29,12 +32,12 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() != OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test if for Mac OS Only");
+			Assert.Inconclusive("This test if for macOS Only");
 			return;
 		}
 
 		// the does not need to exist to be true
-		var result = MacOsTrashBindingHelper.Trash(new List<string> { "destPath" }, OSPlatform.OSX);
+		var result = MacOsTrashBindingHelper.Trash(["destPath"], OSPlatform.OSX);
 		Assert.IsTrue(result);
 	}
 
@@ -43,7 +46,7 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() != OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test if for Mac OS Only");
+			Assert.Inconclusive("This test if for macOS Only");
 			return;
 		}
 
@@ -55,7 +58,11 @@ public class MacOsTrashBindingHelperTest
 
 		var result = MacOsTrashBindingHelper.Trash(destPath, OSPlatform.OSX);
 
-		await Task.Delay(1000, TestContext.CancellationTokenSource.Token);
+		var timer = Stopwatch.StartNew();
+		while ( File.Exists(destPath) && timer.Elapsed < TimeSpan.FromSeconds(15) )
+		{
+			await Task.Delay(100, TestContext.CancellationTokenSource.Token);
+		}
 
 		Assert.IsTrue(result);
 
@@ -97,7 +104,7 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() != OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test if for Mac OS Only");
+			Assert.Inconclusive("This test if for macOS Only");
 			return;
 		}
 
@@ -110,14 +117,14 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test if for non-Mac OS Only");
+			Assert.Inconclusive("This test if for non-macOS Only");
 			return;
 		}
 
 		string? exception = null;
 		try
 		{
-			MacOsTrashBindingHelper.CreateCfArray(new List<IntPtr>().ToArray());
+			MacOsTrashBindingHelper.CreateCfArray([]);
 		}
 		catch ( DllNotFoundException e )
 		{
@@ -132,7 +139,7 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test if for non-Mac OS Only");
+			Assert.Inconclusive("This test if for non-macOS Only");
 			return;
 		}
 
@@ -155,13 +162,13 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test is for non-Mac OS only");
+			Assert.Inconclusive("This test is for non-macOS only");
 			return;
 		}
 
 		// Act & Assert
 		Assert.ThrowsExactly<DllNotFoundException>(() =>
-			MacOsTrashBindingHelper.TrashInternal(new List<string>()));
+			MacOsTrashBindingHelper.TrashInternal([]));
 	}
 
 	[TestMethod]
@@ -169,13 +176,13 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test is for non-Mac OS only");
+			Assert.Inconclusive("This test is for non-macOS only");
 			return;
 		}
 
 		// Act & Assert
 		Assert.ThrowsExactly<DllNotFoundException>(() =>
-			MacOsTrashBindingHelper.GetUrls(new List<string> { "value" }));
+			MacOsTrashBindingHelper.GetUrls(["value"]));
 	}
 
 	[TestMethod]
@@ -183,7 +190,7 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test is for non-Mac OS only");
+			Assert.Inconclusive("This test is for non-macOS only");
 			return;
 		}
 
@@ -197,7 +204,7 @@ public class MacOsTrashBindingHelperTest
 	{
 		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test is for non-Mac OS only");
+			Assert.Inconclusive("This test is for non-macOS only");
 			return;
 		}
 
@@ -236,6 +243,4 @@ public class MacOsTrashBindingHelperTest
 			( uint ) MacOsTrashBindingHelper.CfStringEncoding.ASCII
 		];
 	}
-
-	public TestContext TestContext { get; set; }
 }

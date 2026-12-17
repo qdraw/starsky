@@ -16,7 +16,7 @@ on:
     branches: [ master ]
     paths:
     - 'starsky/starsky/clientapp/**'
-    - '.github/workflows/**'
+    - '.github/workflows/clientapp-react-linux-ci.yml'
   workflow_dispatch:
   schedule:
     - cron:  '30 4 * * */1'    
@@ -27,18 +27,19 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         node-version: [24.x, 22.x, 20.x, 18.x]
 
     steps:
-    - uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
     - name: Build ${{ matrix.node-version }}
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version: ${{ matrix.node-version }}
 
     - name: Cache node modules clientapp
-      uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         # npm cache files are stored in `~/.npm` on Linux/macOS
         path: ~/.npm
@@ -48,7 +49,7 @@ jobs:
 
     - name: Install Dependencies
       working-directory: ./starsky/starsky/clientapp
-      run: npm ci --no-progress --prefer-offline --legacy-peer-deps --no-fund
+      run: npm ci --no-progress --prefer-offline --no-fund
       
     - name: NpmBuild
       working-directory: ./starsky/starsky/clientapp

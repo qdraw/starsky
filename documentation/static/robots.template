@@ -1,6 +1,6 @@
 #
 # robots.txt for Starsky
-#       It is useless to follow the links... All information is public....
+#       All pages on this site are public and meant to be indexed.
 #		{date}
 # Please note: There are a lot of pages on this site, and there are
 # some misbehaved spiders out there that go _way_ too fast. If you're
@@ -11,14 +11,3 @@ Sitemap: {domain}/sitemap.xml
 
 User-agent: *
 Allow: /
-
-# Start AI crawler block
-User-agent: CCBot
-Disallow: /
-
-User-agent: GPTBot
-Disallow: /
-
-User-agent: anthropic-ai
-Disallow: /
-# end ai crawler block

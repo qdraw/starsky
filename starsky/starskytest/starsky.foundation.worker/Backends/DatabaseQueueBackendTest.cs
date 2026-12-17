@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -41,7 +41,7 @@ public sealed class DatabaseQueueBackendTest
 		var appSettings = new AppSettings();
 		var backend = new DatabaseQueueBackend(
 			provider.GetRequiredService<IServiceScopeFactory>(), appSettings, logger, queueName);
-		return ( backend, provider, logger );
+		return (backend, provider, logger);
 	}
 
 	[TestMethod]
@@ -116,7 +116,8 @@ public sealed class DatabaseQueueBackendTest
 
 		await backend.QueueJobAsync(new BackgroundTaskQueueJob
 		{
-			JobType = "A", CreatedAtUtc = default
+			JobType = "A",
+			CreatedAtUtc = default
 		});
 
 		using var scope = provider.CreateScope();

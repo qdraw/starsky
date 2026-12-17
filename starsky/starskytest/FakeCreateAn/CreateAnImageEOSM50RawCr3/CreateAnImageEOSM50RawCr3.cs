@@ -22,7 +22,7 @@ public class CreateAnImageEOSM50RawCr3
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageEOSM50RawCr3", "IMG_0483_Canon EOS M50.CR3");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

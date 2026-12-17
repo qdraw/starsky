@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import { IArchive, newIArchive } from "../../../interfaces/IArchive";
 import { IArchiveProps } from "../../../interfaces/IArchiveProps";
@@ -16,7 +17,7 @@ describe("ModalArchiveMkdir", () => {
   });
 
   it("renders", () => {
-    render(
+    const item = render(
       <ModalArchiveMkdir
         dispatch={jest.fn()}
         state={{} as IArchiveProps}
@@ -24,6 +25,7 @@ describe("ModalArchiveMkdir", () => {
         handleExit={() => {}}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   describe("mkdir", () => {

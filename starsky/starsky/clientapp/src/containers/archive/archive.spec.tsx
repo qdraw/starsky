@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { newIArchive } from "../../interfaces/IArchive";
 import Archive from "./archive";
 
 describe("Archive", () => {
   it("renders", () => {
-    render(<Archive {...newIArchive()} />);
+    const item = render(<Archive {...newIArchive()} />);
+    expect(item).toBeTruthy();
   });
 
   it("no colorclass usage", () => {

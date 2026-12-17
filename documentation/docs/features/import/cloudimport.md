@@ -1,3 +1,9 @@
+---
+description: "Automatically import photos from cloud storage such as Dropbox into your Starsky library on a schedule."
+title: "Cloud Import: Dropbox to Your Photo Library"
+sidebar_label: "Cloud Import"
+---
+
 # Cloud Import
 
 The **Cloud Import** feature enables automated ingestion of files from cloud storage providers into
@@ -36,7 +42,9 @@ Each cloud import provider can be configured independently:
 * Automatic synchronization at configured intervals
 * Background execution using a hosted service
 * Protection against overlapping executions
-* Manual synchronization trigger via authenticated API endpoint
+* Manual synchronization trigger via authenticated API endpoint (`POST /api/cloud-import/sync`, optionally with `/{providerId}`)
+* Status and last results via `GET /api/cloud-import/status` and `GET /api/cloud-import/last-results`, see the [usage examples](../../getting-started/cloud-import/readme.md#usage)
+* In the web interface the **Preferences** page shows each configured provider with its last sync result and a button to start a sync
 
 ---
 
@@ -130,8 +138,7 @@ Each cloud import provider can be configured independently:
           "Credentials": {
             "RefreshToken": "",
             "AppKey": "",
-            "AppSecret": "",
-            "ExpiresAt": null
+            "AppSecret": ""
           }
         }
       ]
@@ -157,7 +164,7 @@ export app__CloudImport__Providers__0__Credentials__AppSecret=""
 
 ### Filter on extensions
 
-You can also configure which file extensions to include or exclude during the import process.
+You can also configure which file extensions to import. This is an include list: an empty list means no filter, and extensions are matched case-insensitively with or without a leading dot.
 
 ```json
 {

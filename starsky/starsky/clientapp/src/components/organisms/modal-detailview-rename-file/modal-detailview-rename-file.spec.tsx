@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import { IConnectionDefault } from "../../../interfaces/IConnectionDefault";
 import { IDetailView } from "../../../interfaces/IDetailView";
@@ -14,9 +15,10 @@ describe("ModalDetailviewRenameFile", () => {
   });
 
   it("renders", () => {
-    render(
+    const item = render(
       <ModalDetailviewRenameFile state={{} as IDetailView} isOpen={true} handleExit={() => {}} />
     );
+    expect(item).toBeTruthy();
   });
 
   describe("rename", () => {

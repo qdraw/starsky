@@ -56,7 +56,9 @@ public class FfMpegDownloadBinariesTests
 
 		var binaryIndex = new BinaryIndex
 		{
-			FileName = "NOT_FOUND.zip", Sha256 = "dummysha256", Architecture = "linux-x64"
+			FileName = "NOT_FOUND.zip",
+			Sha256 = "dummysha256",
+			Architecture = "linux-x64"
 		};
 		var baseUrls = new List<Uri> { new("https://qdraw.nl/") };
 		var binaryIndexKeyValuePair =
@@ -75,7 +77,9 @@ public class FfMpegDownloadBinariesTests
 
 		var binaryIndex = new BinaryIndex
 		{
-			FileName = "mock_test.zip", Sha256 = "dummysha256", Architecture = "linux-x64"
+			FileName = "mock_test.zip",
+			Sha256 = "dummysha256",
+			Architecture = "linux-x64"
 		};
 		var baseUrls = new List<Uri> { new("https://qdraw.nl/") };
 		var binaryIndexKeyValuePair =

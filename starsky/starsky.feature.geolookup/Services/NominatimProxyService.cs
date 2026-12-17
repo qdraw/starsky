@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.Json;
 using System.Threading.Tasks;
 using starsky.feature.geolookup.Interfaces;
@@ -32,8 +32,8 @@ public class NominatimProxyService(IHttpClientHelper httpClientHelper) : INomina
 
 		const string errorMessage = "Failed to parse Nominatim response";
 		var url = $"{HttpsPrefix}{NominatimBaseUrl}?format=json&lat=" +
-		          $"{latitude.ToString(CultureInfo.InvariantCulture)}" +
-		          $"&lon={longitude.ToString(CultureInfo.InvariantCulture)}&addressdetails=1";
+				  $"{latitude.ToString(CultureInfo.InvariantCulture)}" +
+				  $"&lon={longitude.ToString(CultureInfo.InvariantCulture)}&addressdetails=1";
 
 		var response = await httpClientHelper.ReadString(url);
 		if ( !response.Key || string.IsNullOrWhiteSpace(response.Value) )
@@ -44,7 +44,7 @@ public class NominatimProxyService(IHttpClientHelper httpClientHelper) : INomina
 		try
 		{
 			return JsonSerializer.Deserialize<NominatimReverseResult>(response.Value) ??
-			       new NominatimReverseResult { Error = errorMessage };
+				   new NominatimReverseResult { Error = errorMessage };
 		}
 		catch
 		{

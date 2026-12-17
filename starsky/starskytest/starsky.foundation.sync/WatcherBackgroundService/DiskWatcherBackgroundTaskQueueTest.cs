@@ -53,7 +53,9 @@ public sealed class DiskWatcherBackgroundTaskQueueTest
 		var backgroundQueue = new DiskWatcherBackgroundTaskQueue(_scopeFactory);
 		await backgroundQueue.QueueJobAsync(new BackgroundTaskQueueJob
 		{
-			JobType = "Test.DiskWatcherQueue.v1", PayloadJson = "{}", MetaData = string.Empty
+			JobType = "Test.DiskWatcherQueue.v1",
+			PayloadJson = "{}",
+			MetaData = string.Empty
 		});
 		var count = backgroundQueue.Count();
 		Assert.AreEqual(1, count);
@@ -67,7 +69,9 @@ public sealed class DiskWatcherBackgroundTaskQueueTest
 
 		await queue.QueueJobAsync(new BackgroundTaskQueueJob
 		{
-			JobType = "Test.DiskWatcherQueue.v1", PayloadJson = "{}", MetaData = string.Empty
+			JobType = "Test.DiskWatcherQueue.v1",
+			PayloadJson = "{}",
+			MetaData = string.Empty
 		});
 
 		Assert.AreEqual(QueueNames.DiskWatcher, factory.LastQueueName);

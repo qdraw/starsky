@@ -10,6 +10,7 @@ using starsky.foundation.platform.Models;
 namespace starskytest.root;
 
 [TestClass]
+[DoNotParallelize]
 public class ProgramTest
 {
 	private static string? _imageOptimisationDownloadOnStartup;
@@ -42,7 +43,7 @@ public class ProgramTest
 			Environment.GetEnvironmentVariable("app__ffmpegSkipDownloadOnStartup");
 		_imageOptimisationDownloadOnStartup =
 			Environment.GetEnvironmentVariable("app__ImageOptimisationDownloadOnStartup");
-		
+
 		// also see:
 		// starsky/starskytest/root/ProgramTest.cs
 		// starskytest/starskythumbnailcli/ProgramTest.cs

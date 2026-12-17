@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml;
 using GeoTimeZone;
@@ -17,6 +18,22 @@ namespace starsky.foundation.readmeta.ReadMetaHelpers;
 public sealed class ReadMetaGpx
 {
 	private const string GpxXmlNameSpaceName = "http://www.topografix.com/GPX/1/1";
+	private static readonly string[] GpxDateTimeFormats =
+	[
+		"yyyy-MM-ddTHH:mm:ssZ",
+		"yyyy-MM-ddTHH:mm:ss.FFFFFFFZ",
+		"yyyy-MM-ddTHH:mm:sszzz",
+		"yyyy-MM-ddTHH:mm:ss.FFFFFFFzzz"
+	];
+
+	private static readonly Regex DeclaredPrefixRegex =
+		new(@"xmlns:([A-Za-z_][\w.\-]*)\s*=", RegexOptions.Compiled,
+			TimeSpan.FromSeconds(5));
+
+	private static readonly Regex UsedPrefixRegex =
+		new(@"</?([A-Za-z_][\w.\-]*):[A-Za-z_]", RegexOptions.Compiled,
+			TimeSpan.FromSeconds(5));
+
 	private readonly IWebLogger _logger;
 
 	public ReadMetaGpx(IWebLogger logger)
@@ -43,7 +60,8 @@ public sealed class ReadMetaGpx
 			_logger.LogInformation($"[ReadMetaGpx] SystemXmlXmlException for {subPath}");
 			return new FileIndexItem(subPath)
 			{
-				Tags = "SystemXmlXmlException", ColorClass = ColorClassParser.Color.None
+				Tags = "SystemXmlXmlException",
+				ColorClass = ColorClassParser.Color.None
 			};
 		}
 
@@ -78,7 +96,7 @@ public sealed class ReadMetaGpx
 		return TimeZoneInfo.ConvertTimeFromUtc(dateTime, localTimeZone);
 	}
 
-	private static string GetTrkName(XmlNode? gpxDoc, XmlNamespaceManager namespaceManager)
+	internal static string GetTrkName(XmlNode? gpxDoc, XmlNamespaceManager namespaceManager)
 	{
 		var trkNodeList = gpxDoc?.SelectNodes("//x:trk", namespaceManager);
 		if ( trkNodeList == null )
@@ -132,6 +150,99 @@ public sealed class ReadMetaGpx
 	}
 
 	/// <summary>
+	///     Read the track points per segment (trkseg), so a line can be drawn per segment
+	/// </summary>
+	/// <param name="stream">gpx file, disposed after reading</param>
+	/// <returns>one list per segment, empty segments are skipped</returns>
+	public async Task<List<List<GeoListItem>>> ReadGpxSegmentsAsync(Stream stream)
+	{
+		var fileString = await StreamToStringHelper.StreamToStringAsync(stream);
+		try
+		{
+			return ParseGpxSegments(fileString);
+		}
+		catch ( Exception e ) when ( e is XmlException or FormatException )
+		{
+			_logger.LogInformation($"[ReadMetaGpx] segments exception for {e.Message}");
+			return [];
+		}
+	}
+
+	private static List<List<GeoListItem>> ParseGpxSegments(string fileString)
+	{
+		var gpxDoc = ParseXml(fileString);
+		var namespaceManager = new XmlNamespaceManager(gpxDoc.NameTable);
+		namespaceManager.AddNamespace("x", GpxXmlNameSpaceName);
+
+		var segments = new List<List<GeoListItem>>();
+		// XmlNode.SelectNodes never returns null on a loaded document; it returns an empty list
+		var segmentNodes = gpxDoc.SelectNodes("//x:trk/x:trkseg", namespaceManager)!;
+
+		foreach ( XmlElement segmentNode in segmentNodes )
+		{
+			var points = new List<GeoListItem>();
+			var pointNodes = segmentNode.SelectNodes("x:trkpt", namespaceManager);
+			if ( pointNodes == null )
+			{
+				continue;
+			}
+
+			foreach ( XmlElement pointNode in pointNodes )
+			{
+				points.Add(ParseTrackPoint(pointNode, string.Empty));
+			}
+
+			if ( points.Count > 0 )
+			{
+				segments.Add(points);
+			}
+		}
+
+		return segments;
+	}
+
+	private static GeoListItem ParseTrackPoint(XmlElement node, string title)
+	{
+		var longitude = double.Parse(node.GetAttribute("lon"),
+			NumberStyles.Currency, CultureInfo.InvariantCulture);
+		var latitude = double.Parse(node.GetAttribute("lat"),
+			NumberStyles.Currency, CultureInfo.InvariantCulture);
+
+		var dateTime = DateTime.MinValue;
+		var elevation = 0d;
+
+		foreach ( XmlElement childNode in node.ChildNodes )
+		{
+			if ( childNode.Name == "ele" )
+			{
+				elevation = double.Parse(childNode.InnerText, CultureInfo.InvariantCulture);
+			}
+
+			if ( childNode.Name != "time" )
+			{
+				continue;
+			}
+
+			// 2018-08-21T19:15:41Z or with fractional seconds (Komoot): 2026-11-09T12:27:22.001Z
+			DateTime.TryParseExact(childNode.InnerText, GpxDateTimeFormats,
+				CultureInfo.InvariantCulture,
+				DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+				out dateTime);
+
+			dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
+		}
+
+		return new GeoListItem
+		{
+			Title = title,
+			DateTime = dateTime,
+			Latitude = latitude,
+			Longitude = longitude,
+			Altitude = elevation
+		};
+	}
+
+	/// <summary>
 	///     Parse XML as XmlDocument
 	/// </summary>
 	/// <param name="fileString">input as string</param>
@@ -139,8 +250,57 @@ public sealed class ReadMetaGpx
 	internal static XmlDocument ParseXml(string fileString)
 	{
 		var gpxDoc = new XmlDocument();
-		gpxDoc.LoadXml(fileString);
-		return gpxDoc;
+		try
+		{
+			gpxDoc.LoadXml(fileString);
+			return gpxDoc;
+		}
+		catch ( XmlException )
+		{
+			// Some apps (e.g. TrailTrackr) use extension prefixes like gpxtpx: without
+			// declaring them. Strict parsers reject that, but the track points are fine.
+			var undeclared = FindUndeclaredPrefixes(fileString);
+			if ( undeclared.Count == 0 )
+			{
+				throw;
+			}
+
+			var nameTable = new NameTable();
+			var nsManager = new XmlNamespaceManager(nameTable);
+			foreach ( var prefix in undeclared )
+			{
+				nsManager.AddNamespace(prefix, $"urn:starsky:undeclared:{prefix}");
+			}
+
+			var context = new XmlParserContext(nameTable, nsManager, null, XmlSpace.None);
+			var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit };
+			using var stringReader = new StringReader(fileString);
+			using var reader = XmlReader.Create(stringReader, settings, context);
+			var retryDoc = new XmlDocument();
+			retryDoc.Load(reader);
+			return retryDoc;
+		}
+	}
+
+	private static HashSet<string> FindUndeclaredPrefixes(string fileString)
+	{
+		var declared = new HashSet<string>(StringComparer.Ordinal) { "xml", "xmlns" };
+		foreach ( Match match in DeclaredPrefixRegex.Matches(fileString) )
+		{
+			declared.Add(match.Groups[1].Value);
+		}
+
+		var undeclared = new HashSet<string>(StringComparer.Ordinal);
+		foreach ( Match match in UsedPrefixRegex.Matches(fileString) )
+		{
+			var prefix = match.Groups[1].Value;
+			if ( !declared.Contains(prefix) )
+			{
+				undeclared.Add(prefix);
+			}
+		}
+
+		return undeclared;
 	}
 
 	/// <summary>
@@ -159,11 +319,8 @@ public sealed class ReadMetaGpx
 		var namespaceManager = new XmlNamespaceManager(gpxDoc.NameTable);
 		namespaceManager.AddNamespace("x", GpxXmlNameSpaceName);
 
-		var nodeList = gpxDoc.SelectNodes("//x:trkpt", namespaceManager);
-		if ( nodeList == null )
-		{
-			return new List<GeoListItem>();
-		}
+		// XmlNode.SelectNodes never returns null on a loaded document; it returns an empty list
+		var nodeList = gpxDoc.SelectNodes("//x:trkpt", namespaceManager)!;
 
 		geoList ??= new List<GeoListItem>();
 
@@ -172,51 +329,7 @@ public sealed class ReadMetaGpx
 		var count = 0;
 		foreach ( XmlElement node in nodeList )
 		{
-			var longitudeString = node.GetAttribute("lon");
-			var latitudeString = node.GetAttribute("lat");
-
-			var longitude = double.Parse(longitudeString,
-				NumberStyles.Currency, CultureInfo.InvariantCulture);
-			var latitude = double.Parse(latitudeString,
-				NumberStyles.Currency, CultureInfo.InvariantCulture);
-
-			var dateTime = DateTime.MinValue;
-
-			var elevation = 0d;
-
-			foreach ( XmlElement childNode in node.ChildNodes )
-			{
-				if ( childNode.Name == "ele" )
-				{
-					elevation = double.Parse(childNode.InnerText, CultureInfo.InvariantCulture);
-				}
-
-				if ( childNode.Name != "time" )
-				{
-					continue;
-				}
-
-				var datetimeString = childNode.InnerText;
-
-				// 2018-08-21T19:15:41Z
-				DateTime.TryParseExact(datetimeString,
-					"yyyy-MM-ddTHH:mm:ssZ",
-					CultureInfo.InvariantCulture,
-					DateTimeStyles.AdjustToUniversal,
-					out dateTime);
-
-				dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Utc);
-			}
-
-
-			geoList.Add(new GeoListItem
-			{
-				Title = title,
-				DateTime = dateTime,
-				Latitude = latitude,
-				Longitude = longitude,
-				Altitude = elevation
-			});
+			geoList.Add(ParseTrackPoint(node, title));
 
 			if ( returnAfter == count )
 			{

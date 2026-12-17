@@ -56,15 +56,10 @@ export DOCKER_BUILDKIT=0
 docker build -t starsky .
 ```
 
-    ### Optional: Build Starsky with demo user and demo content
-    ```sh
-    docker build -t starsky . --build-arg ISDEMO=true
-    ```
-
 5. Run project
 
 ```sh
-docker run -it --rm -p 8000:80 starsky
+docker run -it --rm -p 8000:8080 -e PORT=8080 starsky
 ```
 
 6. list of active dockers
@@ -85,5 +80,5 @@ curl http://localhost:8000/api/health -X GET
 
 ```sh
 cd /root_of_repo
-docker buildx build --push starsky --tag qdraw/starsky:latest --platform linux/arm64,linux/arm/v7
+docker buildx build --push starsky --tag qdraw/starsky:latest --platform linux/amd64,linux/arm64
 ```

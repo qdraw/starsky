@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import * as useFetch from "../../../hooks/use-fetch";
 import { newIConnectionDefault } from "../../../interfaces/IConnectionDefault";
 import localization from "../../../localization/localization.json";
@@ -6,7 +7,8 @@ import PreferencesUsername from "./preferences-username";
 
 describe("PreferencesUsername", () => {
   it("renders", () => {
-    render(<PreferencesUsername />);
+    const item = render(<PreferencesUsername />);
+    expect(item).toBeTruthy();
   });
 
   describe("context", () => {

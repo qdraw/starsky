@@ -17,7 +17,7 @@ namespace starskytest.starsky.foundation.mountwatch.MountWatcher;
 [TestClass]
 public sealed class WindowsMountWatcherTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void WindowsMountWatcher_OnConstruction_IsNotRunning()
@@ -63,7 +63,7 @@ public sealed class WindowsMountWatcherTest
 
 		var newMounts = watcher.DetectNewMounts(new List<string> { "C:\\", "E:\\" });
 
-		CollectionAssert.AreEqual(new List<string> { "E:\\" }, newMounts.ToList());
+		Assert.AreSequenceEqual(new List<string> { "E:\\" }, newMounts.ToList());
 	}
 
 	[TestMethod]
@@ -76,7 +76,7 @@ public sealed class WindowsMountWatcherTest
 		var reinsertedSnapshot = watcher.DetectNewMounts(new List<string> { "C:\\", "E:\\" });
 
 		Assert.IsEmpty(removedSnapshot);
-		CollectionAssert.AreEqual(new List<string> { "E:\\" }, reinsertedSnapshot.ToList());
+		Assert.AreSequenceEqual(new List<string> { "E:\\" }, reinsertedSnapshot.ToList());
 	}
 
 	[TestMethod]
@@ -125,12 +125,16 @@ public sealed class WindowsMountWatcherTest
 	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)]
 	public async Task WindowsMountWatcher_Start_DoesNotThrow_WhenPlatformIsUnsupported()
 	{
-		// Arrange
-		var watcher = new WindowsMountWatcher(new FakeIWebLogger(), 10);
+		// Arrange: use a fake system so GetMountedVolumes() never blocks on real I/O.
+		var watcher = new WindowsMountWatcher(
+			new FakeIWebLogger(),
+			() => OSPlatform.Linux,
+			10,
+			new FakeWindowsMountWatcherSystem());
 
 		// Act: run Start on a worker thread because polling fallback is a blocking loop.
 		var startTask = Task.Run(watcher.Start, TestContext.CancellationToken);
-		await Task.Delay(100, TestContext.CancellationToken);
+		await watcher.Started.Task.WaitAsync(TestContext.CancellationToken);
 
 		// Assert: Stop should cause Start to return promptly and without exceptions.
 		watcher.Stop();
@@ -167,7 +171,7 @@ public sealed class WindowsMountWatcherTest
 
 		var newMounts = watcher.DetectNewMounts(new List<string> { "C:\\", "e:\\" });
 
-		CollectionAssert.AreEqual(new List<string> { "e:\\" }, newMounts.ToList());
+		Assert.AreSequenceEqual(new List<string> { "e:\\" }, newMounts.ToList());
 	}
 
 	[TestMethod]
@@ -192,7 +196,7 @@ public sealed class WindowsMountWatcherTest
 
 		var mounts = watcher.DetectNewMounts(new List<string> { "C:\\", "E:\\" });
 		// since we removed and then detect with same mounts, E:\ should be reported as new
-		CollectionAssert.AreEqual(new List<string> { "E:\\" }, mounts.ToList());
+		Assert.AreSequenceEqual(new List<string> { "E:\\" }, mounts.ToList());
 		Assert.IsTrue(result);
 	}
 
@@ -215,7 +219,7 @@ public sealed class WindowsMountWatcherTest
 
 		var mounts = watcher.DetectNewMounts(
 			new List<string> { "C:\\", "E:\\" });
-		CollectionAssert.AreEqual(new List<string> { "E:\\" }, mounts.ToList());
+		Assert.AreSequenceEqual(new List<string> { "E:\\" }, mounts.ToList());
 		Assert.IsFalse(result);
 	}
 
@@ -381,8 +385,8 @@ public sealed class WindowsMountWatcherTest
 
 		// The logger should have recorded the exception with the expected message
 		Assert.IsTrue(logger.TrackedExceptions.Exists(t => t.Item2 != null
-		                                                   && t.Item2.Contains(
-			                                                   "Windows volume event handling failed:")));
+														   && t.Item2.Contains(
+															   "Windows volume event handling failed:")));
 	}
 
 	private sealed class FakeWindowsMountWatcherSystem : IWindowsMountWatcherSystem
@@ -457,6 +461,6 @@ internal sealed class TestWindowsMountWatcher : WindowsMountWatcher
 	public override List<string> GetMountedVolumes()
 	{
 		// return a copy to avoid external mutation
-		return [.._mountedVolumes];
+		return [.. _mountedVolumes];
 	}
 }

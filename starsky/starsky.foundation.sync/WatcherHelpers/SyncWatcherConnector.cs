@@ -85,7 +85,7 @@ public sealed class SyncWatcherConnector
 		}
 
 		if ( _synchronize == null || _logger == null || _appSettings == null ||
-		     _connectionsService == null || _query == null )
+			 _connectionsService == null || _query == null )
 		{
 			throw new ArgumentException(
 				"any of:  _synchronize, _logger, _appSettings, _connectionsService or" +
@@ -114,7 +114,7 @@ public sealed class SyncWatcherConnector
 		{
 			// from path sync
 			var path = _appSettings!.FullPathStorageFolderToDatabaseStyle(fullFilePath);
-			await _synchronize!.Sync(path);
+			await _synchronize?.Sync(path)!;
 
 			syncData.Add(
 				new FileIndexItem(_appSettings.FullPathStorageFolderToDatabaseStyle(fullFilePath))
@@ -131,18 +131,18 @@ public sealed class SyncWatcherConnector
 		else
 		{
 			syncData =
-				await _synchronize!.Sync(
-					_appSettings!.FullPathStorageFolderToDatabaseStyle(fullFilePath));
+				await _synchronize?.Sync(
+					_appSettings!.FullPathStorageFolderToDatabaseStyle(fullFilePath))!;
 		}
 
 		var filtered = FilterBefore(syncData);
 		if ( filtered.Count == 0 )
 		{
 			_logger.LogInformation($"[SyncWatcherConnector/EndOperation] " +
-			                       $"f:{filtered.Count}/s:{syncData.Count} ~ skip: " +
-			                       string.Join(", ",
-				                       syncData.Select(p => p.FileName).ToArray()) + " ~ " +
-			                       string.Join(", ", syncData.Select(p => p.Status).ToArray()));
+								   $"f:{filtered.Count}/s:{syncData.Count} ~ skip: " +
+								   string.Join(", ",
+									   syncData.Select(p => p.FileName).ToArray()) + " ~ " +
+								   string.Join(", ", syncData.Select(p => p.Status).ToArray()));
 			return syncData;
 		}
 
@@ -150,8 +150,8 @@ public sealed class SyncWatcherConnector
 
 		// And update the query Cache
 		_query!.CacheUpdateItem(filtered.Where(p => p.Status == FileIndexItem.ExifStatus.Ok ||
-		                                            p.Status == FileIndexItem.ExifStatus
-			                                            .Deleted).ToList());
+													p.Status == FileIndexItem.ExifStatus
+														.Deleted).ToList());
 
 		// remove files that are not in the index from cache
 		_query.RemoveCacheItem(filtered.Where(p => p.Status is
@@ -174,14 +174,14 @@ public sealed class SyncWatcherConnector
 	private async Task PushToSockets(List<FileIndexItem> filtered)
 	{
 		_logger!.LogInformation("[SyncWatcherConnector/Socket] " +
-		                        string.Join(", ", filtered.Select(p => p.FilePath).ToArray()));
+								string.Join(", ", filtered.Select(p => p.FilePath).ToArray()));
 
 		var webSocketResponse =
 			new ApiNotificationResponseModel<List<FileIndexItem>>(filtered,
 				ApiNotificationType.SyncWatcherConnector);
-		await _connectionsService!.SendToAllAsync(JsonSerializer.Serialize(webSocketResponse,
-			DefaultJsonSerializer.CamelCaseNoEnters), CancellationToken.None);
-		await _notificationQuery!.AddNotification(webSocketResponse);
+		await _connectionsService?.SendToAllAsync(JsonSerializer.Serialize(webSocketResponse,
+			DefaultJsonSerializer.CamelCaseNoEnters), CancellationToken.None)!;
+		await _notificationQuery?.AddNotification(webSocketResponse)!;
 	}
 
 	internal static List<FileIndexItem> FilterBefore(

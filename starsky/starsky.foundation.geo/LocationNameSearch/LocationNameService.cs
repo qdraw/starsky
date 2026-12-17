@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using starsky.foundation.database.GeoNamesCities.Interfaces;
 using starsky.foundation.database.Interfaces;
 using starsky.foundation.database.Models;
@@ -32,7 +32,7 @@ public class LocationNameService(
 			.OrderByDescending(x => x.Population)
 		];
 	}
-	
+
 	private static bool ParseDateTime(string dateTime, out DateTime dateTimeParsed)
 	{
 		// Accept both: "2026-06-30T12:00:00" and "2026-02-01T14:15:21.659Z"
@@ -56,7 +56,7 @@ public class LocationNameService(
 		var isDateTimeParsed = ParseDateTime(dateTime, out var dateTimeParsed);
 
 		if ( !await seedService.Seed() || !isDateTimeParsed ||
-		     cityName.Length <= 2 )
+			 cityName.Length <= 2 )
 		{
 			return [];
 		}
@@ -84,7 +84,7 @@ public class LocationNameService(
 			{
 				Id = result.TimeZoneId,
 				AltText = $"UTC({offset.Hours:D2}:{offset.Minutes:D2}) " +
-				          $"{locationCountry} {result.Province}, {dstText}",
+						  $"{locationCountry} {result.Province}, {dstText}",
 				DisplayName = result.Name
 			});
 		}

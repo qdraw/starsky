@@ -24,12 +24,13 @@ using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.sync.SyncServices;
 using starsky.foundation.thumbnailmeta.Interfaces;
+using starsky.Helpers;
 
 namespace starsky.Controllers;
 
 [Authorize] // <- should be logged in!
 [SuppressMessage("Usage", "S5693:Make sure the content " +
-                          "length limit is safe here", Justification = "Is checked")]
+						  "length limit is safe here", Justification = "Is checked")]
 public sealed class UploadController : Controller
 {
 	private readonly AppSettings _appSettings;
@@ -68,6 +69,8 @@ public sealed class UploadController : Controller
 	///     Upload to specific folder (does not check if already has been imported)
 	///     Use the header 'to' to determine the location to where to upload
 	///     Add header 'filename' when uploading direct without form
+	///     Add header 'overwrite: true' to replace an existing file with the same name;
+	///     by default the new file gets a suffix (_1, _2 ...)
 	///     (ActionResult UploadToFolder)
 	/// </summary>
 	/// <response code="200">done</response>
@@ -77,8 +80,8 @@ public sealed class UploadController : Controller
 	/// <returns>the ImportIndexItem of the imported files </returns>
 	[HttpPost("/api/upload")]
 	[DisableFormValueModelBinding]
-	[RequestFormLimits(MultipartBodyLengthLimit = 320_000_000)]
-	[RequestSizeLimit(320_000_000)] // in bytes, 305MB
+	[RequestFormLimits(MultipartBodyLengthLimit = ChunkedUploadHelper.MaxChunkBytes)]
+	[RequestSizeLimit(ChunkedUploadHelper.MaxChunkBytes)] // 100 MB, larger files use the chunk endpoint
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 200)] // yes
 	[ProducesResponseType(typeof(string), 400)]
 	[ProducesResponseType(typeof(List<ImportIndexItem>), 404)]
@@ -105,6 +108,89 @@ public sealed class UploadController : Controller
 		}
 
 		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage);
+		return await UploadTempPaths(tempImportPaths, parentDirectory);
+	}
+
+	/// <summary>
+	///     Upload in multiple requests, for proxies with a request limit (e.g. Cloudflare 100 MB).
+	///     Send every chunk (max 100 MB) as the raw body (content-type application/octet-stream)
+	///     with the headers 'to', 'upload-id', 'chunk-index' (0-based), 'chunk-total' and 'filename'.
+	///     The header 'file-sha256' (hex) is required on the last chunk to verify the merged file;
+	///     the optional header 'file-size' is verified as well.
+	///     The optional header 'overwrite: true' (read on the last chunk) replaces an existing file
+	///     with the same name; by default the new file gets a suffix (_1, _2 ...).
+	///     When the last chunk has arrived the file is merged and the normal upload runs.
+	/// </summary>
+	/// <response code="200">done</response>
+	/// <response code="202">chunk stored, waiting for the other chunks</response>
+	/// <response code="400">missing or invalid headers</response>
+	/// <response code="404">folder not found</response>
+	/// <response code="413">chunk or file too large</response>
+	/// <response code="429">too many unfinished uploads</response>
+	/// <response code="415">Wrong input (e.g. wrong extension type)</response>
+	/// <response code="422">merged file is not complete or does not match size/checksum</response>
+	/// <returns>the ImportIndexItem of the uploaded files, or progress while incomplete</returns>
+	[HttpPost("/api/upload/chunk")]
+	[DisableFormValueModelBinding]
+	[RequestFormLimits(MultipartBodyLengthLimit = ChunkedUploadHelper.MaxChunkBytes)]
+	[RequestSizeLimit(ChunkedUploadHelper.MaxChunkBytes)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 200)]
+	[ProducesResponseType(typeof(ChunkedUploadResult), 202)]
+	[ProducesResponseType(typeof(string), 400)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 404)]
+	[ProducesResponseType(typeof(string), 413)]
+	[ProducesResponseType(typeof(string), 429)]
+	[ProducesResponseType(typeof(List<ImportIndexItem>), 415)]
+	[ProducesResponseType(typeof(string), 422)]
+	[Produces("application/json")]
+	[SuppressMessage("Usage", "S6932: Use model binding instead of accessing the raw request data")]
+	public async Task<IActionResult> UploadChunkToFolder()
+	{
+		if ( string.IsNullOrWhiteSpace(Request.Headers["to"].ToString()) )
+		{
+			return BadRequest("missing 'to' header");
+		}
+
+		var parentDirectory = GetParentDirectoryFromRequestHeader();
+		if ( parentDirectory == null )
+		{
+			return NotFound(new ImportIndexItem { Status = ImportStatus.ParentDirectoryNotFound });
+		}
+
+		var chunk = await Request.AddChunkAsync(_appSettings,
+			User.Identity?.Name ?? string.Empty, Request.Headers["to"].ToString(),
+			HttpContext.RequestAborted);
+		if ( chunk.Status != ChunkedUploadStatus.Complete )
+		{
+			return ChunkedUploadResponse.ToActionResult(this, chunk);
+		}
+
+		return await UploadTempPaths([chunk.MergedFilePath!], parentDirectory);
+	}
+
+	[SuppressMessage("Usage", "S6932: Use model binding instead of accessing the raw request data")]
+	private async Task<IActionResult> UploadTempPaths(List<string> tempImportPaths,
+		string parentDirectory)
+	{
+		try
+		{
+			tempImportPaths = await ZipExpandHelper.ExpandAsync(tempImportPaths, _appSettings,
+				HttpContext.RequestAborted);
+		}
+		catch ( InvalidDataException exception )
+		{
+			_logger.LogInformation($"[UploadController] zip rejected: {exception.Message}");
+			return StatusCode(415, exception.Message);
+		}
+
+		if ( tempImportPaths.Count == 0 )
+		{
+			return StatusCode(415, "no supported files found");
+		}
+
+		var overwriteExisting = Request.Headers.TryGetValue("overwrite", out var overwriteHeader) &&
+								bool.TryParse(overwriteHeader.ToString(), out var overwrite) &&
+								overwrite;
 
 		var fileIndexResultsList = await _import.Preflight(tempImportPaths,
 			new ImportSettingsModel { IndexMode = false });
@@ -115,12 +201,21 @@ public sealed class UploadController : Controller
 		{
 			if ( fileIndexResultsList[i].Status != ImportStatus.Ok )
 			{
+				// rejected files would otherwise stay in the temp folder (up to 20 GB when chunked)
+				DeleteTempFileWithFolder(tempImportPaths[i]);
 				continue;
 			}
 
 			var tempFileStream = _iHostStorage.ReadStream(tempImportPaths[i]);
 
 			var fileName = Path.GetFileName(tempImportPaths[i]);
+
+			// Names come from the client or from a zip archive, so by default a photo
+			// that is already there is never replaced; the client has to ask for it
+			if ( !overwriteExisting )
+			{
+				fileName = UniqueFileName(parentDirectory, fileName);
+			}
 
 			// subPath is always unix style
 			var subPath = PathHelper.AddSlash(parentDirectory) + fileName;
@@ -153,11 +248,7 @@ public sealed class UploadController : Controller
 			_logger.LogInformation(
 				$"[UploadController] delete {tempImportPaths[i]} is {deleteStatus}");
 
-			var parentPath = Directory.GetParent(tempImportPaths[i])?.FullName;
-			if ( !string.IsNullOrEmpty(parentPath) && parentPath != _appSettings.TempFolder )
-			{
-				_iHostStorage.FolderDelete(parentPath);
-			}
+			DeleteParentFolder(tempImportPaths[i]);
 
 			metaResultsList.Add(await _metaExifThumbnailService.AddMetaThumbnail(subPath,
 				fileIndexResultsList[i].FileIndexItem!.FileHash!));
@@ -179,11 +270,56 @@ public sealed class UploadController : Controller
 		if ( fileIndexResultsList.TrueForAll(p => p.Status == ImportStatus.FileError) )
 		{
 			_logger.LogInformation($"Wrong input extension is not allowed" +
-			                       $" {string.Join(",", fileIndexResultsList.Select(p => p.FilePath))}");
+								   $" {string.Join(",", fileIndexResultsList.Select(p => p.FilePath))}");
 			Response.StatusCode = 415;
 		}
 
 		return Json(fileIndexResultsList);
+	}
+
+	/// <summary>
+	///     Adds _1, _2 ... until no file or temp file with this name exists in the folder
+	/// </summary>
+	internal string UniqueFileName(string parentDirectory, string fileName)
+	{
+		var folder = parentDirectory == "/" ? "/" : PathHelper.AddSlash(parentDirectory);
+		var candidate = fileName;
+		var name = Path.GetFileNameWithoutExtension(fileName);
+		var extension = Path.GetExtension(fileName);
+		var counter = 1;
+		while ( FileOrTempExists(folder, candidate) )
+		{
+			candidate = $"{name}_{counter++}{extension}";
+		}
+
+		return candidate;
+	}
+
+	private bool FileOrTempExists(string folder, string fileName)
+	{
+		return _iStorage.ExistFile(folder + fileName) ||
+			   _iStorage.ExistFile(folder + fileName + ".tmp");
+	}
+
+	private void DeleteTempFileWithFolder(string tempPath)
+	{
+		_iHostStorage.FileDelete(tempPath);
+		DeleteParentFolder(tempPath);
+	}
+
+	/// <summary>
+	///     Every temp file has its own 'stream_' folder; never remove the temp folder itself
+	/// </summary>
+	internal void DeleteParentFolder(string tempPath)
+	{
+		var parentPath = Directory.GetParent(tempPath)?.FullName;
+		// TempFolder ends with a directory separator, the parent does not
+		if ( !string.IsNullOrEmpty(parentPath) &&
+			 Path.TrimEndingDirectorySeparator(parentPath) !=
+			 Path.TrimEndingDirectorySeparator(_appSettings.TempFolder) )
+		{
+			_iHostStorage.FolderDelete(parentPath);
+		}
 	}
 
 	/// <summary>
@@ -211,7 +347,7 @@ public sealed class UploadController : Controller
 	private void AddOrRemoveXmpSidecarFileToDatabase(FileIndexItem metaDataItem)
 	{
 		if ( _iStorage.ExistFile(ExtensionRolesHelper.ReplaceExtensionWithXmp(metaDataItem
-			    .FilePath)) )
+				.FilePath)) )
 		{
 			metaDataItem.AddSidecarExtension("xmp");
 			return;
@@ -291,8 +427,18 @@ public sealed class UploadController : Controller
 				continue;
 			}
 
-			var tempFileStream = _iHostStorage.ReadStream(tempImportSinglePath);
 			var fileName = Path.GetFileName(tempImportSinglePath);
+
+			// Valid XML alone is not enough: the name comes from the client, so without this
+			// check an existing photo or other file could be overwritten with XML
+			if ( !ExtensionRolesHelper.IsExtensionSidecar(fileName) )
+			{
+				_logger.LogInformation($"[UploadToFolderSidecarFile] not a sidecar: {fileName}");
+				_iHostStorage.FileDelete(tempImportSinglePath);
+				continue;
+			}
+
+			var tempFileStream = _iHostStorage.ReadStream(tempImportSinglePath);
 
 			var subPath = PathHelper.AddSlash(parentDirectory) + fileName;
 			if ( parentDirectory == "/" )
@@ -333,7 +479,7 @@ public sealed class UploadController : Controller
 
 		// only used for direct import
 		if ( _iStorage.ExistFolder(FilenamesHelper.GetParentPath(to)) &&
-		     FilenamesHelper.IsValidFileName(FilenamesHelper.GetFileName(to)) )
+			 FilenamesHelper.IsValidFileName(FilenamesHelper.GetFileName(to)) )
 		{
 			Request.Headers["filename"] = FilenamesHelper.GetFileName(to);
 			return FilenamesHelper.GetParentPath(PathHelper.RemoveLatestSlash(to));

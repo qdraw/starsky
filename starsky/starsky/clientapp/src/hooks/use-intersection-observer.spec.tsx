@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import React, { MutableRefObject, useRef } from "react";
+import React, { RefObject, useRef } from "react";
 import { mockUnobserve, triggerIntersection } from "./___tests___/intersection-observer-mock";
 import useIntersection, {
   IntersectionOptions,
@@ -36,14 +36,14 @@ describe("useIntersection", () => {
       target,
       jest.fn(),
       true,
-      tagRef as unknown as MutableRefObject<IntersectionOptions>
+      tagRef as unknown as RefObject<IntersectionOptions>
     );
     return null;
   };
 
   it("newIntersectionObserver is not failing", () => {
-    render(<NewIntersectionComponentTest />);
-    // there is no assert/check
+    const item = render(<NewIntersectionComponentTest />);
+    expect(item).toBeTruthy();
   });
 
   describe("newIntersectionObserver", () => {
@@ -57,7 +57,7 @@ describe("useIntersection", () => {
           rootMargin: "0px",
           threshold: 0.1
         }
-      } as unknown as React.MutableRefObject<IntersectionOptions>;
+      } as unknown as React.RefObject<IntersectionOptions>;
 
       const observer = newIntersectionObserver(ref, setIntersecting, true, optsRef, callback);
       observer.observe(ref.current!);

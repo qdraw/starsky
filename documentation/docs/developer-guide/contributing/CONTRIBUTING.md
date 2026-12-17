@@ -1,3 +1,9 @@
+---
+title: "How to Contribute to Starsky"
+sidebar_label: "Contribute guide"
+description: "How to contribute to Starsky: reporting bugs, suggesting features, security vulnerabilities and what to include in a pull request."
+---
+
 # Contribute guide
 
 #### **Did you find a bug?**
@@ -10,6 +16,10 @@
 * If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/qdraw/starsky/issues/new/choose). Be sure to include a **title and clear description**, as much relevant information as possible, and a **code sample** or an **executable test case** demonstrating the expected behavior that is not occurring.
 
 * For more detailed information on submitting a bug report and creating an issue, please use the templates
+
+#### **Issues vs. Discussions**
+
+Open an issue for bugs. For questions and ideas use [GitHub Discussions](https://github.com/qdraw/starsky/discussions).
 
 #### **Did you write a patch that fixes a bug?**
 

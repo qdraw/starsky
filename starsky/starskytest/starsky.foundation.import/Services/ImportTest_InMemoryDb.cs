@@ -18,7 +18,7 @@ using starsky.foundation.platform.Services;
 using starsky.foundation.storage.Services;
 using starskytest.FakeCreateAn;
 using starskytest.FakeMocks;
-using VerifyMSTest;
+using Snapshooter.MSTest;
 
 namespace starskytest.starsky.foundation.import.Services;
 
@@ -26,7 +26,7 @@ namespace starskytest.starsky.foundation.import.Services;
 ///     Also known as ImportServiceTest (Also check the FakeDb version)
 /// </summary>
 [TestClass]
-public sealed class ImportTestInMemoryDb : VerifyBase
+public sealed class ImportTestInMemoryDb
 {
 	private readonly AppSettings _appSettings;
 	private readonly IConsole _console;
@@ -42,7 +42,8 @@ public sealed class ImportTestInMemoryDb : VerifyBase
 
 		_appSettings = new AppSettings
 		{
-			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase, Verbose = true
+			DatabaseType = AppSettings.DatabaseTypeList.InMemoryDatabase,
+			Verbose = true
 		};
 
 		provider.AddSingleton(_appSettings);
@@ -60,8 +61,8 @@ public sealed class ImportTestInMemoryDb : VerifyBase
 		_console = new ConsoleWrapper();
 
 		_iStorageFake = new FakeIStorage(
-			new List<string> { "/" },
-			new List<string> { "/test.jpg", "/color_class_winner.jpg" },
+			["/"],
+			["/test.jpg", "/color_class_winner.jpg"],
 			new List<byte[]>
 			{
 				CreateAnImage.Bytes.ToArray(), CreateAnImageColorClass.Bytes.ToArray()
@@ -78,8 +79,8 @@ public sealed class ImportTestInMemoryDb : VerifyBase
 	public async Task Importer_Gpx()
 	{
 		var storage = new FakeIStorage(
-			new List<string> { "/" },
-			new List<string> { "/test.gpx" },
+			["/"],
+			["/test.gpx"],
 			new List<byte[]> { CreateAnGpx.Bytes.ToArray() });
 
 		var importService = new Import(new FakeSelectorStorage(storage), _appSettings,
@@ -100,15 +101,15 @@ public sealed class ImportTestInMemoryDb : VerifyBase
 
 		await _query.RemoveItemAsync(getResult);
 
-		await Verify(result);
+		Verify(result);
 	}
 
-	private static async Task Verify(List<ImportIndexItem> result)
+	private static void Verify(List<ImportIndexItem> result)
 	{
 		result[0].FileIndexItem!.Id = 1;
 		result[0].AddToDatabase = DateTime.MinValue;
 		result[0].FileIndexItem!.AddToDatabase = DateTime.MinValue;
-		await Verifier.Verify(result).DontScrubDateTimes();
+		Snapshot.Match(result);
 	}
 
 	[TestMethod]

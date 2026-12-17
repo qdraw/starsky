@@ -10,8 +10,8 @@ public class GenerateSlugHelperTest
 	public void AppSettingsGenerateSlugLengthCheck()
 	{
 		var slug = GenerateSlugHelper.GenerateSlug("1234567890123456789012345678901234567890123" +
-		                                           "456789012345678901234567890123456789012345678901234567890" +
-		                                           "456789012345678901234567890123456789012345678901234567890");
+												   "456789012345678901234567890123456789012345678901234567890" +
+												   "456789012345678901234567890123456789012345678901234567890");
 		Assert.AreEqual(GenerateSlugHelper.MaxLength, slug.Length);
 	}
 

@@ -63,10 +63,10 @@ public sealed class SyncFolder
 				var allResults = new List<FileIndexItem>();
 				var queryFactory = new QueryFactory(_setupDatabaseTypes,
 					_query, _memoryCache, _appSettings, _serviceScopeFactory, _logger);
-				var query = queryFactory.Query();
+				var query = queryFactory.Query()!;
 
 				// get only direct child files and folders and NOT recursive
-				var fileIndexItems = await query!.GetAllObjectsAsync(subPath);
+				var fileIndexItems = await query.GetAllObjectsAsync(subPath);
 				fileIndexItems = await new Duplicate(query).RemoveDuplicateAsync(fileIndexItems);
 
 				// And check files within this folder
@@ -139,14 +139,14 @@ public sealed class SyncFolder
 	{
 		var subPaths = _subPathStorage.GetDirectoryRecursive(inputSubPath).ToList();
 		var filteredSubPaths = subPaths.Where(p =>
+		{
+			if ( childDirectoriesAfter is not { Year: > 2000 } )
 			{
-				if ( childDirectoriesAfter is not { Year: > 2000 } )
-				{
-					return true;
-				}
+				return true;
+			}
 
-				return p.Value >= childDirectoriesAfter;
-			});
+			return p.Value >= childDirectoriesAfter;
+		});
 
 		var result = filteredSubPaths.Select(p => p.Key).ToList();
 
@@ -175,11 +175,10 @@ public sealed class SyncFolder
 		List<string> subPaths,
 		List<FileIndexItem> folderList)
 	{
-
 		var newItems = new List<FileIndexItem>();
 		foreach ( var path in subPaths.Where(path =>
-			         folderList.TrueForAll(p => p.FilePath != path) &&
-			         _subPathStorage.ExistFolder(path) && !_syncIgnoreCheck.Filter(path)) )
+					 folderList.TrueForAll(p => p.FilePath != path) &&
+					 _subPathStorage.ExistFolder(path) && !_syncIgnoreCheck.Filter(path)) )
 		{
 			var storageInfo = _subPathStorage.Info(path);
 			var newFolder = new FileIndexItem(path)
@@ -210,17 +209,18 @@ public sealed class SyncFolder
 		{
 			var subPathStatus = _subPathStorage.IsFolderOrFile(subPath);
 			var exifStatus = subPathStatus ==
-			                 FolderOrFileModel.FolderOrFileTypeList.Deleted
+							 FolderOrFileModel.FolderOrFileTypeList.Deleted
 				? FileIndexItem.ExifStatus.NotFoundSourceMissing
 				: FileIndexItem.ExifStatus.Ok;
 			// if the status is not found, we assume its a folder, but that can't be checked
 			var isDirectory = subPathStatus ==
-			                  FolderOrFileModel.FolderOrFileTypeList.Folder ||
-			                  exifStatus == FileIndexItem.ExifStatus.NotFoundSourceMissing;
+							  FolderOrFileModel.FolderOrFileTypeList.Folder ||
+							  exifStatus == FileIndexItem.ExifStatus.NotFoundSourceMissing;
 
 			allResults.Add(new FileIndexItem(subPath)
 			{
-				IsDirectory = isDirectory, Status = exifStatus
+				IsDirectory = isDirectory,
+				Status = exifStatus
 			});
 		}
 
@@ -434,7 +434,7 @@ public sealed class SyncFolder
 		if ( _subPathStorage.ExistFolder(item.FilePath!) )
 		{
 			_logger.LogInformation($"[SyncFolder] Aborting RemoveChildItems - " +
-			                       $"folder exists: {item.FilePath}");
+								   $"folder exists: {item.FilePath}");
 			item.Status = FileIndexItem.ExifStatus.Ok;
 			await query.DisposeAsync();
 			return item;

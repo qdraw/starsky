@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
@@ -50,16 +49,6 @@ public sealed class AccountControllerTest
 		var services = new ServiceCollection();
 		services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
 
-		// For URLS
-		services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
-		services.AddScoped<IUrlHelper>(factory =>
-		{
-			var actionContext = factory.GetRequiredService<IActionContextAccessor>()
-				.ActionContext;
-			return new UrlHelper(actionContext!);
-		});
-
-
 		services.AddOptions();
 		services
 			.AddDbContext<ApplicationDbContext>(b =>
@@ -81,6 +70,13 @@ public sealed class AccountControllerTest
 		var context = new DefaultHttpContext();
 		services.AddSingleton<IHttpContextAccessor>(
 			new HttpContextAccessor { HttpContext = context });
+
+		// For URLS
+		services.AddScoped<IUrlHelper>(_ =>
+		{
+			var actionContext = new ActionContext(context, new RouteData(), new ActionDescriptor());
+			return new UrlHelper(actionContext);
+		});
 
 		_serviceProvider = services.BuildServiceProvider();
 
@@ -166,7 +162,7 @@ public sealed class AccountControllerTest
 		Assert.IsTrue(httpContext.User.Identity?.IsAuthenticated);
 
 		// The logout is mocked so this will not actual log it out and controller.Logout() not crashing is good enough
-		controller.Logout();
+		await controller.Logout();
 
 		// And clean afterward
 		var itemWithId = await _dbContext.Users.FirstOrDefaultAsync(p => p.Name == newAccount.Name,
@@ -204,22 +200,22 @@ public sealed class AccountControllerTest
 	public async Task LoginPost_RejectStatusCode_noData()
 	{
 		var controller = new AccountController(new FakeIUserManger(new UserOverviewModel(
-			new List<User>
+		[
+
+			new()
 			{
-				new()
+				Credentials = new List<Credential>
 				{
-					Credentials = new List<Credential>
+					new()
 					{
-						new()
-						{
-							Identifier = "test",
-							Secret =
-								"test", // this is the password - in real world this is hashed and salted
-							Extra = string.Empty // in mock no salt is error case
-						}
+						Identifier = "test",
+						Secret =
+							"test", // this is the password - in real world this is hashed and salted
+						Extra = string.Empty // in mock no salt is error case
 					}
 				}
-			})), _appSettings, _antiForgery, _selectorStorage);
+			}
+		])), _appSettings, _antiForgery, _selectorStorage);
 		controller.ControllerContext.HttpContext = new DefaultHttpContext
 		{
 			User = new ClaimsPrincipal()
@@ -255,7 +251,10 @@ public sealed class AccountControllerTest
 
 		var registerViewModel = new RegisterViewModel
 		{
-			Email = "test", ConfirmPassword = "1", Password = "2", Name = "NoUsersActive"
+			Email = "test",
+			ConfirmPassword = "1",
+			Password = "2",
+			Name = "NoUsersActive"
 		};
 
 		var actionResult = await controller.Register(registerViewModel) as JsonResult;
@@ -275,7 +274,10 @@ public sealed class AccountControllerTest
 
 		var registerViewModel = new RegisterViewModel
 		{
-			Email = "test", ConfirmPassword = "1", Password = "2", Name = "Forbid"
+			Email = "test",
+			ConfirmPassword = "1",
+			Password = "2",
+			Name = "Forbid"
 		};
 
 		var actionResult = await controller.Register(registerViewModel) as JsonResult;
@@ -429,7 +431,10 @@ public sealed class AccountControllerTest
 
 		var registerViewModel = new RegisterViewModel
 		{
-			Email = "test", ConfirmPassword = "1", Password = "2", Name = "blockedByDefault"
+			Email = "test",
+			ConfirmPassword = "1",
+			Password = "2",
+			Name = "blockedByDefault"
 		};
 
 		var actionResult = await controller.Register(registerViewModel) as JsonResult;
@@ -479,7 +484,7 @@ public sealed class AccountControllerTest
 	public async Task Register_RejectDueNotLogin_AlreadyAccounts()
 	{
 		var controller = new AccountController(
-			new FakeIUserManger(new UserOverviewModel(new List<User> { new() })),
+			new FakeIUserManger(new UserOverviewModel([new()])),
 			_appSettings, _antiForgery, _selectorStorage)
 		{
 			ControllerContext =
@@ -616,7 +621,10 @@ public sealed class AccountControllerTest
 
 		var newAccount = new RegisterViewModel
 		{
-			Password = "test", ConfirmPassword = "test", Email = userId, Name = userId
+			Password = "test",
+			ConfirmPassword = "test",
+			Email = userId,
+			Name = userId
 		};
 
 		// Arrange > new account
@@ -630,7 +638,7 @@ public sealed class AccountControllerTest
 
 		// The logout is mocked so this will not actual log it out
 		// controller.Logout() not crashing is good enough
-		controller.LogoutJson();
+		await controller.LogoutJson();
 
 		var newAccountDuplicate = new RegisterViewModel
 		{
@@ -649,7 +657,7 @@ public sealed class AccountControllerTest
 		Assert.IsTrue(httpContext.User.Identity?.IsAuthenticated);
 
 		// The logout is mocked so this will not actual log it out and controller.Logout() not crashing is good enough
-		controller.LogoutJson();
+		await controller.LogoutJson();
 
 		// Clean afterwards            
 		var user = await _dbContext.Users.FirstOrDefaultAsync(p => p.Name == userId,
@@ -694,7 +702,7 @@ public sealed class AccountControllerTest
 	public async Task RegisterStatus_RejectDueNotLogin_AlreadyAccounts()
 	{
 		var controller = new AccountController(
-			new FakeIUserManger(new UserOverviewModel(new List<User> { new() })),
+			new FakeIUserManger(new UserOverviewModel([new()])),
 			_appSettings, _antiForgery, _selectorStorage)
 		{
 			ControllerContext =
@@ -823,7 +831,7 @@ public sealed class AccountControllerTest
 	}
 
 	[TestMethod]
-	public void Logout_ModelStateIsInvalid_ReturnsBadRequest()
+	public async Task Logout_ModelStateIsInvalid_ReturnsBadRequest()
 	{
 		// Arrange
 		var controller =
@@ -834,7 +842,7 @@ public sealed class AccountControllerTest
 		controller.ModelState.AddModelError("Key", "ErrorMessage");
 
 		// Act
-		var result = controller.Logout();
+		var result = await controller.Logout();
 
 		// Assert
 		Assert.IsInstanceOfType<BadRequestObjectResult>(result);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -9,6 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.feature.packagetelemetry.Interfaces;
+using starsky.foundation.database.Models;
+using starsky.foundation.platform.Interfaces;
 using starsky.Helpers;
 using starskytest.FakeMocks;
 
@@ -45,6 +48,56 @@ public class TimeApplicationRunningTests
 
 		Assert.IsGreaterThan(0.00000000001, time);
 		Assert.IsLessThan(1000, time);
+	}
+
+	[TestMethod]
+	public async Task SetRunningTime_FaultedTask_IsLoggedAndNotThrown()
+	{
+		var fake = new FakeLifetimeDiagnosticsService
+		{
+			StoppingTask = Task.FromException<DiagnosticsItem?>(
+				new InvalidOperationException("connection closed"))
+		};
+		var logger = new FakeIWebLogger();
+
+		await RunStopping(fake, logger);
+
+		Assert.Contains(p => p.Item2?.Contains("Could not save") == true,
+			logger.TrackedInformation);
+	}
+
+	[TestMethod]
+	public async Task SetRunningTime_NeverCompletes_TimesOutAndObservesLaterFailure()
+	{
+		var source = new TaskCompletionSource<DiagnosticsItem?>();
+		var fake = new FakeLifetimeDiagnosticsService { StoppingTask = source.Task };
+		var logger = new FakeIWebLogger();
+
+		await RunStopping(fake, logger);
+
+		Assert.Contains(p => p.Item2?.Contains("timed out") == true,
+			logger.TrackedInformation);
+
+		// must not surface as an unobserved exception after the timeout
+		source.SetException(new InvalidOperationException("late failure"));
+		await source.Task.ContinueWith(_ => { }, TaskScheduler.Default);
+		Assert.IsTrue(source.Task.IsFaulted);
+	}
+
+	private static async Task RunStopping(FakeLifetimeDiagnosticsService fake,
+		FakeIWebLogger logger)
+	{
+		var services = new ServiceCollection();
+		var cts = new CancellationTokenSource();
+		services.AddSingleton<IHostApplicationLifetime>(
+			new FakeHostApplicationLifetime(cts.Token));
+		services.AddSingleton<ILifetimeDiagnosticsService>(fake);
+		services.AddSingleton<IWebLogger>(logger);
+		var appBuilder = new FakeApplicationBuilder(services.BuildServiceProvider());
+
+		TimeApplicationRunning.SetRunningTime(appBuilder, DateTime.UtcNow);
+		await cts.CancelAsync();
+		cts.Dispose();
 	}
 
 	private sealed class FakeHostApplicationLifetime(CancellationToken applicationStopping)

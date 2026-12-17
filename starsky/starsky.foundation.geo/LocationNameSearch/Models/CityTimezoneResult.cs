@@ -1,4 +1,4 @@
-﻿namespace starsky.foundation.geo.LocationNameSearch.Models;
+namespace starsky.foundation.geo.LocationNameSearch.Models;
 
 public class CityTimezoneResult
 {

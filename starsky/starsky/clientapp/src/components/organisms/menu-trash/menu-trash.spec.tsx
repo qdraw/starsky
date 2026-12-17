@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import * as useFetch from "../../../hooks/use-fetch";
 import * as useHotKeys from "../../../hooks/use-keyboard/use-hotkeys";
@@ -16,9 +17,10 @@ import MenuTrash from "./menu-trash";
 
 describe("MenuTrash", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <MenuTrash state={{ fileIndexItems: [] } as unknown as IArchiveProps} dispatch={jest.fn()} />
     );
+    expect(item).toBeTruthy();
   });
 
   describe("with Context", () => {

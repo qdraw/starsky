@@ -1,3 +1,9 @@
+---
+description: "Run Starsky with plain Docker commands, with the volumes, ports and environment variables you need."
+title: "Run Starsky with Docker (docker run)"
+sidebar_label: "Pure Docker"
+---
+
 # Pure Docker
 
 We recommend using [Docker Compose](docker-compose.md) because it is easier and provides more convenience for
@@ -17,9 +23,9 @@ and you’ll feel as if you’re in the shell of a [Linux VM](https://www.linux.
 - `ghcr.io/qdraw/starsky:latest` is the latest same version on [GitHub Container Registry](https://github.com/qdraw/starsky/pkgs/container/starsky/versions?filters%5Bversion_type%5D=tagged)
 
 ## By version
-On Docker Hub you can find tags by version number, for example `qdraw/starsky:v0.5.6`
+On Docker Hub you can find tags by version number, for example `qdraw/starsky:v0.9.9`
 or on [GitHub Container Registry](https://github.com/qdraw/starsky/pkgs/container/starsky/versions?filters%5Bversion_type%5D=tagged)
-This is on GitHub Container Registry: `ghcr.io/qdraw/starsky:v0.5.7-beta.0`
+This is on GitHub Container Registry: `ghcr.io/qdraw/starsky:v0.9.9`
 
 ## Unstable test version:
 - `ghcr.io/qdraw/starsky:master` is the latest unstable image from the master branch, you can find it on GitHub Container Registry
@@ -43,6 +49,7 @@ docker run -d \
     -e DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE="false" \
     --add-host=host.docker.internal:host-gateway \
     -e app__databaseConnection="Server=host.docker.internal;port=6499;database=starsky_db;uid=starsky_sql;pwd=change__this__password__please_this_unsafe" \
+    -e app__thumbnailTempFolder="/app/storage/thumbnails" \
     -v /app/storage \
     -v ~/Pictures:/app/pictures \
     qdraw/starsky
@@ -95,7 +102,7 @@ To restore a existing database run the following command:
 Read more about this in the MariaDB documentation
 
 ```
-docker exec -i mariadb mysql -uroot -pchange__this__root__password__please_this_unsafe starsky < $HOME/__starsky__temp.sql
+docker exec -i mariadb mysql -uroot -pchange__this__root__password__please_this_unsafe starsky_db < $HOME/__starsky__temp.sql
 ```
 
 :: Note
@@ -116,8 +123,10 @@ docker run -d \
 -e app__storageFolder="/app/pictures" \
 -e DOTNET_USE_POLLING_FILE_WATCHER="true" \
 -e DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE="false" \
+-e app__thumbnailTempFolder="/app/storage/thumbnails" \
+-e app__databaseConnection="Data Source=/app/storage/starsky.db" \
 -v /app/storage \
--v /Pictures:/app/pictures \
+-v ~/Pictures:/app/pictures \
 qdraw/starsky
 ```
 

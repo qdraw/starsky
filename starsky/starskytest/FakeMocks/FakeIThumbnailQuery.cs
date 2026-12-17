@@ -113,8 +113,8 @@ public class FakeIThumbnailQuery : IThumbnailQuery
 	{
 		return Task.FromResult(_content
 			.Where(p => ( p.ExtraLarge == null
-			              || p.Large == null || p.Small == null )
-			            && !string.IsNullOrEmpty(p.FileHash))
+						  || p.Large == null || p.Small == null )
+						&& !string.IsNullOrEmpty(p.FileHash))
 			.OrderBy(t => t.FileHash) // Ensure a consistent ordering
 			.Skip(pageNumber * pageSize)
 			.Take(pageSize).ToList());

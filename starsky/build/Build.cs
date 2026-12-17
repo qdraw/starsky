@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using helpers;
-using Nuke.Common;
-using Nuke.Common.CI;
-using Nuke.Common.ProjectModel;
+using Fallout.Common;
+using Fallout.Common.CI;
+using Fallout.Solutions;
 using Serilog;
 
 // ReSharper disable once CheckNamespace
@@ -26,7 +26,7 @@ namespace build;
 	"S6664: Reduce the number of Information logging calls within this code block",
 	Justification = "Not production code.")]
 [ShutdownDotNetAfterServerBuild]
-public sealed class Build : NukeBuild
+public sealed class Build : FalloutBuild
 {
 	public const string GenericRuntimeName = "generic-netcore";
 
@@ -34,7 +34,7 @@ public sealed class Build : NukeBuild
 	///     Link to starskydependenciesdownloadcli.csproj
 	/// </summary>
 	const string DependenciesCliCsproj = "starskydependenciesdownloadcli/" +
-	                                     "starskydependenciesdownloadcli.csproj";
+										 "starskydependenciesdownloadcli.csproj";
 
 	/// <summary>
 	///     Npm and node are required for preflight checks and building frontend code
@@ -103,7 +103,7 @@ public sealed class Build : NukeBuild
 	///     Nuget & NPM dependencies are always installed
 	/// </summary>
 	[Parameter("Skip Dependencies download e.g. exiftool / " +
-	           "geo data, nuget/npm deps are always installed")]
+			   "geo data, nuget/npm deps are always installed")]
 	readonly bool NoDependencies;
 
 	/// <summary>
@@ -113,6 +113,23 @@ public sealed class Build : NukeBuild
 	readonly bool NoPublish;
 
 	[Parameter("Is SonarQube Disabled")] readonly bool NoSonar;
+
+	/// <summary>
+	///     --open-api
+	///     Opt-in: exports the OpenAPI definitions to documentation/static/openapi
+	///     and regenerates the docs (also done by the webapp-update-openapi-dotnet pipeline)
+	/// </summary>
+	[Parameter("Export OpenAPI definitions to the documentation (opt-in)")]
+	readonly bool OpenApi;
+
+	/// <summary>
+	///     --no-cloudflare-check
+	///     Skips checking (and auto-updating) Cloudflare's published IP ranges used by
+	///     CloudflareTrustedProxiesHelper. Needs internet access; the target already skips
+	///     itself (with a warning, not a failure) when Cloudflare's API can't be reached.
+	/// </summary>
+	[Parameter("Skip checking Cloudflare's IP ranges list")]
+	readonly bool NoCloudflareCheck;
 
 	[Parameter(
 		"Is Unit Test Disabled (same as NoUnitTest, NoUnitTests, NoTest and NoTests)")]
@@ -145,8 +162,8 @@ public sealed class Build : NukeBuild
 	/// <summary>
 	///     Solution .sln file
 	/// </summary>
-	[Solution(SuppressBuildProjectCheck = true)]
-	readonly Solution Solution = new();
+	[Solution]
+	readonly Solution Solution = null!;
 
 	Target Client => p => p
 		.Executes(() =>
@@ -188,7 +205,39 @@ public sealed class Build : NukeBuild
 		.DependsOn(SonarBuildTest)
 		.DependsOn(BuildNetCoreRuntimeSpecific)
 		.DependsOn(CoverageReport)
+		.DependsOn(CheckCloudflareIpRanges)
+		.DependsOn(OpenApiExport)
 		.DependsOn(Zip);
+
+	/// <summary>
+	///     Checks Cloudflare's published IP ranges against CloudflareTrustedProxiesHelper and
+	///     rewrites that file when they've changed. Never fails the build: skipped (with a
+	///     warning) when there is no internet access or the API can't be reached.
+	/// </summary>
+	Target CheckCloudflareIpRanges => p => p
+		.Executes(() =>
+		{
+			if ( NoCloudflareCheck )
+			{
+				Log.Information(
+					"--no-cloudflare-check flag is used\n so skip CheckCloudflareIpRanges");
+				return;
+			}
+
+			CloudflareIpRangesHelper.CheckAndUpdate(
+				WorkingDirectory.GetSolutionParentFolder());
+		});
+
+	/// <summary>
+	///     Only runs with --open-api; builds the web app itself, so no front-end
+	///     (Client) or test run is needed
+	/// </summary>
+	Target OpenApiExport => p => p
+		.Executes(() =>
+		{
+			ShowSettingsInfo();
+			OpenApiHelper.Generate(Configuration, !OpenApi);
+		});
 
 	Target SonarBuildTest => p => p
 		.DependsOn(Client)
@@ -334,7 +383,7 @@ public sealed class Build : NukeBuild
 	{
 		var branchName = Branch;
 		if ( !string.IsNullOrEmpty(branchName) &&
-		     branchName.StartsWith("refs/heads/") )
+			 branchName.StartsWith("refs/heads/") )
 		{
 			branchName = branchName.Replace("refs/heads/", "");
 		}
@@ -367,7 +416,7 @@ public sealed class Build : NukeBuild
 			$"Current RID: {RuntimeIdentifier.GetCurrentRuntimeIdentifier()}");
 
 		Log.Information("SolutionParentFolder: " +
-		                WorkingDirectory.GetSolutionParentFolder());
+						WorkingDirectory.GetSolutionParentFolder());
 
 		Log.Information(NoClient
 			? "Client is: disabled"
@@ -382,14 +431,18 @@ public sealed class Build : NukeBuild
 			: "Publish: enabled");
 
 		Log.Information(NoSonar ||
-		                string.IsNullOrEmpty(SonarQube.GetSonarKey()) ||
-		                string.IsNullOrEmpty(SonarQube.GetSonarToken())
+						string.IsNullOrEmpty(SonarQube.GetSonarKey()) ||
+						string.IsNullOrEmpty(SonarQube.GetSonarToken())
 			? "Sonarcloud scan: disabled"
 			: "Sonarcloud scan: enabled");
 
 		Log.Information(NoDependencies
 			? "External dependencies: disabled"
 			: "External dependencies: enabled");
+
+		Log.Information(OpenApi
+			? "OpenAPI export: enabled"
+			: "OpenAPI export: disabled");
 
 		Log.Information(IsReadyToRunEnabled()
 			? "ReadyToRun faster startup: enabled"

@@ -25,7 +25,8 @@ namespace starsky.foundation.geo.ReverseGeoCode;
 public class ReverseGeoCodeService : IReverseGeoCodeService
 {
 	private readonly AppSettings _appSettings;
-	private readonly IGeoFileDownload _geoFileDownload;
+	private readonly IGeoFileDownload? _geoFileDownload;
+	private readonly IServiceScopeFactory? _serviceScopeFactory;
 	private readonly IWebLogger _logger;
 	private IEnumerable<Admin1Code>? _admin1CodesAscii;
 	private ReverseGeoCode<ExtendedGeoName>? _reverseGeoCode;
@@ -40,8 +41,10 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		IServiceScopeFactory serviceScopeFactory, IWebLogger logger)
 	{
 		_appSettings = appSettings;
-		_geoFileDownload = serviceScopeFactory.CreateScope().ServiceProvider
-			.GetRequiredService<IGeoFileDownload>();
+		// IGeoFileDownload is scoped and this service is a singleton. Resolving it once here
+		// would keep a never-disposed scope alive and hold a scoped service for the whole
+		// app lifetime. Keep only the factory and create a scope per download (see SetupAsync).
+		_serviceScopeFactory = serviceScopeFactory;
 		_logger = logger;
 	}
 
@@ -73,7 +76,7 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		// for load of images that do not have a location
 		if ( _reverseGeoCode == null )
 		{
-			( _, _reverseGeoCode ) = await SetupAsync();
+			(_, _reverseGeoCode) = await SetupAsync();
 		}
 
 		// Create a point from a lat/long pair from which we want to conduct our search(es) (center)
@@ -109,8 +112,8 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		// also update: ShouldApplyReverseGeoCode
 		// State can be null
 		if ( !string.IsNullOrEmpty(status.LocationCountry) &&
-		     !string.IsNullOrEmpty(status.LocationCountryCode) &&
-		     !string.IsNullOrEmpty(status.LocationCity) )
+			 !string.IsNullOrEmpty(status.LocationCountryCode) &&
+			 !string.IsNullOrEmpty(status.LocationCity) )
 		{
 			status.ErrorReason = "Success";
 			status.IsSuccess = true;
@@ -120,7 +123,7 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 		status.ErrorReason = "No location found";
 		status.IsSuccess = false;
 		_logger.LogError("[GeoReverseLookup] " +
-		                 $"No location found for {status.Latitude} {status.Longitude}");
+						 $"No location found for {status.Latitude} {status.Longitude}");
 		return status;
 	}
 
@@ -129,12 +132,12 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 	{
 		const double epsilon = 1e-6; // Define a small tolerance
 		return reverseGeoCode &&
-		       Math.Abs(fileIndexItem.Latitude) > epsilon &&
-		       Math.Abs(fileIndexItem.Longitude) > epsilon &&
-		       // State can be null
-		       !string.IsNullOrEmpty(fileIndexItem.LocationCity) &&
-		       !string.IsNullOrEmpty(fileIndexItem.LocationCountry) &&
-		       !string.IsNullOrEmpty(fileIndexItem.LocationCountryCode);
+			   Math.Abs(fileIndexItem.Latitude) > epsilon &&
+			   Math.Abs(fileIndexItem.Longitude) > epsilon &&
+			   // State can be null
+			   !string.IsNullOrEmpty(fileIndexItem.LocationCity) &&
+			   !string.IsNullOrEmpty(fileIndexItem.LocationCountry) &&
+			   !string.IsNullOrEmpty(fileIndexItem.LocationCountryCode);
 	}
 
 	private void SetLocationCountryAndCode(ExtendedGeoName nearestPlace, GeoLocationModel status)
@@ -159,7 +162,16 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 
 	internal async Task<(IEnumerable<Admin1Code>, ReverseGeoCode<ExtendedGeoName>)> SetupAsync()
 	{
-		await _geoFileDownload.DownloadAsync();
+		if ( _geoFileDownload != null )
+		{
+			await _geoFileDownload.DownloadAsync();
+		}
+		else
+		{
+			// per-use scope, disposed after the download
+			using var scope = _serviceScopeFactory!.CreateScope();
+			await scope.ServiceProvider.GetRequiredService<IGeoFileDownload>().DownloadAsync();
+		}
 
 		_admin1CodesAscii = GeoFileReader.ReadAdmin1Codes(
 			Path.Combine(_appSettings.DependenciesFolder, "admin1CodesASCII.txt"));
@@ -169,6 +181,6 @@ public class ReverseGeoCodeService : IReverseGeoCodeService
 				Path.Combine(_appSettings.DependenciesFolder,
 					GeoFileDownload.CountryName + ".txt")));
 
-		return ( _admin1CodesAscii, _reverseGeoCode );
+		return (_admin1CodesAscii, _reverseGeoCode);
 	}
 }

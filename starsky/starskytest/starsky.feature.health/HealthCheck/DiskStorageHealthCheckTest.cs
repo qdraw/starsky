@@ -14,7 +14,7 @@ namespace starskytest.starsky.feature.health.HealthCheck;
 [TestClass]
 public sealed class DiskStorageHealthCheckTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	[SuppressMessage("Performance",
@@ -153,7 +153,7 @@ public sealed class DiskStorageHealthCheckTest
 			.Select(d => char.ToUpperInvariant(d.Name[0]))
 			.ToHashSet();
 
-		for ( char letter = 'Z'; letter >= 'A'; letter-- )
+		for ( var letter = 'Z'; letter >= 'A'; letter-- )
 		{
 			if ( !usedLetters.Contains(letter) )
 			{

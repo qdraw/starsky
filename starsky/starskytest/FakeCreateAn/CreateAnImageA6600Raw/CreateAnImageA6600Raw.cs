@@ -9,7 +9,7 @@ namespace starskytest.FakeCreateAn.CreateAnImageA6600Raw;
 
 public class CreateAnImageA6600Raw
 {
-	public readonly ImmutableArray<byte> Bytes = [..Array.Empty<byte>()];
+	public readonly ImmutableArray<byte> Bytes = [.. Array.Empty<byte>()];
 
 	public CreateAnImageA6600Raw()
 	{
@@ -22,7 +22,7 @@ public class CreateAnImageA6600Raw
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageA6600Raw", "head_part.arw");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

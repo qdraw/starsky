@@ -292,7 +292,7 @@ public class MacOsFileSystemHelperTest
 		}
 
 		Assert.IsNotNull(caughtEx);
-		Assert.IsInstanceOfType(caughtEx, typeof(InvalidOperationException));
+		Assert.IsInstanceOfType<InvalidOperationException>(caughtEx);
 	}
 
 	[TestMethod]
@@ -491,7 +491,7 @@ public class MacOsFileSystemHelperTest
 		if ( RuntimeInformation.IsOSPlatform(OSPlatform.OSX) )
 		{
 			Assert.IsNull(mountEx, "Expected GetFileSystemViaMountTable " +
-			                       "to succeed on macOS, but it threw: " + mountEx);
+								   "to succeed on macOS, but it threw: " + mountEx);
 			return;
 		}
 

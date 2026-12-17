@@ -88,7 +88,9 @@ public sealed class ImportQueryTest
 	{
 		_dbContext.ImportIndex.Add(new ImportIndexItem
 		{
-			Status = ImportStatus.Ok, FileHash = "TEST", AddToDatabase = DateTime.UtcNow
+			Status = ImportStatus.Ok,
+			FileHash = "TEST",
+			AddToDatabase = DateTime.UtcNow
 		});
 
 		var result = await _importQuery.IsHashInImportDbAsync("Not-found");
@@ -126,7 +128,8 @@ public sealed class ImportQueryTest
 	{
 		var expectedResult = new ImportIndexItem
 		{
-			AddToDatabase = DateTime.UtcNow, FileHash = "TEST8"
+			AddToDatabase = DateTime.UtcNow,
+			FileHash = "TEST8"
 		};
 		var serviceScopeFactory = CreateNewScope();
 
@@ -142,6 +145,43 @@ public sealed class ImportQueryTest
 		}
 
 		Assert.IsTrue(historyResult.Exists(p => p.FileHash == "TEST8"));
+	}
+
+	[TestMethod]
+	public async Task GetAll_WithScopeFactory_ReturnsItems()
+	{
+		var expectedResult =
+			new ImportIndexItem { AddToDatabase = DateTime.UtcNow, FileHash = "GETALL1" };
+		var serviceScopeFactory = CreateNewScope(nameof(GetAll_WithScopeFactory_ReturnsItems));
+
+		await new ImportQuery(serviceScopeFactory, new FakeConsoleWrapper(),
+			new FakeIWebLogger()).AddAsync(expectedResult);
+
+		var result = new ImportQuery(serviceScopeFactory,
+			new FakeConsoleWrapper(), new FakeIWebLogger()).GetAll();
+
+		Assert.IsTrue(result.Exists(p => p.FileHash == "GETALL1"));
+	}
+
+	[TestMethod]
+	public void GetAll_WithoutScopeFactory_UsesDbContext()
+	{
+		var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+			.UseInMemoryDatabase(nameof(GetAll_WithoutScopeFactory_UsesDbContext))
+			.Options;
+		using var dbContext = new ApplicationDbContext(options);
+		dbContext.ImportIndex.Add(new ImportIndexItem
+		{
+			AddToDatabase = DateTime.UtcNow,
+			FileHash = "GETALL2"
+		});
+		dbContext.SaveChanges();
+
+		var result =
+			new ImportQuery(null, new FakeConsoleWrapper(), new FakeIWebLogger(), dbContext)
+				.GetAll();
+
+		Assert.IsTrue(result.Exists(p => p.FileHash == "GETALL2"));
 	}
 
 	[TestMethod]
@@ -439,7 +479,7 @@ public sealed class ImportQueryTest
 [TestClass]
 public sealed class ImportQuery_ScopeFactoryNull_Tests
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static ApplicationDbContext CreateInMemoryContext(string name)
 	{
@@ -512,11 +552,13 @@ public sealed class ImportQuery_ScopeFactoryNull_Tests
 
 		ctx.ImportIndex.Add(new ImportIndexItem
 		{
-			FileHash = "h_old", AddToDatabase = DateTime.UtcNow.AddDays(-3)
+			FileHash = "h_old",
+			AddToDatabase = DateTime.UtcNow.AddDays(-3)
 		});
 		ctx.ImportIndex.Add(new ImportIndexItem
 		{
-			FileHash = "h_new", AddToDatabase = DateTime.UtcNow
+			FileHash = "h_new",
+			AddToDatabase = DateTime.UtcNow
 		});
 		ctx.SaveChanges();
 

@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act, useEffect } from "react";
 import { PageType } from "../../../interfaces/IDetailView";
 import { newIFileIndexItemArray } from "../../../interfaces/IFileIndexItem";
@@ -8,7 +9,7 @@ describe("ArchiveSidebar", () => {
   it("renders", () => {
     jest.spyOn(window, "scrollTo").mockImplementationOnce(() => {});
 
-    render(
+    const item = render(
       <ArchiveSidebar
         pageType={PageType.Loading}
         subPath={"/"}
@@ -17,6 +18,7 @@ describe("ArchiveSidebar", () => {
         fileIndexItems={newIFileIndexItemArray()}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   describe("with mount", () => {

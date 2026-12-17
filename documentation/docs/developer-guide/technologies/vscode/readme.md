@@ -1,3 +1,7 @@
+---
+description: "Use VS Code with Starsky: recommended extensions, workspace settings and editing the drawio architecture diagrams."
+---
+
 # VS Code and drawio
 
 Visual Studio Code, commonly referred to as VS Code, is a popular code editor developed by Microsoft. It is available for Windows, macOS, and Linux and is free and open-source software. VS Code provides a user-friendly interface and supports a wide range of programming languages, making it a versatile tool for developers of all levels. It includes features such as syntax highlighting, code completion, debugging, version control, and extensions, which can be downloaded from the Visual Studio Code Marketplace to customize and enhance the editor's functionality. Overall, VS Code is a powerful and popular code editor that has become a favorite among developers for its flexibility, ease of use, and rich feature set.

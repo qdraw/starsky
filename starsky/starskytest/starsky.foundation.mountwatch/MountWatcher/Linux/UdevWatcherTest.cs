@@ -25,7 +25,8 @@ public sealed class UdevWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = IntPtr.Zero
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = IntPtr.Zero
 		};
 		var running = false;
 
@@ -42,7 +43,9 @@ public sealed class UdevWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), FilterResult = -1
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			FilterResult = -1
 		};
 		var running = false;
 
@@ -76,7 +79,9 @@ public sealed class UdevWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), MonitorFd = -1
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			MonitorFd = -1
 		};
 		var running = false;
 
@@ -108,7 +113,7 @@ public sealed class UdevWatcherTest
 		var result = watcher.TryRunUdevWatcher();
 
 		Assert.IsTrue(result);
-		CollectionAssert.AreEqual(new List<string> { "/media/usb" }, mountEvents);
+		Assert.AreSequenceEqual(new List<string> { "/media/usb" }, mountEvents);
 		Assert.AreEqual(1, system.DeviceUnrefCalls);
 	}
 

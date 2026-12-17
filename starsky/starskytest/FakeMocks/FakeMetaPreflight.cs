@@ -14,8 +14,8 @@ public class FakeMetaPreflight : IMetaPreflight
 		bool collections, int rotateClock)
 	{
 		if ( inputModel != null &&
-		     ( string.IsNullOrEmpty(inputModel.FilePath) || inputModel.FilePath == "/" ) &&
-		     inputFilePaths.Count != 0 )
+			 ( string.IsNullOrEmpty(inputModel.FilePath) || inputModel.FilePath == "/" ) &&
+			 inputFilePaths.Count != 0 )
 		{
 			inputModel.FilePath = inputFilePaths.FirstOrDefault();
 		}
@@ -25,7 +25,7 @@ public class FakeMetaPreflight : IMetaPreflight
 
 		if ( inputModel == null )
 		{
-			return Task.FromResult(( new List<FileIndexItem>(), changedFileIndexItemName ));
+			return Task.FromResult((new List<FileIndexItem>(), changedFileIndexItemName));
 		}
 
 		CompareAllLabelsAndRotation(changedFileIndexItemName,
@@ -40,21 +40,21 @@ public class FakeMetaPreflight : IMetaPreflight
 		if ( inputModel.FilePath == "/_database_changed_afterwards.jpg" )
 		{
 			// include updated changedFileIndexItemName
-			return Task.FromResult(( new List<FileIndexItem> { new() }, changedFileIndexItemName ));
+			return Task.FromResult((new List<FileIndexItem> { new() }, changedFileIndexItemName));
 		}
 
-		return Task.FromResult(( new List<FileIndexItem> { inputModel },
-			changedFileIndexItemName ));
+		return Task.FromResult((new List<FileIndexItem> { inputModel },
+			changedFileIndexItemName));
 	}
 
 	private static void CompareAllLabelsAndRotation(
 		Dictionary<string, List<string>> changedFileIndexItemName, DetailView detailView)
 	{
 		if ( detailView.FileIndexItem?.FilePath != null &&
-		     !changedFileIndexItemName.ContainsKey(detailView.FileIndexItem.FilePath) )
+			 !changedFileIndexItemName.ContainsKey(detailView.FileIndexItem.FilePath) )
 		{
 			changedFileIndexItemName.Add(detailView.FileIndexItem!.FilePath,
-				new List<string> { "Tags" });
+				["Tags"]);
 		}
 	}
 }

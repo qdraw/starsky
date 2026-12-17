@@ -277,6 +277,9 @@ paket-files/
 !**/clientapp/.vscode/launch.json
 !**/clientapp/.vscode/extensions.json
 
+# ignore
+**/clientapp/package.json.bak
+
 ### VisualStudioCode Patch ###
 # Ignore all local history of files
 **/.history
@@ -358,10 +361,10 @@ starsky-tools/docs/*/*/*.jpg
 starsky-tools/docs/*/*/*/*.jpg
 
 starsky-tools/build-tools/vite-tmp-folder/*
+starsky-tools/build-tools/test/*
 
 **/osx-x64/*
 **/osx-arm64/*
-**/linux-arm/*
 **/linux-arm64/*
 **/linux-x64/*
 **/win7-x86/*
@@ -374,7 +377,6 @@ starsky-tools/build-tools/vite-tmp-folder/*
 starsky/output/*
 
 
-starsky-linux-arm.zip
 starsky-linux-arm64.zip
 
 starsky-osx-x64.zip
@@ -400,6 +402,7 @@ starsky-netframework-msbuild.zip
 **/coverage-report/*
 **/coverage-report.zip
 **/netcore-coverage.opencover.xml
+**/netcore-coverage.cobertura.xml
 **/jest-coverage.cobertura.xml
 **/coverage-merge-report/*
 
@@ -409,7 +412,14 @@ bundle.min.js
 bundle.min.js.map
 .eslintcache
 
-starsky/.nuke/temp
+starsky/.fallout/temp
 
 starskydesktop4
 desktop
+windows/dist
+windows/dist-prod
+mac/dist
+
+
+# Snapshooter mismatch output
+__mismatch__/

@@ -139,6 +139,12 @@ describe("url-path", () => {
     });
   });
   describe("toggleSelection", () => {
+    it("file name with a comma survives a url round trip", () => {
+      const name = "Arnhem, Gelderland · 25 okt 2026 - trailtrackr.gpx";
+      const url = urlPath.IUrlToString(urlPath.toggleSelection(name, ""));
+      expect(urlPath.getSelect(url)).toStrictEqual([name]);
+    });
+
     it("add", () => {
       const test = urlPath.toggleSelection("test.jpg", "");
       if (!test.select) throw Error("select is null");
@@ -150,7 +156,7 @@ describe("url-path", () => {
       const first = urlPath.toggleSelection("test.jpg", "");
       const test = urlPath.toggleSelection("test.jpg", urlPath.IUrlToString(first));
       if (test.select === undefined) throw Error("select is null");
-      expect(test.select.length).toStrictEqual(0);
+      expect(test.select).toHaveLength(0);
     });
   });
   describe("getSelect", () => {
@@ -207,7 +213,7 @@ describe("url-path", () => {
       } as IFileIndexItem);
       const test = urlPath.MergeSelectFileIndexItem(["test.jpg"], list);
       expect(test[0]).toStrictEqual("/test/test.jpg");
-      expect(test.length).toStrictEqual(1);
+      expect(test).toHaveLength(1);
     });
 
     it("home - item already exist", () => {
@@ -218,7 +224,7 @@ describe("url-path", () => {
       } as IFileIndexItem);
       const test = urlPath.MergeSelectFileIndexItem(["test.jpg"], list);
       expect(test[0]).toStrictEqual("/test.jpg");
-      expect(test.length).toStrictEqual(1);
+      expect(test).toHaveLength(1);
     });
   });
 

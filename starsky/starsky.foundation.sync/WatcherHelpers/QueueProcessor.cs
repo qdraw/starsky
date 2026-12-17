@@ -27,8 +27,11 @@ public sealed class QueueProcessor : IQueueProcessor // not injected
 
 	public QueueProcessor(IServiceScopeFactory serviceProvider)
 	{
-		_bgTaskQueue = serviceProvider.CreateScope().ServiceProvider
-			.GetRequiredService<IDiskWatcherBackgroundTaskQueue>();
+		// Short-lived scope, disposed right away, so it is not kept alive by this object.
+		// Safe because IDiskWatcherBackgroundTaskQueue is a singleton owned by the root
+		// container; a scoped service resolved here would be disposed with the scope.
+		using var scope = serviceProvider.CreateScope();
+		_bgTaskQueue = scope.ServiceProvider.GetRequiredService<IDiskWatcherBackgroundTaskQueue>();
 	}
 
 	internal QueueProcessor(IDiskWatcherBackgroundTaskQueue diskWatcherBackgroundTaskQueue)
@@ -42,12 +45,14 @@ public sealed class QueueProcessor : IQueueProcessor // not injected
 	{
 		var payload = new QueueProcessorPayload
 		{
-			FilePath = filepath, ToPath = toPath, ChangeTypes = changeTypes
+			FilePath = filepath,
+			ToPath = toPath,
+			ChangeTypes = changeTypes
 		};
 		await _bgTaskQueue.QueueJobAsync(new BackgroundTaskQueueJob
 		{
 			MetaData = $"from:{filepath}" +
-			           ( string.IsNullOrEmpty(toPath) ? string.Empty : "_to:" + toPath ),
+					   ( string.IsNullOrEmpty(toPath) ? string.Empty : "_to:" + toPath ),
 			TraceParentId = Activity.Current?.Id,
 			PriorityLane = ProcessTaskQueue.PriorityLaneDiskWatcher,
 			JobType = JobType,

@@ -21,6 +21,10 @@ function HomepageHeader() {
           <Link className="button button--secondary button--lg" to="/download">
             Download ⬇️
           </Link>
+          &nbsp;&nbsp;
+          <Link className="button button--secondary button--lg" to="https://demo.qdraw.nl">
+            Live demo
+          </Link>
         </div>
       </div>
     </header>
@@ -30,10 +34,21 @@ function HomepageHeader() {
 export default function Home(): JSX.Element {
   const { siteConfig } = useDocusaurusContext();
   return (
-    <Layout title={`${siteConfig.title}`} description="Photo editor">
+    <Layout title={`${siteConfig.title}`} description="Starsky is a free, open-source photo-management app to find, organize and edit your photo collection on macOS, Windows, Linux and Docker.">
       <HomepageHeader />
       <main>
         <HomepageFeatures />
+        <section className="container padding-vert--lg">
+          <h2>Explore the documentation</h2>
+          <ul>
+            <li><Link to="/docs/getting-started/docker/docker-compose">Install Starsky with Docker Compose</Link></li>
+            <li><Link to="/docs/getting-started/desktop">Starsky desktop apps for macOS and Windows</Link></li>
+            <li><Link to="/docs/features">All features: search, geotagging, import, publishing and more</Link></li>
+            <li><Link to="/docs/features/metadata">IPTC, XMP and EXIF metadata compatibility</Link></li>
+            <li><Link to="/docs/advanced-options">Advanced options: Web API and command-line tools</Link></li>
+            <li><Link to="/docs/getting-started/troubleshooting">Troubleshooting checklists</Link></li>
+          </ul>
+        </section>
       </main>
     </Layout>
   );

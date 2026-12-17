@@ -1,4 +1,4 @@
-﻿using Medallion.Shell;
+using Medallion.Shell;
 using starsky.foundation.injection;
 using starsky.foundation.optimisation.Helpers;
 using starsky.foundation.optimisation.Interfaces;
@@ -37,7 +37,7 @@ public class MozJpegService : IMozJpegService
 	{
 		var downloadStatus = await _mozJpegDownload.Download();
 		if ( downloadStatus != ImageOptimisationDownloadStatus.Ok &&
-		     downloadStatus != ImageOptimisationDownloadStatus.OkAlreadyDownloaded )
+			 downloadStatus != ImageOptimisationDownloadStatus.OkAlreadyDownloaded )
 		{
 			_logger.LogError(
 				$"[ImageOptimisationService] MozJPEG download failed: {downloadStatus}");
@@ -104,7 +104,7 @@ public class MozJpegService : IMozJpegService
 		_hostFileSystemStorage.FileDelete(outputInputPath);
 		_hostFileSystemStorage.FileMove(tempFilePath, outputInputPath);
 		_logger.LogInformation("[ImageOptimisationService] " +
-		                       "MozJPEG optimized: " + outputInputPath);
+							   "MozJPEG optimized: " + outputInputPath);
 	}
 
 	/// <summary>
@@ -121,8 +121,8 @@ public class MozJpegService : IMozJpegService
 		string prefix)
 	{
 		_logger.LogError($"[ImageOptimisationService] {prefix} " +
-		                 $"for {outputInputPath}: {message}" +
-		                 $"Arguments: \"{string.Join(" ", cmdArguments)}\"");
+						 $"for {outputInputPath}: {message}" +
+						 $"Arguments: \"{string.Join(" ", cmdArguments)}\"");
 		if ( _hostFileSystemStorage.ExistFile(tempFilePath) )
 		{
 			_hostFileSystemStorage.FileDelete(tempFilePath);
@@ -138,7 +138,7 @@ public class MozJpegService : IMozJpegService
 		List<string> cmdArguments = [];
 		try
 		{
-			( command, outputStream, cmdArguments ) =
+			(command, outputStream, cmdArguments) =
 				await Command(exePath, outputInputPath, optimizer, parent);
 		}
 		catch ( Exception exception1 )
@@ -149,12 +149,12 @@ public class MozJpegService : IMozJpegService
 					$"[ImageOptimisationService] " +
 					$"MozJPEG failed to run for {outputInputPath}: " +
 					$"unable to set execute permissions", exception1);
-				return ( null, null, [] );
+				return (null, null, []);
 			}
 
 			try
 			{
-				( command, outputStream, cmdArguments ) =
+				(command, outputStream, cmdArguments) =
 					await Command(exePath, outputInputPath, optimizer, parent);
 			}
 			catch ( Exception exception2 )
@@ -164,11 +164,11 @@ public class MozJpegService : IMozJpegService
 					$"MozJPEG failed to run for {outputInputPath}: " +
 					$"Arguments: \"{string.Join(" ", cmdArguments)}\"" +
 					$"{exception2.Message} ", exception2);
-				return ( null, null, [] );
+				return (null, null, []);
 			}
 		}
 
-		return ( command, outputStream, cmdArguments );
+		return (command, outputStream, cmdArguments);
 	}
 
 	private static async Task<(Command command, MemoryStream outputStream, List<string>)>
@@ -192,7 +192,7 @@ public class MozJpegService : IMozJpegService
 			}
 		) > outputStream;
 		await command.Task.TimeoutAfter(TimeSpan.FromMinutes(5));
-		return ( command, outputStream, arguments );
+		return (command, outputStream, arguments);
 	}
 
 	private bool IsJpegOutput(string outputPath)

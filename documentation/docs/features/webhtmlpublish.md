@@ -1,3 +1,9 @@
+---
+description: "Generate a good-looking, shareable web page with resized photos from your Starsky library using the publish workflow."
+title: "Publish Photos as a Web Page with Watermarks"
+sidebar_label: "Publication workflow"
+---
+
 # Publication workflow
 
 Starsky is a social media publishing workflow for pictures, with a focus on simplicity and ease of
@@ -250,3 +256,9 @@ manifest/content is added, and jpeg outputs use `mozjpeg` optimization with qual
 
 Tip: keep optimizer defaults in `publishProfilesDefaults` and only override per profile item when
 needed.
+
+## Related features
+
+- [Auto publish to FTP and local folders](publish-remote.md): send published files to a remote target
+- [Export and download](export.md): download selected photos
+- [Metadata](metadata.md): tags and descriptions in the published files

@@ -89,12 +89,16 @@ public sealed class CacheIndexControllerTest
 
 		await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "cacheDeleteTest", ParentDirectory = "/", IsDirectory = true
+			FileName = "cacheDeleteTest",
+			ParentDirectory = "/",
+			IsDirectory = true
 		});
 
 		await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "file.jpg", ParentDirectory = "/cacheDeleteTest", IsDirectory = false
+			FileName = "file.jpg",
+			ParentDirectory = "/cacheDeleteTest",
+			IsDirectory = false
 		});
 
 		Assert.IsNotEmpty(_query.DisplayFileFolders("/cacheDeleteTest"));
@@ -105,7 +109,9 @@ public sealed class CacheIndexControllerTest
 		// Don't notify the cache that there is an update
 		var newItem = new FileIndexItem
 		{
-			FileName = "file2.jpg", ParentDirectory = "/cacheDeleteTest", IsDirectory = false
+			FileName = "file2.jpg",
+			ParentDirectory = "/cacheDeleteTest",
+			IsDirectory = false
 		};
 		_context.FileIndex.Add(newItem);
 		await _context.SaveChangesAsync(TestContext.CancellationTokenSource.Token);
@@ -133,7 +139,9 @@ public sealed class CacheIndexControllerTest
 
 		await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "cacheDeleteTest2", ParentDirectory = "/", IsDirectory = true
+			FileName = "cacheDeleteTest2",
+			ParentDirectory = "/",
+			IsDirectory = true
 		});
 
 		// Act, remove content from cache
@@ -205,7 +213,7 @@ public sealed class CacheIndexControllerTest
 		// Act, remove content from cache
 		var actionResult = controller.ListCache("/cacheDeleteTest2") as BadRequestObjectResult;
 		Assert.AreEqual("ignored, please check if the 'f' path " +
-		                "exist or use a folder string to get the cache", actionResult?.Value);
+						"exist or use a folder string to get the cache", actionResult?.Value);
 	}
 
 	[TestMethod]
@@ -227,15 +235,15 @@ public sealed class CacheIndexControllerTest
 		controller.ControllerContext.HttpContext = new DefaultHttpContext();
 
 		_query.AddCacheParentItem("/list-cache",
-			new List<FileIndexItem>
+		[
+
+			new()
 			{
-				new()
-				{
-					FileName = "cacheDeleteTest2",
-					ParentDirectory = "/list-cache",
-					IsDirectory = true
-				}
-			});
+				FileName = "cacheDeleteTest2",
+				ParentDirectory = "/list-cache",
+				IsDirectory = true
+			}
+		]);
 
 		// Act, remove content from cache
 		var actionResult = controller.ListCache("/list-cache") as JsonResult;

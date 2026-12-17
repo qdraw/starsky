@@ -149,8 +149,8 @@ public sealed class QueryGetObjectsByFilePathAsyncTest
 		await _query.RemoveItemAsync(result[0]);
 
 		await _query.RemoveItemAsync(await _query.GetObjectByFilePathAsync("/single_item2a.jpg")
-		                             ?? throw new InvalidOperationException(
-			                             "Should have a result"));
+									 ?? throw new InvalidOperationException(
+										 "Should have a result"));
 	}
 
 	[TestMethod]
@@ -168,9 +168,9 @@ public sealed class QueryGetObjectsByFilePathAsyncTest
 		await _query.RemoveItemAsync(result[0]);
 
 		await _query.RemoveItemAsync(await _query.GetObjectByFilePathAsync("/single_item2a.jpg")
-		                             ?? throw new InvalidOperationException(
-			                             "[GetObjectsByFilePathAsync_singleItem_SingleItem]	" +
-			                             "Should have a result "));
+									 ?? throw new InvalidOperationException(
+										 "[GetObjectsByFilePathAsync_singleItem_SingleItem]	" +
+										 "Should have a result "));
 	}
 
 	[TestMethod]
@@ -305,7 +305,7 @@ public sealed class QueryGetObjectsByFilePathAsyncTest
 		var fakeQuery = new Query(null!,
 			null!, null!, logger);
 
-		var result = await fakeQuery.GetObjectsByFilePathQuery(new List<string>().ToArray(), true);
+		var result = await fakeQuery.GetObjectsByFilePathQuery([], true);
 		Assert.IsEmpty(result);
 	}
 }
@@ -313,7 +313,7 @@ public sealed class QueryGetObjectsByFilePathAsyncTest
 [TestClass]
 public class QueryGetObjectsByFilePathAsync_MySqlProtocolException_Test
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task
@@ -335,20 +335,21 @@ public class QueryGetObjectsByFilePathAsync_MySqlProtocolException_Test
 		var expected =
 			new FileIndexItem("/path/file.jpg")
 			{
-				FileName = "file.jpg", ParentDirectory = "/path"
+				FileName = "file.jpg",
+				ParentDirectory = "/path"
 			};
 		realContext.FileIndex.Add(expected);
 		await realContext.SaveChangesAsync(TestContext.CancellationToken);
 
 		// Fake scope factory that returns throwingContext first, then realContext
 		var fakeFactory =
-			new SequentialFakeServiceScopeFactory(new[] { throwingContext, realContext });
+			new SequentialFakeServiceScopeFactory([throwingContext, realContext]);
 
 		var query = new Query(primary, new AppSettings(), fakeFactory, new FakeIWebLogger());
 
 		// Act
 		var result =
-			await query.GetObjectsByFilePathAsync(new List<string> { expected.FilePath! }, false);
+			await query.GetObjectsByFilePathAsync([expected.FilePath!], false);
 
 		// Assert
 		Assert.IsNotNull(result);
@@ -383,13 +384,12 @@ public class QueryGetObjectsByFilePathAsync_MySqlProtocolException_Test
 				var ctor = exceptionType.GetConstructor(
 					BindingFlags.NonPublic | BindingFlags.Instance,
 					null,
-					new[] { typeof(string) },
+					[typeof(string)],
 					null) ?? throw new InvalidOperationException("Constructor not found.");
 
-				var ex = ( MySqlProtocolException ) ctor.Invoke(new object[]
-				{
+				var ex = ( MySqlProtocolException ) ctor.Invoke([
 					"Test MySqlProtocolException"
-				});
+				]);
 				throw ex;
 			}
 			set

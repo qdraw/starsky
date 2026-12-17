@@ -7,7 +7,6 @@ using starsky.feature.health.HealthCheck.Interfaces;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Extensions;
 using starsky.foundation.platform.Interfaces;
-using starsky.project.web.ViewModels;
 
 namespace starsky.feature.health.HealthCheck.Service;
 
@@ -50,7 +49,7 @@ public class CheckHealthService : ICheckHealthService
 			if ( value.Status != HealthStatus.Healthy )
 			{
 				_logger.LogError($"HealthCheck {key} failed {value.Description} " +
-				                 $"{value.Exception?.Message} {value.Exception?.StackTrace}");
+								 $"{value.Exception?.Message} {value.Exception?.StackTrace}");
 			}
 		}
 
@@ -67,9 +66,9 @@ public class CheckHealthService : ICheckHealthService
 		try
 		{
 			if ( _cache != null &&
-			     _cache.TryGetValue(CacheKey, out var objectHealthStatus) &&
-			     objectHealthStatus is HealthReport healthStatus &&
-			     healthStatus.Status == HealthStatus.Healthy )
+				 _cache.TryGetValue(CacheKey, out var objectHealthStatus) &&
+				 objectHealthStatus is HealthReport healthStatus &&
+				 healthStatus.Status == HealthStatus.Healthy )
 			{
 				return healthStatus;
 			}

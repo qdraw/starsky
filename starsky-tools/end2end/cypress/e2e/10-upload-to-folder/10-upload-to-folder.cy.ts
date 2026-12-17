@@ -15,6 +15,12 @@ describe('Upload to folder (10)', () => {
     cy.resetStorage()
 
     cy.sendAuthenticationHeader()
+
+    // The fixtures have fixed names that the tests look for. Without this header the server
+    // stores a file that is already there under a new name (_1, _2 ...)
+    cy.intercept('POST', '**/api/upload', (req) => {
+      req.headers.overwrite = 'true'
+    })
   })
 
   it('Upload to folder - Check if folder is there & create (10)', () => {

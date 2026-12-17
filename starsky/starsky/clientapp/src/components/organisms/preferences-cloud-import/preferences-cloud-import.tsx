@@ -79,14 +79,14 @@ const PreferencesCloudImport: React.FunctionComponent = () => {
       return;
     }
 
-    setStatusData(statusResponse.data as CloudImportStatusResponse);
+    setStatusData(statusResponse.data);
     setStatusError(null);
     setIsLoading(false);
   }, [messageStatusUnavailable]);
 
   useEffect(() => {
     const interval = globalThis.setInterval(loadStatus, 10000);
-    loadStatus();
+    void loadStatus();
     return () => {
       globalThis.clearInterval(interval);
     };

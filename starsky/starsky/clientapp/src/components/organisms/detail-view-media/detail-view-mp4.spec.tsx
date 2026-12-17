@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import { Root, createRoot } from "react-dom/client";
 import { IDetailView } from "../../../interfaces/IDetailView";
@@ -9,7 +10,34 @@ import DetailViewMp4 from "./detail-view-mp4";
 
 describe("DetailViewMp4", () => {
   it("renders (without state component)", () => {
-    render(<DetailViewMp4></DetailViewMp4>);
+    const item = render(<DetailViewMp4></DetailViewMp4>);
+    expect(item).toBeTruthy();
+  });
+
+  describe("audioOnly", () => {
+    it("renders an audio element and no video element", () => {
+      const component = render(<DetailViewMp4 audioOnly={true}></DetailViewMp4>);
+
+      expect(screen.getByTestId("audio-figure")).toBeTruthy();
+      expect(screen.queryByTestId("video")).toBeNull();
+      expect(component.container.querySelector("audio")).toBeTruthy();
+      expect(component.container.querySelector("video")).toBeNull();
+      expect(component.container.querySelector("source")?.getAttribute("type")).toBe("audio/mp4");
+
+      component.unmount();
+    });
+
+    it("click to play audio", () => {
+      const component = render(<DetailViewMp4 audioOnly={true}></DetailViewMp4>);
+      const playSpy = jest
+        .spyOn(HTMLMediaElement.prototype, "play")
+        .mockImplementationOnce(() => Promise.resolve());
+
+      (screen.queryByTestId("audio-figure") as HTMLElement).click();
+
+      expect(playSpy).toHaveBeenCalled();
+      component.unmount();
+    });
   });
 
   describe("with Context", () => {
@@ -169,6 +197,7 @@ describe("DetailViewMp4", () => {
         const progress = component.querySelector("progress");
         if (progress == null) throw new Error("missing progress tag");
         progress.click();
+        expect(progress).toBeTruthy();
         root.unmount();
         done();
       }, 0);

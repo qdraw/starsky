@@ -23,7 +23,7 @@ public class FfMpegPreflightRunCheck(AppSettings appSettings, IWebLogger logger)
 		{
 			return false;
 		}
-		
+
 		var exePath = new FfmpegExePath(appSettings).GetExePath(currentArchitecture);
 
 		try
@@ -44,8 +44,8 @@ public class FfMpegPreflightRunCheck(AppSettings appSettings, IWebLogger logger)
 			else
 			{
 				logger.LogError($"[{nameof(FfMpegPreflightRunCheck)}] " +
-				                $"Command failed with exit code " +
-				                $"{result.ExitCode}: {result.StandardError}");
+								$"Command failed with exit code " +
+								$"{result.ExitCode}: {result.StandardError}");
 			}
 
 			return false;
@@ -53,8 +53,8 @@ public class FfMpegPreflightRunCheck(AppSettings appSettings, IWebLogger logger)
 		catch ( Exception exception )
 		{
 			logger.LogError($"[{nameof(FfMpegPreflightRunCheck)}] " +
-			                $"An error occurred while checking FFMpeg: " +
-			                $"{exception.Message}");
+							$"An error occurred while checking FFMpeg: " +
+							$"{exception.Message}");
 
 			return false;
 		}

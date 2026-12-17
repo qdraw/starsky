@@ -90,7 +90,7 @@ export function TimezoneMode({ ...props }: Readonly<IRenderTimezoneModeProps>) {
                 onSelect={(id, displayName) => {
                   setRecordedTimezoneId(id);
                   setRecordedTimezoneDisplayName(displayName);
-                  generateTimezonePreview({
+                  void generateTimezonePreview({
                     filePathList,
                     recordedTimezoneId: id,
                     correctTimezoneId,
@@ -116,7 +116,7 @@ export function TimezoneMode({ ...props }: Readonly<IRenderTimezoneModeProps>) {
                 onSelect={(id, displayName) => {
                   setCorrectTimezoneId(id);
                   setCorrectTimezoneDisplayName(displayName);
-                  generateTimezonePreview({
+                  void generateTimezonePreview({
                     filePathList,
                     recordedTimezoneId,
                     correctTimezoneId: id,
@@ -170,10 +170,11 @@ export function TimezoneMode({ ...props }: Readonly<IRenderTimezoneModeProps>) {
         </div>
 
         <div className="modal-buttons">
-          <button className="btn btn--info" onClick={handleBack}>
+          <button type="button" className="btn btn--info" onClick={handleBack}>
             {language.key(localization.MessageBack)}
           </button>
           <button
+            type="button"
             className="btn btn--default"
             onClick={async () => {
               // Execute shift first, then navigate to rename step

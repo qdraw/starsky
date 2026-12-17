@@ -30,13 +30,15 @@ namespace starsky.foundation.writemeta.Services;
 	Justification = "Source of files")]
 public sealed class ExifToolDownload : IExifToolDownload
 {
+	private const string WgetUserAgent = "Wget/1.21.1";
 	private const string CheckSumLocation = "https://exiftool.org/checksums.txt";
 
 	private const string CheckSumLocationMirror =
 		"https://qdraw.nl/special/mirror/exiftool/checksums.txt";
 
-	private const string
-		ExiftoolDownloadBasePath = "https://exiftool.org/"; // with slash at the end
+	private const string ExiftoolDownloadBasePathSourceforge =
+		"https://sourceforge.net/projects/exiftool/files/"; // with slash at the end
+	private const string ExiftoolDownloadBasePathSourceforgePostfix = "/download";
 
 	private const string ExiftoolDownloadBasePathMirror =
 		"https://qdraw.nl/special/mirror/exiftool/"; // with slash at the end
@@ -73,11 +75,11 @@ public sealed class ExifToolDownload : IExifToolDownload
 	public async Task<bool> DownloadExifTool(bool isWindows, int minimumSize = 30)
 	{
 		if ( _appSettings.ExiftoolSkipDownloadOnStartup == true || _appSettings is
-			    { AddSwaggerExport: true, AddSwaggerExportExitAfter: true } )
+			{ AddOpenApiExport: true, AddOpenApiExportExitAfter: true } )
 		{
 			var name = _appSettings.ExiftoolSkipDownloadOnStartup == true
 				? "ExiftoolSkipDownloadOnStartup"
-				: "AddSwaggerExport and AddSwaggerExportExitAfter";
+				: "AddOpenApiExport and AddOpenApiExportExitAfter";
 			_logger.LogInformation($"[DownloadExifTool] Skipped due true of {name} setting");
 			return false;
 		}
@@ -85,15 +87,15 @@ public sealed class ExifToolDownload : IExifToolDownload
 		CreateDirectoryDependenciesFolderIfNotExists();
 
 		if ( isWindows &&
-		     ( !_hostFileSystemStorage.ExistFile(ExeExifToolWindowsFullFilePath()) ||
-		       _hostFileSystemStorage.Info(ExeExifToolWindowsFullFilePath()).Size <= minimumSize ) )
+			 ( !_hostFileSystemStorage.ExistFile(ExeExifToolWindowsFullFilePath()) ||
+			   _hostFileSystemStorage.Info(ExeExifToolWindowsFullFilePath()).Size <= minimumSize ) )
 		{
 			return await StartDownloadForWindows();
 		}
 
 		if ( !isWindows &&
-		     ( !_hostFileSystemStorage.ExistFile(ExeExifToolUnixFullFilePath()) ||
-		       _hostFileSystemStorage.Info(ExeExifToolUnixFullFilePath()).Size <= minimumSize ) )
+			 ( !_hostFileSystemStorage.ExistFile(ExeExifToolUnixFullFilePath()) ||
+			   _hostFileSystemStorage.Info(ExeExifToolUnixFullFilePath()).Size <= minimumSize ) )
 		{
 			return await StartDownloadForUnix();
 		}
@@ -119,7 +121,7 @@ public sealed class ExifToolDownload : IExifToolDownload
 	{
 		var result = new List<bool>();
 		foreach ( var architecture in
-		         DotnetRuntimeNames.GetArchitecturesNoGenericAndFallback(architectures) )
+				 DotnetRuntimeNames.GetArchitecturesNoGenericAndFallback(architectures) )
 		{
 			var isWindows = DotnetRuntimeNames.IsWindows(architecture);
 			result.Add(await DownloadExifTool(isWindows));
@@ -131,13 +133,13 @@ public sealed class ExifToolDownload : IExifToolDownload
 	private void CreateDirectoryDependenciesFolderIfNotExists()
 	{
 		if ( _hostFileSystemStorage.ExistFolder(
-			    _appSettings.DependenciesFolder) )
+				_appSettings.DependenciesFolder) )
 		{
 			return;
 		}
 
 		_logger.LogInformation("[DownloadExifTool] Create Directory: " +
-		                       _appSettings.DependenciesFolder);
+							   _appSettings.DependenciesFolder);
 		_hostFileSystemStorage.CreateDirectory(_appSettings.DependenciesFolder);
 	}
 
@@ -186,8 +188,9 @@ public sealed class ExifToolDownload : IExifToolDownload
 	internal async Task<bool> DownloadForUnix(string matchExifToolForUnixName,
 		string[] getChecksumsFromTextFile)
 	{
-		var result = await DownloadForUnix(ExiftoolDownloadBasePath, matchExifToolForUnixName,
-			getChecksumsFromTextFile);
+		var result = await DownloadForUnix(
+			$"{ExiftoolDownloadBasePathSourceforge}{matchExifToolForUnixName}{ExiftoolDownloadBasePathSourceforgePostfix}",
+			matchExifToolForUnixName, getChecksumsFromTextFile);
 
 		if ( result )
 		{
@@ -204,12 +207,12 @@ public sealed class ExifToolDownload : IExifToolDownload
 		matchExifToolForUnixName = GetUnixTarGzFromChecksum(checksums.Value.Value);
 		getChecksumsFromTextFile = GetChecksumsFromTextFile(checksums.Value.Value);
 
-		return await DownloadForUnix(ExiftoolDownloadBasePathMirror, matchExifToolForUnixName,
-			getChecksumsFromTextFile);
+		return await DownloadForUnix($"{ExiftoolDownloadBasePathMirror}{matchExifToolForUnixName}",
+			matchExifToolForUnixName, getChecksumsFromTextFile);
 	}
 
 
-	private async Task<bool> DownloadForUnix(string exiftoolDownloadBasePath,
+	private async Task<bool> DownloadForUnix(string downloadUrl,
 		string matchExifToolForUnixName,
 		string[] getChecksumsFromTextFile)
 	{
@@ -227,9 +230,7 @@ public sealed class ExifToolDownload : IExifToolDownload
 		var tarGzArchiveFullFilePath =
 			Path.Combine(_appSettings.DependenciesFolder, "exiftool.tar.gz");
 
-		var url = $"{exiftoolDownloadBasePath}{matchExifToolForUnixName}";
-
-		var unixDownloaded = await _httpClientHelper.Download(url, tarGzArchiveFullFilePath);
+		var unixDownloaded = await DownloadArchive(downloadUrl, tarGzArchiveFullFilePath);
 		if ( !unixDownloaded )
 		{
 			_logger.LogError($"file is not downloaded {matchExifToolForUnixName}");
@@ -237,7 +238,7 @@ public sealed class ExifToolDownload : IExifToolDownload
 		}
 
 		if ( !new CheckSha256Helper(_hostFileSystemStorage).CheckSha256(tarGzArchiveFullFilePath,
-			    getChecksumsFromTextFile) )
+				getChecksumsFromTextFile) )
 		{
 			_logger.LogError($"Checksum for {tarGzArchiveFullFilePath} is not valid");
 			_hostFileSystemStorage.FileDelete(tarGzArchiveFullFilePath);
@@ -369,7 +370,9 @@ public sealed class ExifToolDownload : IExifToolDownload
 	internal async Task<bool> DownloadForWindows(string matchExifToolForWindowsName,
 		string[] getChecksumsFromTextFile)
 	{
-		var result = await DownloadForWindows(ExiftoolDownloadBasePath, matchExifToolForWindowsName,
+		var result = await DownloadForWindows(
+			$"{ExiftoolDownloadBasePathSourceforge}{matchExifToolForWindowsName}{ExiftoolDownloadBasePathSourceforgePostfix}",
+			matchExifToolForWindowsName,
 			getChecksumsFromTextFile);
 
 		if ( result )
@@ -387,16 +390,18 @@ public sealed class ExifToolDownload : IExifToolDownload
 		matchExifToolForWindowsName = GetWindowsZipFromChecksum(checksums.Value.Value);
 		getChecksumsFromTextFile = GetChecksumsFromTextFile(checksums.Value.Value);
 
-		return await DownloadForWindows(ExiftoolDownloadBasePathMirror, matchExifToolForWindowsName,
+		return await DownloadForWindows(
+			$"{ExiftoolDownloadBasePathMirror}{matchExifToolForWindowsName}",
+			matchExifToolForWindowsName,
 			getChecksumsFromTextFile);
 	}
 
-	private async Task<bool> DownloadForWindows(string exiftoolDownloadBasePath,
+	private async Task<bool> DownloadForWindows(string downloadUrl,
 		string matchExifToolForWindowsName,
 		string[] getChecksumsFromTextFile)
 	{
 		if ( _hostFileSystemStorage.ExistFile(
-			    ExeExifToolWindowsFullFilePath()) )
+				ExeExifToolWindowsFullFilePath()) )
 		{
 			return true;
 		}
@@ -411,8 +416,7 @@ public sealed class ExifToolDownload : IExifToolDownload
 		var windowsExifToolFolder =
 			Path.Combine(_appSettings.DependenciesFolder, "exiftool-windows");
 
-		var url = $"{exiftoolDownloadBasePath}{matchExifToolForWindowsName}";
-		var windowsDownloaded = await _httpClientHelper.Download(url, zipArchiveFullFilePath);
+		var windowsDownloaded = await DownloadArchive(downloadUrl, zipArchiveFullFilePath);
 		if ( !windowsDownloaded )
 		{
 			_logger.LogError($"file is not downloaded {matchExifToolForWindowsName}");
@@ -420,7 +424,7 @@ public sealed class ExifToolDownload : IExifToolDownload
 		}
 
 		if ( !new CheckSha256Helper(_hostFileSystemStorage).CheckSha256(zipArchiveFullFilePath,
-			    getChecksumsFromTextFile) )
+				getChecksumsFromTextFile) )
 		{
 			_logger.LogError($"Checksum for {zipArchiveFullFilePath} is not valid");
 			return false;
@@ -439,6 +443,12 @@ public sealed class ExifToolDownload : IExifToolDownload
 			$"[DownloadForWindows] ExifTool downloaded: {ExeExifToolWindowsFullFilePath()}");
 		return _hostFileSystemStorage.ExistFile(Path.Combine(windowsExifToolFolder,
 			"exiftool.exe"));
+	}
+
+	private async Task<bool> DownloadArchive(string downloadUrl, string fullLocalPath)
+	{
+		return await _httpClientHelper.Download(downloadUrl, fullLocalPath,
+			userAgent: downloadUrl.Contains("sourceforge.net") ? WgetUserAgent : null);
 	}
 
 	internal void MoveFileIfExist(string searchFolder, string searchForFileOrFolder,

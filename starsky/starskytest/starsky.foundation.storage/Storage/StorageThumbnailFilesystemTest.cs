@@ -182,7 +182,7 @@ public sealed class StorageThumbnailFilesystemTest
 			var result = _thumbnailStorage.ReadAllLines(fileName);
 
 			// Assert
-			CollectionAssert.AreEqual(expected, result);
+			Assert.AreSequenceEqual(expected, result);
 		}
 		finally
 		{
@@ -262,7 +262,7 @@ public sealed class StorageThumbnailFilesystemTest
 
 		Assert.IsFalse(_thumbnailStorage.ExistFile(thumbnailId));
 	}
-	
+
 	[TestMethod]
 	public void Thumbnail_IsFolderEmpty()
 	{

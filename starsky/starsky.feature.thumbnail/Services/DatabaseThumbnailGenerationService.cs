@@ -132,7 +132,7 @@ public class DatabaseThumbnailGenerationService : IDatabaseThumbnailGenerationSe
 		{
 			var fileIndexItem = fileIndexItems.Find(p => p.FileHash == item.FileHash);
 			if ( fileIndexItem?.FilePath == null ||
-			     fileIndexItem.Status != FileIndexItem.ExifStatus.Ok )
+				 fileIndexItem.Status != FileIndexItem.ExifStatus.Ok )
 			{
 				// when null set to false
 				item.Small ??= false;
@@ -144,7 +144,7 @@ public class DatabaseThumbnailGenerationService : IDatabaseThumbnailGenerationSe
 
 			var generationResultModels = (
 				await _thumbnailService.GenerateThumbnail(fileIndexItem
-					.FilePath!, fileIndexItem.FileHash!) ).ToList();
+					.FilePath, fileIndexItem.FileHash!) ).ToList();
 
 			_bgTaskQueue.ThrowExceptionIfCpuUsageIsToHigh("WorkThumbnailGeneration");
 

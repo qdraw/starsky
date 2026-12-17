@@ -102,6 +102,20 @@ public sealed class FileIndexItem
 	/// </summary>
 	private double _aperture;
 
+	private double _latitude;
+	private double _longitude;
+	private double _locationAltitude;
+	private double _focalLength;
+
+	/// <summary>
+	///     Infinity and NaN (for example from a corrupt exif value) cannot be stored
+	///     in the database or written as json
+	/// </summary>
+	private static double FiniteOrZero(double value)
+	{
+		return double.IsFinite(value) ? value : 0d;
+	}
+
 	/// <summary>
 	///     Internal API: to store description
 	/// </summary>
@@ -237,7 +251,7 @@ public sealed class FileIndexItem
 
 			_fileName = value;
 			FilePathPrivate = PathHelper.RemoveLatestSlash(ParentDirectory!) +
-			                  PathHelper.PrefixDbSlash(value);
+							  PathHelper.PrefixDbSlash(value);
 		}
 	}
 
@@ -284,7 +298,7 @@ public sealed class FileIndexItem
 
 			_parentDirectory = value;
 			FilePathPrivate = PathHelper.RemoveLatestSlash(value) +
-			                  PathHelper.PrefixDbSlash(FileName!);
+							  PathHelper.PrefixDbSlash(FileName!);
 		}
 	}
 
@@ -451,7 +465,11 @@ public sealed class FileIndexItem
 	/// <value>
 	///     The latitude value
 	/// </value>
-	public double Latitude { get; set; }
+	public double Latitude
+	{
+		get => FiniteOrZero(_latitude);
+		set => _latitude = FiniteOrZero(value);
+	}
 
 	/// <summary>
 	///     Longitude  as decimal degrees using WGS84 (stored as double)
@@ -459,7 +477,11 @@ public sealed class FileIndexItem
 	/// <value>
 	///     The longitude value
 	/// </value>
-	public double Longitude { get; set; }
+	public double Longitude
+	{
+		get => FiniteOrZero(_longitude);
+		set => _longitude = FiniteOrZero(value);
+	}
 
 	/// <summary>
 	///     Location altitude in meters. How how difference there is relative to WGS84 round earth.
@@ -468,7 +490,11 @@ public sealed class FileIndexItem
 	/// <value>
 	///     The location altitude.
 	/// </value>
-	public double LocationAltitude { get; set; } // in meters
+	public double LocationAltitude // in meters
+	{
+		get => FiniteOrZero(_locationAltitude);
+		set => _locationAltitude = FiniteOrZero(value);
+	}
 
 	/// <summary>
 	///     The name of the nearest city
@@ -570,24 +596,20 @@ public sealed class FileIndexItem
 	public string? SidecarExtensions { get; set; } = "";
 
 	/// <summary>
-	///     List of Sidecar files
+	///     List of Sidecar files (a new copy on every call)
 	/// </summary>
-	[NotMapped]
-	public HashSet<string> SidecarExtensionsList
+	public HashSet<string> GetSidecarExtensionsList()
 	{
-		get
+		if ( string.IsNullOrWhiteSpace(SidecarExtensions) )
 		{
-			if ( string.IsNullOrWhiteSpace(SidecarExtensions) )
-			{
-				return new HashSet<string>();
-			}
-
-			return
-			[
-				..SidecarExtensions.Split('|')
-					.Where(p => !string.IsNullOrWhiteSpace(p))
-			];
+			return new HashSet<string>();
 		}
+
+		return
+		[
+			..SidecarExtensions.Split('|')
+				.Where(p => !string.IsNullOrWhiteSpace(p))
+		];
 	}
 
 	/// <summary>
@@ -598,8 +620,8 @@ public sealed class FileIndexItem
 	/// </value>
 	public double Aperture
 	{
-		get => Math.Round(_aperture, 5);
-		set => _aperture = Math.Round(value, 5);
+		get => Math.Round(FiniteOrZero(_aperture), 5);
+		set => _aperture = Math.Round(FiniteOrZero(value), 5);
 	}
 
 	/// <summary>
@@ -748,7 +770,11 @@ public sealed class FileIndexItem
 	/// <summary>
 	///     The Zoom of the camera (that is currently used)
 	/// </summary>
-	public double FocalLength { get; set; }
+	public double FocalLength
+	{
+		get => FiniteOrZero(_focalLength);
+		set => _focalLength = FiniteOrZero(value);
+	}
 
 	/// <summary>
 	///     Size of the file in bytes (BigInt)
@@ -832,7 +858,7 @@ public sealed class FileIndexItem
 		_fileName = PathHelper.RemovePrefixDbSlash(_fileName);
 
 		FilePathPrivate = PathHelper.RemoveLatestSlash(ParentDirectory!) +
-		                  PathHelper.PrefixDbSlash(FileName!);
+						  PathHelper.PrefixDbSlash(FileName!);
 	}
 
 	/// <summary>
@@ -897,13 +923,13 @@ public sealed class FileIndexItem
 		foreach ( var propertyInfo in allProperties )
 		{
 			if ( (
-				    propertyInfo.PropertyType == typeof(bool) ||
-				    propertyInfo.PropertyType == typeof(bool?) ||
-				    propertyInfo.PropertyType == typeof(string) ||
-				    propertyInfo.PropertyType == typeof(DateTime) ||
-				    propertyInfo.PropertyType == typeof(ExtensionRolesHelper.ImageFormat) ||
-				    propertyInfo.PropertyType == typeof(ColorClassParser.Color)
-			    ) && propertyInfo.CanRead )
+					propertyInfo.PropertyType == typeof(bool) ||
+					propertyInfo.PropertyType == typeof(bool?) ||
+					propertyInfo.PropertyType == typeof(string) ||
+					propertyInfo.PropertyType == typeof(DateTime) ||
+					propertyInfo.PropertyType == typeof(ExtensionRolesHelper.ImageFormat) ||
+					propertyInfo.PropertyType == typeof(ColorClassParser.Color)
+				) && propertyInfo.CanRead )
 			{
 				fileIndexPropList.Add(propertyInfo.Name);
 			}
@@ -949,7 +975,7 @@ public sealed class FileIndexItem
 		var currentOrientation = _orderRotation.FindIndex(i => i == Orientation);
 
 		if ( currentOrientation >= 0 && currentOrientation + relativeRotation <
-		    _orderRotation.Count && currentOrientation + relativeRotation >= 0 )
+			_orderRotation.Count && currentOrientation + relativeRotation >= 0 )
 		{
 			return _orderRotation[currentOrientation + relativeRotation];
 		}
@@ -1044,7 +1070,7 @@ public sealed class FileIndexItem
 	/// <param name="ext">ext without dot</param>
 	public void AddSidecarExtension(string ext)
 	{
-		var current = SidecarExtensionsList;
+		var current = GetSidecarExtensionsList();
 		current.Add(ext);
 		SidecarExtensions = string.Join("|", current);
 	}
@@ -1055,7 +1081,7 @@ public sealed class FileIndexItem
 	/// <param name="ext">ext without dot</param>
 	public void RemoveSidecarExtension(string ext)
 	{
-		var current = SidecarExtensionsList;
+		var current = GetSidecarExtensionsList();
 		current.Remove(ext);
 		SidecarExtensions = string.Join("|", current);
 	}

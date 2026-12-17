@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import { IConnectionDefault } from "../../../interfaces/IConnectionDefault";
 import { IExifStatus } from "../../../interfaces/IExifStatus";
@@ -11,7 +12,7 @@ import * as ColorClassUpdateSingle from "./color-class-update-single";
 
 describe("ColorClassSelectKeyboard", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <ColorClassSelectKeyboard
         collections={true}
         isEnabled={true}
@@ -19,6 +20,7 @@ describe("ColorClassSelectKeyboard", () => {
         onToggle={() => {}}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   it("press keyboard and should fire http request", async () => {

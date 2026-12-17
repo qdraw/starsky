@@ -22,13 +22,13 @@ public class CreateAnImageA6700PreviewRawJpeg
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageA6700PreviewRawJpeg", "20260308_144118_DSC05172.arw");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 
 		var pathJpg = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageA6700PreviewRawJpeg", "20260308_144118_DSC05172.jpg");
 
 		FilePathJpeg = pathJpg;
-		BytesJpeg = [..StreamToBytes(pathJpg)];
+		BytesJpeg = [.. StreamToBytes(pathJpg)];
 	}
 
 	public string FilePathJpeg { get; set; } = null!;

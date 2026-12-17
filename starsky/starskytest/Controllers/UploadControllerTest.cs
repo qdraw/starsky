@@ -124,6 +124,56 @@ public sealed class UploadControllerTest
 		Assert.AreEqual(400, actionResult?.StatusCode);
 	}
 
+	private async Task<List<ImportIndexItem>?> UploadTo(string toPlaceSubPath,
+		string? overwrite = null)
+	{
+		var controller = new UploadController(_import, _appSettings,
+			new FakeSelectorStorage(_iStorage), _query,
+			new FakeIRealtimeConnectionsService(), new FakeIWebLogger(),
+			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService())
+		{
+			ControllerContext = RequestWithFile()
+		};
+		controller.ControllerContext.HttpContext.Request.Headers["to"] = toPlaceSubPath;
+		if ( overwrite != null )
+		{
+			controller.ControllerContext.HttpContext.Request.Headers["overwrite"] = overwrite;
+		}
+
+		var actionResult = await controller.UploadToFolder() as JsonResult;
+		return actionResult?.Value as List<ImportIndexItem>;
+	}
+
+	[TestMethod]
+	public async Task UploadToFolder_ExistingName_DefaultGetsSuffix()
+	{
+		await UploadTo("/keep01.jpg");
+		var second = await UploadTo("/keep01.jpg");
+
+		Assert.AreEqual(ImportStatus.Ok, second?.FirstOrDefault()?.Status);
+		Assert.IsTrue(_iStorage.ExistFile("/keep01.jpg"));
+		Assert.IsTrue(_iStorage.ExistFile("/keep01_1.jpg"));
+	}
+
+	[TestMethod]
+	public async Task UploadToFolder_ExistingName_OverwriteHeaderFalseGetsSuffix()
+	{
+		await UploadTo("/nooverwrite01.jpg");
+		await UploadTo("/nooverwrite01.jpg", "false");
+
+		Assert.IsTrue(_iStorage.ExistFile("/nooverwrite01_1.jpg"));
+	}
+
+	[TestMethod]
+	public async Task UploadToFolder_ExistingName_OverwriteHeaderReplaces()
+	{
+		await UploadTo("/replace01.jpg");
+		await UploadTo("/replace01.jpg", "true");
+
+		Assert.IsTrue(_iStorage.ExistFile("/replace01.jpg"));
+		Assert.IsFalse(_iStorage.ExistFile("/replace01_1.jpg"));
+	}
+
 	[TestMethod]
 	public async Task UploadToFolder_DefaultFlow()
 	{
@@ -259,7 +309,7 @@ public sealed class UploadControllerTest
 
 		var queryResult = _query.SingleItem(toPlaceSubPath);
 
-		var sidecarExtList = queryResult?.FileIndexItem?.SidecarExtensionsList.ToList();
+		var sidecarExtList = queryResult?.FileIndexItem?.GetSidecarExtensionsList().ToList();
 		Assert.AreEqual(1, sidecarExtList?.Count);
 		Assert.AreEqual("xmp", sidecarExtList?[0]);
 
@@ -416,6 +466,31 @@ public sealed class UploadControllerTest
 	}
 
 	[TestMethod]
+	[DataRow("/not_a_sidecar.jpg")]
+	[DataRow("/not_a_sidecar.html")]
+	[DataRow("/not_a_sidecar.svg")]
+	public async Task UploadToFolderSidecarFile_ValidXmlButNotSidecarExtension_IsRejected(
+		string toPlaceSubPath)
+	{
+		var controller = new UploadController(_import, _appSettings,
+			new FakeSelectorStorage(_iStorage), _query,
+			new FakeIRealtimeConnectionsService(), new FakeIWebLogger(),
+			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService())
+		{
+			ControllerContext = RequestWithSidecar()
+		};
+		controller.ControllerContext.HttpContext.Request.Headers["to"] = toPlaceSubPath;
+
+		var actionResult = await controller.UploadToFolderSidecarFile() as JsonResult;
+		var list = actionResult?.Value as List<string>;
+
+		Assert.IsNotNull(list);
+		Assert.IsEmpty(list);
+		Assert.AreEqual(415, controller.Response.StatusCode);
+		Assert.IsFalse(_iStorage.ExistFile(toPlaceSubPath));
+	}
+
+	[TestMethod]
 	public async Task UploadToFolderSidecarFile_UpdateMainItemWithSidecarRef()
 	{
 		// it should add a reference to the main item
@@ -439,7 +514,7 @@ public sealed class UploadControllerTest
 		await controller.UploadToFolderSidecarFile();
 
 		var queryResult = await _query.GetObjectByFilePathAsync(dngSubPath);
-		var sidecarExtList = queryResult?.SidecarExtensionsList.ToList();
+		var sidecarExtList = queryResult?.GetSidecarExtensionsList().ToList();
 		Assert.AreEqual(1, sidecarExtList?.Count);
 		Assert.AreEqual("xmp", sidecarExtList?[0]);
 	}
@@ -502,5 +577,25 @@ public sealed class UploadControllerTest
 			await controller.UploadToFolderSidecarFile() as BadRequestObjectResult;
 
 		Assert.AreEqual(400, actionResult?.StatusCode);
+	}
+
+	[TestMethod]
+	[OSCondition(ConditionMode.Exclude, OperatingSystems.Windows)] // fake storage uses unix paths
+	[DataRow("/other", "/sub/a.jpg", false)] // own folder is removed
+	[DataRow("/sub", "/sub/a.jpg", true)] // the temp folder itself is kept
+	[DataRow("/other", "/", true)] // no parent folder
+	public void DeleteParentFolder_OnlyRemovesFolderBesideTempFolder(string tempFolder,
+		string tempPath, bool folderStays)
+	{
+		var storage = new FakeIStorage(["/", "/sub"]);
+		var settings = new AppSettings { TempFolder = tempFolder };
+		var controller = new UploadController(_import, settings,
+			new FakeSelectorStorage(storage), _query,
+			new FakeIRealtimeConnectionsService(), new FakeIWebLogger(),
+			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService());
+
+		controller.DeleteParentFolder(tempPath);
+
+		Assert.AreEqual(folderStays, storage.ExistFolder("/sub"));
 	}
 }

@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import { IConnectionDefault, newIConnectionDefault } from "../../../interfaces/IConnectionDefault";
 import { IExifStatus } from "../../../interfaces/IExifStatus";
@@ -11,7 +12,7 @@ import * as ColorClassUpdateSingle from "./color-class-update-single";
 
 describe("ColorClassSelect", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <ColorClassSelect
         collections={true}
         isEnabled={true}
@@ -19,6 +20,7 @@ describe("ColorClassSelect", () => {
         onToggle={() => {}}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   it("onClick value", () => {

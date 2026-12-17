@@ -46,9 +46,11 @@ services:
       PORT: 6470
       app__databaseType: "mysql"
       app__IsAccountRegisterOpen: "false"
-      app__addSwagger: "false"
+      app__addOpenApi: "false"
+      app__addScalar: "false"
       app__useDiskWatcher: "false"
       app__storageFolder: "/app/pictures"
+      app__thumbnailTempFolder: "/app/storage/thumbnails"
       DOTNET_USE_POLLING_FILE_WATCHER: "true"
       DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE: "false"
       app__databaseConnection: "Server=host.docker.internal;port=6499;database=starsky_db;uid=starsky_sql;pwd=change__this__password__please_this_unsafe"
@@ -65,7 +67,7 @@ services:
     ## If MariaDB gets stuck in a restart loop, this points to a memory or filesystem issue:
     ## https://docs.qdraw.nl/getting-started/troubleshooting/#fatal-server-errors
     restart: unless-stopped
-    image: mariadb:11.8
+    image: mariadb:12.3
     security_opt: # see https://github.com/MariaDB/mariadb-docker/issues/434#issuecomment-1136151239
       - seccomp:unconfined
       - apparmor:unconfined

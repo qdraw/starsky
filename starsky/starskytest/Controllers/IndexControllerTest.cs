@@ -1,4 +1,3 @@
-﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
@@ -56,7 +55,9 @@ public sealed class IndexControllerTest
 			// There must be a parent folder
 			await _query.AddItemAsync(new FileIndexItem
 			{
-				FileName = "homecontrollertest", ParentDirectory = "", IsDirectory = true
+				FileName = "homecontrollertest",
+				ParentDirectory = "",
+				IsDirectory = true
 			});
 		}
 	}
@@ -90,11 +91,10 @@ public sealed class IndexControllerTest
 	[SuppressMessage("ReSharper", "RedundantArgumentDefaultValue")]
 	public void HomeControllerIndexIndexViewModel_SlashPage_Test()
 	{
-		var fakeQuery = new FakeIQuery(new List<FileIndexItem>
-		{
+		var fakeQuery = new FakeIQuery([
 			new("/") { IsDirectory = true },
 			new("/test.jpg") { Tags = "test", FileHash = "test" }
-		});
+		]);
 
 		var controller = new IndexController(fakeQuery, new AppSettings());
 		controller.ControllerContext.HttpContext = new DefaultHttpContext();
@@ -107,11 +107,10 @@ public sealed class IndexControllerTest
 	[TestMethod]
 	public void HomeControllerIndexIndexViewModel_EmptyStringPage_Test()
 	{
-		var fakeQuery = new FakeIQuery(new List<FileIndexItem>
-		{
+		var fakeQuery = new FakeIQuery([
 			new("/") { IsDirectory = true },
 			new("/test.jpg") { Tags = "test", FileHash = "test" }
-		});
+		]);
 
 		var controller = new IndexController(fakeQuery, new AppSettings());
 		controller.ControllerContext.HttpContext = new DefaultHttpContext();

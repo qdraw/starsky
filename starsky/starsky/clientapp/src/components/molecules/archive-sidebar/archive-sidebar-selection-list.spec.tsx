@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import { IFileIndexItem, newIFileIndexItemArray } from "../../../interfaces/IFileIndexItem";
 import { Router } from "../../../router-app/router-app";
@@ -7,7 +8,8 @@ import ArchiveSidebarSelectionList from "./archive-sidebar-selection-list";
 
 describe("archive-sidebar-selection-list", () => {
   it("renders", () => {
-    render(<ArchiveSidebarSelectionList fileIndexItems={newIFileIndexItemArray()} />);
+    const item = render(<ArchiveSidebarSelectionList fileIndexItems={newIFileIndexItemArray()} />);
+    expect(item).toBeTruthy();
   });
 
   describe("with select state", () => {

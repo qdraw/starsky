@@ -1,9 +1,11 @@
-import { createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { createEvent, fireEvent, screen, waitFor } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import Select from "./select";
 
 describe("SwitchButton", () => {
   it("renders", () => {
-    render(<Select selectOptions={[]} />);
+    const item = render(<Select selectOptions={[]} />);
+    expect(item).toBeTruthy();
   });
 
   it("trigger change", async () => {

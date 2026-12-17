@@ -7,6 +7,10 @@
         * [clientapp](../../starsky/starsky/clientapp/readme.md) _react front-end application_
     * [starskyImporterCli](../../starsky/starskyimportercli/readme.md)  _import command line
       interface_
+    * [starskyMountWatcherCli](../../starsky/starskymountwatchercli/readme.md)  _watch sd cards_
+    * [starskyDemoSeedCli](../../starsky/starskydemoseedcli/readme.md)  _demo seed data_
+    * [starskyDependenciesDownloadCli](../../starsky/starskydependenciesdownloadcli/readme.md)
+      _make sure external dependencies are installed_
     * [starskyGeoCli](../../starsky/starskygeocli/readme.md)  _gpx sync and reverse 'geo tagging'_
     * [starskyWebHtmlCli](../../starsky/starskywebhtmlcli/readme.md)  _publish web images to a
       content package_
@@ -17,12 +21,13 @@
       are updated in the database_
     * [starskyThumbnailCli](../../starsky/starskythumbnailcli/readme.md)  _speed web performance by
       generating smaller images_
+    * [starskyThumbnailMetaCli](../../starsky/starskythumbnailmetacli/readme.md)  _create small thumbnails from the embedded preview_
     * __[Starsky Business Logic](../../starsky/starskybusinesslogic/readme.md) business logic
       libraries (.NET)__
     * [starskyTest](../../starsky/starskytest/readme.md)  _mstest unit tests (for .NET)_
 * [starsky-tools](../../starsky-tools/readme.md) _nodejs tools to add-on tasks_
-* [Starsky Desktop](../../starskydesktop/readme.md) _Desktop Application_
-    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and Mac OS version_
+* [Starsky Desktop](../../readme-desktop.md) _Desktop Application_
+    * [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and macOS version_
 * [Changelog](../../history.md) _Release notes and history_
 
 ## Starsky Business Logic docs
@@ -35,7 +40,7 @@ This is an overview of business logic
 |---------------------------------------------------------|---------|
 | Anywhere secure access                                  | ✅       |
 | Native iOS and Android mobile apps                      | ❌       |
-| Mac OS and Windows Desktop app                          | ✅       |
+| macOS and Windows Desktop app                           | ✅       |
 | Access controls with permissions and roles              | ✴️      |
 | User generation by Command Line                         | ✅       |
 | Customized branded login page                           | ❌       |

@@ -105,7 +105,10 @@ public class FtpCredentialTest
 	{
 		var credential = new FtpCredential
 		{
-			Host = host!, Username = username!, Password = password!, Path = "/upload"
+			Host = host!,
+			Username = username!,
+			Password = password!,
+			Path = "/upload"
 		};
 
 		Assert.AreEqual(string.Empty, credential.WebFtp);
@@ -162,7 +165,10 @@ public class FtpCredentialTest
 	{
 		var credential = new FtpCredential
 		{
-			Host = "original.com", Username = "original", Password = "original", WebFtp = url
+			Host = "original.com",
+			Username = "original",
+			Password = "original",
+			WebFtp = url
 		};
 
 		Assert.AreEqual("original.com", credential.Host);
@@ -350,7 +356,10 @@ public class FtpCredentialTest
 	{
 		var credential = new FtpCredential
 		{
-			Host = "original.com", Username = "original", Password = "original", WebFtp = "ftp://useronly:@ftp.example.com/upload"
+			Host = "original.com",
+			Username = "original",
+			Password = "original",
+			WebFtp = "ftp://useronly:@ftp.example.com/upload"
 		};
 
 		// Should parse - empty password is valid (parts.Length == 2)
@@ -389,7 +398,8 @@ public class FtpCredentialTest
 	{
 		var credential = new FtpCredential
 		{
-			Scheme = "custom", WebFtp = "ftp://user123:pass456@ftp.example.com/upload" // Start with non-default
+			Scheme = "custom",
+			WebFtp = "ftp://user123:pass456@ftp.example.com/upload" // Start with non-default
 		};
 
 		Assert.AreEqual("ftp", credential.Scheme);

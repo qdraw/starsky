@@ -1,3 +1,9 @@
+---
+description: "How Starsky uses Codecov to track test coverage on pull requests and the main branch."
+title: "Codecov Test Coverage in Starsky"
+sidebar_label: "Codecov"
+---
+
 # Codecov
 
 Codecov is a powerful and versatile tool designed to enhance code quality and facilitate effective code coverage analysis in your software development workflow. Code coverage is a critical metric that measures the percentage of code executed during automated testing, providing insights into the effectiveness of your test suite.

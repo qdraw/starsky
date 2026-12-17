@@ -3,6 +3,7 @@ import { ArchiveAction } from "../../../contexts/archive-context";
 import useGlobalSettings from "../../../hooks/use-global-settings";
 import useLocation from "../../../hooks/use-location/use-location";
 import localization from "../../../localization/localization.json";
+import FetchGet from "../../../shared/fetch/fetch-get";
 import FetchPost from "../../../shared/fetch/fetch-post";
 import { FileExtensions } from "../../../shared/file-extensions";
 import { FileListCache } from "../../../shared/filelist-cache";
@@ -16,6 +17,15 @@ export interface IModalRenameFolderProps {
   handleExit: (state?: string) => void;
   subPath: string;
   dispatch?: React.Dispatch<ArchiveAction>;
+}
+
+// Polls recursively (each attempt depends on the previous one) until the backend index no longer returns 404.
+async function waitForIndex(url: string, attemptsLeft: number): Promise<void> {
+  if (attemptsLeft <= 0) return;
+  const check = await FetchGet(url);
+  if (check.statusCode !== 404) return;
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return waitForIndex(url, attemptsLeft - 1);
 }
 
 const ModalArchiveRename: React.FunctionComponent<IModalRenameFolderProps> = (props) => {
@@ -114,6 +124,11 @@ const ModalArchiveRename: React.FunctionComponent<IModalRenameFolderProps> = (pr
     // clean user cache
     new FileListCache().CacheCleanEverything();
 
+    // Wait for the backend index to reflect the renamed folder before navigating,
+    // otherwise the new page loads before the index is updated and shows a 404.
+    const newIndexUrl = new UrlQuery().UrlIndexServerApiPath(filePathAfterChange);
+    await waitForIndex(newIndexUrl, 10);
+
     // redirect to new path (so if you press refresh the image is shown)
     const replacePath = new UrlQuery().updateFilePathHash(
       history.location.search,
@@ -155,6 +170,7 @@ const ModalArchiveRename: React.FunctionComponent<IModalRenameFolderProps> = (pr
           )}
 
           <button
+            type="button"
             disabled={
               new FileExtensions().GetFileName(props.subPath) === folderName || !!error || isLoading
             }

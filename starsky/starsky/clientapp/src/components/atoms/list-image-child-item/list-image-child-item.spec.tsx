@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { IFileIndexItem, newIFileIndexItem } from "../../../interfaces/IFileIndexItem";
 import ListImageChildItem from "./list-image-child-item";
 
 describe("FlatListItem", () => {
   it("renders", () => {
-    render(<ListImageChildItem {...newIFileIndexItem()} />);
+    const item = render(<ListImageChildItem {...newIFileIndexItem()} />);
+    expect(item).toBeTruthy();
   });
 
   it("check if name exist", () => {
@@ -21,11 +23,13 @@ describe("FlatListItem", () => {
 
   it("check if tags exist", () => {
     const data = { tags: "test" } as IFileIndexItem;
-    const component = render(<ListImageChildItem {...data} />);
 
-    expect(screen.queryAllByTestId("list-image-tags")).toBeTruthy();
-    expect(screen.queryAllByTestId("list-image-tags")[0].innerHTML).toBe("test");
+    const { unmount } = render(<ListImageChildItem {...data} />);
 
-    component.unmount();
+    const tags = screen.getByTestId("list-image-tags");
+
+    expect(tags).toHaveTextContent("test");
+
+    unmount();
   });
 });

@@ -13,12 +13,18 @@ public class SelectBestPreviewHelperTest
 	{
 		var unknownDimensions = new PreviewCandidate
 		{
-			Offset = 100, Length = 10_000, Width = 0, Height = 0
+			Offset = 100,
+			Length = 10_000,
+			Width = 0,
+			Height = 0
 		};
 
 		var knownDimensions = new PreviewCandidate
 		{
-			Offset = 200, Length = 4_000, Width = 1200, Height = 800
+			Offset = 200,
+			Length = 4_000,
+			Width = 1200,
+			Height = 800
 		};
 
 		var best = SelectBestPreviewHelper.SelectBestPreview(
@@ -37,12 +43,18 @@ public class SelectBestPreviewHelperTest
 	{
 		var unknownDimensions = new PreviewCandidate
 		{
-			Offset = 300, Length = 7_000, Width = 0, Height = 0
+			Offset = 300,
+			Length = 7_000,
+			Width = 0,
+			Height = 0
 		};
 
 		var knownDimensions = new PreviewCandidate
 		{
-			Offset = 400, Length = 4_000, Width = 1200, Height = 800
+			Offset = 400,
+			Length = 4_000,
+			Width = 1200,
+			Height = 800
 		};
 
 		var best = SelectBestPreviewHelper.SelectBestPreview(

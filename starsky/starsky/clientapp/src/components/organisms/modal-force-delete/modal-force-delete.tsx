@@ -57,14 +57,16 @@ const ModalForceDelete: React.FunctionComponent<IModalForceDeleteProps> = ({
 
     undoSelection();
 
-    FetchPost(new UrlQuery().UrlDeleteApi(), bodyParams.toString(), "delete").then((result) => {
-      if (result.statusCode === 200 || result.statusCode === 404) {
-        dispatch({ type: "remove", toRemoveFileList: toUndoTrashList });
-      }
+    void FetchPost(new UrlQuery().UrlDeleteApi(), bodyParams.toString(), "delete").then(
+      (result) => {
+        if (result.statusCode === 200 || result.statusCode === 404) {
+          dispatch({ type: "remove", toRemoveFileList: toUndoTrashList });
+        }
 
-      ClearSearchCache(history.location.search);
-      setIsLoading(false);
-    });
+        ClearSearchCache(history.location.search);
+        setIsLoading(false);
+      }
+    );
   }
 
   return (
@@ -80,10 +82,16 @@ const ModalForceDelete: React.FunctionComponent<IModalForceDeleteProps> = ({
         <div className="modal content--text">
           {MessageDeleteIntroText}
           <br />
-          <button data-test="force-cancel" onClick={() => handleExit()} className="btn btn--info">
+          <button
+            type="button"
+            data-test="force-cancel"
+            onClick={() => handleExit()}
+            className="btn btn--info"
+          >
             {MessageCancel}
           </button>
           <button
+            type="button"
             onClick={() => {
               forceDelete();
               handleExit();

@@ -1,3 +1,7 @@
+---
+description: "How Starsky uses Cypress for end-to-end tests of the web application and how to run them locally."
+---
+
 # Cypress testing
 
 Cypress is an end-to-end testing framework for web applications. It is designed to make it easy to write and 

@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import * as AppContext from "../../../contexts/archive-context";
 import { IArchive } from "../../../interfaces/IArchive";
@@ -14,7 +15,8 @@ import ArchiveSidebarLabelEditAddOverwrite from "./archive-sidebar-label-edit-ad
 
 describe("ArchiveSidebarLabelEditAddOverwrite", () => {
   it("renders", () => {
-    render(<ArchiveSidebarLabelEditAddOverwrite />);
+    const item = render(<ArchiveSidebarLabelEditAddOverwrite />);
+    expect(item).toBeTruthy();
   });
 
   it("isReadOnly: true", () => {
@@ -108,7 +110,7 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
         .queryAllByTestId("form-control")
         .find((p) => p.getAttribute("data-name") === "tags");
       const tags = formControls as HTMLElement[][0];
-      expect(tags).not.toBe(undefined);
+      expect(tags).toBeDefined();
 
       // update component + now press a key
       tags.textContent = "a";
@@ -148,7 +150,7 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
         .queryAllByTestId("form-control")
         .find((p) => p.getAttribute("data-name") === "tags");
       const tags = formControls as HTMLElement[][0];
-      expect(tags).not.toBe(undefined);
+      expect(tags).toBeDefined();
 
       // update component + now press a key
       tags.textContent = "a";
@@ -192,7 +194,7 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
         .queryAllByTestId("form-control")
         .find((p) => p.getAttribute("data-name") === "tags");
       const tags = formControls as HTMLElement[][0];
-      expect(tags).not.toBe(undefined);
+      expect(tags).toBeDefined();
 
       // update component + now press a key
       tags.textContent = "a";
@@ -203,6 +205,46 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
 
       const className = add.className;
       expect(className).toBe("btn btn--default");
+
+      act(() => {
+        component.unmount();
+      });
+    });
+
+    it("pasting tags enables the Overwrite and Add buttons (regression)", () => {
+      const component = render(<ArchiveSidebarLabelEditAddOverwrite />);
+
+      const tags = screen
+        .queryAllByTestId("form-control")
+        .find((p) => p.getAttribute("data-name") === "tags") as HTMLElement;
+
+      expect(screen.queryByTestId("add")).toBeNull();
+      expect(screen.queryByTestId("overwrite")).toBeNull();
+
+      const range = document.createRange();
+      range.selectNodeContents(tags);
+      const selection = {
+        rangeCount: 1,
+        getRangeAt: () => range,
+        removeAllRanges: jest.fn(),
+        addRange: jest.fn()
+      };
+      const selectionSpy = jest
+        .spyOn(globalThis, "getSelection")
+        .mockReturnValue(selection as unknown as Selection);
+
+      // a paste is handled manually (default prevented), so no browser input event follows
+      const pasteEvent = createEvent.paste(tags, {
+        clipboardData: { getData: () => "pasted, tags" }
+      });
+      act(() => {
+        fireEvent(tags, pasteEvent);
+      });
+      selectionSpy.mockRestore();
+
+      expect(tags.textContent).toBe("pasted, tags");
+      expect(screen.getByTestId("add")).not.toBeDisabled();
+      expect(screen.getByTestId("overwrite")).not.toBeDisabled();
 
       act(() => {
         component.unmount();
@@ -233,7 +275,7 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
         .queryAllByTestId("form-control")
         .find((p) => p.getAttribute("data-name") === "tags");
       const tags = formControls as HTMLElement[][0];
-      expect(tags).not.toBe(undefined);
+      expect(tags).toBeDefined();
 
       // update component + now press a key
       tags.textContent = "a";
@@ -295,7 +337,7 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
         .queryAllByTestId("form-control")
         .find((p) => p.getAttribute("data-name") === "tags");
       const tags = formControls as HTMLElement[][0];
-      expect(tags).not.toBe(undefined);
+      expect(tags).toBeDefined();
 
       // update component + now press a key
       tags.textContent = "a";
@@ -355,7 +397,7 @@ describe("ArchiveSidebarLabelEditAddOverwrite", () => {
         .queryAllByTestId("form-control")
         .find((p) => p.getAttribute("data-name") === "tags");
       const tags = formControls as HTMLElement[][0];
-      expect(tags).not.toBe(undefined);
+      expect(tags).toBeDefined();
 
       // update component + now press a key
       tags.textContent = "a";

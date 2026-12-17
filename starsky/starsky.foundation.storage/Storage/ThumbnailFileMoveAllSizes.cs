@@ -30,11 +30,11 @@ public sealed class ThumbnailFileMoveAllSizes(
 
 			var isSuccess = thumbnailStorage.FileMove(oldName, newName);
 
-			status.Add(( isSuccess, size ));
+			status.Add((isSuccess, size));
 		}
 
 		logger.LogInformation($"[FileMove] {reference} \nO: {oldFileHash} - N: {newHashCode} - " +
-		                      $"{string.Join(", ", status)}");
+							  $"{string.Join(", ", status)}");
 		return status;
 	}
 }

@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import Preloader from "./preloader";
 
 describe("Preloader", () => {
   it("renders", () => {
-    render(<Preloader isOverlay={false} />);
+    const item = render(<Preloader isOverlay={false} />);
+    expect(item).toBeTruthy();
   });
 
   it("no overlay", () => {

@@ -50,7 +50,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -73,7 +74,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = ""
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = ""
 		};
 
 		// Act
@@ -96,7 +98,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Invalid/Timezone", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Invalid/Timezone",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -119,7 +122,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Invalid/Timezone"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Invalid/Timezone"
 		};
 
 		// Act
@@ -142,7 +146,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -166,7 +171,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -249,7 +255,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam" // GMT+01 in winter
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam" // GMT+01 in winter
 		};
 
 		// Act
@@ -307,7 +314,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Pacific/Auckland" // UTC+12
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Pacific/Auckland" // UTC+12
 		};
 
 		// Act
@@ -344,7 +352,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -398,7 +407,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -422,7 +432,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -445,7 +456,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -750,7 +762,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Pacific/Auckland" // UTC+12
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Pacific/Auckland" // UTC+12
 		};
 
 		// Act
@@ -777,7 +790,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Pacific/Auckland" // UTC+12
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Pacific/Auckland" // UTC+12
 		};
 
 		// Act
@@ -804,7 +818,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Pacific/Auckland" // UTC+12
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Pacific/Auckland" // UTC+12
 		};
 
 		// Act
@@ -831,7 +846,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Asia/Kolkata" // UTC+5:30
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Asia/Kolkata" // UTC+5:30
 		};
 
 		// Act
@@ -877,7 +893,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Etc/GMT-1", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Etc/GMT-1",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -922,7 +939,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -954,14 +972,15 @@ public sealed class ExifTimezoneCorrectionServiceTest
 
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
 		var results = await service.CorrectTimezoneAsync(fileIndexItems, request);
 
 		// Assert
-		Assert.HasCount(0, results);
+		Assert.IsEmpty(results);
 	}
 
 	// ==================== Fractional Hour Offset Tests ====================
@@ -980,7 +999,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Asia/Kathmandu" // UTC+5:45
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Asia/Kathmandu" // UTC+5:45
 		};
 
 		// Act
@@ -1009,11 +1029,12 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		var service = CreateService(storage: fakeStorage, query: fakeQuery);
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			CorrectTimezoneId = "Europe/Amsterdam", RecordedTimezoneId = "UTC"
+			CorrectTimezoneId = "Europe/Amsterdam",
+			RecordedTimezoneId = "UTC"
 		};
 		var results = await service.Validate([fileIndexItem.FilePath], false, request);
 		Assert.HasCount(1, results);
-		Assert.HasCount(0, results[0].Error);
+		Assert.IsEmpty(results[0].Error);
 		Assert.AreEqual(fileIndexItem.DateTime, results[0].OriginalDateTime);
 	}
 
@@ -1099,7 +1120,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -1148,7 +1170,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "Europe/Amsterdam", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "Europe/Amsterdam",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 		// Act
 		var result = service.ValidateCorrection(fileIndexItem, request);
@@ -1352,9 +1375,9 @@ public sealed class ExifTimezoneCorrectionServiceTest
 			result.CorrectedDateTime);
 		// Delta for months is calculated as the difference in days/time
 		Assert.AreEqual(new DateTime(2024, 8, 15,
-			                14, 30, 0, DateTimeKind.Local)
-		                - new DateTime(2024, 6, 15,
-			                14, 30, 0, DateTimeKind.Local),
+							14, 30, 0, DateTimeKind.Local)
+						- new DateTime(2024, 6, 15,
+							14, 30, 0, DateTimeKind.Local),
 			result.Delta);
 	}
 
@@ -1384,9 +1407,9 @@ public sealed class ExifTimezoneCorrectionServiceTest
 			result.CorrectedDateTime);
 		// Delta for years is calculated as the difference
 		Assert.AreEqual(new DateTime(2025, 6, 15,
-			                14, 30, 0, DateTimeKind.Local)
-		                - new DateTime(2024, 6, 15,
-			                14, 30, 0, DateTimeKind.Local),
+							14, 30, 0, DateTimeKind.Local)
+						- new DateTime(2024, 6, 15,
+							14, 30, 0, DateTimeKind.Local),
 			result.Delta);
 	}
 
@@ -1616,7 +1639,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		var service = CreateService(storage: null);
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -1624,7 +1648,7 @@ public sealed class ExifTimezoneCorrectionServiceTest
 
 		// Assert
 		Assert.IsNotNull(result);
-		Assert.HasCount(0, result);
+		Assert.IsEmpty(result);
 	}
 
 	#endregion
@@ -1658,7 +1682,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -1686,7 +1711,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -1752,7 +1778,8 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		};
 		var request = new ExifTimezoneBasedCorrectionRequest
 		{
-			RecordedTimezoneId = "UTC", CorrectTimezoneId = "Europe/Amsterdam"
+			RecordedTimezoneId = "UTC",
+			CorrectTimezoneId = "Europe/Amsterdam"
 		};
 
 		// Act
@@ -1899,7 +1926,7 @@ public sealed class ExifTimezoneCorrectionServiceTest
 	}
 
 	#endregion
-	
+
 	[TestMethod]
 	public async Task QueueCorrectionTask_UnsupportedRequest_ThrowsArgumentException()
 	{
@@ -1925,7 +1952,7 @@ public sealed class ExifTimezoneCorrectionServiceTest
 		Assert.IsNotNull(message);
 		Assert.Contains("Unsupported correction request type", message);
 	}
-	
+
 	// Add a lightweight invalid request implementation for tests
 	private sealed class InvalidExifTimeCorrectionRequest : IExifTimeCorrectionRequest;
 }

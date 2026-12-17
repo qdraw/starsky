@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -48,7 +48,7 @@ public sealed class SearchControllerTest
 		Assert.AreEqual(0, searchViewResult?.FileIndexItems?.Count);
 		Assert.AreEqual("Search", searchViewResult?.PageType);
 	}
-	
+
 	[TestMethod]
 	public async Task Index_InvalidModel()
 	{
@@ -64,7 +64,9 @@ public sealed class SearchControllerTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "Test.jpg", ParentDirectory = "/", Tags = "test"
+			FileName = "Test.jpg",
+			ParentDirectory = "/",
+			Tags = "test"
 		});
 		var controller = new SearchController(_search);
 		var jsonResult = await controller.Index("test") as JsonResult;
@@ -161,7 +163,7 @@ public sealed class SearchControllerTest
 		var searchViewResult = jsonResult!.Value as SearchViewModel;
 		Assert.AreEqual(0, searchViewResult!.FileIndexItems?.Count);
 	}
-	
+
 	[TestMethod]
 	public async Task Trash_InvalidModel()
 	{
@@ -177,11 +179,16 @@ public sealed class SearchControllerTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test.jpg", ParentDirectory = "/", Tags = "test", FileHash = "FileHash1"
+			FileName = "test.jpg",
+			ParentDirectory = "/",
+			Tags = "test",
+			FileHash = "FileHash1"
 		});
 		var item1 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test1.jpg", ParentDirectory = "/", Tags = "test"
+			FileName = "test1.jpg",
+			ParentDirectory = "/",
+			Tags = "test"
 		});
 		var controller = new SearchController(_search);
 		var jsonResult = await controller.SearchRelative("/test1.jpg", "test") as JsonResult;
@@ -194,7 +201,7 @@ public sealed class SearchControllerTest
 		await _query.RemoveItemAsync(item0);
 		await _query.RemoveItemAsync(item1);
 	}
-	
+
 	[TestMethod]
 	public async Task SearchRelative_InvalidModel()
 	{
@@ -210,11 +217,17 @@ public sealed class SearchControllerTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test.jpg", ParentDirectory = "/", Tags = "test", FileHash = "FileHash1"
+			FileName = "test.jpg",
+			ParentDirectory = "/",
+			Tags = "test",
+			FileHash = "FileHash1"
 		});
 		var item1 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test1.jpg", ParentDirectory = "/", Tags = "test", FileHash = "FileHash2"
+			FileName = "test1.jpg",
+			ParentDirectory = "/",
+			Tags = "test",
+			FileHash = "FileHash2"
 		});
 		var controller = new SearchController(_search);
 		var jsonResult = await controller.SearchRelative("/test.jpg", "test") as JsonResult;
@@ -233,12 +246,16 @@ public sealed class SearchControllerTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test_collections.jpg", ParentDirectory = "/", Tags = "testcollections",
+			FileName = "test_collections.jpg",
+			ParentDirectory = "/",
+			Tags = "testcollections",
 			FileHash = "FileHashCollections1"
 		});
 		var item1 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test_collections1.jpg", ParentDirectory = "/", Tags = "testcollections",
+			FileName = "test_collections1.jpg",
+			ParentDirectory = "/",
+			Tags = "testcollections",
 			FileHash = "FileHashCollections2"
 		});
 
@@ -276,11 +293,17 @@ public sealed class SearchControllerTest
 	{
 		var item0 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test.jpg", ParentDirectory = "/", Tags = "test", FileHash = "FileHash1"
+			FileName = "test.jpg",
+			ParentDirectory = "/",
+			Tags = "test",
+			FileHash = "FileHash1"
 		});
 		var item1 = await _query.AddItemAsync(new FileIndexItem
 		{
-			FileName = "test1.jpg", ParentDirectory = "/", Tags = "test", FileHash = "FileHash2"
+			FileName = "test1.jpg",
+			ParentDirectory = "/",
+			Tags = "test",
+			FileHash = "FileHash2"
 		});
 		var controller = new SearchController(_search);
 		var jsonResult = await controller.SearchRelative("/test1.jpg", "test") as JsonResult;
@@ -334,7 +357,7 @@ public sealed class SearchControllerTest
 		var resultValue = jsonResult!.Value as string;
 		Assert.AreEqual("cache cleared", resultValue);
 	}
-	
+
 	[TestMethod]
 	public void RemoveCache_InvalidModel()
 	{

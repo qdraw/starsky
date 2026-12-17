@@ -68,7 +68,8 @@ public sealed class LinuxMountWatcherTest
 		var watcher = CreateSut(null,
 			new FakeLinuxMountWatcherSystem
 			{
-				FileExistsResult = true, ThrowOnReadAllLines = true
+				FileExistsResult = true,
+				ThrowOnReadAllLines = true
 			});
 		var volumes = watcher.GetMountedVolumes();
 		Assert.IsEmpty(volumes);
@@ -93,7 +94,7 @@ public sealed class LinuxMountWatcherTest
 
 		var volumes = watcher.GetMountedVolumes();
 
-		CollectionAssert.AreEqual(
+		Assert.AreSequenceEqual(
 			new List<string> { "/media/usb", "/mnt/share", "/home/dion/drive" }, volumes);
 	}
 
@@ -110,7 +111,8 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = IntPtr.Zero
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = IntPtr.Zero
 		};
 		var watcher = CreateSut(null, system);
 
@@ -126,7 +128,9 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), FilterResult = -1
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			FilterResult = -1
 		};
 		var watcher = CreateSut(null, system);
 
@@ -157,7 +161,9 @@ public sealed class LinuxMountWatcherTest
 		var watcher = CreateSut(null,
 			new FakeLinuxMountWatcherSystem
 			{
-				UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), MonitorFd = -1
+				UdevHandle = new IntPtr(11),
+				MonitorHandle = new IntPtr(22),
+				MonitorFd = -1
 			});
 
 		Assert.IsFalse(watcher.TryRunUdevWatcher());
@@ -180,7 +186,7 @@ public sealed class LinuxMountWatcherTest
 		var mounts = "/dev/sdb1 /media/usb ext4 rw 0 0";
 		var storage = new FakeIStorage(
 			null,
-			new List<string> { "/proc/mounts" },
+			["/proc/mounts"],
 			new List<byte[]?> { Encoding.UTF8.GetBytes(mounts) }
 		);
 
@@ -193,7 +199,7 @@ public sealed class LinuxMountWatcherTest
 		var result = watcher.TryRunUdevWatcher();
 
 		Assert.IsTrue(result);
-		CollectionAssert.AreEqual(new List<string> { "/media/usb" }, mountEvents);
+		Assert.AreSequenceEqual(new List<string> { "/media/usb" }, mountEvents);
 		Assert.AreEqual(1, system.DeviceUnrefCalls);
 	}
 
@@ -238,7 +244,7 @@ public sealed class LinuxMountWatcherTest
 		var mounts = "/dev/sdb2 /media/other ext4 rw 0 0";
 		var storage = new FakeIStorage(
 			null,
-			new List<string> { "/proc/mounts" },
+			["/proc/mounts"],
 			new List<byte[]?> { Encoding.UTF8.GetBytes(mounts) }
 		);
 
@@ -281,7 +287,9 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), MonitorFd = 3
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			MonitorFd = 3
 		};
 		var watcher = CreateSut(null, system);
 		system.SleepCallback = () => SetIsRunning(watcher, false);
@@ -297,7 +305,9 @@ public sealed class LinuxMountWatcherTest
 	{
 		var system = new FakeLinuxMountWatcherSystem
 		{
-			UdevHandle = new IntPtr(11), MonitorHandle = new IntPtr(22), MonitorFd = 3
+			UdevHandle = new IntPtr(11),
+			MonitorHandle = new IntPtr(22),
+			MonitorFd = 3
 		};
 		var watcher = CreateSut(null, system);
 		SetIsRunning(watcher, true);
@@ -317,7 +327,7 @@ public sealed class LinuxMountWatcherTest
 			"sdb1 /mnt/drive ext4 rw 0 0"
 		]);
 
-		CollectionAssert.AreEqual(new List<string> { "/mnt/drive" }, parsed);
+		Assert.AreSequenceEqual(new List<string> { "/mnt/drive" }, parsed);
 	}
 
 	[TestMethod]

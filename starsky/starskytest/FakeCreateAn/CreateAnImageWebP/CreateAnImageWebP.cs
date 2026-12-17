@@ -9,7 +9,7 @@ namespace starskytest.FakeCreateAn.CreateAnImageWebP;
 
 public class CreateAnImageWebP
 {
-	public readonly ImmutableArray<byte> Bytes = [..Array.Empty<byte>()];
+	public readonly ImmutableArray<byte> Bytes = [.. Array.Empty<byte>()];
 
 	public CreateAnImageWebP()
 	{
@@ -22,7 +22,7 @@ public class CreateAnImageWebP
 		var path = Path.Combine(dirName, "FakeCreateAn",
 			"CreateAnImageWebP", "test.webp");
 
-		Bytes = [..StreamToBytes(path)];
+		Bytes = [.. StreamToBytes(path)];
 	}
 
 	private static byte[] StreamToBytes(string path)

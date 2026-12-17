@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -58,7 +59,7 @@ public class ParseDateTimeFromFileNameHelperTests
 		};
 
 		var model = new StructureInputModel(input.DateTime,
-			createAnImageNoExif.FileName, "jpg", 
+			createAnImageNoExif.FileName, "jpg",
 			ExtensionRolesHelper.ImageFormat.notfound,
 			string.Empty);
 		var result =
@@ -97,7 +98,7 @@ public class ParseDateTimeFromFileNameHelperTests
 
 		Assert.AreEqual(answerDateTime, result);
 	}
-	
+
 	[TestMethod]
 	public void ParseDateTimeFromFileName_NullStructure_ShouldReturnDefaultDateTime()
 	{
@@ -107,30 +108,30 @@ public class ParseDateTimeFromFileNameHelperTests
 		// Use reflection to set the DefaultPattern property
 		var propertyInfo = settingsStructure.GetType().GetProperty(
 			"DefaultPatternPrivate", BindingFlags.NonPublic | BindingFlags.Instance);
-		if (propertyInfo != null && propertyInfo.CanWrite)
+		if ( propertyInfo != null && propertyInfo.CanWrite )
 		{
 			propertyInfo.SetValue(settingsStructure, null);
 		}
-		
+
 		var helper = new ParseDateTimeFromFileNameHelper(settingsStructure);
-		var inputModel = new StructureInputModel(DateTime.MinValue, 
+		var inputModel = new StructureInputModel(DateTime.MinValue,
 			"test.jpg", string.Empty,
 			ExtensionRolesHelper.ImageFormat.notfound, string.Empty);
-	
+
 		// Act
 		var result = helper.ParseDateTimeFromFileName(inputModel);
 
 		// Assert
 		Assert.AreEqual(new DateTime(0, DateTimeKind.Utc), result);
 	}
-	
+
 	[TestMethod]
 	public void ParseDateTimeFromFileName_ValidDateTimeYear_ShouldReturnDateTime()
 	{
 		// Arrange
 		var settingsStructure = new AppSettingsStructureModel();
 		var helper = new ParseDateTimeFromFileNameHelper(settingsStructure);
-		var inputModel = new StructureInputModel(DateTime.MinValue, 
+		var inputModel = new StructureInputModel(DateTime.MinValue,
 			"20231015_123456_", string.Empty,
 			ExtensionRolesHelper.ImageFormat.notfound, string.Empty);
 
@@ -249,6 +250,7 @@ public class ParseDateTimeFromFileNameHelperTests
 	}
 
 	[TestMethod]
+	[SuppressMessage("Design", "MSTEST0032:Assertion condition is always true")]
 	public void ImportIndexItemParse_Structure_Fallback()
 	{
 		_appSettings.Structure = new AppSettingsStructureModel();

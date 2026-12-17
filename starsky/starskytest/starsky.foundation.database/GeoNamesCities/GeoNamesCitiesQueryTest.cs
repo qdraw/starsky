@@ -15,7 +15,7 @@ namespace starskytest.starsky.foundation.database.GeoNamesCities;
 public class GeoNamesCitiesQueryTest
 {
 	[SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Global")]
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static (ApplicationDbContext, IServiceScopeFactory) CreateDbContextAndScopeFactory(
 		string dbName)
@@ -24,8 +24,8 @@ public class GeoNamesCitiesQueryTest
 		services.AddDbContext<ApplicationDbContext>(options =>
 			options.UseInMemoryDatabase(dbName));
 		var provider = services.BuildServiceProvider();
-		return ( provider.GetRequiredService<ApplicationDbContext>(),
-			provider.GetRequiredService<IServiceScopeFactory>() );
+		return (provider.GetRequiredService<ApplicationDbContext>(),
+			provider.GetRequiredService<IServiceScopeFactory>());
 	}
 
 	private static GeoNameCity SampleCity(int id, string name = "Sample")
@@ -112,7 +112,7 @@ public class GeoNamesCitiesQueryTest
 		var (db, scopeFactory) = CreateDbContextAndScopeFactory("Search1");
 		var query = new GeoNamesCitiesQuery(db, scopeFactory);
 		var results = await query.Search(string.Empty, 10, nameof(GeoNameCity.Name));
-		Assert.HasCount(0, results);
+		Assert.IsEmpty(results);
 	}
 
 	[TestMethod]
@@ -121,7 +121,7 @@ public class GeoNamesCitiesQueryTest
 		var (db, scopeFactory) = CreateDbContextAndScopeFactory("Search1");
 		var query = new GeoNamesCitiesQuery(db, scopeFactory);
 		var results = await query.Search("test", 10);
-		Assert.HasCount(0, results);
+		Assert.IsEmpty(results);
 	}
 
 	[TestMethod]
@@ -130,6 +130,6 @@ public class GeoNamesCitiesQueryTest
 		var (db, scopeFactory) = CreateDbContextAndScopeFactory("Search1");
 		var query = new GeoNamesCitiesQuery(db, scopeFactory);
 		var results = await query.Search("test", 10, "invalid-field");
-		Assert.HasCount(0, results);
+		Assert.IsEmpty(results);
 	}
 }

@@ -1,3 +1,9 @@
+---
+description: "Troubleshoot MariaDB and MySQL connection and configuration problems with Starsky."
+title: "Fix Starsky MariaDB and MySQL Problems"
+sidebar_label: "Troubleshooting MariaDB Problems"
+---
+
 # Troubleshooting MariaDB Problems
 
 > You are welcome to ask for help in our [discussions](https://github.com/qdraw/starsky/discussions) page
@@ -9,14 +15,14 @@ Starsky is compatible with [SQLite 3](sqlite.md) and [MariaDB 10.5.12+](https://
 Official support for MySQL 8 is discontinued as Oracle seems to have stopped shipping new features and enhancements.
 As a result, the testing effort required before each release is no longer feasible.
 
-Our [configuration examples](../docker/docker.md) are usually based on the [current stable version](https://mariadb.com/kb/en/mariadb-server-release-dates/) to take advantage of performance improvements. This does not mean that [older versions](../readme.mdx#databases) are no longer supported and you must upgrade immediately.
+Our [configuration examples](../docker/docker.md) are usually based on the [current stable version](https://mariadb.com/kb/en/mariadb-server-release-dates/) to take advantage of performance improvements. This does not mean that [older versions](../setup.md#databases) are no longer supported and you must upgrade immediately.
 
 We recommend not using the `:latest` tag for the MariaDB Docker image and to upgrade manually by changing the tag once we had a chance to test a new major version, e.g.:
 
 ```yaml
 services:
   mariadb:
-    image: mariadb:10.9
+    image: mariadb:12.3
     # ... etc...
 ```
 
@@ -53,7 +59,6 @@ If this doesn't help, check the [Docker Logs](docker.md#viewing-logs) for messag
 - [ ] If the MariaDB service has been "killed" or otherwise automatically terminated, this can point to a [memory problem](docker.md#adding-swap) (add swap and/or memory; remove or increase usage limits)
 - [ ] In case the logs also show "disk full", "quota exceeded", or "no space left" errors, either [the disk containing the *storage* folder is full](docker.md#disk-space) (add storage) or a disk usage limit is configured (remove or increase it)
 - [ ] Log messages that contain "no route to host" may also indicate a general network configuration problem (follow our [examples](../docker/docker.md))
-- [ ] You have to resort to [alternative Docker images](../raspberry-pi.md#older-armv7-based-devices) to run MariaDB on ARMv7-based devices and those with a 32-bit operating system
 
 ## Bad Performance
 
@@ -88,7 +93,7 @@ To enable automatic schema updates, set `MARIADB_AUTO_UPGRADE` to a non-empty va
 ```yaml
 services:
   mariadb:
-    image: mariadb:10.9
+    image: mariadb:12.3
     ...
     environment:
       MARIADB_AUTO_UPGRADE: "1"
@@ -103,15 +108,15 @@ Before starting MariaDB in production mode, the database image entrypoint script
 
 ## Incompatible Schema
 
-If your database does not seem to be compatible with the currently installed version of Starsky, for example because search results are missing or incorrect, first make sure you are using a [supported database](../readme.mdx#databases) and that its internal management schema is up-to-date. How to do that is explained in the [previous section](#version-upgrade).
+If your database does not seem to be compatible with the currently installed version of Starsky, for example because search results are missing or incorrect, first make sure you are using a [supported database](../setup.md#databases) and that its internal management schema is up-to-date. How to do that is explained in the [previous section](#version-upgrade).
 
 
 ### Complete Rescan
 
-We recommend that you **re-index your pictures after a schema migration**, especially if problems persist. You can either start a rescan from the user interface by navigating to *More* > *Manual Sync*, click "Manual Sync", or by running this command in a terminal:
+We recommend that you **re-index your pictures after a schema migration**, especially if problems persist. You can either start a rescan from the user interface by navigating to *More* > *Synchronize manually*, click "Synchronize manually", or by running this command in a terminal:
 
 ```bash
-docker compose exec /app/starskysynchronizecli -s
+docker compose exec starsky /app/starskysynchronizecli -s
 ```
 
 > **TL;DR**<br />
@@ -174,7 +179,7 @@ command and restart the `mariadb` service as described above.
 
 When moving MariaDB to another computer, cloud server, or virtual machine:
 
-- [ ] Move the complete *storage* folder along with it and preserve the [file permissions](../docker/docker.md#file-permissions)
+- [ ] Move the complete *storage* folder along with it and preserve the [file permissions](docker.md#file-permissions)
 - [ ] **or** restore your index [from an SQL dump](https://mariadb.com/kb/en/mysqldump/) (backup file)
 - [ ] Perform a [version upgrade](#version-upgrade) if necessary
 - [ ] Make sure that Starsky can access the database on the new host
@@ -191,16 +196,16 @@ server that is not based on our [default configuration](../docker/docker.md):
 - [ ] Before submitting a support request, verify the problem still occurs with a newly created database based on our example
 
 Run this command in a terminal to see the current values of the collation and character set variables (change the root
-password `insecure` and database name `starsky` as specified in your `docker-compose.yml`):
+password and database name (`starsky_db` in our example) as specified in your `docker-compose.yml`):
 
 ```bash
 echo "SHOW VARIABLES WHERE Variable_name LIKE 'character\_set\_%' OR Variable_name LIKE 'collation%';" | \
-docker compose exec -T mariadb mysql -uroot -pinsecure starsky
+docker compose exec -T mariadb mysql -uroot -p<root-password> starsky_db
 ```
 
 ## MySQL Errors
 
-Official [support for MySQL 8 is discontinued](../readme.mdx#databases) as Oracle seems to have stopped shipping new features and enhancements.
+Official [support for MySQL 8 is discontinued](../setup.md#databases) as Oracle seems to have stopped shipping new features and enhancements.
 As a result, the testing effort required before each release is no longer feasible.
 
 *[SQLite]: self-contained, serverless SQL database

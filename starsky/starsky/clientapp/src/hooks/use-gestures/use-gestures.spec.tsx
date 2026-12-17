@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render } from "@testing-library/react";
+import { createEvent, fireEvent } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act, useRef, useState } from "react";
 import { mountReactHook } from "../___tests___/test-hook";
 import * as callHandler from "./call-handler";
@@ -121,7 +122,7 @@ describe("useGestures", () => {
         sourceEvent as unknown as globalThis.TouchEvent,
         newTouches as unknown as TouchList,
         prevTouch as unknown as ICurrentTouches,
-        t as React.MutableRefObject<ICurrentTouches>
+        t as React.RefObject<ICurrentTouches>
       );
 
       expect(result.delta).toBe(20);
@@ -155,7 +156,7 @@ describe("useGestures", () => {
         sourceEvent as unknown as globalThis.TouchEvent,
         newTouches as unknown as TouchList,
         prevTouch as unknown as ICurrentTouches,
-        t as React.MutableRefObject<ICurrentTouches>
+        t as React.RefObject<ICurrentTouches>
       );
 
       expect(result.angleDeg).toBe(180);
@@ -193,6 +194,7 @@ describe("useGestures", () => {
       const image = component.container.querySelector("img") as HTMLImageElement;
       const touchmoveEvent = createEvent.wheel(image, exampleSingleTouches);
 
+      expect(image).toBeTruthy();
       fireEvent(image, touchmoveEvent);
 
       jest.advanceTimersByTime(201);

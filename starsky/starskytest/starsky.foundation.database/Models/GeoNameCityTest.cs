@@ -11,7 +11,9 @@ public class GeoNameCityTest
 	{
 		var geoNameCity = new GeoNameCity
 		{
-			Name = "test", CountryCode = "NL", TimeZoneId = "Invalid"
+			Name = "test",
+			CountryCode = "NL",
+			TimeZoneId = "Invalid"
 		};
 		var timeZone = geoNameCity.GetTimeZone();
 		Assert.AreEqual("UTC", timeZone.Id);

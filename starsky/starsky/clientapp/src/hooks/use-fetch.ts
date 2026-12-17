@@ -13,7 +13,7 @@ const useFetch = (url: string, method: "get" | "post"): IConnectionDefault => {
     let mounted = true;
     const abortController = new AbortController();
 
-    fetchContent(url, method, mounted, abortController, setData);
+    void fetchContent(url, method, mounted, abortController, setData);
 
     return () => {
       mounted = false;
@@ -55,7 +55,7 @@ export const fetchContent = async (
   const response = {
     statusCode,
     data
-  } as IConnectionDefault;
+  };
 
   if (mounted) {
     setData(response);

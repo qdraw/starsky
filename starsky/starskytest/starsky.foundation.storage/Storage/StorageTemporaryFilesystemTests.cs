@@ -128,7 +128,7 @@ public sealed class StorageTemporaryFilesystemTests
 		catch ( IOException )
 		{
 			Console.WriteLine(fileCopyName +
-			                  " was not deleted, retrying");
+							  " was not deleted, retrying");
 			await Task.Delay(1000, TestContext.CancellationTokenSource.Token);
 			File.Delete(Path.Combine(createNewImage.BasePath, fileCopyName));
 		}
@@ -538,7 +538,7 @@ public sealed class StorageTemporaryFilesystemTests
 			var result = sut.ReadAllLines(dbPath);
 
 			// Assert
-			CollectionAssert.AreEqual(expected, result);
+			Assert.AreSequenceEqual(expected, result);
 		}
 		finally
 		{

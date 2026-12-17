@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.Metrics;
 using System.IO;
@@ -108,10 +108,10 @@ public sealed class ImportControllerTest
 		};
 
 		await importController.IndexPost();
-		
+
 		// Controller should set 415 and log a debug message
 		Assert.AreEqual(415, importController.Response.StatusCode);
-		Assert.Contains(t => (t.Item2 ?? string.Empty).Contains("Wrong input"), fakeLogger.TrackedDebug, "Logger should contain 'Wrong input' debug entry");
+		Assert.Contains(t => ( t.Item2 ?? string.Empty ).Contains("Wrong input"), fakeLogger.TrackedDebug, "Logger should contain 'Wrong input' debug entry");
 	}
 
 	[TestMethod]
@@ -169,7 +169,8 @@ public sealed class ImportControllerTest
 	{
 		var importController = new ImportController(_import, _appSettings,
 			_bgTaskQueue, null!, new FakeSelectorStorage(new FakeIStorage()),
-			new FakeIWebLogger()) { ControllerContext = RequestWithFile() };
+			new FakeIWebLogger())
+		{ ControllerContext = RequestWithFile() };
 		var actionResult =
 			await importController.FromUrl("", "../../path-injection.dll", null!) as
 				BadRequestResult;
@@ -181,7 +182,8 @@ public sealed class ImportControllerTest
 	{
 		var importController = new ImportController(_import, _appSettings,
 			_bgTaskQueue, null!, new FakeSelectorStorage(new FakeIStorage()),
-			new FakeIWebLogger()) { ControllerContext = RequestWithFile() };
+			new FakeIWebLogger())
+		{ ControllerContext = RequestWithFile() };
 		importController.ModelState.AddModelError("Key", "ErrorMessage");
 
 		var result =
@@ -191,11 +193,27 @@ public sealed class ImportControllerTest
 	}
 
 	[TestMethod]
+	[DataRow("not a url")]
+	[DataRow("")]
+	public async Task FromUrl_InvalidUrl_ShouldReturnBadRequest(string url)
+	{
+		var importController = new ImportController(_import, _appSettings,
+			_bgTaskQueue, new FakeIHttpClientHelper(new FakeIStorage(), new()),
+			new FakeSelectorStorage(new FakeIStorage()),
+			new FakeIWebLogger())
+		{ ControllerContext = RequestWithFile() };
+
+		var result = await importController.FromUrl(url, "example.tiff", null!);
+
+		Assert.IsInstanceOfType<BadRequestObjectResult>(result);
+	}
+
+	[TestMethod]
 	public async Task FromUrl_RequestFromWhiteListedDomain_NotFound()
 	{
 		var fakeHttpMessageHandler = new FakeHttpMessageHandler();
 		var httpClient = new HttpClient(fakeHttpMessageHandler);
-		var httpProvider = new HttpProvider(httpClient);
+		var httpProvider = new HttpProvider(new FakeIHttpClientFactory(httpClient));
 
 		var services = new ServiceCollection();
 		services.AddSingleton<IStorage, FakeIStorage>();
@@ -206,7 +224,8 @@ public sealed class ImportControllerTest
 			serviceProvider.GetRequiredService<IServiceScopeFactory>(), new FakeIWebLogger());
 
 		var importController = new ImportController(_import, _appSettings,
-			_bgTaskQueue, httpClientHelper, new FakeSelectorStorage(new FakeIStorage()), new FakeIWebLogger()) { ControllerContext = RequestWithFile() };
+			_bgTaskQueue, httpClientHelper, new FakeSelectorStorage(new FakeIStorage()), new FakeIWebLogger())
+		{ ControllerContext = RequestWithFile() };
 		// download.geoNames is in the FakeHttpMessageHandler always a 404
 		var actionResult =
 			await importController.FromUrl("https://download.geonames.org", "example.tiff",
@@ -219,7 +238,7 @@ public sealed class ImportControllerTest
 	{
 		var fakeHttpMessageHandler = new FakeHttpMessageHandler();
 		var httpClient = new HttpClient(fakeHttpMessageHandler);
-		var httpProvider = new HttpProvider(httpClient);
+		var httpProvider = new HttpProvider(new FakeIHttpClientFactory(httpClient));
 
 		var services = new ServiceCollection();
 		services.AddSingleton<IStorage, FakeIStorage>();
@@ -232,7 +251,8 @@ public sealed class ImportControllerTest
 
 		var importController = new ImportController(
 			new FakeIImport(new FakeSelectorStorage(storageProvider)), _appSettings,
-			_bgTaskQueue, httpClientHelper, new FakeSelectorStorage(storageProvider), new FakeIWebLogger()) { ControllerContext = RequestWithFile() };
+			_bgTaskQueue, httpClientHelper, new FakeSelectorStorage(storageProvider), new FakeIWebLogger())
+		{ ControllerContext = RequestWithFile() };
 
 		var actionResult =
 			await importController.FromUrl("https://qdraw.nl", "example_image.tiff", null!) as

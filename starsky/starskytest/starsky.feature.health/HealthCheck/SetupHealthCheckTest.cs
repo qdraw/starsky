@@ -17,7 +17,7 @@ namespace starskytest.starsky.feature.health.HealthCheck;
 [TestClass]
 public sealed class SetupHealthCheckTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void HealthCheckService_LoggerMissing_InvalidOperationException()

@@ -1,3 +1,9 @@
+---
+description: "Add an Entity Framework Core database migration to Starsky for SQLite, MySQL and MariaDB, step by step."
+title: "Add Entity Framework Core Migrations to Starsky"
+sidebar_label: "Add Migrations"
+---
+
 # Add Migrations
 
 This document describes how to add a migration to the application.
@@ -16,7 +22,7 @@ dotnet tool update --global dotnet-ef
 
 ```bash
 # https://www.nuget.org/packages/dotnet-ef#versions-body-tab
-dotnet tool update --global dotnet-ef --version 8.0.26
+dotnet tool update --global dotnet-ef --version 10.0.16
 ```
 
 ## Set constance for EF Core (optional)

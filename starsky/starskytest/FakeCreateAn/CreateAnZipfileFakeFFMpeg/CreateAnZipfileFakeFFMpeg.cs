@@ -11,7 +11,7 @@ namespace starskytest.FakeCreateAn.CreateAnZipfileFakeFFMpeg;
 
 public class CreateAnZipfileFakeFfMpeg
 {
-	public readonly ImmutableArray<byte> Bytes = [..Array.Empty<byte>()];
+	public readonly ImmutableArray<byte> Bytes = [.. Array.Empty<byte>()];
 
 	public CreateAnZipfileFakeFfMpeg()
 	{
@@ -26,7 +26,7 @@ public class CreateAnZipfileFakeFfMpeg
 
 		if ( File.Exists(path) )
 		{
-			Bytes = [..StreamToBytes(path)];
+			Bytes = [.. StreamToBytes(path)];
 			return;
 		}
 
@@ -36,7 +36,7 @@ public class CreateAnZipfileFakeFfMpeg
 		];
 	}
 
-	public static List<string> Content { get; set; } = new() { "ffmpeg", "ffmpeg.exe" };
+	public static List<string> Content { get; set; } = ["ffmpeg", "ffmpeg.exe"];
 
 	private static byte[] StreamToBytes(string path)
 	{

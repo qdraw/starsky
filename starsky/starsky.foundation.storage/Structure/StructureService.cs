@@ -120,7 +120,7 @@ public class StructureService : IStructureService
 		foreach ( var rule in config.Rules )
 		{
 			if ( rule.Conditions.ImageFormats.Contains(input.ImageFormat) &&
-			     !string.IsNullOrEmpty(rule.Pattern) && rule.Conditions.Origin == input.Origin )
+				 !string.IsNullOrEmpty(rule.Pattern) && rule.Conditions.Origin == input.Origin )
 			{
 				return rule.Pattern;
 			}
@@ -219,7 +219,7 @@ public class StructureService : IStructureService
 		{
 			// Ignore escaped items
 			if ( !match.Value.StartsWith('\\') && match.Index == 0 &&
-			     match.Length == pattern.Length )
+				 match.Length == pattern.Length )
 			{
 				try
 				{
@@ -263,6 +263,12 @@ public class StructureService : IStructureService
 			foreach ( var structureItem in subStructureItem )
 			{
 				currentChildFolderBuilder.Append(structureItem.Output);
+			}
+
+			// The structure is user input (import header); escaped dots (\.\.) end up here as '..'
+			if ( currentChildFolderBuilder.ToString().Trim('/').Trim() == ".." )
+			{
+				continue;
 			}
 
 			var parentFolderSubPath =

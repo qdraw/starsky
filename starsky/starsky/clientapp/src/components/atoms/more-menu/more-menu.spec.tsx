@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { useState } from "react";
 import MoreMenu from "./more-menu";
 
 describe("More Menu", () => {
   it("renders", () => {
-    render(<MoreMenuWrapper></MoreMenuWrapper>);
+    const item = render(<MoreMenuWrapper></MoreMenuWrapper>);
+    expect(item).toBeTruthy();
   });
 
   function MoreMenuWrapper() {

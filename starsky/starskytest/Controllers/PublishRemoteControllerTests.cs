@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -148,7 +148,7 @@ public class PublishRemoteControllerTests
 			fakePublishPreflight, appSettings, fakePublishService);
 		var actionResult = controller.Status("test") as JsonResult;
 		Assert.IsNotNull(actionResult);
-		Assert.IsTrue(( bool? )  actionResult.Value );
+		Assert.IsTrue(( bool? ) actionResult.Value);
 	}
 
 	[TestMethod]
@@ -162,7 +162,7 @@ public class PublishRemoteControllerTests
 			fakePublishPreflight, appSettings, fakePublishService);
 		var actionResult = controller.Status("test") as JsonResult;
 		Assert.IsNotNull(actionResult);
-		Assert.IsFalse(( bool? )  actionResult.Value );
+		Assert.IsFalse(( bool? ) actionResult.Value);
 	}
 
 	[TestMethod]
@@ -176,6 +176,6 @@ public class PublishRemoteControllerTests
 			fakePublishPreflight, appSettings, fakePublishService);
 		var actionResult = controller.Status("test") as JsonResult;
 		Assert.IsNotNull(actionResult);
-		Assert.IsFalse(( bool? )  actionResult.Value );
+		Assert.IsFalse(( bool? ) actionResult.Value);
 	}
 }

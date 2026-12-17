@@ -17,10 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps: 
     - name: Checkout repo
-      uses: actions/checkout@0c366fd6a839edf440554fa01a7085ccba70ac98
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
     - name: Set up Node.js
-      uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
       with:
         node-version: 22.x
       
@@ -29,7 +29,7 @@ jobs:
       run: npm run app-version-update
 
     - name: Commit changes
-      uses: EndBug/add-and-commit@89a45cd262132841bcd49652235fd81123e3675f
+      uses: EndBug/add-and-commit@959af500a092f0b6e99a3fb18a0e8c0d2790d78c
       with:
         author_name: Application Version Update Bot
         author_email: qdraw@users.noreply.github.com

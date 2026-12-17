@@ -6,7 +6,7 @@
     - [starsky](starsky/starsky/readme.md) _web api application / interface_
         - [client app](starsky/starsky/clientapp/readme.md) _react front-end application_
     - [starskyImporterCli](starsky/starskyimportercli/readme.md) _import command line interface_
-    - [starskyGeoCli](starsky/starskygeocli/readme.md) _gpx sync and reverse 'geo tagging'_
+    - [starskyGeoCli](starsky/starskygeocli/readme.md) _gpx sync and reverse 'geotagging'_
     - [starskyWebHtmlCli](starsky/starskywebhtmlcli/readme.md) _publish web images to a content
       package_
     - [starskyWebFtpCli](starsky/starskywebftpcli/readme.md) _copy a content package to a ftp
@@ -16,11 +16,10 @@
       updated in the database_
     - [starskyThumbnailCli](starsky/starskythumbnailcli/readme.md) _speed web performance by
       generating smaller images_
-    - [Starsky Business Logic](starsky/starskybusinesslogic/readme.md) _internal libraries (
-      .NET)_
+    - [Starsky Business Logic](starsky/starskybusinesslogic/readme.md) _internal libraries (.NET)_
     - [starskyTest](starsky/starskytest/readme.md) _mstest unit tests (for .NET)_
-- [starsky-tools](starsky-tools/readme.md) _nodejs tools to add-on tasks_
-- [Starsky Desktop](starskydesktop/readme.md) _Desktop Application_
+- [starsky-tools](starsky-tools/readme.md) _Node.js tools to add-on tasks_
+- [Starsky Desktop](readme-desktop.md) _Desktop Application_
     - [Download Desktop App](https://docs.qdraw.nl/download/) _Windows and macOS version_
 - **[Changelog](history.md) Release notes and history**
 
@@ -41,14 +40,316 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## List of versions
 
-## version 0.7.19 - _(Unreleased)_ - 2026-?-? {#v0.7.19}
+> Within a version block the top are item is the newest
+>
+> Always end every history row with the pull request number, for example `(PR #3581)`
 
-- [x] (Added) _Back-end_ Support for old Canon CR2 Raws (EOS 10D, 20D, 30D) (PR #3047)
+## version 0.9.12 - 2026-12-15 {#0.9.12}
+
+- [x] (Added) _Back-end_ _Front-end_ Chunked upload for proxies with a request limit (for example
+  Cloudflare 100 MB): `POST /api/upload/chunk` receives a file in multiple requests (max 100 MB
+  each) and merges it after the last chunk, verified with a SHA-256 checksum (and optional file
+  size). The client app uses it automatically for large files. Header `overwrite: true` replaces
+  an existing file, by default the new file gets a suffix (`_1`, `_2`) (PR #3581)
+- [x] (Added) _Back-end_ Chunked upload and zip expansion for the import endpoint (PR #3581)
+- [x] (Changed) _Back-end_ The single-request upload and import endpoints are limited to 100 MB
+  (was 320 MB), larger files use the chunk endpoints (PR #3581)
+- [x] (Changed) _End2end_ Cypress upgraded to v16 and a new end-to-end test for chunked upload
+  (PR #3581)
+
+## version 0.9.11 - 2026-12-14 {#0.9.11}
+
+- [x] (Fixed) _Front-end_ Pasting text into the tags, description or title field of the sidebar left
+  the Overwrite and Add buttons disabled (PR #3579)
+- [x] (Added) _Back-end_ _Front-end_ Support for `.mp3` audio files (extension, `ID3`/frame-sync header,
+  icon and audio player) (PR #3572)
+- [x] (Added) _Back-end_ _Front-end_ Support for `.aac` (raw ADTS stream) and `.wav` audio files
+  (extension, header detection, icon, audio player and waveform thumbnail)
+- [x] (Added) _Back-end_ _Front-end_ Thumbnails for `.m4a` and `.mp3`: the embedded cover art, or when
+  the file has none a 3:2 landscape waveform rendered with ffmpeg (PR #3572)
+- [x] (Added) _Back-end_ _Front-end_ Thumbnails for GPX files: a landscape (3:2) image with one
+  line per track segment; segments with fewer than 10 points are ignored and a file without any
+  remaining segment keeps the GPX icon. The background is OpenStreetMap when the tile server can be
+  reached (at most about 20 tiles per image, with attribution), otherwise white. Setting
+  `app__GpxThumbnailOpenStreetMap` (default `true`) turns the map off; when on, the tile
+  coordinates (the rough location of the track) are sent to tile.openstreetmap.org. The list view
+  now loads the GPX thumbnail instead of always showing the icon (PR #3571)
+- [x] (Fixed) _Front-end_ GPX detail view draws one line per track segment (`trkseg`) instead of
+  connecting the end of a segment to the start of the next one (PR #3571)
+- [x] (Added) _Back-end_ HEIC/HEIF thumbnails without an operating system decoder. A new managed
+  decoder (`starsky.foundation.heifdecode`: HEIF container, HEVC intra pictures, grids, alpha,
+  rotation and crop; no native dependencies) is the fallback behind the native preview, so HEIC
+  photos now get thumbnails on Linux and Docker. Setting `app__HeifDecodeThumbnail` (default
+  `true`) turns it off. Overlays, 4:4:4 and more than 10 bit are not supported and give no
+  thumbnail. Includes 4:2:2 files, such as macOS screenshots saved as HEIC (PR #3569)
+- [x] (Fixed) _Back-end_ Thumbnail generation failed with "Unable to allocate pixels for the bitmap"
+  on very large images (for example a 37041x15677 panorama). Above 25 million pixels the image is
+  now decoded at a reduced size (JPEG 1/2, 1/4 or 1/8) as long as it stays at least as large as the
+  thumbnail; normal photos are still decoded at full size (PR #3561)
+
+## version 0.9.10 - 2026-12-10 {#0.9.10}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.405 (Runtime: 10.0.16)
+- [x] (Added) _macOS app_ Language switcher in the connection settings (System default, English,
+  Nederlands). The choice is passed to the web view as its language and the windows reopen to apply
+- [x] (Fixed) _Back-end_ Background queue and sign out: the batched queue loop no longer spins the
+  CPU when the interval is 0, jobs without `MetaData` are no longer dropped as duplicates, stopping
+  the app no longer throws on cancel, failed jobs now stop their activity, queue and service scopes
+  are disposed, and `SignOut` is awaited instead of `async void`
+- [x] (Fixed) _Front-end_ Closing or leaving the sidebar no longer scrolls the page to the top when it
+  was not open; removed `memo` where function props made it ineffective
+- [x] (Fixed) _Back-end_ Folder listing failed with a JSON error when the database already contained
+  Infinity or NaN for latitude, longitude, altitude, focal length or aperture. EF Core fills the
+  backing fields directly and skipped the setter check, so the values are now made finite when read
+- [x] (Breaking change) _Back-end_ Swagger (Swashbuckle) is replaced by Scalar and
+  `Microsoft.AspNetCore.OpenApi`. The UI moved from `/swagger` to `/scalar`, the document from
+  `/swagger/starsky/swagger.json` to `/openapi/starsky.json`. Settings are renamed:
+  `app__AddSwagger` is `app__AddOpenApi`, `app__AddSwaggerExport` is `app__AddOpenApiExport`,
+  `app__AddSwaggerExportExitAfter` is `app__AddOpenApiExportExitAfter`, and the UI needs the
+  new `app__AddScalar=true`
+- [x] (Security) _Back-end_ `ForwardedHeadersOptions` no longer trusts `X-Forwarded-For`/
+  `X-Forwarded-Proto` from any client; only loopback is trusted by default. The previous
+  `Clear()` call let an attacker spoof their IP to bypass the login/register rate limiter and,
+  when `NoAccountLocalhost` is enabled, the localhost auto-login check. Add `app__TrustedProxies`
+  (or `app__TrustedProxiesCloudflare=true` for Cloudflare) (PR #3492)
+- [x] (Added) _Back-end_ _Front-end_ Support for `.m4a` audio files: recognised by extension and
+  `ftyp M4A` header, listed with an audio icon and played in the detail view with an audio player
+  (PR #3486)
+- [x] (Fixed) _Front-end_ Pasting formatted text (for example a copied link) in the tags field and other
+  text fields failed on the macOS app with a Content-Security-Policy `style-src` error. Paste is now
+  always plain text, so no inline styles are inserted (PR #3486)
+
+## version 0.9.9 - 2026-11-12 {#0.9.9}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.404 (Runtime: 10.0.15)
+- [x] (Fixed) _Back-end_ Publish kept spinning because the zip status check only accepted names with
+  letters and digits, (PR #3447)
+- [x] (Fixed) _Back-end_ Infinity and NaN (for example from a corrupt exif value) cannot be stored
+  in the database or written as json (PR #3450)
+
+## version 0.9.8 - 2026-10-30 {#0.9.8}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.403 (Runtime: 10.0.14)
+- [x] (Fixed) _Tests_ The Cypress tests failed on CI with the login rate limit of PR #3375, because
+  every test logs in again. The limiter is now switched off when Cypress starts and restored after
+  the run via `/api/env` (`UseRateLimiting`, not saved to the settings file) (PR #3428)
+- [x] (Security) _Back-end_ Rate limiting per client IP on the endpoints that work without a login
+  (login, register, check for updates, geo lookup and search suggest). Turn off with
+  `app__UseRateLimiting=false` when a reverse proxy already does this,
+  see [readme](starsky/starsky/readme.md) (PR #3375)
+- [x] (Security) _Back-end_ Optional encryption of the data protection keys (these sign the login
+  cookie) with a certificate, set `app__DataProtectionCertificatePath` and
+  `app__DataProtectionCertificatePassword`, see [readme](starsky/starsky/readme.md) (PR #3375)
+- [x] (Security) _Back-end_ Downloads from a user supplied url (import from url) check the allowed
+  domain on every redirect and are limited in size (SSRF) (PR #3375)
+- [x] (Security) _Back-end_ Unzipping is limited in total size, size per file, number of files and
+  compression ratio (zip bombs) (PR #3375)
+- [x] (Security) _Back-end_ Paths with `..` can not leave the storage folder (mkdir, rename, upload
+  target and import structure), and a few more system folders can not be used as storage folder
+  mapping (PR #3375)
+- [x] (Security) _Back-end_ The original image and the file path fallback of the thumbnail endpoint,
+  and manual thumbnail jobs, need a login. Thumbnails stay public (PR #3375)
+- [x] (Security) _Back-end_ Accounts that are deleted can no longer use their login cookie on any
+  api call, the password check takes the same time for unknown accounts and compares in constant
+  time (PR #3375)
+- [x] (Security) _Back-end_ Upload of an xml sidecar file only accepts sidecar file names, so an
+  existing photo can not be overwritten; the zip name of an export is validated (PR #3375)
+- [x] (Security) _Back-end_ Header injection via the `Host` header in the Content Security Policy,
+  websocket connections without a configured origin list must come from the same host, and
+  backslashes in front of a quote can no longer add ExifTool switches (PR #3375)
+- [x] (Security) _Front-end_ Release info from the update check is shown as text instead of html,
+  and relative url checks reject `//host`, backslash and `javascript:` urls (PR #3375)
+- [x] (Fixed) _Tests_ The Cypress tests no longer depend on the order in which the specs run:
+  missing test folder and images are created, counts are checked per file instead of per folder, and
+  the changed date of the sample image is restored (PR #3375)
+- [x] (Fixed) _Back-end_ Publishing the same selection twice failed with
+  `The process cannot access the file ... .zip` because a stale `.done` marker made the remote
+  publish start while the new zip was still being written (PR #3412)
+- [x] (Fixed) _Back-end_ Import failed with `Unknown column 'Infinity'` when XMP/EXIF aperture or
+  focal length had a zero denominator (PR #3409)
+
+## version 0.9.7 - 2026-10-17 {#0.9.7}
+
+- [x] (Added) Added crash reports (Sentry) for unhandled exceptions, without personal data. Only
+  crashes are sent, log lines only travel along as breadcrumbs of a crash report. Opt-out with
+  `app__EnableCrashReports=false`, see [telemetry](starsky/telemetry.md) (PR #3385)
+- [x] (Removed) _Back-end_ `linux-arm` (32 bits ARM, e.g. Raspberry Pi 32 bits and Docker
+  `linux/arm/v7`) is no longer supported, use `linux-arm64`
+- [x] (Security) _Back-end_ Image resizing, thumbnails and the logo overlay of publish profiles use
+  SkiaSharp; SixLabors.ImageSharp is removed (known vulnerabilities, paid licence)
+- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.402 (Runtime: 10.0.13)
+- [x] (Fixed) _MountWatcher CLI_ macOS: the launchd agent starts in the app data folder instead of
+  `/`, the default working directory made the appsettings file watcher scan the whole disk (high CPU
+  and memory usage)
+
+## version 0.9.6 - 2026-09-29 {#0.9.6}
+
+- [x] (Fixed) _Back-end_ macOS CoreGraphics memory leak for thumbnail generation (PR #3370)
+- [x] (Fixed) _Back-end_ Improve WebSocketConnectionsMiddleware and DiskWatcher memory (PR #3369)
+- [x] (Fixed) _Back-end_ Notification splits oversized items chunks instead of dropping (PR #3367)
+- [x] (Added) _Front-end_ Drag’n’drop support for files in the archive (PR #3359)
+- [x] (Fixed) _Back-end_ `CommandTimeoutExpired` improvements (PR #3355)
+
+## version 0.9.5 - 2026-09-16 {#0.9.5}
+
+- [x] (Changed) _MountWatcher Help dialog_ Additional configuration details (PR #3340)
+- [x] (Fixed) _RenameService_ Handle file are not found preventing potential null issues (PR #3340)
+- [x] (Fixed) _MountWatcher CLI_ Shows help info when v mode is enabled without arguments (PR #3340)
+- [x] (Fixed) _App_ macOS/win: Mount watcher uses appsettings launchd / Windows Service (PR #3339)
+- [x] (Fixed) _Back-end_ Publish with SourceMaxWidth 2000 single extension ExtraLarge (PR #3339)
+- [x] (Fixed) _App_ macOS: `<a download>` and zip-export links now open a Save dialog (PR #3339)
+
+## version 0.9.4 - 2026-09-11 {#0.9.4}
+
+_Note: Windows Desktop: Uninstall versions below 0.8.2 before updating_
+
+- [x] (Fixed) _App_ macOS: logging in .log file about updates (PR #3338)
+- [x] (Fixed) _App_ macOS: Sparkle public ed key passing though (PR #3338)
+- [x] (Fixed) _App_ macOS: Update window localization (PR #3338)
+- [x] (Fixed) _App_ macOS: Write to "latest" log files starsky-latest.log (PR #3336)
+- [x] (Fixed) _App_ macOS: sign files with explicit entitlements (PR #3336)
+- [x] (Fixed) _Back-end_ Concurrency handling with deleted items (PR #3333)
+- [x] (Fixed) _Back-end_ DiskWatcher NotifyFilters (PR #3333)
+
+## version 0.9.3 - 2026-09-09 {#0.9.3}
+
+- [x] (Fixed) _Back-end_ Updated to Swashbuckle v10 (PR #3326)
+- [x] (Changed) _Back-end_ Upgrade to .NET 10.0 - SDK 10.0.401 (Runtime: 10.0.12) (PR #3324)
+- [x] (Fixed) _App_ Windows: Manual closing a window no longer causes re-open next launch (PR #3318)
+
+## version 0.9.2 - 2026-09-08 {#0.9.2}
+
+_Note: Windows Desktop: Uninstall versions below 0.8.2 before updating_
+
+- [x] (Fixed) _App_ macOS: Show name of app in Splash screen (PR #3317)
+- [x] (Fixed) _App_ macOS: Manually closing a window no longer causes re-open next launch (PR #3317)
+- [x] (Changed) _App_ macOS: Allow Page Up, Page Down, Home, End keyboard shortcuts (PR #3315)
+- [x] (Changed) _App_ macOS: Only re-sign app when it exits unexpectedly on launch (PR #3315)
+- [x] (Added) _App_ macOS: Dynamic Dock menu open windows with active-window highlight (PR #3315)
+- [x] (Fixed) _Front-end_ Skip new lines in Preferences > ReadonlyFolders (PR #3313)
+- [x] (Fixed) _Front-end_ Wait for backend when rename (PR #3312)
+- [x] (Fixed) _Back-end_ Handle concurrency in `ThumbnailQuery.UpdateAsync` (PR #3312)
+- [x] (Fixed) _App_ macOS: A backend process not terminated on app quit (PR #3312)
+- [x] (Fixed) _App_ macOS: Avoid backend restart when shutdown initiated (PR #3312)
+
+## version 0.9.1 - 2026-09-07 {#0.9.1}
+
+_Note: Windows Desktop: Uninstall versions below 0.8.2 before updating_
+
+- [x] (Added) _App_ Windows: Add menu option to install MountWatcher (PR #3309)
+- [x] (Changed) _App_ macOS & Windows: Ctrl + W & Command + W Close window (PR #3308)
+- [x] (Added) _App_ macOS: Add menu option to install MountWatcher (PR #3308)
+- [x] (Fixed) _Back-end_ Retry logic in the QueryGetAllRecursiveAsync (PR #3305)
+- [x] (Changed) _App_ Windows: Use Microsoft Testing Platform instead of vstest (PR #3300)
+- [x] (Changed) _Back-end_ Use Microsoft Testing Platform instead of vstest (PR #3297)
+
+## version 0.9.0 - 2026-09-04 {#0.9.0}
+
+_Note: Windows Desktop: Uninstall versions below 0.8.2 before updating_
+
+- [x] (Breaking Change) _Back-end_ Exiftool namespace for AI features (PR #3296)
+- [x] (Fixed) _Back-end_ Restricting background service execution (PR #3292)
+- [x] (Fixed) _Back-end_ Reduce cache duration (PR #3292)
+- [x] (Breaking Change) _App_ Different way of using the Windows wrapper (PR #3234)
+
+## version 0.9.0-beta.4 - 2026-09-04 {#0.9.0-beta.4}
+
+- [x] (Fixed) _App_ Windows show update window (PR #3295)
+- [x] (Fixed) _App_ Windows use releases.win.json (PR #3291)
+- [x] (Fixed) _App_ Windows about menu / splash screen (PR #3291)
+- [x] (Fixed) _Back-end_ Read and Write XMP tag for ImageStabilization (PR #3290)
+
+## version 0.9.0-beta.3 - 2026-09-03 {#0.9.0-beta.3}
+
+- [x] (Added) _App_ Windows Detailed logging to UpdateService.CheckAsync (PR #3282)
+- [x] (Fixed) _App_ macOS AppCast add monotonically increasing build number (PR #3282)
+- [x] (Fixed) _Back-end_ Timeout GetAllRecursiveAsync recognize CommandTimeoutExpired (PR #3282)
+- [x] (Fixed) _Back-end_ SQLite unique constraint violations (error code 19) (PR #3282)
+- [x] (Fixed) _App_ macOS For updates add CFBundleVersion (PR #3281)
+
+## version 0.9.0-beta.2 - 2026-09-02 {#0.9.0-beta.2}
+
+- [x] (Added) _App_ Windows Pre-release as an option to check for updates (PR #3266)
+- [x] (Fixed) _App_ macOS Splash screen only shown when loading (PR #3275)
+- [x] (Added) _App_ macOS Pre-release as an option to check for updates (PR #3275)
+
+## version 0.9.0-beta.1 - 2026-09-01 {#0.9.0-beta.1}
+
+- [x] (Added) _App_ macOS Publish Sparkle app-cast (PR #3261)
+- [x] (Fixed) _Front-end_ Pipeline handling for ExifTool and closing (PR #3262)
+- [x] (Fixed) _Front-end_ Read-only path setting in preferences (PR #3259)
+- [x] (Fixed) _App_ Silence when pressing a key and no NSBeep in macOS client (PR #3259)
+- [x] (Fixed) _Back-end_ Improve CompareStringDictionary (PR #3259)
+- [x] (Fixed) _Front-end_ Moving file client side (PR #3245)
+- [x] (Added) _Front-end_ Next and Previous by keyboard in Archive (PR #3244)
+- [x] (Fixed) _App_ Use new macOS/windows client in an Azure Devops pipeline (PR #3250)
+- [x] (Removed) _App_ Remove StarskyDesktop Electron App (PR #3250)
+- [x] (Added) _App_ Align menu's in Windows with macOS (PR #3243)
+- [x] (Fixed) _App_ prevent accidental navigation when the backspace key (PR #3251)
+
+## version 0.9.0-beta.0 - 2026-08-31 {#0.9.0-beta.0}
+
+- [x] (Added) _App_ Swift-based macOS desktop app instead of Electron (PR #3238)
+- [x] (Added) _App_ WPF-based Windows desktop app instead of Electron (PR #3234)
+
+## version 0.8.2 - 2026-08-27 {#v0.8.2}
+
+- [x] (Fixed) _Back-end_ In Dockerfile user and group to UID/GID 1000 (PR #3236)
+- [x] (Fixed) _Back-end_ Docker simplifying user and group management and standardizing file
+  ownership (PR #3235)
+
+## version 0.8.1 - 2026-08-25 {#v0.8.1}
+
+- [x] (Fixed) _Back-end_ New telemetry attribute for the application commit hash (PR #3233)
+- [x] (Fixed) _Back-end_ QueryGetAllRecursive timeout (PR #3233)
+- [x] (Fixed) _Back-end_ Inflate SearchSuggestions batch 5k items to avoid timeouts (PR #3230)
+- [x] (Fixed) _Back-end_ Move item different folder does keep folder structure (PR #3229 I #2738)
+- [x] (Fixed) _Back-end_ Filter Unique keys in QueryAddRange (PR #3227)
+- [x] (Fixed) _Back-end_ ThumbnailQuery SaveChangesDuplicate (PR #3227)
+- [x] (Fixed) _Front-end_ PreferencesAppSettingsStorageFolderMappings not with env (PR #3227)
+- [x] (Changed) _Tools_ Improvements for mirroring dependencies (PR #3226)
+- [x] (Changed) _Back-end_ ExifTool SourceForge.net download (PR #3226)
+
+## version 0.8.0 - 2026-08-21 {#v0.8.0}
+
+- [x] (Changed) _Back-end_ Add guard around ExifTool to auto download (PR #3223)
+- [x] (Changed) _Back-end_ Add IOException AppSettings (PR #3222)
+- [x] (Added) _Back-end_ Add virtual symlink (PR #3224)
+
+## version 0.8.0-beta.0 - 2026-08-20 {#v0.8.0-beta.0}
+
+- [x] (Changed) _Back-end_ Code quality .NET 10 (PR #3205)
+- [x] (Changed) _Back-end_ Upgrade to .NET 10 - SDK 8.0.400 (Runtime: 10.0.11) (PR #3204)
+- [x] (Changed) _Back-end_ Upgrade to .NET 10 (PR #3201)
+
+## version 0.7.22 - 2026-08-12 {#v0.7.22}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 8 - SDK 8.0.424 (Runtime: 8.0.30) (PR #3200)
+- [x] (Changed) _Back-end_ Switch TinyIcon format from PNG to WebP for better compression (PR #3188)
+- [x] (Fixed) _Back-end_ StackCollections drops non-thumbnail collections (PR #3196)
+
+## version 0.7.21 - 2026-07-22 {#v0.7.21}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 8 - SDK 8.0.423 (Runtime: 8.0.29) (PR #3151)
+- [x] (Fixed) _Front-end_ Code quality improvements (PR #3119 #3118)
+
+## version 0.7.20 - 2026-06-10 {#v0.7.20}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 8 - SDK 8.0.422 (Runtime: 8.0.28) (PR #3091)
+
+## version 0.7.19 - 2026-05-13 {#v0.7.19}
+
+- [x] (Changed) _Back-end_ Upgrade to .NET 8 - SDK 8.0.421 (Runtime: 8.0.27) (PR #3063)
+- [x] (Added) _Back-end_ Exporting and importing the ImportIndex database (PR #3058)
+- [x] (Fixed) _Back-end_ Allow ApplicationPath to be null to allow removal in settings (PR #3057)
+- [x] (Fixed) _Front-end_ Code quality improvements (PR #3049 #3055 #3054)
+- [x] (Added) _Back-end_ Support for Canon CR2 Raws (EOS 10D, 20D, 30D) (PR #3047)
 
 ## version 0.7.18 - 2026-05-05 {#v0.7.18}
 
 - [x] (Fixed) _Back-end_ Mysql migrations: search for
-  `20260505142535_QueueItemsTableAddCustomAiTags.sql` to reset migrations done in v0.7.17, only needed if has run 0.7.17, for older versions this is auto done (PR #3042)
+  `20260505142535_QueueItemsTableAddCustomAiTags.sql` to reset migrations done in v0.7.17, only
+  needed if the app has run 0.7.17, for older versions this is auto done (PR #3042)
 
 ## version 0.7.17 - 2026-05-04 {#v0.7.17}
 
@@ -96,7 +397,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Added) _Back-end_ Add Tiff Raw preview extraction `TiffEmbeddedPreviewExtractor`(PR #2891)
 - [x] (Added) _Back-end_ Add Preview out of JPEG files `JpegExtractPreviewHelper` (PR #2891)
 - [x] (Added) _Back-end_ ImageFormat detection for raw files (PR #2891)
-- [x] (Fixed) _Back-end_ Fixed issues where duplicate files give updates  (PR #2891)
+- [x] (Fixed) _Back-end_ Fixed issues where duplicate files give updates (PR #2891)
 - [x] (Fixed) _Back-end_ Skip when WebHtml has an invalid razor cshtml file (PR #2891)
 - [x] (Added) _Back-end_ Added specific ImageFormats for raw files (PR #2891)
 - [x] (Added) _Back-end_ Search collections as default option (PR #2891)
@@ -139,7 +440,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Added) _Front-end_ Add tabs in preferences for different sections (PR #2772)
 - [x] (Added) _Back-end_ Allow zip with settings manifest as input for web-ftp-cli (PR #2770)
 - [x] (Fixed) _Back-end_ Add extra check for deleting folders to avoid race conditions (PR #2769)
-- [x] (Fixed) _Back-end_ On non-Windows platforms, DriveInfo.GetDrives() may give issues (PR #2764)
+- [x] (Fixed) _Back-end_ On non-Windows platforms, DriveInfo.GetDrives () may give issues (PR #2764)
 - [x] (Added) _Back-end_ Expose NominatimProxyService (PR #2761)
 - [x] (Added) _Front-end_ Add right click menu in detail view map to copy street names (PR #2735)
 - [x] (Added) _Back-end_ Make sure the inflate search cache keeps cache (PR #2754)
@@ -165,9 +466,9 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 - [x] (Added) _Front-end_ UI to repair filenames after offset/timezone change (Issue #76 PR #2682)
 - [x] (Added) _Back-end_ Repairing filenames after offset/timezone change (Issue #76 PR #2682)
-- [x] (Added) _Front-end_ Use Execute API for offsetData and timezoneData  (Issue #76 PR #2672)
+- [x] (Added) _Front-end_ Use Execute API for offsetData and timezoneData (Issue #76 PR #2672)
 - [x] (Added) _Front-end_ Use Preview API for offsetData and timezoneData (Issue #76 PR #2672)
-- [x] (Added) _Front-end_ Display preview of timezone correction  (Issue #76 PR #2672)
+- [x] (Added) _Front-end_ Display preview of timezone correction (Issue #76 PR #2672)
 - [x] (Added) _Front-end_ Added UI Timezone Shift for Custom offset shift (Issue #76 PR #2672)
 - [x] (Added) _Front-end_ Added UI Timezone Shift for Exif Timezone Correction (Issue #76 PR #2672)
 - [x] (Added) _Back-end_ Added Searchable Dropdown (Issue #76 PR #2672)
@@ -219,7 +520,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Fixed) _Back-end_ Prioritize import rules that match both ImageFormat and Origin (PR #2567)
 - [x] (Added) _Back-end_ Hide in api/env for cloud-import keys (PR #2569)
 - [x] (Fixed) _Back-end_ Selecting structure patterns based on image format and origin (PR #2571)
-- [x] (Fixed) _Front-end Previous with Ctrl/Cmd + \[ and to the next with Ctrl/Cmd + ] (PR #2572)
+- [x] (Fixed) \_Front-end Previous with Ctrl/Cmd + \[ and to the next with Ctrl/Cmd + ] (PR #2572)
 - [x] (Removed) _Back-end_ Legacy starsky-tools/dropbox-import (PR #2576)
 - [x] (Added) _Back-end_ Setup for Dropbox in starskyAdminCli (PR #2576)
 - [x] (Removed) _Back-end_ Removed Tools Dropbox Import Docker Buildx pipeline (PR #2576)
@@ -238,16 +539,16 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Changed) _Back-end_ Updated IIS configuration and applied several fixes to improve hosting
   stability (PR #2434)
 - [x] (Changed) _Documentation_ Updated various docs including V2 additions, SDK references and
-  formatting fixes   (PRs #2420, #2432, #2433, #2436)
-- [x] (Security) _DevOps_ Added CodeQL configuration, fixed workflow permission issues, added
-  action pinning and addressed multiple code scanning alerts (PRs #2453, #2450, #2491, and related
-  alerts 1100+)
+  formatting fixes (PRs #2420, #2432, #2433, #2436)
+- [x] (Security) _DevOps_ Added CodeQL configuration, fixed workflow permission issues, added action
+  pinning and addressed multiple code scanning alerts (PRs #2453, #2450, #2491, and related alerts
+  1100+)
 
 ## version 0.7.4 - 2025-10-24 {#v0.7.4}
 
 - [x] (Changed) _Front-end_ Do not set 1 als default text in input field (PR #2398)
 - [x] (Changed) _Back-end_ Upgrade to .NET 8 - SDK 8.0.415 (Runtime: 8.0.21) (PR #2382)
-- [x] (Changed) _Back-end_ Handle special characters for slugs e.g. ç -> c etc. (PR #2365)
+- [x] (Changed) _Back-end_ Handle special characters for slugs e.g. ç → c etc. (PR #2365)
 - [x] (Changed) _Back-end_ Location State is not required anymore (PR #2358)
 - [x] (Changed) _Front-end_ OpenStreetMap tile server endpoints change due block (PR #2343)
 - [x] (Changed) _Front-end_ Code style improvements (PR #2385 #2386 #2387 #2390 #2391 #2392)
@@ -284,7 +585,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 ## version 0.7.0 - 2025-06-23 {#v0.7.0}
 
 - [x] (Fixed) _Back-end_ Replace with default status does now replace (PR #2224)
-- [x] (Breaking Change) _Back-end_ Structure for import has changed   (PR #2204) (see
+- [x] (Breaking Change) _Back-end_ Structure for import has changed (PR #2204) (see
   [blog about it](https://docs.qdraw.nl/blog/smarter-imports-conditional-rules-structure-colorclass))
 - [x] (Breaking Change) _Back-end_ Exiftool checksum api breaks auto setup of the tool (PR #2238)
 - [x] (Changed) _Back-end_ CompareHelper for ImportTransformation andStructureModel (PR #2239)
@@ -293,7 +594,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 ### Breaking changes in 0.7.0-beta between version 0 and 3
 
 - [x] (Breaking Change) _Back-end_ change default thumbnail format to webp (PR #1833)
-- [x] (Breaking Change) _Back-end_ Structure for import has changed   (PR #2204) (see
+- [x] (Breaking Change) _Back-end_ Structure for import has changed (PR #2204) (see
   [blog about it](https://docs.qdraw.nl/blog/smarter-imports-conditional-rules-structure-colorclass))
 - [x] (Breaking Change) _Back-end_ Exiftool checksum api breaks auto setup of the tool (PR #2238)
 
@@ -430,9 +731,9 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.6.1 - 2024-05-16 {#v0.6.1}
 
-- [x] (Changed) _Front-end_  Make prev / next more contrast (PR #1511)
+- [x] (Changed) _Front-end_ Make prev / next more contrast (PR #1511)
 - [x] (Fixed) _Docs_ Demo site is not working (PR #1486)
-- [x] (Fixed) _Back-end_  GetFileNameRegex refactor to avoid timeouts (PR #1515)
+- [x] (Fixed) _Back-end_ GetFileNameRegex refactor to avoid timeouts (PR #1515)
 - [x] (Changed) _Back-end_ Upgrade to .NET 8 - SDK 8.0.204 (Runtime: 8.0.4) (PR #1541)
 - [x] (Fixed) _Back-end_ Unhandled exception DbUpdateException (PR #1558 Issue #1489)
 - [x] (Fixed) _Back-end_ Regex timeout IsExtensionForce (PR #1542 Issue #1537)
@@ -451,9 +752,10 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.6.0-beta.3 - 2024-03-11 {#v0.6.0-beta.3}
 
-- [x] (Fixed) _Back-end_ Fix Dispose issue for WriteTagsAndRenameThumbnailAsync,
-  WriteTagsAsync (Windows) (PR #1437) (Issue #1427)
-- [x] (Changed) _Back-end_ Change all tests from AreEqual(true) to IsTrue, also for false (PR #1437)
+- [x] (Fixed) _Back-end_ Fix Dispose issue for WriteTagsAndRenameThumbnailAsync, WriteTagsAsync
+  (Windows) (PR #1437) (Issue #1427)
+- [x] (Changed) _Back-end_ Change all tests from AreEqual (true) to IsTrue, also for false (PR
+  #1437)
 - [x] (Changed) _Back-end_ Update ImageSharp (PR #1434, #1435, #1436)
 - [x] (Changed) _Back-end_ Change unit tests retry OpenDefault windows (PR #1433)
 - [x] (Changed) _Back-end_ Update Pomelo.EntityFrameworkCore.MySql, ImageSharp.Drawing,
@@ -463,8 +765,8 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Fixed) _Back-end_ Warnings for Sonarcloud (PR #1445)
 - [x] (Fixed) _Front-end_ Fix list item status OkAndSame is not red anymore (PR #1445)
 - [x] (Removed) _Back-end_ Unused .NET cultures (PR #1453)
-- [x] (Changed) _Back-end_ Change GetParentPath() to avoid regex due timeout (PR #1461)
-- [x] (Added) _Desktop_ Add support for Apple Silicon Mac OS in Desktop App (PR #1454)
+- [x] (Changed) _Back-end_ Change GetParentPath () to avoid regex due timeout (PR #1461)
+- [x] (Added) _Desktop_ Add support for Apple Silicon macOS in Desktop App (PR #1454)
 - [x] (Added) _Desktop_ SonarScanner for Desktop App (PR #1454)
 
 ## version 0.6.0-beta.2 - 2024-03-05 {#v0.6.0-beta.2}
@@ -512,18 +814,18 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 - [x] (Added) _Back-end_ Add support for OpenTelemetry (server side only) (PR #1323)
 - [x] (Changed) _Back-end_ Upgrade to .NET 8 - SDK 8.0.100 (Runtime: 8.0.1) (PR #1335)
-- [x] (Fixed)  _Tools_ Fix runtime & update end2end (PR #1355)
+- [x] (Fixed) _Tools_ Fix runtime & update end to end (PR #1355)
 - [x] (Fixed) _Back-end_ Build project more clear info object (PR #1354)
-- [x] (Fixed) _Back-end_ Move to Serilog (_build only) && update dotnet-sonarScan to the latest
+- [x] (Fixed) _Back-end_ Move to Serilog (\_build only) && update dotnet-sonarScan to the latest
   version (PR #1353)
-- [x] (Changed) _Docs_  Rename codecov.yml, update rules & add documentation for static code
-  analysis (PR #1352)
+- [x] (Changed) _Docs_ Rename codecov.yml, update rules & add documentation for static code analysis
+  (PR #1352)
 - [x] (Changed) _Back-end_ Code smell: optional chain expression (PR #1351)
 - [x] (Changed) _Front-end_ detail view mp4 refactor & fix video scroll click (PR #1350)
 - [x] (Fixed) _Back-end_ Swagger autogen is broken after .NET 8 upgrade (PR #1348)
 - [x] (Changed) _Front-end_ Update npm (PR #1347)
 - [x] (Fixed) _Back-end_ .NET 8 Code smells (PR #1346, 1345, 1344)
-- [x] (Security) _Back-end_  Bump vite, actions/cache, ws, Client App, docs (PR #1343, 1342, 1341,
+- [x] (Security) _Back-end_ Bump vite, actions/cache, ws, Client App, docs (PR #1343, 1342, 1341,
   1339, 1338, 1378)
 - [x] (Fixed) _Back-end_ Retry in docker image for npm ci (PR #1369)
 - [x] (Fixed) _Front-end_ Clean unused exports (PR #1367)
@@ -543,8 +845,8 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 - [x] (Changed) _Front-end_ Accessibility focus for prev next in detailView (PR #1291)
 - [x] (Changed) _Front-end_ Move from div to button Accessibility (PR #1294)
-- [x] (Changed) _Front-end_ Version updates (PR #1295, #1296, #1297, #1298, #1299, #1300,
-  #1301, #1303)
+- [x] (Changed) _Front-end_ Version updates (PR #1295, #1296, #1297, #1298, #1299, #1300, #1301,
+  #1303)
 - [x] (Changed) _Front-end_ Code style issues (PR #1304, #1307)
 - [x] (Fixed) _Front-end_ long file names in multi select (Issue #1305 PR #1307)
 - [x] (Fixed) _Back-end_ Replace tags / info etc. with OkAndSame status (Issue #1175 PR #1308)
@@ -554,12 +856,12 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 - [x] (Changed) _Back-end_ Upgrade to .NET 6 - SDK 6.0.416 (Runtime: 6.0.24) (PR #1266)
 - [x] (Changed) _Front-end_ improve accessibility and code smells (PR #1271, #1274)
-- [x] (Changed) _Docs_  Update framework to v3 (PR #1276)
+- [x] (Changed) _Docs_ Update framework to v3 (PR #1276)
 - [x] (Fixed) _Back-end_ Thumbnail CLI MySQL bug (PR #1277, issue #1248)
 - [x] (Fixed) _Back-end_ Command Timeout bug (PR #1277, issue #1243)
 - [x] (Fixed) _Back-end_ SQLite Error 5 database is locked bug (PR #1277, issue #1225)
 - [x] (Fixed) _Back-end_ MySql timeouts bug (PR #1277, issue #1186)
-- [x] (Fixed) _Back-end_ Thumbnail CLI null reference bug  (PR #1277, issue #1176)
+- [x] (Fixed) _Back-end_ Thumbnail CLI null reference bug (PR #1277, issue #1176)
 - [x] (Fixed) _Back-end_ Fix code smells and add tests (PR #1278)
 - [x] (Fixed) _Back-end_ Fix builds for Windows (PR #1284)
 - [x] (Changed) _Back-end_ Upgrade to .NET 6 - SDK 6.0.417 (Runtime: 6.0.25) (PR #1283)
@@ -573,7 +875,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Changed) _Front-end_ Move from Create React App to Vite (PR #1204)
 - [x] (Changed) _Front-end_ Upgrade npm packages (PR #1219, 1220, 1228, 1230, 1237, 1240)
 - [x] (Changed) _Front-end_ Upgrade npm packages (PR 1241, 1239, 1252, 1244, 1246, 1247, 1250, 1251)
-- [x] (Changed) _Back-end_ Upgrade github yaml's (PR 1232, 1233, 1234, 1235)
+- [x] (Changed) _Back-end_ Upgrade GitHub YAML's (PR 1232, 1233, 1234, 1235)
 - [x] (Changed) _Desktop_ Upgrade Electron to 26.x (27.0 has removed support for macOS 10.13 and
   10.14) (PR #1255)
 - [x] (Changed) _Back-end_ Upgrade to .NET 6 - SDK 6.0.415 (Runtime: 6.0.23) (PR #1256)
@@ -598,7 +900,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Fixed) _Back-end_ Update item takes 3 seconds, so this must be faster Issue #1142 (PR #1146)
 - [x] (Fixed) _Back-end_ Info API gives last write date back (PR #1147)
 - [x] (Changed) _Back-end_ `api/publish` checks now if files exists Issue #1126 (PR #1148)
-- [x] (Fixed) _Back-end_  Fix for duplicate entry for key 'PRIMARY' Issue #1151 (PR #1148)
+- [x] (Fixed) _Back-end_ Fix for duplicate entry for key 'PRIMARY' Issue #1151 (PR #1148)
 - [x] (Fixed) _Back-end_ RegexMatchTimeoutException ExtensionRolesHelper.IsExtensionForce Issue
   #1152 (PR #1148)
 - [x] (Fixed) _Back-end_ Desktop app Cmd+E check xmp files / upload Issue #1114 (PR #1154)
@@ -614,8 +916,8 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Fixed) _Back-end_ Code smells, improving readability (PR #1115, #1116, #1121)
 - [x] (Changed) _Back-end_ Add help info screen and test for demo CLI (PR #1117)
 - [x] (Changed) _Desktop_ Upgrade Electron packages (PR #1118, #1119)
-- [x] (Fixed) _Front-end_ Should skip xmp socket updates in collection:true archive list Issue
-  #1107 (PR #1120)
+- [x] (Fixed) _Front-end_ Should skip xmp socket updates in collection:true archive list Issue #1107
+  (PR #1120)
 - [x] (Changed) _Front-end_ Upgrade packages (PR #1122)
 - [x] (Changed) _Front-end_ skip xmp in default last week query (PR #1134)
 - [x] (Changed) _Back-end_ Multiple or queries seperated by comma (PR #1134)
@@ -623,23 +925,23 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Changed) _Back-end_ Change default readOnlyFolders (PR #1134)
 - [x] (Fixed) _Front-end_ Remove skip next item (Issue #1105) (PR #1135)
 - [x] (Removed) _Back-end_ Remove deprecated internal query api GetAllRecursive (PR #1135)
-- [x] (Fixed) _Back-end_ GetFileName longer timeout for slow devices  (PR #1135)
+- [x] (Fixed) _Back-end_ GetFileName longer timeout for slow devices (PR #1135)
 - [x] (Fixed) _Front-end_ Add preloader state for update geolocation (PR #1135)
 - [x] (Fixed) _Back-end_ Change tests for MySqlDatabaseFixes (PR #1135)
 - [x] (Fixed) _Back-end_ `api/info` gives xmp (Issue #1127) (PR #1136)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.408 (Runtime: 6.0.16)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.16/6.0.16.md) (
-  PR #1137)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.408 (Runtime: 6.0.16)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.16/6.0.16.md)
+  (PR #1137)
 
 ## version 0.5.7-beta.0 - 2023-03-20 {#v0.5.7-beta.0}
 
-- [x] (Added)  _Devops_ Add stable release to GitHub container registry
+- [x] (Added) _Devops_ Add stable release to GitHub container registry
 
 ## version 0.5.6 - 2023-03-19 {#v0.5.6}
 
 _Known issues #1106, #1107 and #1108_
 
-- [x] (Added)  _Back-end_ Internal service for system trash (windows and macOS) (PR #1071)
+- [x] (Added) _Back-end_ Internal service for system trash (windows and macOS) (PR #1071)
 - [x] (Changed) _Back-end_ Unit test to multithreaded (PR #1071)
 - [x] (Added) _Back-end_ Add API for System Trash or Metadata trash (PR #1078)
 - [x] (Added) _Back-end_ Add feature toggle `useSystemTrash` (PR #1078)
@@ -649,98 +951,96 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Added) _Front-end_ Add MoreMenu remove current folder (PR #1085)
 - [x] (Changed) _Front-end_ MoreMenu refactor (PR #1085)
 - [x] (Changed) _Front-end_ Removal of Directories (PR #1085)
-- [x] (Changed) _Front-end_ Hide parts of menu in UseLocalDesktop(Ui) mode (PR #1087)
+- [x] (Changed) _Front-end_ Hide parts of menu in UseLocalDesktop (Ui) mode (PR #1087)
 - [x] (Fixed) _Front-end_ Fixed 300 eslint issues (PR #1087)
 - [x] (Changed) _Back-end_ when deleting in systemTrash mode xmp files are now deleted (PR #1088)
 - [x] (Changed) _Back-end_ test when deleting in server mode: xmp files are gone fixed (PR #1088)
 - [x] (Changed) _Back-end_ xmp database changes test (PR #1088)
 - [x] (Changed) _Back-end_ re-sync test with changed xmp (PR #1088)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.407 (Runtime: 6.0.15)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.15/6.0.15.md) (
-  PR #1096)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.407 (Runtime: 6.0.15)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.15/6.0.15.md)
+  (PR #1096)
 - [x] (Changed) _Back-end_ Add more first bytes support to detect imageFormat (PR #1097)
 - [x] (Changed) _Front-end_ When deleting the item is going to the next or one folder below (PR
   #1097)
-- [x] (Fixed) _Back-end_  should not add xmp files to thumbnail query table (PR #1100)
+- [x] (Fixed) _Back-end_ should not add xmp files to thumbnail query table (PR #1100)
 
 ## version 0.5.5 - 2023-02-17 {#v0.5.5}
 
-- [x] (Fixed)  _Back-end_ Remove UpdateItem and AddItem from IQuery, instead use async (PR #1067)
-- [x] (Fixed)  _Back-end_ Sync compare on last edited date time instead on DateTime.Now (PR #1067)
-- [x] (Fixed)  _Back-end_ tar.gz longer filename support (PR #1069)
+- [x] (Fixed) _Back-end_ Remove UpdateItem and AddItem from IQuery, instead use async (PR #1067)
+- [x] (Fixed) _Back-end_ Sync compare on last edited date time instead on DateTime.Now (PR #1067)
+- [x] (Fixed) _Back-end_ tar.gz longer filename support (PR #1069)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.406 (Runtime: 6.0.14)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.14/6.0.14.md) (
-  PR #1075)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.406 (Runtime: 6.0.14)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.14/6.0.14.md)
+  (PR #1075)
 - [x] (Changed) _Docs_ Upgrade Docusaurus npm deps (PR #1074)
 - [x] (Changed) _Front-end_ Upgrade client npm deps (PR #1073)
 
 ## version 0.5.5-beta.0 - 2023-02-07 {#v0.5.5-beta.0}
 
-- [x] (Fixed)  _Back-end_ Make warning work again when database is missing (Issue #1045, PR #1044,
+- [x] (Fixed) _Back-end_ Make warning work again when database is missing (Issue #1045, PR #1044,
   #1046)
-- [x] (Fixed)  _Back-end_ Add retry when thumbnail cleaning and database errors (Issue #1040, PR
+- [x] (Fixed) _Back-end_ Add retry when thumbnail cleaning and database errors (Issue #1040, PR
   #1046)
-- [x] (Fixed)  _Desktop_ Windows Desktop App did not start (PR #1047)
-- [x] (Fixed)  _Back-end_ Add auto install `./build.ps1` for Windows package manager (winGet) for
+- [x] (Fixed) _Desktop_ Windows Desktop App did not start (PR #1047)
+- [x] (Fixed) _Back-end_ Add auto install `./build.ps1` for Windows package manager (winGet) for
   .NET and node (PR #1047)
-- [x] (Fixed)  _Desktop_ Upgrade Electron to 22.1.0 and fix tests (PR #1047)
-- [x] (Updated)  _CI_ Update GitHub Actions (20230206, PR #1063, #1062, #1061, #1060, #1059)
-- [x] (Updated)  _Docs_ Update Docusaurus (PR #1055, #1049)
-- [x] (Added)  _Back-end_ Add option for cmd line args for web app (PR #1054)
-- [x] (Added)  _Back-end_ Service deploy script for Windows (PR #1053)
+- [x] (Fixed) _Desktop_ Upgrade Electron to 22.1.0 and fix tests (PR #1047)
+- [x] (Updated) _CI_ Update GitHub Actions (20230206, PR #1063, #1062, #1061, #1060, #1059)
+- [x] (Updated) _Docs_ Update Docusaurus (PR #1055, #1049)
+- [x] (Added) _Back-end_ Add option for cmd line args for web app (PR #1054)
+- [x] (Added) _Back-end_ Service deploy script for Windows (PR #1053)
 
 ## version 0.5.4 - 2023-01-31
 
-- [x] (Added)  _Back-end_ App insights metrics for internal queues (PR #1028)
-- [x] (Added)  _Back-end_ no request validation and 400 status code for `/api/disk/mkdir` (PR #1030)
-- [x] (Added)  _Back-end_ no request validation and 400 status code for `/api/disk/rename` (PR
-  #1030)
-- [x] (Added)  _Back-end_ no request validation and 400 status code for `/api/update` (PR #1030)
-- [x] (Changed)  _Tests_ Update create directory `end2end` tests (PR #1030)
-- [x] (Changed)  _Tests_ retry `end2end` test: Create Rename Dir > delete it afterward (PR #1032)
-- [x] (Changed)  _Back-end_ Add thumbnail query delete for not found items (PR #1032)
-- [x] (Fixed)  _Back-end_ starskyWebHtmlCli missing db context and crashed (PR #1032)
-- [x] (Fixed)  _Back-end_ fixing import disposed exception (issue #1033 / PR #1034)
+- [x] (Added) _Back-end_ App insights metrics for internal queues (PR #1028)
+- [x] (Added) _Back-end_ no request validation and 400 status code for `/api/disk/mkdir` (PR #1030)
+- [x] (Added) _Back-end_ no request validation and 400 status code for `/api/disk/rename` (PR #1030)
+- [x] (Added) _Back-end_ no request validation and 400 status code for `/api/update` (PR #1030)
+- [x] (Changed) _Tests_ Update create directory `end2end` tests (PR #1030)
+- [x] (Changed) _Tests_ retry `end2end` test: Create Rename Dir > delete it afterward (PR #1032)
+- [x] (Changed) _Back-end_ Add thumbnail query delete for not found items (PR #1032)
+- [x] (Fixed) _Back-end_ starskyWebHtmlCli missing db context and crashed (PR #1032)
+- [x] (Fixed) _Back-end_ fixing import disposed exception (issue #1033 / PR #1034)
 - [x] (Security) _Back-end_ Run default user in container as non-root (PR #1035)
-- [x] (Changed)  _Back-end_ move port environment variable to application instead of docker file (PR
+- [x] (Changed) _Back-end_ move port environment variable to application instead of docker file (PR
   #1036)
-- [x] (Changed)  _Back-end_ set default port to 4000 (PR #1036)
-- [x] (Added)  _Back-end_ add feature flag GeoFilesSkipDownloadOnStartup, recommend to keep false or
+- [x] (Changed) _Back-end_ set default port to 4000 (PR #1036)
+- [x] (Added) _Back-end_ add feature flag GeoFilesSkipDownloadOnStartup, recommend to keep false or
   null (PR #1036)
-- [x] (Added)  _Back-end_ add feature flag ExiftoolSkipDownloadOnStartup, recommend to keep false or
+- [x] (Added) _Back-end_ add feature flag ExiftoolSkipDownloadOnStartup, recommend to keep false or
   null (PR #1036)
-- [x] (Added)  _Back-end_ add unit tests for dependency injection helpers (PR #1038)
-- [x] (Fixed)  _Back-end_  GetFileName Regex timeout (PR #1041)
-- [x] (Added)  _Docs_ Improve documentation (PR #1042, #1043)
+- [x] (Added) _Back-end_ add unit tests for dependency injection helpers (PR #1038)
+- [x] (Fixed) _Back-end_ GetFileName Regex timeout (PR #1041)
+- [x] (Added) _Docs_ Improve documentation (PR #1042, #1043)
 
 ## version 0.5.3 - 2023-01-23
 
 - [x] (Security) _Back-end_ Add Regex timeouts to avoid DoS (PR #1012)
-- [x] (Added)  _Docs_ Add section about how to install desktop, macOS and Linux (PR #1015)
-- [x] (Added)  _Back-end_ Database table that stores the status of thumbnails (PR #1020, #1013)
-- [x] (Changed)  _Back-end_ Update telemetry fields  (PR #1020)
+- [x] (Added) _Docs_ Add section about how to install desktop, macOS and Linux (PR #1015)
+- [x] (Added) _Back-end_ Database table that stores the status of thumbnails (PR #1020, #1013)
+- [x] (Changed) _Back-end_ Update telemetry fields (PR #1020)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.405 (Runtime: 6.0.13)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.13/6.0.13.md) (
-  PR #1021)
-- [x] (Changed)  _Back-end_ Update thumbnail list on MetaUpdate (PR #1022)
-- [x] (Changed)  _Back-end_ Upgrade nuget / docusaurus / client app / desktop dependencies (PR
-  #1022)
-- [x] (Changed)  _Tests_ Upgrade cypress dependencies and fix some tests (PR #1022)
-- [x] (Changed)  _Back-end_ Telemetry fallback values (PR #1022)
-- [x] (Changed)  _Back-end_ Thumbnail Generation Controller refactor to service (PR #1022)
-- [x] (Fixed)  _Back-end_ Thumbnail Query rename to already existing thumbnail name fix (PR #1022)
-- [x] (Fixed)  _Back-end_ Thumbnail upload with `@` is allowed to match the right size version
-  e.g. `@2000` (PR #1022)
-- [x] (Changed)  _Back-end_  Move `api/import/thumbnail` to separate controller, but does **not**
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.405 (Runtime: 6.0.13)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.13/6.0.13.md)
+  (PR #1021)
+- [x] (Changed) _Back-end_ Update thumbnail list on MetaUpdate (PR #1022)
+- [x] (Changed) _Back-end_ Upgrade nuget / docusaurus / client app / desktop dependencies (PR #1022)
+- [x] (Changed) _Tests_ Upgrade cypress dependencies and fix some tests (PR #1022)
+- [x] (Changed) _Back-end_ Telemetry fallback values (PR #1022)
+- [x] (Changed) _Back-end_ Thumbnail Generation Controller refactor to service (PR #1022)
+- [x] (Fixed) _Back-end_ Thumbnail Query rename to already existing thumbnail name fix (PR #1022)
+- [x] (Fixed) _Back-end_ Thumbnail upload with `@` is allowed to match the right size version e.g.
+  `@2000` (PR #1022)
+- [x] (Changed) _Back-end_ Move `api/import/thumbnail` to separate controller, but does **not**
   change url (PR #1022)
-- [x] (Added)  _Back-end_ Add Periodic Thumbnail Create service (PR #1022)
+- [x] (Added) _Back-end_ Add Periodic Thumbnail Create service (PR #1022)
 
 ## version 0.5.2 - 2022-12-22
 
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.404 (Runtime: 6.0.12)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.12/6.0.12.md) (
-  PR #997)
-- [x] (Changed) _Front-end_ Upgrade Create React App / TypeScript / storybook  (PR #998)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.404 (Runtime: 6.0.12)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.12/6.0.12.md)
+  (PR #997)
+- [x] (Changed) _Front-end_ Upgrade Create React App / TypeScript / storybook (PR #998)
 - [x] (Changed) _Front-end_ Geo location edit in detail view (PR #996)
 - [x] (Changed) _Front-end_ Dark-mode UI tweaks (PR #999)
 - [x] (Fixed) _Back-end_ Avoid duplicate input when replace (Issue #995 / PR #1000)
@@ -758,11 +1058,11 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Fixed) _Back-end_ DiskWatcher with a non-existing folder does not crash (PR #978)
 - [x] (Fixed) _Back-end_ Import from read only folder does not partly import files and crash (PR
   #978)
-- [x] (Fixed) _Back-end_ Docker compose issues with file rights on Mac OS (PR #980)
+- [x] (Fixed) _Back-end_ Docker compose issues with file rights on macOS (PR #980)
 - [x] (Added) _Back-end_ More docs about how use the software (PR #981)
 - [x] (Fixed) _Back-end_ Publish on read-only files gives 0 items back (PR #938)
 - [x] (Fixed) _Front-end_ Move file button out of screen iOS (Issue #859 PR #984)
-- [x] (Fixed) _Desktop_ Update window of desktop again works again (Issue #987 PR #987)
+- [x] (Fixed) _Desktop_ Update window of desktop works (Issue #987 PR #987)
 - [x] (Fixed) _Front-end_ Add display of sorting option (Issue #985 PR #987)
 - [x] (Fixed) _Desktop_ Fix settings names remove valueOf (PR #987)
 - [x] (Fixed) _Back-end_ Seed Data CLI & Docker with deps bugfixes (PR #993)
@@ -772,8 +1072,8 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Changed) _Desktop_ Save minimum size for windows (all platforms) (PR #948)
 - [x] (Changed) _Back-end_ Windows OS Camera Timezone issues and SQLite startup issues (PR #952)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.403 (Runtime: 6.0.11)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.11/6.0.11.md) (
-  PR #958)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.403 (Runtime: 6.0.11)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.11/6.0.11.md)
+  (PR #958)
 - [x] (Changed) _Back-end_ GlobalJson for specific version .NET (PR #957)
 - [x] (Changed) _Back-end_ Get thumbnail files from raw files, now shown yet (PR #959)
 - [x] (Changed) _Desktop_ Download first to tmp file and then rename (PR #961)
@@ -799,7 +1099,7 @@ _Known issues #1106, #1107 and #1108_
   starskysynchronizecli (PR #563)
 - [x] (0.5.0-beta.0) _Back-end_ rename "/api/sync/mkdir" to /api/disk/mkdir (PR #574)
 - [x] (0.5.0-beta.0) _Back-end_ rename "/api/sync/rename" to /api/disk/rename (PR #574)
-- [x] (0.5.0-beta.0) _Back-end_ Dropped support for older Mac OS version: now 10.15+ is required
+- [x] (0.5.0-beta.0) _Back-end_ Dropped support for older macOS version: now 10.15+ is required
 
 ## version 0.5.0-beta.9 - 2022-11-04
 
@@ -810,8 +1110,8 @@ _Known issues #1106, #1107 and #1108_
   Instrumentation Key (PR #920, Issue #908)
 - [x] (Added) _Back-end_ Use Country code in geo services (PR #923)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.402 (Runtime: 6.0.10)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.10/6.0.10.md) (
-  PR #931)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.402 (Runtime: 6.0.10)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.10/6.0.10.md)
+  (PR #931)
 - [x] **(Breaking Change)** _Back-end_ Use Data Protection Keys in Database instead of on disk (PR
   #933)
 - [x] (Added) _Back-end_ Demo mode in application (PR #943, #944, #945, #946)
@@ -836,25 +1136,25 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Added) _Back-end_ Add Settings Database Table incl. migration (PR #905)
 - [x] (Added) _Back-end_ Add feature toggle in AppSettings: `SyncOnStartup` (PR #905)
 - [x] (Added) _Back-end_ Sync latest changes on startup of application (PR #905)
-- [x] (Changed) _Back-end_ Code quality: Apply C# nullable for foundation.database project (PR
+- [x] (Changed) _Back-end_ Code quality: Apply C# nullable for `foundation.database` project (PR
   #905 & rework PR #906)
 - [x] (Security) _Front-end_ Client App - Create React App - Upgrade dependencies (PR #910)
-- [x] (Issue) _Tools_ Upgrade Cypress end2end testing tool to v10 (PR #911)
+- [x] (Issue) _Tools_ Upgrade Cypress end-to-end testing tool to v10 (PR #911)
 
 ## version 0.5.0-beta.7 - 2022-09-20
 
-- [x] (Changed) _Back-end_ _Change is overwritten in same release_ Upgrade to .NET 6 - SDK 6.0.302 (
-  Runtime: 6.0.7) (PR #838)
+- [x] (Changed) _Back-end_ _Change is overwritten in same release_ Upgrade to .NET 6 - SDK 6.0.302
+  (Runtime: 6.0.7) (PR #838)
 - [x] (Fixed) _Back-end_ Null reference exceptions on mysql (PR #789 & Issue #787)
 - [x] (Fixed) _Back-end_ Retry for InvalidOperationException when Add Item (PR #789 & Issue #802)
 - [x] (Fixed) _Back-end_ Slug should not be `---` (PR #789 & Issue #797)
 - [x] (Security) _Back-end_ Upgrade nuget packages (PR #845)
-- [x] (Changed) _Back-end_ _Change is overwritten in same release_ Upgrade to .NET 6 - SDK 6.0.400 (
-  Runtime: 6.0.8) (PR #855)
+- [x] (Changed) _Back-end_ _Change is overwritten in same release_ Upgrade to .NET 6 - SDK 6.0.400
+  (Runtime: 6.0.8) (PR #855)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.401 (Runtime: 6.0.9)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.9/6.0.9.md) (
-  PR #870)
-- [x] (Issue) _Tools_ Re-enable end2end test in CI (2022-09-20)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.401 (Runtime: 6.0.9)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.9/6.0.9.md)
+  (PR #870)
+- [x] (Issue) _Tools_ Re-enable end-to-end test in CI (2022-09-20)
 
 ## version 0.5.0-beta.6 - 2022-07-13
 
@@ -867,8 +1167,8 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Fixed) _Front-end_ Cmd or Ctrl + A in Search/Trash is selecting all items (PR #755)
 - [x] (Changed) _Tools_ Change build tool to from Cake to Nuke (PR #801, PR #791, PR #805, PR #806)
 - [x] (Changed)
-  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.301 (Runtime: 6.0.6)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.6/6.0.6.md) (
-  PR #796)
+  _Back-end_ [Upgrade to .NET 6 - SDK 6.0.301 (Runtime: 6.0.6)](https://github.com/dotnet/core/blob/main/release-notes/6.0/6.0.6/6.0.6.md)
+  (PR #796)
 - [x] (Changed) _Back-end_ Include exiftool, admin1CodesASCII and cities1000 in build script (PR
   #815)
 - [x] (Changed) _Back-end_ Change exiftool, admin1CodesASCII and cities1000 location to dependencies
@@ -891,8 +1191,8 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Change) _Back-end_ Changed SHA1CryptoServiceProvider to SHA1.Create (PR #733)
 - [x] (Change) _Back-end_ For Development change http port to 4000 instead of 5000 (PR #738)
 - [x] (Changed) Back-end Upgrade to .NET 6 - SDK 6.0.300 (Runtime: 6.0.5) (PR #746)
-- [x] (Fixed) _App_ In the StarskyApp click with the middle mouse button on item gives a blank
-  page (Issue #743 / PR #743)
+- [x] (Fixed) _App_ In the StarskyApp click with the middle mouse button on item gives a blank page
+  (Issue #743 / PR #743)
 - [x] (Fixed) _App_ In the StarskyApp Reload waiting to go to app keeps hanging (Issue #737 / PR
   #743)
 
@@ -907,8 +1207,8 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Fixed) _Front-end_ React unit tests are now succeeding using Windows, Mac/Linux did already
   work (PR #708)
 - [x] (Fixed) _Back-end_ Reference errors for Telemetry (PR #709 / Issue #710)
-- [x] (Fixed) _Back-end_ Issue where colorClass import transform gives a wrong fileHash in
-  database (PR #709)
+- [x] (Fixed) _Back-end_ Issue where colorClass import transform gives a wrong fileHash in database
+  (PR #709)
 - [x] (Fixed) _Back-end_ Parent database items missing, added check (PR #713 / Issue #711)
 - [x] (Fixed) _Back-end_ ColorClass is not written down (bug from #709) (PR #717)
 - [x] (Breaking Change) _Back-end_ WebSocket Data Model is changed (PR #712)
@@ -942,17 +1242,17 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Changed) _Back-end_ Upgrade deps ImageSharp and RazorLight (PR #652)
 - [x] (Changed) _Back-end_ Write stream to unique temp folder to avoid collision with filenames (PR
   #653)
-- [x] (Changed) _Tools_ Fix some end2end tests (PR #653)
+- [x] (Changed) _Tools_ Fix some end-to-end tests (PR #653)
 - [x] (Fixed) _Back-end_ System.OutOfMemoryException trigger Garbage collection (PR #661 / Issue
   #660)
 - [x] (Fixed) _Back-end_ Remove Apple from VideoUseLocalTime since they use UTC (PR #661)
-- [x] (Fixed) _Back-end_ Write first tmp file in upload controller to avoid partly written stream (
-  PR #661 / Issue #662)
+- [x] (Fixed) _Back-end_ Write first tmp file in upload controller to avoid partly written stream
+  (PR #661 / Issue #662)
 - [x] (Fixed) _Back-end_ PreserveCompilationContext set for RazorLight cshtml generation
 - [x] (Fixed) _Back-end_ Fix ImageSharp default behavior for writing base64 strings (PR #665 / Issue
   #664)
-- [x] (Fixed) _Back-end_ Should not add TelemetryClient, instead re-use it to avoid memory issues (
-  PR #666)
+- [x] (Fixed) _Back-end_ Should not add TelemetryClient, instead re-use it to avoid memory issues
+  (PR #666)
 - [x] (Fixed) _Back-end_ When publish use extension of output type instead of source type (PR #666)
 - [x] (Fixed) _Back-end_ Add retry with delay for QueryGetAllObjects (PR #666)
 - [x] (Fixed) _Back-end_ Fix culture for tests and mp4/quicktime (PR #673)
@@ -970,7 +1270,7 @@ _Known issues #1106, #1107 and #1108_
 ## version 0.5.0-beta.1 - 2022-01-11
 
 - [x] (Changed) _Back-end_ Add request tracking for FSW SyncWatcherConnector (PR #589)
-- [x] (Changed) _Tools_ Add insider script for download Github artifacts (PR #589)
+- [x] (Changed) _Tools_ Add insider script for download GitHub artifacts (PR #589)
 - [x] (Changed) _App_ Middle mouse click in Electron app shows login page instead of content (PR
   #596 Issue #592 and PR #600)
 - [x] (Changed) _Front-end_ Add Trash title instead of !delete! (PR #597)
@@ -996,7 +1296,7 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Changed) _Back-end_ Upgrade Electron to 16.x and Electron Builder to 22.14.x (PR #571)
 - [x] (Breaking change) _Back-end_ rename "/api/sync/mkdir" to /api/disk/mkdir (PR #574)
 - [x] (Breaking change) _Back-end_ rename "/api/sync/rename" to /api/disk/rename (PR #574)
-- [x] (Changed) _Tools_ Upgrade local build tools Cake __(Cake isn't used anymore)__ and
+- [x] (Changed) _Tools_ Upgrade local build tools Cake **(Cake isn't used anymore)** and
   dotnet-reportGenerator-globalTool and dotnet-sonarScanner (PR #575)
 - [x] (Changed) _Back-end_ Avoid Disposed Query objects in syncWatcherConnector (PR #575)
 - [x] (Changed) _Back-end_ change FileSystemWatcher to BufferingFileSystemWatcher (PR #575)
@@ -1010,7 +1310,7 @@ _Known issues #1106, #1107 and #1108_
   #483)
 - [x] (Fixed) _Back-end_ Fixed issue with Sony Lens Tamron lenses are displaying dashes (PR #483)
 - [x] (App) _Back-end_ UI update with storage folder is reverted after restart (PR #584 Issue #582)
-- [x] (Breaking change) _Back-end_ Dropped support for older Mac OS version: now 10.15+ is required
+- [x] (Breaking change) _Back-end_ Dropped support for older macOS version: now 10.15+ is required
   see:
 - [x] (Breaking change) Dropped support
   link: https://github.com/dotnet/core/blob/main/release-notes/3.1/3.1-supported-os.md
@@ -1064,8 +1364,8 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Added) _Back-end_ Add Application Insights logging for CLI Applications (Admin, Geo, Import,
   Synchronize, Thumbnail) (PR #552)
 - [x] (Changed) _Back-end_ Add dispose on parallel jobs (PR #552)
-- [x] (Added) _Back-end_ Add index for IX_ImportIndex_FileHash and IX_Credentials_Id_Identifier (PR
-  #555)
+- [x] (Added) _Back-end_ Add index for IX_ImportIndex_FileHash and `IX_Credentials_Id_Identifier`
+  (PR #555)
 - [x] (Added) _Back-end_ Fix for cache ManualSync when item is removed or added its now correct
   updated (PR #555)
 - [x] (Fixed) _Front-end_ Fix for Safari 14.x and newer that after close a modal, the scroll isn't
@@ -1080,8 +1380,8 @@ _Known issues #1106, #1107 and #1108_
 
 ## version 0.4.12 - 2021-11-04
 
-- [x] (Changed) _Back-end_ Your account is locked for an hour when you enter 3 non valid passwords (
-  PR #443 & #445 & #446)
+- [x] (Changed) _Back-end_ Your account is locked for an hour when you enter 3 non-valid passwords
+  (PR #443 & #445 & #446)
 - [x] (Changed) _Back-end_ Database migration for AccessFailedCount, LockoutEnabled and LockoutEnd
   in Users table (PR #443 & #445)
 - [x] (Fixed) _Back-end_ Group parts of the regex together to make the intended operator precedence
@@ -1091,11 +1391,11 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Fixed) _Back-end_ Dispose error on index page (Issue #424 / PR #449)
 - [x] (Added) _Back-end_ Support for `-software` search (issue #441 / PR #450)
 - [x] (Added) _Back-end_ Docker compose support (PR #469)
-- [x] (Change) _Front-end_ Remove Enzeme as framework for unittests and use react testing
-  framework (PR #463)
+- [x] (Change) _Front-end_ Remove Enzeme as framework for unittests and use React testing framework
+  (PR #463)
 - [x] (Change) _Back-end_ Retry for DiskWatcher (PR #479)
-- [x] (Change) _Back-end_ Max amount of retry for DiskWatcher when folders are not accessible (
-  chown) (PR #490)
+- [x] (Change) _Back-end_ Max amount of retry for DiskWatcher when folders are not accessible
+  (chown) (PR #490)
 - [x] (Changed) _Back-end_ DiskWatcher in combination with child folders that have no access keeps a
   known issue
 - [x] (Fixed) _Back-end_ Skip folders with meta thumbnail tool when folder has no read rights (PR
@@ -1113,7 +1413,7 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Security) _Front-end_ Upgrade npm packages for clientapp/starskyapp (PR #431)
 - [x] (Changed) _Back-end_ Config order is documented in verbose help (add: -h -v to cli apps) (PR
   #432)
-- [x] (Changed) _Back-end_ When new, make more clear how to setup storageFolder path (PR #429)
+- [x] (Changed) _Back-end_ When new, make more clear how to set up storageFolder path (PR #429)
 - [x] (Fixed) _Back-end_ When download.geonames.org is down pick mirror (PR #434)
 - [x] (Added) _Back-end_ more logging for exiftool downloader (PR #434)
 - [x] (Added) _Back-end_ Fix websocket exception issues (PR #442 Issue #440 #436)
@@ -1122,11 +1422,11 @@ _Known issues #1106, #1107 and #1108_
 
 - [x] (Fixed) _Back-end_ Performance change, FileIndexItem uses less memory in the application (PR
   #410)
-- [x] (Fixed) _Back-end_ Change Replace to use a single database query and update to empty string (
-  PR #412)
+- [x] (Fixed) _Back-end_ Change Replace to use a single database query and update to empty string
+  (PR #412)
 - [x] (Fixed) _Back-end_ Fix fast updating items to update the cache before update (PR #412)
-- [x] (Change) _Back-end_ Push direct to socket when update or replace to avoid undo after a
-  second (PR #412)
+- [x] (Change) _Back-end_ Push direct to socket when update or replace to avoid undo after a second
+  (PR #412)
 - [x] (Change) _Back-end_ Add 2000 px and 300 px size for thumbnails to match better with larger and
   smaller screens (PR #380)
 - [x] (Change) _Back-end_ Add Meta Thumbnail (150px) to get faster archive and search pages (PR
@@ -1151,17 +1451,17 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Changed) _Front-end_ Upgrade npm packages in clientapp (PR #421)
 - [x] (Changed) _Tools_ Upgrade npm packages in starsky-tools/thumbnail (PR #422)
 - [x] (Added) _App_ Add logging to app and write it to disk (PR #423)
-- [x] (Fixed) _Back-end_ Fix issue where sync with empty database adds a folder with only / to
-  view (PR #423)
-- [x] (Changed) _Back-end_ Enable useDiskWatcher by default, so file changes are picked up
-  directly (PR #423)
-- [x] (Added) _App_ Logs are stored by default in AppData or Application Support or .config folder (
-  PR #423)
+- [x] (Fixed) _Back-end_ Fix issue where sync with empty database adds a folder with only / to view
+  (PR #423)
+- [x] (Changed) _Back-end_ Enable useDiskWatcher by default, so file changes are picked up directly
+  (PR #423)
+- [x] (Added) _App_ Logs are stored by default in AppData or Application Support or .config folder
+  (PR #423)
 
 ## version 0.4.9 - 2021-06-17
 
 - [x] (Fixed) _Front-end_ Show error when update fails in archive list (PR #391)
-- [x] (Fixed) _Front-end_ Fix for keeps loading forever if use fileList (archive) fails (issue
+- [x] (Fixed) _Front-end_ Fix for keeps loading forever if you use fileList (archive) fails (issue
   #382 & PR #392)
 - [x] (Fixed) _Front-end_ Add retry/reload button in Application Exception page (PR #392)
 - [x] (Fixed) _Back-end_ Refactor Update validation to perform faster _(using a single query)_ (PR
@@ -1185,8 +1485,8 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Changed) _Back-end_ When run sync v2, only check on last edit time instead of filesize (PR
   #362 & PR #361)
 - [x] (Added) _Back-end_ Added logs to Application Insights when key is configured (PR #363)
-- [x] (Added) _Back-end_ Add manual sync for new api (/api/synchronize) and update via websockets (
-  PR #363)
+- [x] (Added) _Back-end_ Add manual sync for new api (/api/synchronize) and update via websockets
+  (PR #363)
 - [x] (Added) _Front-end_ Change manual sync to new api (/api/synchronize) (PR #363)
 - [x] (Fixed) _Front-end_ Force sync is not endless loading after socket update (Issue #371 & PR
   #375)
@@ -1210,8 +1510,8 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Fixed) _Back-end_ Fix for SQLite exception (pull/348 issue/344)
 - [x] (Fixed) _Tools_ Make install scripts easier for the server in combination with PM2 (pull/348)
 - [x] (Fixed) _Back-end_ DbUpdateConcurrencyException save after, instead of nothing (pull #349)
-- [x] (Fixed) _Back-end_ fix issue where rename did not work in combination with useDiskWatcher (
-  issue #347 pull #349)
+- [x] (Fixed) _Back-end_ fix issue where rename did not work in combination with useDiskWatcher
+  (issue #347 pull #349)
 - [x] (Fixed) _Front-end_ input field when using safari you should not break words (pull #359)
 - [x] (Changed) _Back-end_ Geo CLI downloads now on startup dependencies (Issue #340 / pull #351)
 - [x] (Fixed) _Back-end_ Rename service should now work with useDiskWatcher:true (Issue #352 / pull
@@ -1227,8 +1527,8 @@ _Known issues #1106, #1107 and #1108_
   #313)
 - [x] (Fixed) _Front-end_ Implicit delete by updating from sockets should now not cover collection
   items with the same base name (PR #313)
-- [x] (Fixed) _Back-end_ When use DeleteItem the child directories are not stored in the database (
-  PR #314)
+- [x] (Fixed) _Back-end_ When use DeleteItem the child directories are not stored in the database
+  (PR #314)
 - [x] (Fixed) _Back-end_ Give removed items back when using `/api/rename` as status
   NotFoundSourceMissing (PR #314)
 - [x] (Fixed) _Back-end_ Don't create duplicate database items when there is already a database item
@@ -1243,7 +1543,7 @@ _Known issues #1106, #1107 and #1108_
   no UI option yet (PR #302 Issue #251)
 - [x] (Fixed) _Front-end_ DetailView command click on close keeps loading (PR #324 Issue #316)
 - [x] (Changed) _Front-end_ Rename of 'Close' to 'Parent Folder' because its looks like closing a
-  window and it isn't the same (PR #324)
+  window, and it isn't the same (PR #324)
 
 ## version 0.4.5 - 2021-02-14
 
@@ -1269,9 +1569,9 @@ _Known issues #1106, #1107 and #1108_
 ## version 0.4.4 - 2021-01-10
 
 - [x] (Security) _App_ npm audit fix node_modules/ini 1.3.8
-- [x] (Fixed) _Front-end_ When updating tags in sidebar and refresh afterwards its now not the old
+- [x] (Fixed) _Front-end_ When updating tags in sidebar and refresh afterward its now not the old
   value anymore
-- [x] (Fixed) _App_ Starting from another user in Mac OS should work now
+- [x] (Fixed) _App_ Starting from another user in macOS should work now
 - [x] (Fixed) _Front-end_ Label copy (press c and v) does not save with titles - issue #248
 - [x] (Fixed) _Front-end_ update websocket data for other items outside view when receiving data
   bug - issue #265
@@ -1300,7 +1600,7 @@ _Known issues #1106, #1107 and #1108_
 
 - [x] (Changed) _Docs_ Update docs and remove old projects from docs
 - [x] (Security) _Frond-end_ Upgrade ClientApp CRA _(Create React App 4.0.1 2020-11-23)_
-- [x] (Security) _Frond-end_ Upgrade ClientApp Typescript version to 4.1.2
+- [x] (Security) _Frond-end_ Upgrade ClientApp TypeScript version to 4.1.2
 - [x] (Security) _Frond-end_ Upgrade ClientApp React version to 17.0.1
 - [x] (Added) _Front-end_ Add warning when Application fails for trash and search
 - [x] (Added) _Front-end_ Add menu text & Rename Collection mode to Show raw files
@@ -1326,7 +1626,7 @@ _Known issues #1106, #1107 and #1108_
 - [x] (Added) _Back-end_ Notify realtime websockets when DiskWatcher detects changes
 - [x] (Added) _Back-end_ Notify other users when a file or folder is moved #212
 - [x] (Changed) _Back-end_ Importer does update the database when file copy happens #104
-- [x] (Fixed) _Back-end_ Item exist but not in folder cache, it now add this item to cache #228
+- [x] (Fixed) _Back-end_ Item exist but not in folder cache, it now adds this item to cache #228
 - [x] (Added) _Back-end_ Check if Exiftool exist before running the import CLI
 
 ## version 0.4.0 - 2020-11-14
@@ -1335,7 +1635,7 @@ _Please check the breaking changes of 0.4.0-beta.0 and 0.4.0-beta.1_
 
 - [x] (Changed) _App_ Add styling to settings UI in App
 - [x] (Fixed) _Back-end_ Add extra catch to prevent sync issues when exif reading fails
-- [x] (Deprecated) _Back-end_ Json Sidecar format is very likely to change in future releases and be
+- [x] (Deprecated) _Back-end_ JSON Sidecar format is very likely to change in future releases and be
   incompatible
 - [x] (Added) _App_ Add extra delay to check for updates to avoid issues when local
 - [x] (Added) _App_ Add fix for selecting wrong domains to avoid an exception
@@ -1343,20 +1643,19 @@ _Please check the breaking changes of 0.4.0-beta.0 and 0.4.0-beta.1_
   done (this is fixed)
 - [x] (Security) _Back-end_ Upgrade .NET Core (TargetFramework) to 3.1.9 (using SDK 3.1.403)
 - [x] (Fixed) _Front-end_ Clean Front-end cache when moving file/renaming file
-- [x] (Fixed) _Front-end_ Change text when selecting an non existing filter combination
+- [x] (Fixed) _Front-end_ Change text when selecting a non-existing filter combination
 - [x] (Fixed) _Back-end_ Fix for dispose Errors in Query
 - [x] (Fixed) _Back-end_ Allow upload to folder with files that are uppercase
 - [x] (Fixed) _Back-end_ Database-item is now correct updated when you move an item to the root
   folder (/)
 - [x] (Security) _App_ Update Electron to 10.1.5 (Node 12.16.x and Chromium 85.0.x)
-- [x] (Added) _Back-end_ In the rename/move API When enable Collections, this files are also moved (
-  file to folder)
+- [x] (Added) _Back-end_ In the rename/move API When enable Collections, these files are also moved
+  (file to folder)
 - [x] (Added) _Back-end_ Xmp sidecar files are moved with gif/bmp/Raw/mp4 file types
-- [x] (Added) _Back-end_ In the rename API When enable Collections, this files are also moved (file
-  to deleted)
+- [x] (Added) _Back-end_ In the rename API When enable Collections, these files are also moved (file
+  to delete)
 - [x] (Deprecated) _App_ The current app-settings (so only the default app/remote location) are
-  going to change.
-  if you update those could be gone. but you could set them again
+  going to change. if you update those could be gone. but you could set them again
 
 ## version 0.4.0-beta.2 - 2020-11-04
 
@@ -1364,24 +1663,24 @@ _Please check the breaking changes of 0.4.0-beta.0 and 0.4.0-beta.1_
 - [x] (Changed) _Back-end_ UseRealtime (sockets) backend option changed to enable by default
 - [x] (Fixed) _Front-end_ When updating files with realtime mode on, collection mode raws are shown
   after update
-- [x] (Added) _Back-end_ API to check if current version is the latest on github releases
+- [x] (Added) _Back-end_ API to check if current version is the latest on GitHub releases
 - [x] (Added) _Front-end_ Clientside check for latest version (click away for 4 days)
 - [x] (Added) _App_ Check for latest version and click away for 4 days
 
 ## version 0.4.0-beta.1 - 2020-10-31
 
-_First release on Github Releases_
+_First release on GitHub Releases_
 
-- [x] (Added) _App_ Press 'Command/Ctrl + E' to Edit a file with local tools (Mac OS & Windows)
+- [x] (Added) _App_ Press 'Command/Ctrl + E' to Edit a file with local tools (macOS & Windows)
 - [x] (Fixed) _Front-end_ Going next en prev in search detail view context is going more smooth
 - [x] (Fixed) _Back-end_ Allow websockets in CSP for Safari and old Firefox
-- [x] (Breaking change) _Back-end_ Change "/api/health/version" now its needed to upgrade StarskyApp
-  to 0.3 or newer
+- [x] (Breaking change) _Back-end_ Change "/api/health/version" now It's needed to upgrade
+  StarskyApp to 0.3 or newer
 - [x] (Added) _Back-end_ Add Sidecar API (xmp files) for getting by filepath
 - [x] (Added) _Back-end_ Uploading Sidecar API (xmp files)
 - [x] (Fixed) _Back-end_ Fix issue where rename did serve a 500 page after successful renaming
 - [x] (Fixed) _Back-end_ Uploading image with colorClass keeps it own colorClass instead of number
-  0/ grey
+  0/ gray
 - [x] (Fixed) _Back-end_ Remove file from temp folder after thumbnail upload (and copy it to
   thumbnailTemp)
 - [x] (Deprecated) _inotify-settings_ Plans to integrate inotify-wait in to the core product
@@ -1437,7 +1736,7 @@ _In the next major release websockets are used, please note when using a reverse
 - [x] (Added) _Back-end_ Realtime foundation project to support WebSocket updates (start on issue
   #75)
 - [x] (Added) _Back-end_ Importer asterisk does not always pick first item (fix issue #140)
-- [x] (Added) _Back-end_ Health Details are logged without Json Exception in Application Insights
+- [x] (Added) _Back-end_ Health Details are logged without JSON Exception in Application Insights
 - [x] (Added) _Front-end_ Add link to register page on login screen
 - [x] (Added) _Front-end_ Add link to login page on register screen
 - [x] (Added) _Front-end_ Add 'Move to Trash' to search pages
@@ -1446,8 +1745,8 @@ _In the next major release websockets are used, please note when using a reverse
 - [x] (Fixed) _Front-end_ Add loading delete and undo delete for trash page
 - [x] (Changed) _Front-end_ Upload multiple files after each other instead of in once
 - [x] (Fixed) _Front-end_ Show error status when upload fails instead of loading
-- [x] (Added) _Front-end_ Archive/Search/Trash - When in select mode you can add multiple files
-  to the selection by pressing the shift key and click
+- [x] (Added) _Front-end_ Archive/Search/Trash - When in select mode you can add multiple files to
+  the selection by pressing the shift key and click
 - [x] (Added) _Front-end_ In the search suggestion field arrow up and down keys select next / prev
 - [x] (Fixed) _Front-end_ When typing a suggestion remove the field gives you the main menu back
 - [x] (Security) _App_ update Electron to 9.3.1
@@ -1457,16 +1756,16 @@ _In the next major release websockets are used, please note when using a reverse
 - [x] (Fixed) _Front-end_ DetailView - DateTime push in DetailView has no influence on colorClass
   anymore
 - [x] (Fixed) _Front-end_ DetailView - Links to collections are always with `details=true`
-- [x] (Fixed) _Front-end_ DetailView - When pressing delete the entire clientSide cache is cleared (
-  to avoid next/prev issues)
+- [x] (Fixed) _Front-end_ DetailView - When pressing delete the entire clientSide cache is cleared
+  (to avoid next/prev issues)
 - [x] (Fixed) _Front-end_ Archive - When selecting a new colorClass this is added to the filter
 - [x] (Fixed) _Front-end_ DetailView - Safari 12 and lower does autorotate the image correct
-- [x] (Added) _CLI_ Stop with warning when running WebHtmlPublish over the same folder (checks
-  for `_settings.json`)
+- [x] (Added) _CLI_ Stop with warning when running WebHtmlPublish over the same folder (checks for
+  `_settings.json`)
 - [x] (Fixed) _Front-end_ Archive - When click on a Link in Archive, with command key it should
   ignore preloader
 - [x] (Fixed) _Front-end_ Modal Sync Manually - Folders with plus `+` in the url are synced
-- [x] (Fixed) _Front-end_ Modal Sync Manually - When ColorClass is selected, its now updating the
+- [x] (Fixed) _Front-end_ Modal Sync Manually - When ColorClass is selected, it's now updating the
   state to keep the selection
 - [x] (Fixed) _Front-end_ Modal Sync Manually - Sync Manual and Clears Cache cleans now also the
   client cache.
@@ -1478,8 +1777,8 @@ _In the next major release websockets are used, please note when using a reverse
   entire text
 - [x] (Security) _Back-end_ Upgrade .NET Core (TargetFramework) to 3.1.8 (using SDK 3.1.402)
 - [x] (Added) _CLI_ Add account creation by StarskyAdminCli
-- [x] (Added) _AppSettings.UseHttpsRedirection_ - Redirect users to https page.
-  You should enable before going to production. Always disabled in debug/develop mode
+- [x] (Added) _AppSettings.UseHttpsRedirection_ - Redirect users to https page. You should enable
+  before going to production. Always disabled in debug/develop mode
 - [x] (Added) _CLI_ Show DateTime when the Assemblies are build with the flags: `-h -v`
 
 ## version 0.3.1 - 2020-09-08
@@ -1489,7 +1788,7 @@ _In the next major release websockets are used, please note when using a reverse
   devices
 - [x] (Added) _Front-end_ Warning when video is not found
 - [x] (Added) _Front-end_ Warning when playback is not supported or not working
-- [x] (Added) _Back-end_ Download API has now default client side caching
+- [x] (Added) _Back-end_ Download API has now Defaulted client side caching
 - [x] (Added) _Front-end_ Add Preloader for ColorClass filter, only used when using this app on a
   slow server
 - [x] (Added) _Front-end_ Add updating parent items in the front-end cache
@@ -1498,12 +1797,11 @@ _In the next major release websockets are used, please note when using a reverse
 - [x] (Added) _Back-end_ Search - search for colorClass by indexer `--colorclass=1`
 - [x] (Added) _Front-end_ DetailView - Add fast copy for DetailView (press c to save tags, title and
   description)
-- [x] (Added) _Front-end_ DetailView - Add fast paste for DetailView (press v to overwrite tags,
+- [x] (Added) _Front-end_ DetailView - Add fast `paste` for DetailView (press v to overwrite tags,
   title and description)
 - [x] (Added) _Front-end_ DetailView - Show Notification dialog when Copy or Paste action happens
 - [x] (Fixed) _Front-end_ Search/DetailView - When going fast to the next/prev items this is
-  requesting
-  relativeObjects again to avoid displaying the next icon but not able to click on it
+  requesting relativeObjects again to avoid displaying the next icon but not able to click on it
 - [x] (Added) _Back-end_ Add Response compression in ASP.NET Core
 - [x] (Fixed) _Back-end_ Change Cache time to 365 days for clientapp and wwwroot
 
@@ -1521,8 +1819,8 @@ _Note: When you upgrade from 0.2.7 please make sure you have applied the configu
 - [x] (Added) _Front-end_ Gpx view, go to current location (no marker, only change view)
 - [x] (Security) _Frond-end_ Upgrade ClientApp CRA _(Create React App 3.4.3 2020-08-12)_
 - [x] (Fixed) _Front-end_ Add Preloader icon when pressing ColorClassSelect
-- [x] (Fixed) _Front-end_ For Archive and Search: When in select mode and navigate next to
-  the select mode is still on but there are no items selected
+- [x] (Fixed) _Front-end_ For Archive and Search: When in select mode and navigate next to the
+  select mode is still on but there are no items selected
 
 ## version 0.3.0-beta.1 - 2020-08-16
 
@@ -1537,7 +1835,7 @@ _Note: When you upgrade from 0.2.7 please make sure you have applied the configu
 - [x] (Added) _Back-end_ Update meta information for folders
 - [x] (Added) _Back-end_ Write component
 - [x] (Added) _Back-end_ Add read component (sync) (not implemented)
-- [x] (Added) _Back-end_ Move json sidecar file
+- [x] (Added) _Back-end_ Move JSON sidecar file
 - [x] (Added) _Back-end_ Directory sidecar write file
 - [x] (Fixed) _Back-end_ Unknown/GPX files sidecar files
 - [x] (Fixed) _Back-end_ GPX rename file does not work
@@ -1565,7 +1863,7 @@ _Note: When you upgrade from 0.2.7 please make sure you have applied the configu
   scope.
 - [x] (Added) _Back-end_ `SYSTEM_TEXT_ENABLED` flag is enabled
 - [x] (Changed) _App_ update Electron to 9.0
-- [x] (Changed) _App_ remove inline javascript
+- [x] (Changed) _App_ remove inline JavaScript
 - [x] (Changed) _Back-end_ rename to "/api/account/change-secret"
 - [x] (Added) _Front-end_ Add preferences pane
 - [x] (Added) _Front-end_ Add first version of preferences-app-settings
@@ -1579,7 +1877,7 @@ _Note: When you upgrade from 0.2.7 please make sure you have applied the configu
 - [x] (Fixed) _Front-end_ Chrome 81+ Exif rotation on non-thumbnail images #48
 - [x] (Fixed) _Back-end_ Redirect with Prefix issue #49
 - [x] (Security) _Back-end_ Upgrade .NET Core (TargetFramework) to 3.1.4 (using SDK 3.1.300)
-- [x] (Fixed) _App_ Add playback for video in App Issue #53
+- [x] (Fixed) _App_ Add playback for video in-App Issue #53
 - [x] (Fixed) _App_ StarskyApp should see map Issue #52
 - [x] (Fixed) _Front-end_ Download folders with + (plus) not found Issue #54
 
@@ -1617,7 +1915,7 @@ _Note: When you upgrade from 0.2.7 please make sure you have applied the configu
 - [x] (Added) _Tools_ allow multiple inputs in `dropbox-importer`
 - [x] (Fixed) _Back-end_ QueueBackgroundWorkItem has now Application Insights Telemetry tracking for
   exceptions
-- [x] (Fixed) _Back-end_ Fix for imageFormat GPX. does now support without xml prefix
+- [x] (Fixed) _Back-end_ Fix for imageFormat GPX. does now support without XML prefix
 - [x] (Fixed) _Back-end_ Bugfix for Importer to allow .XMP files read and copy
 
 ## version 0.2.3 - 2020-05-04
@@ -1653,7 +1951,7 @@ _Note: When you upgrade from 0.2.7 please make sure you have applied the configu
 - [x] (Added) _Front-end_ Timezone issues in Safari
 - [x] (Feature) _Front-end_ Add menu for search
 - [x] (Fixed) _Front-end_ Collection support in update tags / ColorClassSelect
-- [x] (Fixed) _Front-end_ navigator.language issue in Safari
+- [x] (Fixed) _Front-end_ `navigator.language` issue in Safari
 - [x] (Changed) _Front-end_ use `starsky` prefix in api urls
 - [x] (Fixed) _Front-end_ use `starsky` prefix only when needed
 - [x] (Fixed) _Back-end_ Cookie path fix for stuck in 'Do you want to log out?' screen
@@ -1725,7 +2023,7 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 - [x] (feature) _Back-end_ shutterSpeed XMP in file read/write support
 - [x] (feature) _Back-end_ isoSpeed XMP in file read/write support
 - [x] (feature) _Back-end_ focalLength XMP in file read/write support
-- [x] (bugfix) _Back-end_ search fix bug where Make/Model is giving a Exception (fixed)
+- [x] (bugfix) _Back-end_ search fix bug where Make/Model is giving an Exception (fixed)
 - [x] (bugfix) _Front-end_ clientside bug dateTime is not displayed correct
 
 ## version 0.1.16 - 2020-02-23
@@ -1740,8 +2038,7 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 - [x] (bugfix) _Frond-end_ Add length limit length for tags
 - [x] (feature) _Back-end_ Change Password for current user (API only)
 - [x] (bugfix) _Back-end_ System.IO.EndOfStreamException: Expected to read 372 payload bytes but
-  only received 21.
-  on `/api/search?t=-Datetime>1+-Datetime<0+-ImageFormat:jpg` (Timeout issue)
+  only received 21. on `/api/search?t=-Datetime>1+-Datetime<0+-ImageFormat:jpg` (Timeout issue)
 - [x] (bugfix) Unit tests for NOT queries `/search?t=-Datetime%3E7%20-ImageFormat-%22tiff%22`
 - [x] (performance) _Back-end_ refactoring of `/api/search`
 - [x] (performance) _Back-end_ refactoring of `SearchSuggestionsService`
@@ -1754,7 +2051,7 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 
 ## version 0.1.15 - 2020-02-06
 
-- [x] (bugfix) _Front-end_ Drag'n drop is now only with files
+- [x] (bugfix) _Front-end_ Drag’n’drop is now only with files
 - [x] (version) _Back-end_ _Legacy starsky.netFramework_ 0.1.15 release included
 - [x] (version) _Back-end_ _dependencies_ Microsoft.EntityFrameworkCore,
   Microsoft.Extensions.Configuration to 3.1.1
@@ -1767,14 +2064,14 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 
 - [x] (bugfix) _back-end_ Security fixes in controllers
 - [x] (bugfix) _back-end + front-end_ name: colorClassActiveList replace everywhere
-- [x] (version) _Back-end_ update to .NET .Core SDK 3.1.101 and version 3.0.2 (TargetFramework).
-  Run `./build.sh` before you start developing
+- [x] (version) _Back-end_ update to .NET .Core SDK 3.1.101 and version 3.0.2 (TargetFramework). Run
+  `./build.sh` before you start developing
 - [x] (bugfix) _Front-end_ preloader when uploading
 - [x] (bugfix) _Front-end_ translations in item-list-view, item-text-list-view,
 - [x] (bugfix) _Front-end_ translations in containers/search, containers/trash, search, trash and
   trash-page
 - [x] (bugfix) _Front-end_ translations in menu-trash and modal-export (isProcessing ===
-  ProcessingState.server)
+  `ProcessingState.server`)
 - [x] (feature) _Front-end_ tags on folder change to two line
 - [x] (feature) _Front-end_ _Back-end_ Health view, to make more clear when paths are configured
   right
@@ -1801,13 +2098,13 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 - [x] (feature) _Front-end_ Move file in menu
 - [x] (bugfix) _API_ fix various issues in `/api/rename`
 - [x] (remove) _General_ starskyApp content
-- [x] (docs) _General_ add html generation to build process
+- [x] (docs) _General_ add HTML generation to build process
 - [x] (remove) _API_ only the retryThumbnail is removed `api/thumbnail?retryThumbnail=true`  
   (remove thumbnail if corrupt) due public facing
 - [x] (remove) _Front-end_ search replace is no longer a beta feature, so no feature toggle
 - [x] (bugfix) _Front-end_ archive updating multiple values didn't provide the right results
-- [x] (bugfix) _Front-end_ when pressing multiple colorClass items with the value 0 (
-  colorless/no-color) these are updated
+- [x] (bugfix) _Front-end_ when pressing multiple colorClass items with the value 0
+  (colorless/no-color) these are updated
 - [x] (bugfix) _Front-end_ fix issue where force sync and clear cache didn't update the view
 - [x] (bugfix) _Front-end_ fix issue Collections toggle where not correct shown
 - [x] (feature) _API_ Add `/sync/mkdir` to create directories and sync to the db
@@ -1828,18 +2125,18 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 - [x] (bugfix) _Front-end_ When going from Archive to Detailview and back the scrollstate is still
   the same (fixed)
 - [x] (feature) _Front-end_ Dark theme style added
-- [x] (bugfix) _Front-end_ _Chrom(e,ium)_ the location after logging in now updated (fixed)
+- [x] (bugfix) _Front-end_ _Chrom (e,ium)_ the location after logging in now updated (fixed)
 - [x] (bugfix) _CORS_ Add AllowCredentials policy for production
 - [x] (feature) _Front-end_ Next/Prev back in Detailview is now also support when searching
 - [x] (change) _Front-end_ Remove V1 from main menu
 - [x] (feature) _API_ Add new endpoint `/api/search/relativeObjects`
 - [x] (bugfix) _Front-end_ change default outline for Chrome/Safari
-- [x] (bugfix) _Front-end_ fix document.title undefined error
+- [x] (bugfix) _Front-end_ fix `document.title` undefined error
 - [x] (bugfix) _Front-end_ fix issue where on empty search query a sidebar is shown
-- [x] (bugfix) _Front-end_ When import a non supported image Ok is shown
+- [x] (bugfix) _Front-end_ When import a non-supported image Ok is shown
 - [x] (feature) _Front-end_ Show GPX Files with a map (powered by leaflet/openstreet maps)
 - [x] (change) _Back-end_ **Breaking change** Rename suggest API from `/suggest` to `/api/suggest`
-- [x] (bugfix) _Front-end_ Rotation in Detailview on iPad OS 13+ is working (fixed)
+- [x] (bugfix) _Front-end_ Rotation in DetailView on iPadOS 13+ is working (fixed)
 - [x] (feature) _API_ Add is Valid Filename check on rename API (`/api/rename`)
 
 ## version 0.1.10 - 2019-12-15
@@ -1847,9 +2144,9 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 - [x] (bugfix) Archive to After pressing 'Apply' the updates are not shown
 - [x] (version) _Front-end_ Upgrade ClientApp from React 16.9.0 to 16.9.15 _(Create React App 3.3.0,
   5 Dec 2019)_
-- [x] (bugfix) _Front-end_ Front-end for Rename files (in detailview)
+- [x] (bugfix) _Front-end_ Rename files (in `detailview`)
 - [x] (feature) _Front-end_ (front-end) 'Rotate to Right'
-- [x] (bugfix) _Front-end_ Improve Unit test coverage (at least 80% on coverage-report _561 mstest
+- [x] (bugfix) _Front-end_ Improve Unit test coverage (at least 80% on coverage-report _561 `mstest`
   and 271 jest tests_)
 - [] (bug) _Front-end_ `/starsky` paths are not supported **not fixed**
 
@@ -1857,14 +2154,14 @@ _Should build before 2020-04-22, Import UnitTests have a date bug. For all versi
 
 _Upgrade to .NET Core 3.0 (TargetFramework) & EF Core 3.1-preview3_
 
-- [x] use for example '3 hours' instead of yesterday in detailview
+- [x] use for example '3 hours' instead of yesterday in `detailview`
 - [x] (bugfix) EventTarget issue (Safari) when using /import
-- [x] (azure-pipeline) add yaml file to replace classic build pipeline
+- [x] (azure-pipeline) add YAML file to replace classic build pipeline
 - [x] Indexes are working now for MySQL at the first time run
 - [x] Upgrade to .NET Core & EF Core 3.1-preview3 (EF Core 3.0 is missing PredicateBuilder support)
-- [x] (bugfix) 23:00 o'clock/first of month date.spec unittest
-- [] (Add warning) (bug) for iOS Safari only when using .local domains login fails
-  (work around use ip-addresses) (update to iOS13)
+- [x] (bugfix) 23:00 o'clock/first of month `date.spec` unittest
+- [] (Add warning) (bug) for iOS Safari only when using .local domains login fails (work around use
+  ip-addresses) (update to iOS13)
 - [x] Update build pipeline to support multiple runtimes in 1 run
 - [x] Upgrade from Swagger 4.0.1 to Swagger 5 (has breaking changes)
 
@@ -1875,7 +2172,7 @@ _Upgrade to .NET Core 3.0 (TargetFramework) & EF Core 3.1-preview3_
 - [x] Login in V2 layout
 - (bugfix) Catch is used for example the region VA (Vatican City)
 - [x] (bugfix) when offline geoReverseLookup creates an 0 byte zip
-- [x] (bugfix) (UI) in archive mode, selecting and deselecting ColorClass does not include filepaths
+- [x] (bugfix) (UI) in archive mode, selecting and deselecting ColorClass does include `filepaths`
   in request.
 - [x] (bugfix) (UI) when pressing force sync and renew now the view is updated
 - [x] (tools) add Dropbox Import tool
@@ -1883,8 +2180,8 @@ _Upgrade to .NET Core 3.0 (TargetFramework) & EF Core 3.1-preview3_
 - [x] Import page (without link)
 - [x] (bug) GPX, tiff, dng files uploads are not allowed in new UI (fixed)
 - [x] (feature) Geo from Web Interface (including status) - in preview status
-- [x] (bug) Force sync and renew for directories that contain a + sign are passing the wrong
-  values (fixed)
+- [x] (bug) Force sync and renew for directories that contain a + sign are passing the wrong values
+  (fixed)
 - [x] Add unit tests for importing raw's with .xmp files
 - [x] (starsky-tools) add Dropbox import helper tool
 
@@ -1895,7 +2192,7 @@ _Works with .NET Core SDK 3.0.100_
 - (bugfix) LastEdited (in front-end) is now also shown when there is no Datetime
 - (bugfix) after account is created the redirect to a 404 page
 - (bugfix) (layout v1) import to the right controller
-- (alpha api/subject to change json output) /api/health to check the status of the application
+- (alpha api/subject to change JSON output) /api/health to check the status of the application
 - **Breaking change** rename of `starsky-node-client` → `starsky-tools`
 - (starsky-tools/localtunnel) to test local builds
 - starsky-tools/thumbnail, added auto cleanup, allow ranges e.g. 1-20 ago
@@ -1944,7 +2241,7 @@ _Works with .NET Core SDK 3.0.100_
 - Added `ExifStatus.Deleted` including in `ReplaceService`
 - **Breaking API change** from `/search/` to `/api/search`
 - **Breaking API change** from `/search/trash` to `/api/search/trash`
-- **API change** change number of search results per page from 20 to 120
+- **API change** number of search results per page from 20 to 120
 - _Legacy starsky.netFramework_ 0.1.6 release included
 
 ## version 0.1.5.9 - 2019-08-19
@@ -2000,7 +2297,7 @@ _Version number does not match SemVer_
 - bugfix: `/api?f=detailView` pages are now working
 - suggestions are part of the warmup script
 - bugfix: spaces where not rendered correctly during the 'update' call in archive view
-- **bugfix: you could login without password**
+- **bugfix: you could log in without password**
 
 ## version 0.1.5.4 - 2019-04-24
 
@@ -2010,8 +2307,8 @@ _Version number does not match SemVer_
 - Allow CORS for DEBUG mode for localhost domains
 - **CHANGE:** Unauthorised users return 401 on /api (instead of redirect)
 - add: `/import/history` API for viewing recent uploads (today only) _subject to change_
-- **CHANGE** Database Structure: Field added in ImportDatabas
-  Update all your clients at once to avoid issues between -3 and -4
+- **CHANGE** Database Structure: Field added in ImportDatabas Update all your clients at once to
+  avoid issues between -3 and -4
 - _Legacy starsky.netFramework_ 0.1.5.4 release included
 
 ## version 0.1.5.3 - 2019-03-31
@@ -2032,7 +2329,7 @@ _Version number does not match SemVer_
 - [x] check: StarskySyncCli -t (thumbnail service)
 - [x] check: /api/delete
 - [x] check: /api/download photo
-- [x] check: xmpSync for exiftool
+- [x] check: `xmpSync` for exiftool
 - [x] check: starskyWebHtmlCli
 - [x] check: ResizeOverlayImage in webHtmlCli
 - [x] check: if (profile.MetaData) // todo: check if works
@@ -2042,11 +2339,11 @@ _Version number does not match SemVer_
 ## version 0.1.5.2 - 2019-03-22
 
 - exifTool implementation write bug fixed
-- [x] Performance upgrade xmp/tiff files (does not check filehash again)
+- [x] Performance upgrade xmp/tiff files (does not check file hash again)
 - refactor xmp/exif module to support iStorage
-- bugfix to searching filehashes with null content
+- bugfix to searching file hashes with null content
 - include test with incomplete xmp file
-- ExifToolImportXmpCreate in appsettings
+- `ExifToolImportXmpCreate` in `appsettings`
 - Bugfix / bug fix for: issue where import with spaces creates multiple items in the database
 - Already exist: config scheme overwrite feature for command line e.g. --scheme:/yyyy
 - _Legacy starsky.netFramework_ 0.1.5.2 release included
@@ -2062,7 +2359,7 @@ _Version number does not match SemVer_
 - add partial support for || (or) queries using search
     - the type datetime e.g. `-datetime=1 || -datetime=2` is not supported yet
 - bugfix to large int relative to today
-- add support for not queries `-file` to ignore the word file
+- add support for not queries `-file` to ignore the Word file
 - performance improvements to importer
 - .NET Core to 2.1.8 (TargetFramework) (update to dotnet-sdk-2.2.104)
 - input args changed: --recursive (typo)
@@ -2071,14 +2368,14 @@ _Version number does not match SemVer_
 - Search: performance update for searching multiple tags
 - Replace API introduced, search and replace in strings
 - Done some IStorage refactorings, but not complete yet
-- Next/Prev links are now served by backend code to avoid when javascript is not loaded, your
+- Next/Prev links are now served by backend code to avoid when JavaScript is not loaded, your
   selection is reset
 - Add Collections to DetailView model
 - Add more Update/Replace Tests
 
 ## version 0.1.4 - 2019-03-01
 
-- fix issue where login fails results in a error 500
+- fix issue where login fails results in an error 500
 - http push headers update (add /api/info to push on detailView)
 - Initial release of the `sync/rename` api (not implemented in the front-end)
 - Mark FilesHelper as deprecated, use IStorage now
@@ -2092,13 +2389,13 @@ _Version number does not match SemVer_
 - fix init sqlite for legacy app
 - add: replace `{AssemblyDirectory}` in `AppSettingsPublishProfiles.Path`
 - change settings to enable swagger: use now `app__AddSwagger` to enable
-- Create build scripts using Cake __(Cake isn't used anymore)__
+- Create build scripts using Cake **(Cake isn't used anymore)**
 - _Legacy starsky.netFramework_ 0.1.3 release included
 
 ## version 0.1.2 - 2019-02-01
 
-- starskywebftpcli
-- add json export for starskyWebHtmlCli
+- `starskywebftpcli`
+- add JSON export for starskyWebHtmlCli
 - bugfix: migrations
 - change to runtime: 2.1.7
 - add 'import/FromUrl' api

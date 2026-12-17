@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import * as MenuDefault from "../menu-default/menu-default";
 import ApplicationException from "./application-exception";
 
 describe("ApplicationException", () => {
   it("renders", () => {
-    render(<ApplicationException />);
+    const item = render(<ApplicationException />);
+    expect(item).toBeTruthy();
   });
 
   it("should have menu", () => {

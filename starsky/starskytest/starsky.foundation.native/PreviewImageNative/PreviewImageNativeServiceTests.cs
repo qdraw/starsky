@@ -12,7 +12,7 @@ public class PreviewImageNativeServiceTests
 	{
 		var logger = new FakeIWebLogger();
 		var service = new PreviewImageNativeService(logger);
-		return ( service, logger );
+		return (service, logger);
 	}
 
 	[TestMethod]

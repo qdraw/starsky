@@ -124,8 +124,7 @@ public class NewUpdateItemWrapper
 			_logger.LogDebug($"[SyncSingleFile] Trigger Update Item {subPath}");
 		}
 
-		var updateItem = await _newItem.PrepareUpdateFileItemAsync(dbItem, size,
-			_appSettings.ExifToolImportSkipAddInstanceId);
+		var updateItem = await _newItem.PrepareUpdateFileItemAsync(dbItem, size);
 
 		if ( updateItem.Status == FileIndexItem.ExifStatus.OkAndSame )
 		{

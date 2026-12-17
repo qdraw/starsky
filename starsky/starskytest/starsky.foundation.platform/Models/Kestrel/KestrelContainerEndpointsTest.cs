@@ -14,7 +14,7 @@ public class KestrelContainerEndpointsTest
 		Assert.IsNull(kestrelContainer.Https);
 		Assert.IsNull(kestrelContainer.Http);
 	}
-	
+
 	[TestMethod]
 	public void KestrelContainerEndpointsTest_WithHttps()
 	{
@@ -25,13 +25,13 @@ public class KestrelContainerEndpointsTest
 				Url = "https://localhost:5001"
 			}
 		};
-		
+
 		Assert.IsNotNull(kestrelContainer);
 		Assert.IsNotNull(kestrelContainer.Https);
 		Assert.IsNull(kestrelContainer.Http);
-		Assert.AreEqual("https://localhost:5001",kestrelContainer.Https.Url);
+		Assert.AreEqual("https://localhost:5001", kestrelContainer.Https.Url);
 	}
-		
+
 	[TestMethod]
 	public void KestrelContainerEndpointsTest_WithHttp()
 	{
@@ -42,10 +42,10 @@ public class KestrelContainerEndpointsTest
 				Url = "http://localhost:5001"
 			}
 		};
-		
+
 		Assert.IsNotNull(kestrelContainer);
 		Assert.IsNotNull(kestrelContainer.Http);
 		Assert.IsNull(kestrelContainer.Https);
-		Assert.AreEqual("http://localhost:5001",kestrelContainer.Http.Url);
+		Assert.AreEqual("http://localhost:5001", kestrelContainer.Http.Url);
 	}
 }

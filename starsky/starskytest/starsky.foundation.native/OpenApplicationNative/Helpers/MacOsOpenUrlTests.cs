@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -17,6 +16,8 @@ public class MacOsOpenUrlTests
 {
 	private const string ConsoleApp = "/System/Applications/Utilities/Console.app";
 	private const string ConsoleName = "Console";
+
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public void OpenDefault_NonMacOS()
@@ -44,7 +45,7 @@ public class MacOsOpenUrlTests
 	{
 		if ( OperatingSystemHelper.GetPlatform() != OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test if for Mac OS Only");
+			Assert.Inconclusive("This test if for macOS Only");
 			return;
 		}
 
@@ -94,7 +95,7 @@ public class MacOsOpenUrlTests
 	{
 		if ( OperatingSystemHelper.GetPlatform() != OSPlatform.OSX )
 		{
-			Assert.Inconclusive("This test if for Mac OS Only");
+			Assert.Inconclusive("This test if for macOS Only");
 			return;
 		}
 
@@ -106,7 +107,7 @@ public class MacOsOpenUrlTests
 	public void OpenApplicationAtUrl_NonMacOs()
 	{
 		var result = MacOsOpenUrl.OpenApplicationAtUrl(
-			new List<string> { "OpenApplicationAtUrl_NonMacOs any value" }, "app",
+			["OpenApplicationAtUrl_NonMacOs any value"], "app",
 			OSPlatform.Linux);
 		Assert.IsNull(result);
 	}
@@ -166,6 +167,4 @@ public class MacOsOpenUrlTests
 		// Act & Assert
 		Assert.ThrowsExactly<DllNotFoundException>(() => MacOsOpenUrl.InvokeOpenUrl(IntPtr.Zero));
 	}
-
-	public TestContext TestContext { get; set; }
 }

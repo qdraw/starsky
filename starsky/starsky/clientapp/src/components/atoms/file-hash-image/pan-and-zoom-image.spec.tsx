@@ -1,4 +1,5 @@
-import { createEvent, fireEvent, render, screen } from "@testing-library/react";
+import { createEvent, fireEvent, screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import { Orientation } from "../../../interfaces/IFileIndexItem";
 import { OnMoveMouseTouchAction } from "./on-move-mouse-touch-action";
@@ -7,7 +8,7 @@ import PanAndZoomImage from "./pan-and-zoom-image";
 
 describe("PanAndZoomImage", () => {
   it("renders", () => {
-    render(
+    const item = render(
       <PanAndZoomImage
         src=""
         translateRotation={Orientation.Horizontal}
@@ -15,6 +16,7 @@ describe("PanAndZoomImage", () => {
         onResetCallback={jest.fn()}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   describe("PanAndZoomImage", () => {

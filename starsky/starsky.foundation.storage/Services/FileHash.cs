@@ -73,7 +73,7 @@ public sealed class FileHash
 	}
 
 	// Here are some tricks used to avoid that CalculateMd5Async keeps waiting forever.
-	// In some cases hashing a file keeps waiting forever (at least on linux-arm)
+	// In some cases hashing a file keeps waiting forever
 
 	private KeyValuePair<string, bool> _calcHashCode(string subPath
 		, ExtensionRolesHelper.ImageFormat? imageFormat,
@@ -235,8 +235,8 @@ public sealed class FileHash
 			{
 				int length;
 				while ( ( length = await stream
-					       .ReadAsync(block, cancellationToken)
-					       .ConfigureAwait(false) ) > 0 )
+						   .ReadAsync(block, cancellationToken)
+						   .ConfigureAwait(false) ) > 0 )
 				{
 					md5.TransformBlock(block, 0, length, null, 0);
 				}

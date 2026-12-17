@@ -1,4 +1,5 @@
-import { fireEvent, render, RenderResult } from "@testing-library/react";
+import { fireEvent } from "@testing-library/dom";
+import { render, RenderResult } from "@testing-library/react";
 import { act } from "react";
 import { Router } from "../../../router-app/router-app";
 import * as Modal from "../../atoms/modal/modal";
@@ -10,7 +11,10 @@ describe("ModalDisplayOptions", () => {
   });
 
   it("renders", () => {
-    render(<ModalDisplayOptions isOpen={true} handleExit={() => {}}></ModalDisplayOptions>);
+    const item = render(
+      <ModalDisplayOptions isOpen={true} handleExit={() => {}}></ModalDisplayOptions>
+    );
+    expect(item).toBeTruthy();
   });
 
   describe("with Context", () => {
@@ -111,7 +115,7 @@ describe("ModalDisplayOptions", () => {
           await toTrueButton?.click();
         });
 
-        expect(localStorage.getItem("use-sockets")).toBe(null);
+        expect(localStorage.getItem("use-sockets")).toBeNull();
       });
 
       it("sort - change to imageFormat", async () => {

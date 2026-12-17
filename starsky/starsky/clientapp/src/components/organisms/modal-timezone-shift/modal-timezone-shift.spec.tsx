@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import { act } from "react";
 import { IArchiveProps } from "../../../interfaces/IArchiveProps";
 import { IExifStatus } from "../../../interfaces/IExifStatus";
@@ -43,7 +44,7 @@ describe("ModalTimezoneShift", () => {
   });
 
   it("renders when open", () => {
-    render(
+    const item = render(
       <ModalTimezoneShift
         isOpen={true}
         handleExit={() => {}}
@@ -55,6 +56,7 @@ describe("ModalTimezoneShift", () => {
         collections={true}
       />
     );
+    expect(item).toBeTruthy();
   });
 
   it("shows mode selection initially", () => {

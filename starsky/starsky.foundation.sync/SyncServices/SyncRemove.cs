@@ -78,8 +78,8 @@ public sealed class SyncRemove
 				var queryFactory = new QueryFactory(_setupDatabaseTypes,
 					_query, _memoryCache, _appSettings,
 					_serviceScopeFactory, _logger);
-				var query = queryFactory.Query();
-				await query!.RemoveItemAsync(item);
+				var query = queryFactory.Query()!;
+				await query.RemoveItemAsync(item);
 				item.Status = FileIndexItem.ExifStatus.NotFoundSourceMissing;
 				// only dispose inside parallelism loop
 				await query.DisposeAsync();
@@ -90,7 +90,7 @@ public sealed class SyncRemove
 
 		// Add items that are not in the database
 		foreach ( var subPath in subPaths.Where(subPath =>
-			         !toDeleteList.Exists(p => p.FilePath == subPath)) )
+					 !toDeleteList.Exists(p => p.FilePath == subPath)) )
 		{
 			toDeleteList.Add(new FileIndexItem(subPath)
 			{
@@ -156,7 +156,7 @@ public sealed class SyncRemove
 			foreach ( var singleCollectionPath in collectionPath )
 			{
 				if ( !item.FilePath!.StartsWith(singleCollectionPath)
-				     || ExtensionRolesHelper.IsExtensionSidecar(item.FilePath) )
+					 || ExtensionRolesHelper.IsExtensionSidecar(item.FilePath) )
 				{
 					continue;
 				}

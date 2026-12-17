@@ -34,14 +34,14 @@ public class FakeDropboxCloudImportRefreshToken : IDropboxCloudImportRefreshToke
 	public Task<(string, int)> ExchangeRefreshTokenAsync(string refreshToken, string appKey,
 		string appSecret)
 	{
-		return Task.FromResult(( "fake-access-token", 3600 ));
+		return Task.FromResult(("fake-access-token", 3600));
 	}
 }
 
 [TestClass]
 public class DropboxCloudImportClientTest
 {
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
 	public async Task InitializeClient_UsesFactoryAndSetsClient()
@@ -83,7 +83,8 @@ public class DropboxCloudImportClientTest
 		var fakeFiles = new FakeFilesUserRoutes();
 		fakeFiles.Entries.Add(new FakeCloudFileEntry
 		{
-			IsFile = true, AsFile = new FakeCloudFileMetadata()
+			IsFile = true,
+			AsFile = new FakeCloudFileMetadata()
 		});
 		var fakeClient = new FakeIDropboxClient(fakeFiles);
 		var client = new DropboxCloudImportClient(
@@ -161,7 +162,8 @@ public class DropboxCloudImportClientTest
 		// First page
 		fakeFiles.Entries.Add(new FakeCloudFileEntry
 		{
-			IsFile = true, AsFile = new FakeCloudFileMetadata { Id = "1", Name = "file1.txt" }
+			IsFile = true,
+			AsFile = new FakeCloudFileMetadata { Id = "1", Name = "file1.txt" }
 		});
 		fakeFiles.HasMore = true;
 		fakeFiles.Cursor = "cursor1";
@@ -169,7 +171,8 @@ public class DropboxCloudImportClientTest
 		var fakeFiles2 = new FakeFilesUserRoutes();
 		fakeFiles2.Entries.Add(new FakeCloudFileEntry
 		{
-			IsFile = true, AsFile = new FakeCloudFileMetadata { Id = "2", Name = "file2.txt" }
+			IsFile = true,
+			AsFile = new FakeCloudFileMetadata { Id = "2", Name = "file2.txt" }
 		});
 		fakeFiles2.HasMore = false;
 		fakeFiles2.Cursor = "cursor2";
@@ -250,7 +253,7 @@ public class DropboxCloudImportClientTest
 			Assert.IsTrue(File.Exists(resultPath));
 			var writtenContent =
 				await File.ReadAllBytesAsync(resultPath, TestContext.CancellationToken);
-			CollectionAssert.AreEqual(fileContent, writtenContent);
+			Assert.AreSequenceEqual(fileContent, writtenContent);
 		}
 		finally
 		{
@@ -352,7 +355,8 @@ public class DropboxCloudImportClientTest
 		var fakeFiles = new FakeFilesUserRoutes();
 		fakeFiles.Entries.Add(new FakeCloudFileEntry
 		{
-			IsFile = true, AsFile = new FakeCloudFileMetadata()
+			IsFile = true,
+			AsFile = new FakeCloudFileMetadata()
 		});
 		var fakeClient = new FakeIDropboxClient(fakeFiles);
 		var client = new DropboxCloudImportClient(

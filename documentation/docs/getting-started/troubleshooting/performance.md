@@ -1,3 +1,9 @@
+---
+description: "Performance tips for Starsky on MariaDB and large libraries: buffer pool size and other tuning options."
+title: "Starsky Performance Tips for MariaDB and Large Libraries"
+sidebar_label: "Performance Tips"
+---
+
 # Performance Tips
 
 ## MariaDB ##
@@ -121,7 +127,7 @@ core team member to remotely analyze your problem and then provide a fix.
 If your server runs out of memory, the index is frequently locked, or other system resources are
 running low:
 
-- [ ] Try [reducing the number of workers](../configuration/config-options.md#index-workers) by
+- [ ] Try [reducing the number of workers](../../advanced-options/starsky/starsky/readme.md#optional-settings) by
   setting `app__maxDegreesOfParallelism` to a reasonably small value in `docker-compose.yml`,
   depending on the CPU performance and number of cores
 - [ ] Make sure [your server has at least 4 GB of swap space](docker.md#adding-swap) so that

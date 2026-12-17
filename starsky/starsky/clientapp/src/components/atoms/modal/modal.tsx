@@ -1,5 +1,5 @@
 import "core-js/features/dom-collections/for-each";
-import React, { ReactNode, useEffect, useRef, useState } from "react";
+import React, { JSX, ReactNode, useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import useGlobalSettings from "../../../hooks/use-global-settings";
 import localization from "../../../localization/localization.json";
@@ -84,6 +84,7 @@ export default function Modal({
         <div className={`modal-content ${isOpen ? " modal-content--show" : ""}`}>
           <div className="modal-close-bar">
             <button
+              type="button"
               className={`modal-exit-button ${isOpen ? " modal-exit-button--showing" : ""}`}
               ref={exitButton}
               data-test="modal-exit-button"

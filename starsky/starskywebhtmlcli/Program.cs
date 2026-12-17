@@ -31,6 +31,7 @@ namespace starskywebhtmlcli
 
 			services.AddOpenTelemetryMonitoring(appSettings);
 			services.AddTelemetryLogging(appSettings);
+			using var crashReports = SetupSentry.Init(appSettings);
 
 			new SetupDatabaseTypes(appSettings, services).BuilderDb();
 			serviceProvider = services.BuildServiceProvider();
@@ -40,8 +41,8 @@ namespace starskywebhtmlcli
 			var storageSelector = serviceProvider.GetRequiredService<ISelectorStorage>();
 			var console = serviceProvider.GetRequiredService<IConsole>();
 			var logger = serviceProvider.GetRequiredService<IWebLogger>();
-			_ =  serviceProvider.GetRequiredService<IVideoProcess>();
-			_ =  serviceProvider.GetRequiredService<IPreviewImageNativeService>();
+			_ = serviceProvider.GetRequiredService<IVideoProcess>();
+			_ = serviceProvider.GetRequiredService<IPreviewImageNativeService>();
 
 			// Help and args selectors are defined in the PublishCli
 			await new PublishCli(storageSelector, publishPreflight, publishService, appSettings,

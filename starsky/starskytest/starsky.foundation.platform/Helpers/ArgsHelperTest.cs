@@ -16,6 +16,7 @@ using starskytest.FakeMocks;
 namespace starskytest.starsky.foundation.platform.Helpers;
 
 [TestClass]
+[DoNotParallelize]
 public sealed class ArgsHelperTest
 {
 	private readonly AppSettings _appSettings;
@@ -54,7 +55,7 @@ public sealed class ArgsHelperTest
 		Assert.IsTrue(ArgsHelper.NeedVerbose(args));
 
 		// Bool parse check
-		args = new List<string> { "-v", "true" }.ToArray();
+		args = ["-v", "true"];
 		Assert.IsTrue(ArgsHelper.NeedVerbose(args));
 	}
 
@@ -86,7 +87,7 @@ public sealed class ArgsHelperTest
 		Assert.IsTrue(ArgsHelper.NeedCleanup(args));
 
 		// Bool parse check
-		args = new List<string> { "-x", "true" }.ToArray();
+		args = ["-x", "true"];
 		Assert.IsTrue(ArgsHelper.NeedCleanup(args));
 	}
 
@@ -109,7 +110,7 @@ public sealed class ArgsHelperTest
 		Assert.IsTrue(ArgsHelper.NeedHelp(args));
 
 		// Bool parse cheArgsHelper_GetPath_CurrentDirectory_Test
-		args = new List<string> { "-h", "true" }.ToArray();
+		args = ["-h", "true"];
 		Assert.IsTrue(ArgsHelper.NeedHelp(args));
 	}
 
@@ -310,7 +311,7 @@ public sealed class ArgsHelperTest
 		Assert.IsTrue(ArgsHelper.GetMove(args));
 
 		// Bool parse check
-		args = new List<string> { "-m", "true" }.ToArray();
+		args = ["-m", "true"];
 		Assert.IsTrue(ArgsHelper.GetMove(args));
 	}
 
@@ -330,10 +331,10 @@ public sealed class ArgsHelperTest
 		Assert.IsTrue(ArgsHelper.GetAll(args));
 
 		// Bool parse check
-		args = new List<string> { "-a", "false" }.ToArray();
+		args = ["-a", "false"];
 		Assert.IsFalse(ArgsHelper.GetAll(args));
 
-		args = new List<string>().ToArray();
+		args = [];
 		Assert.IsFalse(ArgsHelper.GetAll(args));
 	}
 
@@ -361,7 +362,7 @@ public sealed class ArgsHelperTest
 		// Reset Environment after use
 		foreach ( var t in envNameList )
 		{
-			Environment.SetEnvironmentVariable(t, string.Empty);
+			Environment.SetEnvironmentVariable(t, null);
 		}
 	}
 
@@ -389,7 +390,7 @@ public sealed class ArgsHelperTest
 		// Reset Environment after use
 		foreach ( var t in envNameList )
 		{
-			Environment.SetEnvironmentVariable(t, string.Empty);
+			Environment.SetEnvironmentVariable(t, null);
 		}
 	}
 
@@ -446,7 +447,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.Thumbnail, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.Thumbnail,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("Thumbnail", console.WrittenLines[0]);
@@ -460,7 +462,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.MetaThumbnail, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.MetaThumbnail,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("MetaThumbnail", console.WrittenLines[0]);
@@ -473,7 +476,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.Admin, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.Admin,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("Admin", console.WrittenLines[0]);
@@ -498,7 +502,8 @@ public sealed class ArgsHelperTest
 		new ArgsHelper(
 				new AppSettings
 				{
-					ApplicationType = AppSettings.StarskyAppType.WebHtml, Verbose = true
+					ApplicationType = AppSettings.StarskyAppType.WebHtml,
+					Verbose = true
 				}, console)
 			.NeedHelpShowDialog();
 		Assert.Contains("WebHtml", console.WrittenLines[0]);
@@ -513,6 +518,8 @@ public sealed class ArgsHelperTest
 				console)
 			.NeedHelpShowDialog();
 		Assert.Contains("Importer", console.WrittenLines[0]);
+		Assert.IsTrue(console.WrittenLines.Exists(p => p.Contains("--importindex-export-json == parameter: (string) ; full path of output json file")));
+		Assert.IsTrue(console.WrittenLines.Exists(p => p.Contains("--importindex-import-json == parameter: (string) ; full path of input json file")));
 	}
 
 	[TestMethod]
@@ -604,10 +611,10 @@ public sealed class ArgsHelperTest
 			$"{appSettings.OpenTelemetry.LogsEndpoint}")));
 		Assert.IsTrue(console.WrittenLines.Exists(p =>
 			p.Contains($"OpenTelemetry TracesEndpoint: " +
-			           $"{appSettings.OpenTelemetry.TracesEndpoint}")));
+					   $"{appSettings.OpenTelemetry.TracesEndpoint}")));
 		Assert.IsTrue(console.WrittenLines.Exists(p =>
 			p.Contains($"OpenTelemetry MetricsEndpoint: " +
-			           $"{appSettings.OpenTelemetry.MetricsEndpoint}")));
+					   $"{appSettings.OpenTelemetry.MetricsEndpoint}")));
 	}
 
 	[TestMethod]
@@ -717,5 +724,37 @@ public sealed class ArgsHelperTest
 		const string expected = "osx-arm64,osx-x64";
 		var result = ArgsHelper.GetRuntimes(["--runtime osx-arm64,osx-x64"]);
 		Assert.AreEqual(expected, string.Join(",", result));
+	}
+
+	[TestMethod]
+	public void ArgsHelper_GetImportIndexExportJsonPath()
+	{
+		var args = new List<string> { "--importindex-export-json", "/tmp/export.json" }.ToArray();
+		var value = ArgsHelper.GetImportIndexExportJsonPath(args);
+		Assert.AreEqual("/tmp/export.json", value);
+	}
+
+	[TestMethod]
+	public void ArgsHelper_GetImportIndexImportJsonPath()
+	{
+		var args = new List<string> { "--importindex-import-json", "/tmp/import.json" }.ToArray();
+		var value = ArgsHelper.GetImportIndexImportJsonPath(args);
+		Assert.AreEqual("/tmp/import.json", value);
+	}
+
+	[TestMethod]
+	public void ArgsHelper_GetImportIndexImportJsonPath_Fallback()
+	{
+		var args = new List<string> { "--importindex-import-json" }.ToArray();
+		var value = ArgsHelper.GetImportIndexImportJsonPath(args);
+		Assert.AreEqual(string.Empty, value);
+	}
+
+	[TestMethod]
+	public void ArgsHelper_GetImportIndexExportJsonPath_Fallback()
+	{
+		var args = new List<string> { "--importindex-export-json" }.ToArray();
+		var value = ArgsHelper.GetImportIndexExportJsonPath(args);
+		Assert.AreEqual(string.Empty, value);
 	}
 }

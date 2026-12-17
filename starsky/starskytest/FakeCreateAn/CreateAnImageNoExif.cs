@@ -21,7 +21,7 @@ public class CreateAnImageNoExif
 
 	public readonly string FileName = FileNameWithDate;
 
-	public readonly string BasePath =  Path.Combine(AppContext.BaseDirectory, TempUnitTestFolderName);
+	public readonly string BasePath = Path.Combine(AppContext.BaseDirectory, TempUnitTestFolderName);
 
 	[SuppressMessage("ReSharper", "StringLiteralTypo")]
 	private static readonly string Base64JpgString =
@@ -32,7 +32,7 @@ public class CreateAnImageNoExif
 		"AERAAIRAP/EACcAAQEAAAAAAAAAAAAAAAAAAAAKEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMAAAEAAgAAPwC/gH//2Q==";
 
 	public static readonly ImmutableArray<byte> Bytes =
-		[..Base64Helper.TryParse(Base64JpgString)];
+		[.. Base64Helper.TryParse(Base64JpgString)];
 
 	public CreateAnImageNoExif()
 	{

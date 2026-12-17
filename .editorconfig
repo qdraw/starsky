@@ -32,6 +32,9 @@ indent_style = space
 indent_size = 2
 trim_trailing_whitespace = true
 
+[*.{ps1,psm1,psd1}]
+trim_trailing_whitespace = true
+
 # C# files
 [*.cs]
 tab_width = 4
@@ -108,12 +111,21 @@ dotnet_diagnostic.MSTEST0054.severity = none
 # MSTEST0051: Assert.Throws should contain only a single statement/expression
 dotnet_diagnostic.MSTEST0051.severity = warning
 
+# MSTEST0068: Use 'Assert' instead of 'CollectionAssert'
+dotnet_diagnostic.MSTEST0068.severity = warning
+
 # Seal internal types
 dotnet_diagnostic.CA1852.severity = warning
 
 # 'NonSeekableStream' overrides array-based 'ReadAsync' 
 # but does not override memory-based 'ReadAsync'
 dotnet_diagnostic.CA1844.severity = warning
+
+# CA1859: Change type of parameter from for improved performance
+dotnet_diagnostic.CA1859.severity = warning
+
+# CA2263: Prefer the generic overload instead
+dotnet_diagnostic.CA2263.severity = warning
 
 # CA1860: Prefer comparing 'Count' to 0 rather than using 'Any()', 
 # both for clarity and for performance
@@ -143,8 +155,16 @@ dotnet_style_namespace_match_folder = true:suggestion
 # unused usings (IDE0005)
 dotnet_diagnostic.IDE0005.severity = warning
 
+# IDE0007: use 'var' instead of explicit type
+dotnet_diagnostic.IDE0007.severity = warning
+
 dotnet_diagnostic.IDE0028.severity = silent #  IDE0028 = Simplify collection initialization
+
+dotnet_diagnostic.IDE0130.severity = warning # Namespace does not match folder structure
+
 dotnet_diagnostic.IDE0051.severity = silent # Private member is unused
+
+dotnet_diagnostic.IDE0305.severity = silent # IDE0305: Collection initialization can be simplified
 
 # CS4014: Because this call is not awaited, execution of the current method continues before the call is completed.
 # Consider applying the 'await' operator to the result of the call.
@@ -158,3 +178,7 @@ dotnet_diagnostic.MSTEST0061.severity = warning
 
 # MSTEST0058: Do not use asserts in catch blocks because they may not fail the test if no exception is thrown
 dotnet_diagnostic.MSTEST0058.severity = warning
+
+# S2068: false positive — "guest" is the well-known default RabbitMQ credential in this template config
+[*appsettings.default.json]
+dotnet_diagnostic.S2068.severity = none

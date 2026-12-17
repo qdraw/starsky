@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/dom";
+import { render } from "@testing-library/react";
 import React, { act } from "react";
 import ArchiveSidebarLabelEdit from "./archive-sidebar-label-edit";
 
 describe("ArchiveSidebarLabelEdit", () => {
   it("renders", () => {
-    render(<ArchiveSidebarLabelEdit />);
+    const item = render(<ArchiveSidebarLabelEdit />);
+    expect(item).toBeTruthy();
   });
 
   it("click on SwitchButton go to Replace", () => {

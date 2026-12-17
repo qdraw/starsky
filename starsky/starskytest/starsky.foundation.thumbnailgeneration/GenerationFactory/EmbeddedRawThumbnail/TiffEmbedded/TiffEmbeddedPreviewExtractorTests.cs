@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,7 +21,7 @@ public class TiffEmbeddedPreviewExtractorTests
 	private const string InputCr2SubPath = "/raw/test.cr2";
 	private const string OutputSubPath = "/tmp/output.jpg";
 
-	public TestContext TestContext { get; set; }
+	public required TestContext TestContext { get; set; }
 
 	private static FakeSelectorStorageByType CreateSelectorStorage(byte[]? inputBytes,
 		string inputSubPath,
@@ -701,7 +700,7 @@ public class TiffEmbeddedPreviewExtractorTests
 		var firstJpegOffset = makerNoteOffset + 100;
 		var secondJpegOffset = makerNoteOffset + 9000;
 		var makerNoteLength = secondJpegOffset + secondJpegLength - makerNoteOffset +
-		                      200;
+							  200;
 		await ms.WriteAsync(CreateIfdWithMakerNote(makerNoteOffset, makerNoteLength),
 			TestContext.CancellationToken);
 
@@ -849,13 +848,13 @@ public class TiffEmbeddedPreviewExtractorTests
 		}
 
 		await ms.WriteAsync(CreateMinimalTiffHeader(), TestContext.CancellationToken);
-		await ms.WriteAsync(MakeIfd(ifd0Entries, ifd1Offset, ( 0x0103, 6 ),
-			( 0x0111, ifd0PreviewOffset ),
-			( 0x0117, ifd0PreviewLength )), TestContext.CancellationToken);
-		await ms.WriteAsync(MakeIfd(ifd1Entries, ifd3Offset, ( 0x0201, ifd1ThumbOffset ),
-			( 0x0202, ifd1ThumbLength )), TestContext.CancellationToken);
-		await ms.WriteAsync(MakeIfd(ifd0Entries, 0, ( 0x0103, 6 ), ( 0x0111, ifd3LosslessOffset ),
-			( 0x0117, ifd3LosslessLength )), TestContext.CancellationToken);
+		await ms.WriteAsync(MakeIfd(ifd0Entries, ifd1Offset, (0x0103, 6),
+			(0x0111, ifd0PreviewOffset),
+			(0x0117, ifd0PreviewLength)), TestContext.CancellationToken);
+		await ms.WriteAsync(MakeIfd(ifd1Entries, ifd3Offset, (0x0201, ifd1ThumbOffset),
+			(0x0202, ifd1ThumbLength)), TestContext.CancellationToken);
+		await ms.WriteAsync(MakeIfd(ifd0Entries, 0, (0x0103, 6), (0x0111, ifd3LosslessOffset),
+			(0x0117, ifd3LosslessLength)), TestContext.CancellationToken);
 
 		ms.Seek(ifd1ThumbOffset, SeekOrigin.Begin);
 		await ms.WriteAsync(CreateMinimalJpeg(), TestContext.CancellationToken);
@@ -895,8 +894,8 @@ public class TiffEmbeddedPreviewExtractorTests
 
 		var largeMakerNoteJpegOffset = makerNoteOffset + 9000;
 		var makerNoteLength = largeMakerNoteJpegOffset + largeMakerNoteJpegLength -
-		                      makerNoteOffset +
-		                      200;
+							  makerNoteOffset +
+							  200;
 		await ms.WriteAsync(CreateIfdWithJpegAndMakerNote(smallIfdJpegOffset,
 			smallIfdJpegLength,
 			320,
@@ -1038,7 +1037,7 @@ public class TiffEmbeddedPreviewExtractorTests
 		var logger = new FakeIWebLogger();
 		var selectorStorage = new FakeSelectorStorage(new FakeIStorage([
 				"/"
-			], [InputDngSubPath], ["EXCEPTION"u8.ToArray()],
+			], [InputDngSubPath], [[.. "EXCEPTION"u8]],
 			[], [], new Exception()));
 		var extractor = new TiffEmbeddedPreviewExtractor(logger, selectorStorage);
 
@@ -1089,7 +1088,7 @@ public class TiffEmbeddedPreviewExtractorTests
 	public void TryParseTiffHeader_WithTooShortStream_ReturnsFalse()
 	{
 		// Arrange: Stream with only 4 bytes (needs 8)
-		using var ms = new MemoryStream("II*\0"u8.ToArray());
+		using var ms = new MemoryStream([.. "II*\0"u8]);
 
 		// Act
 		var result = TiffEmbeddedPreviewExtractor.TryParseTiffHeader(ms, out _, out _);
@@ -1164,7 +1163,10 @@ public class TiffEmbeddedPreviewExtractorTests
 		// Arrange: Create context with depth > MaxIfdDepth (6)
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 		using var ms = new MemoryStream(new byte[512]);
 
@@ -1182,7 +1184,10 @@ public class TiffEmbeddedPreviewExtractorTests
 		// Arrange
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 		using var ms = new MemoryStream(new byte[512]);
 
@@ -1227,7 +1232,7 @@ public class TiffEmbeddedPreviewExtractorTests
 		{
 			RawFlavor = RawFlavor.Unknown,
 			Previews = [],
-			Visited = new HashSet<uint> { 8 },
+			Visited = [8],
 			ReferenceInfo = "test"
 		};
 		using var ms = new MemoryStream(new byte[512]);
@@ -1248,7 +1253,7 @@ public class TiffEmbeddedPreviewExtractorTests
 		{
 			RawFlavor = RawFlavor.Unknown,
 			Previews = [],
-			Visited = new HashSet<uint>(Enumerable.Range(0, 64).Select(i => ( uint ) i)),
+			Visited = [.. Enumerable.Range(0, 64).Select(i => ( uint ) i)],
 			ReferenceInfo = "test"
 		};
 		using var ms = new MemoryStream(new byte[512]);
@@ -1269,7 +1274,10 @@ public class TiffEmbeddedPreviewExtractorTests
 		// Arrange: Offset beyond stream length
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 		using var ms = new MemoryStream(new byte[10]); // Only 10 bytes
 
@@ -1287,7 +1295,10 @@ public class TiffEmbeddedPreviewExtractorTests
 		// Arrange: Stream positioned at end (can't read 2-byte entry count)
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 		using var ms = new MemoryStream(new byte[8]); // Only 8 bytes total
 		ms.Seek(7, SeekOrigin.Begin); // Position near end
@@ -1311,7 +1322,10 @@ public class TiffEmbeddedPreviewExtractorTests
 
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 
 		// Act
@@ -1333,7 +1347,10 @@ public class TiffEmbeddedPreviewExtractorTests
 
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 
 		// Act
@@ -1361,7 +1378,10 @@ public class TiffEmbeddedPreviewExtractorTests
 
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 
 		// Act
@@ -1389,7 +1409,10 @@ public class TiffEmbeddedPreviewExtractorTests
 
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 
 		// Act
@@ -1427,7 +1450,10 @@ public class TiffEmbeddedPreviewExtractorTests
 		// Act: Step 2 - Parse IFD structure starting from discovered offset
 		var context = new ParseTraversalContext
 		{
-			RawFlavor = RawFlavor.Unknown, Previews = [], Visited = [], ReferenceInfo = "test"
+			RawFlavor = RawFlavor.Unknown,
+			Previews = [],
+			Visited = [],
+			ReferenceInfo = "test"
 		};
 
 		TiffEmbeddedPreviewExtractor.ParseIfdRecursive(ms, discoveredOffset, littleEndian, context,

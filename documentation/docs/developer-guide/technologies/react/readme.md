@@ -1,5 +1,8 @@
 ---
 sidebar_position: 2
+description: "How the Starsky web interface is built with React, TypeScript and Vite, and how to work on it."
+title: "React and TypeScript Web Interface of Starsky"
+sidebar_label: "React"
 ---
 
 # React
@@ -31,6 +34,14 @@ and its type system provides better documentation and improved code navigation.
 TypeScript is supported by a large and growing community,
 and many popular libraries and frameworks have TypeScript definitions available,
 making it easier to use these tools with TypeScript.
+
+## Leaflet and OpenStreetMap
+
+The client uses Leaflet with OpenStreetMap tiles to display and edit locations for photos and GPX files.
+
+## Storybook
+
+Storybook provides an isolated development environment for React components. Start it from `starsky/starsky/clientapp/` with `npm run storybook`.
 
 ## Jest unit tests
 

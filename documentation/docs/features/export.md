@@ -1,3 +1,9 @@
+---
+description: "Export and download photos from Starsky as single files or bulk ZIP collections, with original or thumbnail sizes."
+title: "Export and Download Photos from Starsky"
+sidebar_label: "Export and Download"
+---
+
 # Export and Download
 
 Starsky provides flexible options for exporting and downloading your photos, whether you need individual files or bulk collections. The export feature allows you to create zip archives of selected photos for easy sharing or backup.
@@ -29,6 +35,10 @@ Export multiple photos at once by creating zip archives:
 - **Download Thumbnail** - Download a smaller 1000px thumbnail (if supported)
 - **Download Sidecar** - Download XMP sidecar files (e.g., `image.xmp`)
 - **Cache Control** - Optional client-side caching for faster subsequent downloads
+
+API: `/api/download-photo` returns the thumbnail by default (`isThumbnail=true`) and caches the
+response (`cache=true`); set `isThumbnail=false` to download the original. `/api/export/create-zip`
+creates a zip archive; its `thumbnail` option defaults to `false` and `collections` to `true`.
 
 ### Download from Search Results
 

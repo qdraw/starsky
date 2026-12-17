@@ -44,11 +44,11 @@ public class ImageOptimisationToolDownload(
 		int retryInSeconds = 15)
 	{
 		if ( appSettings.ImageOptimisationDownloadOnStartup == true
-		     || appSettings is { AddSwaggerExport: true, AddSwaggerExportExitAfter: true } )
+			 || appSettings is { AddOpenApiExport: true, AddOpenApiExportExitAfter: true } )
 		{
 			var name = appSettings.ImageOptimisationDownloadOnStartup == true
 				? "ImageOptimisationDownloadOnStartup"
-				: "AddSwaggerExport and AddSwaggerExportExitAfter";
+				: "AddOpenApiExport and AddOpenApiExportExitAfter";
 			logger.LogInformation(
 				$"[ImageOptimisationToolDownload] Skipped due true of {name} setting");
 			return ImageOptimisationDownloadStatus.SettingsDisabled;
@@ -89,7 +89,7 @@ public class ImageOptimisationToolDownload(
 
 		var zipFullFilePath = Path.Combine(toolFolder, binaryIndex.FileName);
 		if ( !await DownloadMirror(container.BaseUrls, zipFullFilePath, binaryIndex,
-			    retryInSeconds) )
+				retryInSeconds) )
 		{
 			logger.LogError(
 				$"[ImageOptimisationToolDownload] Download failed for {options.ToolName}");
@@ -97,7 +97,7 @@ public class ImageOptimisationToolDownload(
 		}
 
 		if ( !new CheckSha256Helper(_hostFileSystemStorage).CheckSha256(zipFullFilePath,
-			    [binaryIndex.Sha256]) )
+				[binaryIndex.Sha256]) )
 		{
 			logger.LogError(
 				$"[ImageOptimisationToolDownload] Sha256 check failed for {options.ToolName}");
@@ -144,7 +144,7 @@ public class ImageOptimisationToolDownload(
 	{
 		var result = new List<ImageOptimisationDownloadStatus>();
 		foreach ( var architecture in
-		         DotnetRuntimeNames.GetArchitecturesNoGenericAndFallback(architectures) )
+				 DotnetRuntimeNames.GetArchitecturesNoGenericAndFallback(architectures) )
 		{
 			result.Add(await Download(options, architecture));
 		}

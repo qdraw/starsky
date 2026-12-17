@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.feature.geolookup.Services;
-using starsky.foundation.database.Models;
 using starsky.foundation.geo.ReverseGeoCode;
 using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Helpers;
@@ -40,12 +39,12 @@ public sealed class GeoBackgroundTaskTest
 		{
 			TempFolder = new CreateAnImage().BasePath,
 			DependenciesFolder =
-				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies")
+				Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies-geo-background-task")
 		};
 
 		// create a temp folder
 		if ( !new StorageHostFullPathFilesystem(new FakeIWebLogger()).ExistFolder(_appSettings
-			    .DependenciesFolder) )
+				.DependenciesFolder) )
 		{
 			new StorageHostFullPathFilesystem(new FakeIWebLogger()).CreateDirectory(_appSettings
 				.DependenciesFolder);
@@ -71,10 +70,10 @@ public sealed class GeoBackgroundTaskTest
 		// map the state and country
 
 		const string admin1CodesAscii = "NL.07\tNorth Holland\tNorth Holland\t2749879\r\n" +
-		                                "NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
-		                                "NL.05\tLimburg\tLimburg\t2751596\r\n" +
-		                                "NL.03\tGelderland\tGelderland\t2755634\r\n" +
-		                                "AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n";
+										"NL.06\tNorth Brabant\tNorth Brabant\t2749990\r\n" +
+										"NL.05\tLimburg\tLimburg\t2751596\r\n" +
+										"NL.03\tGelderland\tGelderland\t2755634\r\n" +
+										"AR.07\tBuenos Aires F.D.\tBuenos Aires F.D.\t3433955\r\n";
 
 		new StorageHostFullPathFilesystem(new FakeIWebLogger()).WriteStream(
 			StringToStreamHelper.StringToStream(admin1CodesAscii),
@@ -84,7 +83,7 @@ public sealed class GeoBackgroundTaskTest
 	[ClassCleanup]
 	public static void ClassCleanUp()
 	{
-		var path = Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies");
+		var path = Path.Combine(new CreateAnImage().BasePath, "tmp-dependencies-geo-background-task");
 		if ( new StorageHostFullPathFilesystem(new FakeIWebLogger()).ExistFolder(path) )
 		{
 			new StorageHostFullPathFilesystem(new FakeIWebLogger()).FolderDelete(path);
@@ -94,8 +93,8 @@ public sealed class GeoBackgroundTaskTest
 	[TestMethod]
 	public async Task GeoBackgroundTask_WithResults_AlreadyHasGps()
 	{
-		var storage = new FakeIStorage(new List<string> { "/" },
-			new List<string> { "/2QOYZWMPACZAJ2MABGMOZ6CCPY.jpg" },
+		var storage = new FakeIStorage(["/"],
+			["/2QOYZWMPACZAJ2MABGMOZ6CCPY.jpg"],
 			new List<byte[]> { CreateAnImageA6600.Bytes.ToArray() }
 		);
 		var storageSelector = new FakeSelectorStorage(storage);
@@ -118,16 +117,15 @@ public sealed class GeoBackgroundTaskTest
 	public async Task GeoBackgroundTask_WithResults_NoGps()
 	{
 		_appSettings.Verbose = true;
-		var storage = new FakeIStorage(new List<string> { "/" },
-			new List<string>(),
+		var storage = new FakeIStorage(["/"],
+			[],
 			new List<byte[]>()
 		);
 		var storageSelector = new FakeSelectorStorage(storage);
 
-		var geoReverseLookup = new FakeIGeoFolderReverseLookup(new List<FileIndexItem>
-		{
+		var geoReverseLookup = new FakeIGeoFolderReverseLookup([
 			new("/test.jpg") { FileHash = "2QOYZWMPACZAJ2MABGMOZ6CCPY" }
-		});
+		]);
 
 		var controller = new GeoBackgroundTask(_appSettings, storageSelector,
 			_geoLocationWrite, _memoryCache, new FakeIWebLogger(),

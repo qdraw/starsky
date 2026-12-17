@@ -26,8 +26,27 @@ if (process.env.GTAG) {
 
 const config: Config = {
   title: "Starsky",
-  tagline: "Photo-management done right",
+  tagline: "Self-hosted photo manager that keeps your metadata in your files",
   favicon: "img/favicon.ico",
+
+  headTags: [
+    {
+      tagName: "script",
+      attributes: { type: "application/ld+json" },
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "Starsky",
+        description:
+          "Starsky is a free, open-source photo-management platform to find, organize and edit your photo collection. Available for macOS, Windows, Linux and Docker.",
+        applicationCategory: "MultimediaApplication",
+        operatingSystem: "macOS, Windows, Linux",
+        url,
+        codeRepository: "https://github.com/qdraw/starsky",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+      }),
+    },
+  ],
 
   // Set the production url of your site here
   url,
@@ -62,6 +81,14 @@ const config: Config = {
           //   editUrl:
           //     'https://github.com/facebook/docusaurus/tree/main/packages/create-docusaurus/templates/shared/',
         },
+        sitemap: {
+          // lastmod (from git history) is what crawlers use; Google ignores changefreq and priority
+          lastmod: "date",
+          changefreq: null,
+          priority: null,
+          ignorePatterns: ["/tags/**", "/starsky"],
+          filename: "sitemap.xml",
+        },
         blog: {
           showReadingTime: true,
           // Please change this to your repo.
@@ -90,6 +117,15 @@ const config: Config = {
   ],
 
   themeConfig: {
+    image: "img/header_00206.jpg",
+    metadata: [
+      {
+        name: "keywords",
+        content:
+          "photo management, photo organizer, photo library, exif, geo tagging, open source, self-hosted, starsky",
+      },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
     navbar: {
       title: "Starsky",
       logo: {
@@ -158,6 +194,31 @@ const config: Config = {
             {
               label: "Application Blog",
               to: "/blog",
+            },
+          ],
+        },
+        {
+          title: "Alternatives",
+          items: [
+            {
+              label: "Google Photos alternative",
+              to: "/alternatives/google-photos",
+            },
+            {
+              label: "Apple Photos alternative",
+              to: "/alternatives/apple-photos",
+            },
+            {
+              label: "Lightroom alternative",
+              to: "/alternatives/lightroom",
+            },
+            {
+              label: "Immich alternative",
+              to: "/alternatives/immich",
+            },
+            {
+              label: "PhotoPrism alternative",
+              to: "/alternatives/photoprism",
             },
           ],
         },
