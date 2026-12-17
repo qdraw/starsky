@@ -183,6 +183,11 @@ copyFileSync(
 );
 
 copyFileSync(
+	"starsky/starskyfilehashcli/readme.md",
+	"advanced-options/starsky/starskyfilehashcli/readme.md"
+);
+
+copyFileSync(
 	"starsky/starskybusinesslogic/readme.md",
 	"advanced-options/starsky/starskybusinesslogic/readme.md"
 );

@@ -215,6 +215,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starsky.foundation.rawdecod
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starsky.foundation.heifdecode", "starsky.foundation.heifdecode\starsky.foundation.heifdecode.csproj", "{3A9C5E71-84D2-4B6F-B1E0-6F2D9C4A8E35}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starskyfilehashcli", "starskyfilehashcli\starskyfilehashcli.csproj", "{A99D6C50-6E35-4E89-93C1-5C9878A92E51}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -933,6 +935,18 @@ Global
 		{3A9C5E71-84D2-4B6F-B1E0-6F2D9C4A8E35}.Release|x64.Build.0 = Release|Any CPU
 		{3A9C5E71-84D2-4B6F-B1E0-6F2D9C4A8E35}.Release|x86.ActiveCfg = Release|Any CPU
 		{3A9C5E71-84D2-4B6F-B1E0-6F2D9C4A8E35}.Release|x86.Build.0 = Release|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Debug|x64.Build.0 = Debug|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Debug|x86.Build.0 = Debug|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x64.ActiveCfg = Release|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x64.Build.0 = Release|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x86.ActiveCfg = Release|Any CPU
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1004,6 +1018,7 @@ Global
 		{194554D0-F780-4E19-8D7B-F959C2C1F593} = {767536AC-EEFB-4DDA-8618-0D04B06CC2CE}
 		{7D1F2C6E-5B0A-4F3E-9A41-0C5E8D2B7A13} = {1C1EB4A5-08D0-4014-AE1F-962642A4E5D3}
 		{3A9C5E71-84D2-4B6F-B1E0-6F2D9C4A8E35} = {1C1EB4A5-08D0-4014-AE1F-962642A4E5D3}
+		{A99D6C50-6E35-4E89-93C1-5C9878A92E51} = {B974FC20-C3EE-4EB0-AF25-F0D8DA2C28D7}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {75A40B61-D361-4368-BEFF-8AE4D94F2C42}
