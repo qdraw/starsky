@@ -98,6 +98,7 @@ This document is auto generated
 | _Parameters: Id (Unique database Id, not used and Json Ignored due the fact that files that are moved could have                          _ |
 | _The parent directory in subPath style), IsDirectory (Gets or sets a value indicating whether this instance is directory.                 _ |
 | _`true` if this instance is directory; otherwise (then is a file), `false`.), Tags (Get/Set a comma separated string                      _ |
+| _The tags.), InstanceId (XMP Media Management Instance ID (xmpMM:InstanceID)), Status (Gets or sets the display file                      _ |
 | _The display file status. (eg. NotFoundNotInIndex, Ok).), Description (Gets or sets the iptc:Caption-Abstract or                          _ |
 | _The longitude value), LocationAltitude (Location altitude in meters. How how difference there is relative to WGS84                       _ |
 | _The image format as enum item), CollectionPaths (To show location of files with the same Filename without extension                      _ |
