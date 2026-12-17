@@ -47,11 +47,14 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 	                             """;
 
 	private readonly TextWriter _error;
+	private readonly IStorage _hostStorage;
 	private readonly IWebLogger _logger;
 	private readonly TextWriter _output;
 
-	public FileHashCommandLineService(IWebLogger logger, TextWriter output, TextWriter error)
+	public FileHashCommandLineService(IStorage hostStorage, IWebLogger logger,
+		TextWriter output, TextWriter error)
 	{
+		_hostStorage = hostStorage;
 		_logger = logger;
 		_output = output;
 		_error = error;
@@ -78,7 +81,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 			return ExitUsage;
 		}
 
-		var files = ExpandPaths(options.Paths, options.Recursive, _error, out var missingPath);
+		var files = ExpandPaths(options.Paths, options.Recursive, out var missingPath);
 				var modes = options.Mode == "both" ? new[] { "subpath", "host" } : new[] { options.Mode };
 
 		var results = new List<HashResult>();
@@ -145,25 +148,29 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 		return true;
 	}
 
-	private static List<string> ExpandPaths(IEnumerable<string> paths, bool recursive,
-		TextWriter error, out bool missingPath)
+	private List<string> ExpandPaths(IEnumerable<string> paths, bool recursive,
+		out bool missingPath)
 	{
 		var missing = false;
-		var searchOption = recursive ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
 		var files = new List<string>();
 		foreach ( var path in paths )
 		{
-			if ( Directory.Exists(path) )
+			var full = Path.GetFullPath(path);
+			if ( _hostStorage.ExistFolder(full) )
 			{
-				files.AddRange(Directory.GetFiles(path, "*", searchOption)
-					.OrderBy(f => f, StringComparer.Ordinal));
+				// the recursive listing also contains the (sub) directories
+				var inFolder = recursive
+					? _hostStorage.GetAllFilesInDirectoryRecursive(full)
+						.Where(_hostStorage.ExistFile)
+					: _hostStorage.GetAllFilesInDirectory(full);
+				files.AddRange(inFolder.OrderBy(f => f, StringComparer.Ordinal));
 				continue;
 			}
 
-			if ( !File.Exists(path) )
+			if ( !_hostStorage.ExistFile(full) )
 			{
 				// still listed: the hash is a random fallback with real=false
-				error.WriteLine($"Not found: {path}");
+				_error.WriteLine($"Not found: {path}");
 				missing = true;
 			}
 
@@ -181,7 +188,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 		string subPath;
 		if ( mode == "host" )
 		{
-			storage = new StorageHostFullPathFilesystem(_logger);
+			storage = _hostStorage;
 			subPath = full;
 		}
 		else

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using starsky.foundation.storage.Storage;
 using starskyfilehashcli;
 using starskytest.FakeMocks;
 
@@ -31,9 +32,10 @@ public sealed class FileHashCommandLineServiceTest
 
 	private static (int Code, string Out, string Err) Run(params string[] args)
 	{
+		var logger = new FakeIWebLogger();
 		var output = new StringWriter();
 		var error = new StringWriter();
-		var code = new FileHashCommandLineService(new FakeIWebLogger(), output, error).Run(args);
+		var code = new FileHashCommandLineService(new StorageHostFullPathFilesystem(logger), logger, output, error).Run(args);
 		return ( code, output.ToString(), error.ToString() );
 	}
 
