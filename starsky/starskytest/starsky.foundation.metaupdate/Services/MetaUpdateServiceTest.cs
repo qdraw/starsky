@@ -53,18 +53,6 @@ public sealed class MetaUpdateServiceTest
 	}
 
 
-	private MetaUpdateService CreateService()
-	{
-		var readMeta = new ReadMetaSubPathStorage(
-			new FakeSelectorStorage(_iStorageFake), _appSettings, new FakeIWebLogger(),
-			_memoryCache);
-		return new MetaUpdateService(_query, _exifTool,
-			new FakeSelectorStorage(_iStorageFake), new FakeMetaPreflight(),
-			new FakeIWebLogger(), readMeta,
-			new FakeIThumbnailService(new FakeSelectorStorage(_iStorageFake)),
-			new FakeIThumbnailQuery(), new AppSettings());
-	}
-
 	[TestMethod]
 	public async Task UpdateService_Update_defaultTest()
 	{
