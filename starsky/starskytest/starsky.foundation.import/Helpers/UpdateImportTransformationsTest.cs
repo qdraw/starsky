@@ -27,6 +27,17 @@ public sealed class UpdateImportTransformationsTest
 	}
 
 	[TestMethod]
+	public void AddInstanceIdToComparedNamesList_ExistingId_NotChanged()
+	{
+		var item = new FileIndexItem("/test.jpg") { InstanceId = "xmp.iid:existing" };
+		var list = UpdateImportTransformations.AddInstanceIdToComparedNamesList(
+			new List<string>(), item);
+
+		Assert.IsEmpty(list);
+		Assert.AreEqual("xmp.iid:existing", item.InstanceId);
+	}
+
+	[TestMethod]
 	public async Task UpdateTransformations_ShouldUpdate_ColorClass_IndexModeOn()
 	{
 		var storage = new FakeIStorage(
