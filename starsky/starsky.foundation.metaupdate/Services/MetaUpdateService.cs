@@ -198,10 +198,24 @@ public class MetaUpdateService : IMetaUpdateService
 			return comparedNamesList;
 		}
 
-		var fromFile = await _readMeta.ReadExifAndXmpFromFileAsync(fileIndexItem.FilePath!);
-		if ( !string.IsNullOrWhiteSpace(fromFile?.InstanceId) )
+		// the sidecar wins: for RAW files that is the file ExifTool writes to, and the
+		// merged read can skip it for non-RAW files
+		var sidecarPath = ExtensionRolesHelper.ReplaceExtensionWithXmp(fileIndexItem.FilePath);
+		var existingId = string.Empty;
+		if ( _iStorage.ExistFile(sidecarPath) )
 		{
-			fileIndexItem.InstanceId = fromFile!.InstanceId;
+			existingId = ( await _readMeta.ReadExifAndXmpFromFileAsync(sidecarPath) )?.InstanceId;
+		}
+
+		if ( string.IsNullOrWhiteSpace(existingId) )
+		{
+			existingId =
+				( await _readMeta.ReadExifAndXmpFromFileAsync(fileIndexItem.FilePath!) )?.InstanceId;
+		}
+
+		if ( !string.IsNullOrWhiteSpace(existingId) )
+		{
+			fileIndexItem.InstanceId = existingId;
 			return comparedNamesList;
 		}
 

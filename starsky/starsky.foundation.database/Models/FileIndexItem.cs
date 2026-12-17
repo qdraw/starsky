@@ -161,6 +161,8 @@ public sealed class FileIndexItem
 	/// </summary>
 	private string _title = string.Empty;
 
+	private const int InstanceIdMaxLength = 80;
+
 	/// <summary>
 	///     Private API: to store xmpMM:InstanceID
 	/// </summary>
@@ -363,7 +365,7 @@ public sealed class FileIndexItem
 	/// <summary>
 	///     XMP Media Management Instance ID (xmpMM:InstanceID)
 	/// </summary>
-	[MaxLength(80)]
+	[MaxLength(InstanceIdMaxLength)]
 	public string? InstanceId
 	{
 		get => _instanceId ?? string.Empty;
@@ -375,7 +377,12 @@ public sealed class FileIndexItem
 				return;
 			}
 
-			_instanceId = value.Trim();
+			// value comes from the file and can exceed the column size (strict MySQL would reject
+			// the row); truncate instead of dropping so an existing id is never regenerated
+			var trimmed = value.Trim();
+			_instanceId = trimmed.Length > InstanceIdMaxLength
+				? trimmed[..InstanceIdMaxLength]
+				: trimmed;
 		}
 	}
 
