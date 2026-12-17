@@ -22,6 +22,11 @@ on:
 permissions:
   contents: read
 
+# only a superseded pull request run is cancelled: master and scheduled analyses always finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   PR_NUMBER_GITHUB: ${{ github.event.pull_request.number }}
 
