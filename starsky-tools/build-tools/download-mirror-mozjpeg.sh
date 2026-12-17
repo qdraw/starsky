@@ -5,6 +5,7 @@
 set -euo pipefail
 
 # List of binaries to download, zip, and hash
+# renovate: datasource=github-releases depName=qdraw/mozjpeg-binaries
 VERSION="v4.1.1"
 BINARIES=(
   "linux-arm64|https://github.com/qdraw/mozjpeg-binaries/releases/download/$VERSION/linux-arm64|mozjpeg|mozjpeg-linux-arm64.zip"

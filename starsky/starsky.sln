@@ -128,6 +128,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Build-tools", "Build-tools"
 		..\starsky-tools\build-tools\download-mirror.sh = ..\starsky-tools\build-tools\download-mirror.sh
 		..\starsky-tools\build-tools\download-mirror-exiftool.sh = ..\starsky-tools\build-tools\download-mirror-exiftool.sh
 		..\starsky-tools\build-tools\download-mirror-ffmpeg.sh = ..\starsky-tools\build-tools\download-mirror-ffmpeg.sh
+		..\starsky-tools\build-tools\download-mirror-ffmpeg-legacy.sh = ..\starsky-tools\build-tools\download-mirror-ffmpeg-legacy.sh
 		..\starsky-tools\build-tools\download-mirror-geonames.sh = ..\starsky-tools\build-tools\download-mirror-geonames.sh
 		..\starsky-tools\build-tools\download-mirror-mozjpeg.sh = ..\starsky-tools\build-tools\download-mirror-mozjpeg.sh
 		..\starsky-tools\build-tools\sonarcloud-create-issue.sh = ..\starsky-tools\build-tools\sonarcloud-create-issue.sh

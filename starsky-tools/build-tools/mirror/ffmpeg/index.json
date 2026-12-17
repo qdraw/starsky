@@ -1,29 +1,29 @@
 {
     "binaries": [
         {
-            "architecture": "win-x64",
-            "fileName": "ffmpeg-win-64.zip",
-            "sha256": "b0fb4bcef9d4b5f7a77d2e4854f80d4ce3e43809bc29fd1f97caa1b467f96993"
+            "architecture": "linux-arm64",
+            "fileName": "ffmpeg-linux-arm64.zip",
+            "sha256": "7542b6df75d873c505b60a500f367c6e40dbdb53d851e5c2025c823194662ee9"
         },
         {
             "architecture": "linux-x64",
-            "fileName": "ffmpeg-linux-64.zip",
-            "sha256": "8bb4a27f5fd02f3dd9a5e75c9eddf6ace1d50a08929ee0d20bbf17eb467fb711"
-        },
-        {
-            "architecture": "linux-arm64",
-            "fileName": "ffmpeg-linux-arm-64.zip",
-            "sha256": "0e3a60df317df0bbfbe25e8b777864b5407d166e5b5ac692fb1e477568a4c886"
+            "fileName": "ffmpeg-linux-x64.zip",
+            "sha256": "0a6c82d7370924e472cf2a1875d91f132093edba9282c212e7bdbe08e7239c66"
         },
         {
             "architecture": "osx-x64",
-            "fileName": "ffmpeg-macos-64.zip",
-            "sha256": "ffcd56ce5ef50c4d36d675b0ee80674f5a0869f94746460ff5d058a33cbd3128"
+            "fileName": "ffmpeg-osx-x64.zip",
+            "sha256": "6f36fc94d04e4199b499e3045a172a627bca36f3be5b18b9d44c0dfe83acf9ae"
         },
         {
             "architecture": "osx-arm64",
-            "fileName": "ffmpeg80arm.zip",
-            "sha256": "0d4efcaf6a098430a708e0af694a84792938921fa126162787ae98c6151d7a95"
+            "fileName": "ffmpeg-osx-arm64.zip",
+            "sha256": "c79390d02d521cbb3dc028c4166e20f09c1c9313ea2adeb50c34036d48f28045"
+        },
+        {
+            "architecture": "win-x64",
+            "fileName": "ffmpeg-win-x64.zip",
+            "sha256": "9058f5d3a81426350641b6ab48895c305e6744ea3a641fc9856a25870bc4f7fb"
         }
     ]
 }
