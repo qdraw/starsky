@@ -136,9 +136,6 @@ public class MetaUpdateService : IMetaUpdateService
 		if ( fileIndexItem.IsDirectory != true
 			 && ExtensionRolesHelper.IsExtensionExifToolSupported(fileIndexItem.FileName) )
 		{
-			comparedNamesList = await new EnsureInstanceIdHelper(_readMeta)
-				.EnsureAsync(fileIndexItem, comparedNamesList);
-
 			// feature to exif update
 			var exifUpdateFilePaths = new List<string> { fileIndexItem.FilePath! };
 			var exifTool = new ExifToolCmdHelper(_exifTool, _iStorage, _thumbnailStorage,
