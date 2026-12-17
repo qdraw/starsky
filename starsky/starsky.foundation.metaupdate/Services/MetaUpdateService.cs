@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using starsky.foundation.database.Helpers;
 using starsky.foundation.database.Interfaces;
 using starsky.foundation.database.Models;
 using starsky.foundation.injection;
@@ -135,6 +136,8 @@ public class MetaUpdateService : IMetaUpdateService
 		if ( fileIndexItem.IsDirectory != true
 			 && ExtensionRolesHelper.IsExtensionExifToolSupported(fileIndexItem.FileName) )
 		{
+			comparedNamesList = await EnsureInstanceIdAsync(fileIndexItem, comparedNamesList);
+
 			// feature to exif update
 			var exifUpdateFilePaths = new List<string> { fileIndexItem.FilePath! };
 			var exifTool = new ExifToolCmdHelper(_exifTool, _iStorage, _thumbnailStorage,
@@ -178,6 +181,32 @@ public class MetaUpdateService : IMetaUpdateService
 		// do not include thumbs in MetaCache
 		// only the full path url of the source image
 		_readMeta.RemoveReadMetaCache(fileIndexItem.FilePath!);
+	}
+
+	/// <summary>
+	///     Add an xmpMM:InstanceID when the item has none. A legacy database row can miss an
+	///     id that the file already has: that one is reused and never overwritten.
+	/// </summary>
+	/// <param name="fileIndexItem">item to update</param>
+	/// <param name="comparedNamesList">names of changed fields</param>
+	/// <returns>list (copy) including instanceid when it must be written to the file</returns>
+	internal async Task<List<string>> EnsureInstanceIdAsync(FileIndexItem fileIndexItem,
+		List<string> comparedNamesList)
+	{
+		if ( !string.IsNullOrWhiteSpace(fileIndexItem.InstanceId) )
+		{
+			return comparedNamesList;
+		}
+
+		var fromFile = await _readMeta.ReadExifAndXmpFromFileAsync(fileIndexItem.FilePath!);
+		if ( !string.IsNullOrWhiteSpace(fromFile?.InstanceId) )
+		{
+			fileIndexItem.InstanceId = fromFile!.InstanceId;
+			return comparedNamesList;
+		}
+
+		fileIndexItem.InstanceId = InstanceId.CreateNewInstanceId();
+		return [.. comparedNamesList, nameof(FileIndexItem.InstanceId).ToLowerInvariant()];
 	}
 
 	internal async Task ApplyOrGenerateUpdatedFileHash(List<string> newFileHashes,

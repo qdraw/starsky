@@ -108,6 +108,8 @@ public class UpdateImportTransformations
 			comparedNamesList = AddReverseGeoCodeToComparedNamesList(comparedNamesList);
 		}
 
+		comparedNamesList = AddInstanceIdToComparedNamesList(comparedNamesList, fileIndexItem);
+
 		if ( comparedNamesList.Count == 0 )
 		{
 			return fileIndexItem;
@@ -153,11 +155,11 @@ public class UpdateImportTransformations
 	}
 
 	/// <summary>
-	/// This 
+	///     Assign a new xmpMM:InstanceID when the item has none, and flag it for writing
 	/// </summary>
-	/// <param name="list"></param>
-	/// <param name="fileIndexItem"></param>
-	/// <returns></returns>
+	/// <param name="list">names of changed fields</param>
+	/// <param name="fileIndexItem">item to update</param>
+	/// <returns>the list including instanceid when assigned</returns>
 	internal static List<string> AddInstanceIdToComparedNamesList(List<string> list,
 		FileIndexItem fileIndexItem)
 	{

@@ -46,6 +46,9 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.12 - 2026-12-15 {#0.9.12}
 
+- [x] (Added) _Back-end_ Store the XMP `xmpMM:InstanceID` of each file in the database; it is read
+  from the file, generated on import (and written to the file with ExifTool) when missing, otherwise it
+  stays empty (PR #3035)
 - [x] (Added) _Back-end_ _Front-end_ Chunked upload for proxies with a request limit (for example
   Cloudflare 100 MB): `POST /api/upload/chunk` receives a file in multiple requests (max 100 MB
   each) and merges it after the last chunk, verified with a SHA-256 checksum (and optional file

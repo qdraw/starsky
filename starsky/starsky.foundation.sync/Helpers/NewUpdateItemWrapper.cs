@@ -125,7 +125,6 @@ public class NewUpdateItemWrapper
 		}
 
 		var updateItem = await _newItem.PrepareUpdateFileItemAsync(dbItem, size);
-
 		if ( updateItem.Status == FileIndexItem.ExifStatus.OkAndSame )
 		{
 			return updateItem;

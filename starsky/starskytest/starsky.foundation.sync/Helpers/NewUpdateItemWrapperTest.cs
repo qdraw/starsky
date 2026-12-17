@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using starsky.foundation.database.Helpers;
 using starsky.foundation.database.Models;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Models;
@@ -122,8 +121,7 @@ public class NewUpdateItemWrapperTest
 			Orientation = ImageRotation.Rotation.Horizontal,
 			ImageHeight = 2,
 			ImageWidth = 3,
-			ImageFormat = ExtensionRolesHelper.ImageFormat.jpg,
-			InstanceId = InstanceId.CreateNewInstanceId(10)
+			ImageFormat = ExtensionRolesHelper.ImageFormat.jpg
 		};
 
 		var fakeQuery = new FakeIQuery([item]);

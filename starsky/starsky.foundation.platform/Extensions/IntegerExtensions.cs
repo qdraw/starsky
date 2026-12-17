@@ -16,13 +16,13 @@ public static class IntegerExtensions
 	}
 
 	/// <summary>
-	/// Converts an integer value to a Guid, ensuring the integer is appropriately
-	/// formatted to meet Guid requirements.
+	/// Converts an integer value (including negative values) to a Guid.
 	/// </summary>
 	/// <param name="value">The integer value to convert to a Guid.</param>
 	/// <returns>A Guid representation of the provided integer value.</returns>
 	private static Guid IntegerToGuid(int value)
 	{
-		return Guid.Parse(value.ToString("D32").PadLeft(32, '0'));
+		// bytes-based so negative values do not break parsing (no '-' in a string)
+		return new Guid(value, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 	}
 }

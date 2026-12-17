@@ -947,9 +947,8 @@ public sealed class FileIndexItem
 	/// </returns>
 	public static bool IsRelativeOrientation(int rotateClock)
 	{
-		return rotateClock is -1 or 1; // rotateClock == -1 || rotateClock == 1 true
+		return rotateClock == -1 || rotateClock == 1; // rotateClock == -1 || rotateClock == 1 true
 	}
-
 
 	/// <summary>
 	///     Sets the relative orientation.

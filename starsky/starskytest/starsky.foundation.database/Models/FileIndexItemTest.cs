@@ -57,6 +57,7 @@ public sealed class FileIndexItemTest
 		Assert.AreEqual(string.Empty, item.InstanceId);
 	}
 
+
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTestDefault()
 	{
@@ -69,8 +70,8 @@ public sealed class FileIndexItemTest
 	public void FileIndexItemTest_SetColorClassTestMin1()
 	{
 		var input = ColorClassParser.GetColorClass("-1");
-		const ColorClassParser.Color output = ColorClassParser.Color.DoNotChange;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.DoNotChange;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
@@ -78,32 +79,32 @@ public sealed class FileIndexItemTest
 	public void FileIndexItemTest_SetColorClassTest0()
 	{
 		var input = ColorClassParser.GetColorClass("0");
-		const ColorClassParser.Color output = ColorClassParser.Color.None;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.None;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTest1()
 	{
 		var input = ColorClassParser.GetColorClass("1");
-		const ColorClassParser.Color output = ColorClassParser.Color.Winner;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.Winner;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTest2()
 	{
 		var input = ColorClassParser.GetColorClass("2");
-		const ColorClassParser.Color output = ColorClassParser.Color.WinnerAlt;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.WinnerAlt;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTest3()
 	{
 		var input = ColorClassParser.GetColorClass("3");
-		const ColorClassParser.Color output = ColorClassParser.Color.Superior;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.Superior;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
@@ -118,38 +119,38 @@ public sealed class FileIndexItemTest
 	public void FileIndexItemTest_SetColorClassTest5()
 	{
 		var input = ColorClassParser.GetColorClass("5");
-		const ColorClassParser.Color output = ColorClassParser.Color.Typical;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.Typical;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTest6()
 	{
 		var input = ColorClassParser.GetColorClass("6");
-		const ColorClassParser.Color output = ColorClassParser.Color.TypicalAlt;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.TypicalAlt;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTest7()
 	{
 		var input = ColorClassParser.GetColorClass("7");
-		const ColorClassParser.Color output = ColorClassParser.Color.Extras;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.Extras;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTest8()
 	{
 		var input = ColorClassParser.GetColorClass("8");
-		const ColorClassParser.Color output = ColorClassParser.Color.Trash;
-		Assert.AreEqual(output, input);
+		var output = ColorClassParser.Color.Trash;
+		Assert.AreEqual(input, output);
 	}
 
 	[TestMethod]
 	public void FileIndexItemTest_GetColorClassListTestEightSeven()
 	{
-		const string input = "8,7";
+		var input = "8,7";
 		var eightSeven = new List<ColorClassParser.Color>
 		{
 			ColorClassParser.Color.Trash, ColorClassParser.Color.Extras
@@ -161,7 +162,7 @@ public sealed class FileIndexItemTest
 	[TestMethod]
 	public void FileIndexItemTest_GetColorClassListString()
 	{
-		const string input = "string";
+		var input = "string";
 		var output = FileIndexItem.GetColorClassList(input);
 		Assert.IsEmpty(output); // <= 0
 	}
@@ -238,6 +239,7 @@ public sealed class FileIndexItemTest
 		var t = new FileIndexItem { Orientation = ImageRotation.Rotation.Rotate270Cw };
 		Assert.AreEqual(ImageRotation.Rotation.Horizontal, t.RelativeOrientation(1));
 	}
+
 
 	[TestMethod]
 	public void FileIndexItemTest_SetOrientationrelativeRelativeOrientation_Plus5()
