@@ -58,7 +58,7 @@ public sealed class FileHashCommandLineServiceTest
 	{
 		var result = Run("--help");
 		Assert.AreEqual(FileHashCommandLineService.ExitOk, result.Code);
-		StringAssert.Contains(result.Out, "Usage: starskyfilehashcli");
+		Assert.Contains("Usage: starskyfilehashcli", result.Out);
 	}
 
 	[TestMethod]
@@ -131,7 +131,7 @@ public sealed class FileHashCommandLineServiceTest
 		var result = Run(path);
 
 		Assert.AreEqual(FileHashCommandLineService.ExitFileFailed, result.Code);
-		StringAssert.Contains(result.Err, "Not found");
+		Assert.Contains("Not found", result.Err);
 		Assert.AreEqual("false", result.Out.TrimEnd().Split('\t')[2]);
 	}
 

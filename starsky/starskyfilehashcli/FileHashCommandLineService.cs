@@ -102,18 +102,21 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 		options = new FileHashOptions(mode, recursive, json, paths);
 		errorMessage = string.Empty;
 
-		for ( var i = 0; i < args.Length; i++ )
+		var queue = new Queue<string>(args);
+		while ( queue.Count > 0 )
 		{
-			switch ( args[i] )
+			var arg = queue.Dequeue();
+			switch ( arg )
 			{
 				case "--mode":
-					if ( i + 1 >= args.Length || args[i + 1] is not ("subpath" or "host" or "both") )
+					if ( !queue.TryDequeue(out var value) ||
+					     value is not ( "subpath" or "host" or "both" ) )
 					{
 						errorMessage = "--mode needs one of: subpath, host, both";
 						return false;
 					}
 
-					mode = args[++i];
+					mode = value;
 					break;
 				case "-r" or "--recursive":
 					recursive = true;
@@ -122,13 +125,13 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 					json = true;
 					break;
 				default:
-					if ( args[i].StartsWith('-') && args[i].Length > 1 )
+					if ( arg.StartsWith('-') && arg.Length > 1 )
 					{
-						errorMessage = $"Unknown option: {args[i]}";
+						errorMessage = $"Unknown option: {arg}";
 						return false;
 					}
 
-					paths.Add(args[i]);
+					paths.Add(arg);
 					break;
 			}
 		}
@@ -186,7 +189,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 		{
 			var settings = new AppSettings { StorageFolder = Path.GetDirectoryName(full)! };
 			storage = new StorageSubPathFilesystem(settings, _logger);
-			subPath = "/" + Path.GetFileName(full);
+			subPath = Path.AltDirectorySeparatorChar + Path.GetFileName(full);
 		}
 
 		var result = new FileHash(storage, _logger).GetHashCode(subPath, null);

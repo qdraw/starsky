@@ -36,7 +36,7 @@
 Prints the Starsky **FileHash** (base32 MD5) of files, using the same `FileHash` class as the web
 application. Use it to look up the hash of a file or to verify a port of the algorithm in another
 language. The algorithm is described in the
-[FileHash specification](../../documentation/docs/developer-guide/flows/file-hash.md).
+[FileHash specification](https://docs.qdraw.nl/docs/developer-guide/flows/file-hash/).
 
 The CLI does not use the database or the app settings, so it can run without any configuration.
 
