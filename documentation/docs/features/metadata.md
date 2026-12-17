@@ -43,6 +43,11 @@ Starsky uses IPTC or XMP metadata to read and write.
     - Which state or province is the image taken
 - Software
     - Which software is used to create the image
+- Instance ID (`xmpMM:InstanceID`)
+    - Unique id of the file instance; read from the file, and when missing it is generated on
+      import and when the metadata of the file is updated (and written to the file). A sync
+      never generates it, so it stays empty until then. Values longer than 80 characters are
+      truncated in the database
 - Image Height
     - The height of the image
 - Image Width

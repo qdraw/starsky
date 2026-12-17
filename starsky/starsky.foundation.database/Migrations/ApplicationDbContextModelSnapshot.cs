@@ -313,6 +313,10 @@ namespace starsky.foundation.database.Migrations
                     b.Property<ushort>("ImageWidth")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("InstanceId")
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
                     b.Property<bool?>("IsDirectory")
                         .HasColumnType("INTEGER");
 

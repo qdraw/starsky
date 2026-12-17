@@ -50,6 +50,13 @@ public sealed class FileIndexItemTest
 		Assert.AreEqual(item.Description, string.Empty);
 	}
 
+	[TestMethod]
+	public void FileIndexItemTest_SetInstanceIdToNull()
+	{
+		var item = new FileIndexItem { InstanceId = null };
+		Assert.AreEqual(string.Empty, item.InstanceId);
+	}
+
 
 	[TestMethod]
 	public void FileIndexItemTest_SetColorClassTestDefault()
@@ -654,5 +661,25 @@ public sealed class FileIndexItemTest
 			.SetValue(item, double.PositiveInfinity);
 
 		Assert.IsFalse(string.IsNullOrEmpty(System.Text.Json.JsonSerializer.Serialize(item)));
+	}
+
+	[TestMethod]
+	public void InstanceId_TooLong_IsTruncatedToColumnSize()
+	{
+		var item = new FileIndexItem { InstanceId = $"  {new string('a', 100)}  " };
+
+		Assert.AreEqual(new string('a', 80), item.InstanceId);
+	}
+
+	[TestMethod]
+	public void InstanceId_NullFromDatabase_ReturnsEmpty()
+	{
+		// legacy rows have NULL after the migration; EF Core fills the backing field directly
+		var item = new FileIndexItem();
+		typeof(FileIndexItem).GetField("_instanceId",
+				System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+			.SetValue(item, null);
+
+		Assert.AreEqual(string.Empty, item.InstanceId);
 	}
 }

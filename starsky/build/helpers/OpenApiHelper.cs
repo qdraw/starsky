@@ -39,7 +39,7 @@ public static class OpenApiHelper
 		DeleteExistingExports(tempFolderGlob);
 
 		// Only the web app is needed; the front-end (clientapp) is not part of the OpenAPI export
-		Log.Information("Next: build web app for the OpenAPI export");
+		Log.Debug("Next: build web app for the OpenAPI export");
 		Run("dotnet", $"build --nologo --configuration {configurationName}", webAppFolder);
 
 		// Port 4000 (dev server) is often in use, so pick a free one for this run
