@@ -37,7 +37,10 @@ public class TrashService : ITrashService
 		var macOsTrash = MacOsTrashBindingHelper.Trash(fullPaths, currentPlatform);
 		var (windowsTrash, _) = WindowsShellTrashBindingHelper.Trash(fullPaths, currentPlatform);
 		var linuxTrash = LinuxTrashHelper.Trash(fullPaths, currentPlatform);
-		return macOsTrash ?? windowsTrash ?? linuxTrash;
+		// only the helper of the current platform returns a value; no `??` chain, so
+		// there are no branches that can only be reached on another OS
+		return new[] { macOsTrash, windowsTrash, linuxTrash }.FirstOrDefault(result =>
+			result.HasValue);
 	}
 
 	/// <summary>

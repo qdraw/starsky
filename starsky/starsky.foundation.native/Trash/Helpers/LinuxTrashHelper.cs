@@ -21,20 +21,22 @@ public static class LinuxTrashHelper
 	/// <param name="filesFullPath">list of paths</param>
 	/// <param name="platform">current os</param>
 	/// <param name="dataHome">overwrite for XDG_DATA_HOME (used in tests)</param>
+	/// <param name="fileSystem">overwrite the file operations (used in tests)</param>
 	/// <returns>null if not Linux, otherwise true if every item is trashed</returns>
 	internal static bool? Trash(List<string> filesFullPath, OSPlatform platform,
-		string? dataHome = null)
+		string? dataHome = null, LinuxTrashFileSystem? fileSystem = null)
 	{
 		if ( platform != OSPlatform.Linux )
 		{
 			return null;
 		}
 
+		var fs = fileSystem ?? new LinuxTrashFileSystem();
 		var trashRoot = Path.Combine(dataHome ?? GetDataHome(), "Trash");
 		try
 		{
-			Directory.CreateDirectory(Path.Combine(trashRoot, "files"));
-			Directory.CreateDirectory(Path.Combine(trashRoot, "info"));
+			fs.CreateDirectory(Path.Combine(trashRoot, "files"));
+			fs.CreateDirectory(Path.Combine(trashRoot, "info"));
 		}
 		catch ( Exception exception ) when ( exception is IOException
 			or UnauthorizedAccessException )
@@ -43,7 +45,7 @@ public static class LinuxTrashHelper
 		}
 
 		return filesFullPath.Aggregate(true,
-			(current, path) => TrashSingle(path, trashRoot) && current);
+			(current, path) => TrashSingle(path, trashRoot, fs) && current);
 	}
 
 	/// <summary>
@@ -58,15 +60,17 @@ public static class LinuxTrashHelper
 	/// <summary>
 	///     Is the home trash usable (creatable and writable)
 	/// </summary>
-	internal static bool IsTrashAvailable(string? dataHome = null)
+	internal static bool IsTrashAvailable(string? dataHome = null,
+		LinuxTrashFileSystem? fileSystem = null)
 	{
+		var fs = fileSystem ?? new LinuxTrashFileSystem();
 		try
 		{
 			var trashRoot = Path.Combine(dataHome ?? GetDataHome(), "Trash");
 			foreach ( var folder in new[] { "files", "info" } )
 			{
 				var path = Path.Combine(trashRoot, folder);
-				Directory.CreateDirectory(path);
+				fs.CreateDirectory(path);
 				// CreateDirectory succeeds on an existing read-only folder, so probe by writing
 				var probe = Path.Combine(path, $".starsky-probe-{Guid.NewGuid():N}");
 				using ( new FileStream(probe, FileMode.CreateNew, FileAccess.Write,
@@ -106,7 +110,8 @@ public static class LinuxTrashHelper
 			".local", "share");
 	}
 
-	private static bool TrashSingle(string fullPath, string trashRoot)
+	private static bool TrashSingle(string fullPath, string trashRoot,
+		LinuxTrashFileSystem fs)
 	{
 		var isDirectory = Directory.Exists(fullPath);
 		if ( !isDirectory && !File.Exists(fullPath) )
@@ -126,7 +131,7 @@ public static class LinuxTrashHelper
 
 			try
 			{
-				MoveToTarget(trimmed, targetPath, isDirectory);
+				MoveToTarget(trimmed, targetPath, isDirectory, fs);
 			}
 			catch
 			{
@@ -180,17 +185,18 @@ public static class LinuxTrashHelper
 		}
 	}
 
-	private static void MoveToTarget(string source, string target, bool isDirectory)
+	private static void MoveToTarget(string source, string target, bool isDirectory,
+		LinuxTrashFileSystem fs)
 	{
 		try
 		{
 			if ( isDirectory )
 			{
-				Directory.Move(source, target);
+				fs.MoveDirectory(source, target);
 				return;
 			}
 
-			File.Move(source, target);
+			fs.MoveFile(source, target);
 		}
 		catch ( IOException ) when ( isDirectory
 			? Directory.Exists(source)
@@ -201,29 +207,29 @@ public static class LinuxTrashHelper
 			{
 				try
 				{
-					CopyDirectory(source, target);
+					CopyDirectory(source, target, fs);
 				}
 				catch
 				{
-					DeleteTarget(target);
+					DeleteTarget(target, fs);
 					throw;
 				}
 
 				// A failure here can leave the source partly deleted, so the complete copy
 				// stays in the trash (TrashSingle keeps its .trashinfo) and false is returned.
-				Directory.Delete(source, true);
+				fs.DeleteDirectory(source);
 				return;
 			}
 
 			try
 			{
-				File.Copy(source, target);
-				File.Delete(source);
+				fs.CopyFile(source, target);
+				fs.DeleteFile(source);
 			}
 			catch
 			{
 				// the source is still intact, so no stray copy may stay behind
-				DeleteTarget(target);
+				DeleteTarget(target, fs);
 				throw;
 			}
 		}
@@ -232,17 +238,17 @@ public static class LinuxTrashHelper
 	/// <summary>
 	///     Best effort cleanup of a (partial) copy; must not hide the original exception
 	/// </summary>
-	private static void DeleteTarget(string target)
+	private static void DeleteTarget(string target, LinuxTrashFileSystem fs)
 	{
 		try
 		{
 			if ( Directory.Exists(target) )
 			{
-				Directory.Delete(target, true);
+				fs.DeleteDirectory(target);
 			}
 			else if ( File.Exists(target) )
 			{
-				File.Delete(target);
+				fs.DeleteFile(target);
 			}
 		}
 		catch ( Exception exception ) when ( exception is IOException
@@ -252,17 +258,18 @@ public static class LinuxTrashHelper
 		}
 	}
 
-	private static void CopyDirectory(string source, string target)
+	private static void CopyDirectory(string source, string target,
+		LinuxTrashFileSystem fs)
 	{
 		Directory.CreateDirectory(target);
 		foreach ( var file in Directory.GetFiles(source) )
 		{
-			File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
+			fs.CopyFile(file, Path.Combine(target, Path.GetFileName(file)));
 		}
 
 		foreach ( var directory in Directory.GetDirectories(source) )
 		{
-			CopyDirectory(directory, Path.Combine(target, Path.GetFileName(directory)));
+			CopyDirectory(directory, Path.Combine(target, Path.GetFileName(directory)), fs);
 		}
 	}
 
@@ -298,5 +305,42 @@ public static class LinuxTrashHelper
 		}
 
 		return builder.ToString();
+	}
+}
+
+/// <summary>
+///     The file operations that can fail when the trash is on another device;
+///     virtual so tests can simulate that without a second disk
+/// </summary>
+internal class LinuxTrashFileSystem
+{
+	public virtual void CreateDirectory(string path)
+	{
+		Directory.CreateDirectory(path);
+	}
+
+	public virtual void MoveFile(string source, string target)
+	{
+		File.Move(source, target);
+	}
+
+	public virtual void MoveDirectory(string source, string target)
+	{
+		Directory.Move(source, target);
+	}
+
+	public virtual void CopyFile(string source, string target)
+	{
+		File.Copy(source, target);
+	}
+
+	public virtual void DeleteFile(string path)
+	{
+		File.Delete(path);
+	}
+
+	public virtual void DeleteDirectory(string path)
+	{
+		Directory.Delete(path, true);
 	}
 }

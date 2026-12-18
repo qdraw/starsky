@@ -101,6 +101,17 @@ public class TrashServiceTest
 	}
 
 	[TestMethod]
+	public void DetectToUseSystemTrashInternal_Linux_DetectsDesktopSession()
+	{
+		var result =
+			TrashService.DetectToUseSystemTrashInternal(FakeOsOverwrite.IsLinux,
+				true, "test");
+		Assert.AreEqual(
+			LinuxTrashHelper.HasDesktopSession() && LinuxTrashHelper.IsTrashAvailable(),
+			result);
+	}
+
+	[TestMethod]
 	public void DetectToUseSystemTrashInternal_Linux_Headless()
 	{
 		var result =
