@@ -129,7 +129,8 @@ if (( ($env:CI -ne $true) -and ($env:TF_BUILD -ne $true)) -or ($env:FORCE_INSTAL
         if ($null -ne (Get-Command "choco" -ErrorAction SilentlyContinue)) {
             Write-Output "next: install via choco"
 
-            $firstCharOfVersion = $shouldBeNetVersion.SubString(0,1)
+            # major version can be multiple digits (e.g. 10.0.405), so don't take just the first char
+            $firstCharOfVersion = $shouldBeNetVersion.Split('.')[0]
             $showCommand = 'choco install dotnet-' + $firstCharOfVersion + '.0-sdk --version ' + $shouldBeNetVersion + ' -y --no-progress'
             # to uninstall choco uninstall dotnet-6.0-sdk
             Write-Output "next run: " $showCommand
@@ -153,7 +154,8 @@ if (( ($env:CI -ne $true) -and ($env:TF_BUILD -ne $true)) -or ($env:FORCE_INSTAL
             # just to get by those messages
             Invoke-Expression "winget search dotnet --accept-source-agreements" -ErrorAction SilentlyContinue | Out-Null
 
-            $firstCharOfVersion = $shouldBeNetVersion.SubString(0,1)
+            # major version can be multiple digits (e.g. 10.0.405), so don't take just the first char
+            $firstCharOfVersion = $shouldBeNetVersion.Split('.')[0]
             $showCommand = 'winget show dotnet-sdk-' + $firstCharOfVersion + ' -v ' + $shouldBeNetVersion + ' --disable-interactivity'
             Write-Output "next run: " $showCommand
             $resultInstall = Invoke-Expression -Command $showCommand -ErrorAction SilentlyContinue
