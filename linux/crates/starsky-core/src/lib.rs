@@ -2,9 +2,11 @@
 //! Mirrors the macOS and Windows services; see `mac/SPEC.md` section 6.
 
 pub mod backend;
+pub mod defaults;
 pub mod download;
 pub mod file_watcher;
 pub mod http;
+pub mod i18n;
 pub mod logger;
 pub mod navigation;
 pub mod paths;

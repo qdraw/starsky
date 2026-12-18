@@ -10,6 +10,7 @@ use app::App;
 use gtk4 as gtk;
 use gtk4::prelude::*;
 use gtk4::{gio, glib};
+use starsky_core::i18n::{tr, Key, Lang};
 use libadwaita as adw;
 
 const APP_ID: &str = "nl.qdraw.starsky";
@@ -78,29 +79,30 @@ fn show_about(app: &App) {
 }
 
 /// Menu model for the header bar; the labels follow the macOS menu bar.
-pub fn primary_menu() -> gio::Menu {
+pub fn primary_menu(lang: Lang) -> gio::Menu {
+    let t = |key: Key| Some(tr(lang, key));
     let menu = gio::Menu::new();
     let file = gio::Menu::new();
-    file.append(Some("New Window"), Some("app.new-window"));
-    file.append(Some("Reload All"), Some("app.reload-all"));
-    file.append(Some("Edit File in Editor"), Some("app.edit-file"));
+    file.append(t(Key::NewWindow), Some("app.new-window"));
+    file.append(t(Key::ReloadAll), Some("app.reload-all"));
+    file.append(t(Key::EditFile), Some("app.edit-file"));
     menu.append_section(None, &file);
 
     let starsky = gio::Menu::new();
-    starsky.append(Some("Connection Settings…"), Some("app.connection-settings"));
-    starsky.append(Some("Application Settings"), Some("app.application-settings"));
+    starsky.append(t(Key::ConnectionSettings), Some("app.connection-settings"));
+    starsky.append(t(Key::ApplicationSettings), Some("app.application-settings"));
     menu.append_section(None, &starsky);
 
     let view = gio::Menu::new();
-    view.append(Some("Developer Tools"), Some("app.developer-tools"));
-    view.append(Some("Open in Browser"), Some("app.open-in-browser"));
+    view.append(t(Key::DeveloperTools), Some("app.developer-tools"));
+    view.append(t(Key::OpenInBrowser), Some("app.open-in-browser"));
     menu.append_section(None, &view);
 
     let help = gio::Menu::new();
-    help.append(Some("Documentation"), Some("app.documentation"));
-    help.append(Some("Release Overview"), Some("app.release-overview"));
-    help.append(Some("About Starsky"), Some("app.about"));
-    help.append(Some("Quit"), Some("app.quit"));
+    help.append(t(Key::Documentation), Some("app.documentation"));
+    help.append(t(Key::ReleaseOverview), Some("app.release-overview"));
+    help.append(t(Key::About), Some("app.about"));
+    help.append(t(Key::Quit), Some("app.quit"));
     menu.append_section(None, &help);
     menu
 }

@@ -19,8 +19,10 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Spike only: photo folders. Later phases should use the file chooser portal instead.
-  - --filesystem=xdg-pictures
+  # The user can pick any folder in the web app and the backend (not this shell) opens it, so
+  # the file chooser portal cannot grant it. Starsky writes metadata, sidecars, renames and
+  # trashes files, so this is read-write. Flathub review will want this justified.
+  - --filesystem=host
 
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin

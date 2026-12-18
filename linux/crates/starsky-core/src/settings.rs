@@ -53,8 +53,6 @@ pub struct DesktopSettings {
     pub mount_watcher_enabled: bool,
     /// UI language code ("en", "nl"); empty follows the system locale.
     pub language: String,
-    /// Photo root for Local mode; empty uses the backend's own default.
-    pub storage_folder: String,
     pub windows: Vec<SavedWindowState>,
 }
 
@@ -66,7 +64,6 @@ impl Default for DesktopSettings {
             update_check_enabled: true,
             mount_watcher_enabled: false,
             language: String::new(),
-            storage_folder: String::new(),
             windows: Vec::new(),
         }
     }

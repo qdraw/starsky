@@ -6,6 +6,7 @@ use gtk4 as gtk;
 use gtk4::prelude::*;
 use gtk4::{gio, glib};
 use libadwaita as adw;
+use starsky_core::i18n::Key;
 use starsky_core::remote_url;
 use starsky_core::settings::RuntimeMode;
 use std::rc::Rc;
@@ -13,8 +14,8 @@ use std::rc::Rc;
 pub fn open(app: &Rc<App>, parent: Option<&gtk::Window>, initial_message: Option<&str>) {
     let settings = app.settings.borrow().current.clone();
 
-    let local = gtk::CheckButton::with_label("Local (bundled backend)");
-    let remote = gtk::CheckButton::with_label("Remote (existing server)");
+    let local = gtk::CheckButton::with_label(app.t(Key::Local));
+    let remote = gtk::CheckButton::with_label(app.t(Key::Remote));
     remote.set_group(Some(&local));
     local.set_active(settings.mode == RuntimeMode::Local);
     remote.set_active(settings.mode == RuntimeMode::Remote);
@@ -24,33 +25,30 @@ pub fn open(app: &Rc<App>, parent: Option<&gtk::Window>, initial_message: Option
         .text(&settings.remote_base_url)
         .sensitive(settings.mode == RuntimeMode::Remote)
         .build();
-    let save_url = gtk::Button::with_label("Save URL");
+    let save_url = gtk::Button::with_label(app.t(Key::SaveUrl));
     save_url.set_sensitive(settings.mode == RuntimeMode::Remote);
-    let folder = gtk::Entry::builder().placeholder_text("Default").text(&settings.storage_folder).build();
-    let save_folder = gtk::Button::with_label("Save folder");
+    let language = gtk::DropDown::from_strings(&[app.t(Key::LanguageSystem), "English", "Nederlands"]);
+    language.set_selected(match settings.language.as_str() {
+        "en" => 1,
+        "nl" => 2,
+        _ => 0,
+    });
     let status = gtk::Label::builder().wrap(true).xalign(0.0).build();
     if let Some(message) = initial_message {
         show_status(&status, message, true);
     }
 
-    let hint = gtk::Label::builder()
-        .label("The photo folder applies the next time the application starts.")
-        .css_classes(["dim-label", "caption"])
-        .wrap(true)
-        .xalign(0.0)
-        .build();
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).margin_top(18).margin_bottom(18).margin_start(18).margin_end(18).build();
     for w in [
-        heading("Connection").upcast_ref::<gtk::Widget>(),
+        heading(app.t(Key::Connection)).upcast_ref::<gtk::Widget>(),
         local.upcast_ref(),
         remote.upcast_ref(),
-        heading("Server URL").upcast_ref(),
+        heading(app.t(Key::ServerUrl)).upcast_ref(),
         url.upcast_ref(),
         save_url.upcast_ref(),
-        heading("Photo folder (Local mode)").upcast_ref(),
-        folder.upcast_ref(),
-        save_folder.upcast_ref(),
-        hint.upcast_ref(),
+        heading(app.t(Key::Language)).upcast_ref(),
+        language.upcast_ref(),
+        gtk::Label::builder().label(app.t(Key::LanguageHint)).css_classes(["dim-label", "caption"]).wrap(true).xalign(0.0).build().upcast_ref(),
         status.upcast_ref(),
     ] {
         content.append(w);
@@ -60,7 +58,7 @@ pub fn open(app: &Rc<App>, parent: Option<&gtk::Window>, initial_message: Option
     toolbar.add_top_bar(&adw::HeaderBar::new());
     toolbar.set_content(Some(&content));
     let window = adw::Window::builder()
-        .title("Connection Settings")
+        .title(app.t(Key::SettingsTitle))
         .default_width(380)
         .default_height(480)
         .resizable(false)
@@ -91,11 +89,11 @@ pub fn open(app: &Rc<App>, parent: Option<&gtk::Window>, initial_message: Option
             }
             app.settings.borrow_mut().current.mode = RuntimeMode::Local;
             app.save_settings();
-            show_status(&status, "Starting the local backend…", false);
+            show_status(&status, app.t(Key::StartingLocal), false);
             let (app, status) = (app.clone(), status.clone());
             glib::spawn_future_local(async move {
                 match app.switch_to_local().await {
-                    Ok(()) => show_status(&status, "Setting is saved", false),
+                    Ok(()) => show_status(&status, app.t(Key::SettingSaved), false),
                     Err(e) => show_status(&status, &e, true),
                 }
             });
@@ -129,7 +127,7 @@ pub fn open(app: &Rc<App>, parent: Option<&gtk::Window>, initial_message: Option
         move |button| {
             let candidate = url.text().trim().trim_end_matches('/').to_string();
             button.set_sensitive(false);
-            show_status(&status, "Checking the server…", false);
+            show_status(&status, app.t(Key::CheckingServer), false);
             let (app, button, status) = (app.clone(), button.clone(), status.clone());
             glib::spawn_future_local(async move {
                 let checked = candidate.clone();
@@ -139,7 +137,7 @@ pub fn open(app: &Rc<App>, parent: Option<&gtk::Window>, initial_message: Option
                     Ok(r) if r.success => {
                         app.settings.borrow_mut().current.remote_base_url = candidate;
                         app.save_settings();
-                        show_status(&status, "Setting is saved", false);
+                        show_status(&status, app.t(Key::SettingSaved), false);
                         app.reopen_all();
                     }
                     Ok(r) => show_status(&status, r.error.as_deref().unwrap_or("Invalid URL"), true),
@@ -149,17 +147,15 @@ pub fn open(app: &Rc<App>, parent: Option<&gtk::Window>, initial_message: Option
         }
     ));
 
-    save_folder.connect_clicked(glib::clone!(
+    language.connect_selected_notify(glib::clone!(
         #[strong]
         app,
         #[weak]
-        folder,
-        #[weak]
         status,
-        move |_| {
-            app.settings.borrow_mut().current.storage_folder = folder.text().trim().to_string();
+        move |dropdown| {
+            app.settings.borrow_mut().current.language = ["", "en", "nl"][dropdown.selected() as usize % 3].to_string();
             app.save_settings();
-            show_status(&status, "Setting is saved", false);
+            show_status(&status, app.t(Key::SettingSaved), false);
         }
     ));
 

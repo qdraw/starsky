@@ -9,7 +9,9 @@ use gtk4::prelude::*;
 use gtk4::{gio, glib};
 use libadwaita as adw;
 use starsky_core::backend::{find_backend_exe, Backend};
+use starsky_core::defaults;
 use starsky_core::download;
+use starsky_core::i18n::{tr, Key, Lang};
 use starsky_core::logger::{DailyFileLogger, Level};
 use starsky_core::navigation::{self, Decision};
 use starsky_core::paths::ApplicationPaths;
@@ -35,6 +37,7 @@ pub struct MainWindow {
 pub struct App {
     pub adw: adw::Application,
     pub paths: ApplicationPaths,
+    pub lang: Lang,
     pub settings: RefCell<SettingsService>,
     logger: DailyFileLogger,
     backend: RefCell<Option<Backend>>,
@@ -48,9 +51,12 @@ pub struct App {
 impl App {
     pub fn new(adw: adw::Application) -> Rc<Self> {
         let paths = ApplicationPaths::system();
+        let settings = SettingsService::load(&paths.settings_file());
+        let locale = Lang::locale_from_env(|k| std::env::var(k).ok());
         Rc::new(Self {
             adw,
-            settings: RefCell::new(SettingsService::load(&paths.settings_file())),
+            lang: Lang::resolve(&settings.current.language, locale.as_deref()),
+            settings: RefCell::new(settings),
             logger: DailyFileLogger::new(paths.logs_dir()),
             paths,
             backend: RefCell::default(),
@@ -60,6 +66,10 @@ impl App {
             backend_restarted: Cell::default(),
             shutting_down: Cell::default(),
         })
+    }
+
+    pub fn t(&self, key: Key) -> &'static str {
+        tr(self.lang, key)
     }
 
     pub fn log(&self, level: Level, message: &str) {
@@ -100,7 +110,7 @@ impl App {
         let settings = self.settings.borrow().current.clone();
         match settings.mode {
             RuntimeMode::Remote if settings.remote_base_url.trim().is_empty() => {
-                Err("No remote server URL is configured. Enter the server URL below.".into())
+                Err(self.t(Key::NoRemoteUrl).into())
             }
             RuntimeMode::Remote => Ok(()),
             RuntimeMode::Local => self.ensure_backend().await,
@@ -108,7 +118,7 @@ impl App {
     }
 
     fn show_splash(self: &Rc<Self>) -> gtk::Window {
-        let label = gtk::Label::builder().label("Starting Starsky…").css_classes(["splash-label"]).build();
+        let label = gtk::Label::builder().label(self.t(Key::Starting)).css_classes(["splash-label"]).build();
         let splash = gtk::Window::builder()
             .application(&self.adw)
             .default_width(320)
@@ -150,19 +160,29 @@ impl App {
 
     fn spawn_backend(&self, port: Option<u16>) -> Result<Backend, String> {
         let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())).unwrap_or_default();
-        let exe = find_backend_exe(std::env::var("STARSKY_BACKEND").ok().as_deref(), &exe_dir).ok_or_else(|| {
-            "Starsky backend not found. Set STARSKY_BACKEND, place runtime-starsky-linux-x64 next to the app, or use a remote server."
-                .to_string()
-        })?;
-        // The environment wins so a developer can point a build at test photos.
-        let storage = std::env::var("STARSKY_STORAGE_FOLDER")
-            .ok()
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| self.settings.borrow().current.storage_folder.clone());
-        let storage = Some(storage.as_str()).filter(|s| !s.is_empty());
+        let exe = find_backend_exe(std::env::var("STARSKY_BACKEND").ok().as_deref(), &exe_dir)
+            .ok_or_else(|| self.t(Key::BackendNotFound).to_string())?;
+        // Developer override only. Normally the user sets the folder in the web app and the
+        // backend stores it; an environment variable would take precedence over that choice.
+        let storage = std::env::var("STARSKY_STORAGE_FOLDER").ok();
+        let storage = storage.as_deref().filter(|s| !s.is_empty());
+        self.seed_default_storage_folder();
         match port {
             Some(port) => Backend::spawn_on_port(&exe, &self.paths, storage, port),
             None => Backend::spawn(&exe, &self.paths, storage),
+        }
+    }
+
+    // Needs a writable folder on first run (the backend's own default is read-only in Flatpak).
+    fn seed_default_storage_folder(&self) {
+        let home = std::env::var("HOME").map(PathBuf::from).unwrap_or_default();
+        // Inside Flatpak the real config dir is not XDG_CONFIG_HOME; HOME/.config is still readable.
+        let user_dirs = std::fs::read_to_string(home.join(".config/user-dirs.dirs")).ok();
+        let pictures = defaults::pictures_dir(&home, user_dirs.as_deref());
+        match defaults::seed_storage_folder(&self.paths, &pictures) {
+            Ok(Some(folder)) => self.log(Level::Info, &format!("Default photo folder: {}", folder.display())),
+            Ok(None) => {}
+            Err(e) => self.log(Level::Warning, &format!("Could not create the default photo folder: {e}")),
         }
     }
 
@@ -192,7 +212,7 @@ impl App {
         let app = self.clone();
         if self.backend_restarted.replace(true) || port.is_none() {
             self.log(Level::Error, "Backend stopped again after a restart");
-            self.show_error("The Starsky backend stopped unexpectedly. Restart the application.");
+            self.show_error(self.t(Key::BackendStopped));
             return;
         }
         self.log(Level::Warning, "Backend stopped unexpectedly, restarting once");
@@ -259,7 +279,7 @@ impl App {
         }
         let toolbar = adw::ToolbarView::new();
         let header = adw::HeaderBar::new();
-        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&crate::primary_menu()).build());
+        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&crate::primary_menu(self.lang)).build());
         toolbar.add_top_bar(&header);
         toolbar.set_content(Some(&webview));
         let window = adw::ApplicationWindow::builder()
@@ -426,7 +446,7 @@ impl App {
         }
         let file = mw.webview.uri().and_then(|u| Url::parse(&u)).and_then(|u| u.query_param("f"));
         let Some(file) = file else {
-            return self.show_error("Select a file first.");
+            return self.show_error(self.t(Key::SelectFileFirst));
         };
         let (base, temp) = (self.base_url(), self.paths.temp_folder());
         let app = self.clone();
