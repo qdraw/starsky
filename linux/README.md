@@ -40,6 +40,21 @@ window position
 (Wayland does not expose it), in-app updates (by design, see PLAN.md), Flatpak/deb/rpm CI.
 Verified only in WSLg with a fake backend; not checked visually.
 
+## .deb and .rpm (GitHub releases)
+
+The `build_linux_desktop` job in `.github/workflows/desktop-release-on-tag-native.yml` builds
+`starsky-linux-x64-desktop.deb` and `.rpm` and attaches them to the release on a `v*` tag. They need
+Ubuntu 24.04 / Linux Mint 22 or a current Fedora (`webkitgtk-6.0`). Package settings are in
+`crates/starsky-gtk/Cargo.toml`, the backend lands in `/usr/lib/starsky/runtime-starsky-linux-x64`.
+
+To build locally, unzip `starsky-linux-x64.zip` into `linux/runtime-starsky-linux-x64/`, then:
+
+```bash
+cargo build --release -p starsky-gtk
+cargo deb --no-build -p starsky-gtk
+cargo generate-rpm -p crates/starsky-gtk
+```
+
 ## Flatpak
 
 The sandbox has `--filesystem=host` (read-write), because the user can pick any folder in the web

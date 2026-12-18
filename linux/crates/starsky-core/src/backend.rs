@@ -121,6 +121,8 @@ pub fn find_backend_exe(env_override: Option<&str>, exe_dir: &Path) -> Option<Pa
         candidates.push(PathBuf::from(p));
     }
     candidates.push(exe_dir.join(RUNTIME_DIR).join("starsky"));
+    // .deb and .rpm install it under /usr/lib/starsky.
+    candidates.push(PathBuf::from("/usr/lib/starsky").join(RUNTIME_DIR).join("starsky"));
     // Flatpak installs the backend under /app/lib/starsky.
     candidates.push(PathBuf::from("/app/lib/starsky").join(RUNTIME_DIR).join("starsky"));
     candidates.into_iter().find(|p| p.is_file())

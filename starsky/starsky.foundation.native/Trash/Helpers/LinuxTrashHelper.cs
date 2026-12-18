@@ -1,0 +1,237 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace starsky.foundation.native.Trash.Helpers;
+
+/// <summary>
+///     Trash a file on Linux following the FreeDesktop.org Trash specification
+///     (GNOME/Nautilus, KDE/Dolphin, XFCE/Thunar, Cinnamon, MATE, etc. all read this location)
+///     so the item shows up in the desktop's own trash and can be restored from there.
+///     @see: https://specifications.freedesktop.org/trash-spec/latest/
+///     Only the home trash ($XDG_DATA_HOME/Trash) is used; when the file lives on another
+///     device it is copied and then removed.
+///     There is NO check if the file exists; a missing file returns false.
+/// </summary>
+public static class LinuxTrashHelper
+{
+	/// <summary>
+	///     Trash endpoint
+	/// </summary>
+	/// <param name="filesFullPath">list of paths</param>
+	/// <param name="platform">current os</param>
+	/// <param name="dataHome">overwrite for XDG_DATA_HOME (used in tests)</param>
+	/// <returns>null if not Linux, otherwise true if every item is trashed</returns>
+	internal static bool? Trash(List<string> filesFullPath, OSPlatform platform,
+		string? dataHome = null)
+	{
+		if ( platform != OSPlatform.Linux )
+		{
+			return null;
+		}
+
+		var trashRoot = Path.Combine(dataHome ?? GetDataHome(), "Trash");
+		try
+		{
+			Directory.CreateDirectory(Path.Combine(trashRoot, "files"));
+			Directory.CreateDirectory(Path.Combine(trashRoot, "info"));
+		}
+		catch ( Exception exception ) when ( exception is IOException
+			or UnauthorizedAccessException )
+		{
+			return false;
+		}
+
+		return filesFullPath.Aggregate(true,
+			(current, path) => TrashSingle(path, trashRoot) && current);
+	}
+
+	/// <summary>
+	///     Is there a graphical session (X11 or Wayland), so a user can open the trash
+	/// </summary>
+	internal static bool HasDesktopSession()
+	{
+		return !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")) ||
+			   !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"));
+	}
+
+	/// <summary>
+	///     Is the home trash usable (creatable and writable)
+	/// </summary>
+	internal static bool IsTrashAvailable(string? dataHome = null)
+	{
+		try
+		{
+			var trashRoot = Path.Combine(dataHome ?? GetDataHome(), "Trash");
+			Directory.CreateDirectory(Path.Combine(trashRoot, "files"));
+			Directory.CreateDirectory(Path.Combine(trashRoot, "info"));
+			return true;
+		}
+		catch ( Exception exception ) when ( exception is IOException
+			or UnauthorizedAccessException )
+		{
+			return false;
+		}
+	}
+
+	/// <summary>
+	///     $XDG_DATA_HOME or ~/.local/share
+	/// </summary>
+	internal static string GetDataHome()
+	{
+		var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+		// the spec says that a relative path must be ignored
+		if ( !string.IsNullOrWhiteSpace(dataHome) && Path.IsPathRooted(dataHome) )
+		{
+			return dataHome;
+		}
+
+		return Path.Combine(
+			Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+			".local", "share");
+	}
+
+	private static bool TrashSingle(string fullPath, string trashRoot)
+	{
+		var isDirectory = Directory.Exists(fullPath);
+		if ( !isDirectory && !File.Exists(fullPath) )
+		{
+			return false;
+		}
+
+		try
+		{
+			var trimmed = fullPath.TrimEnd(Path.DirectorySeparatorChar);
+			var (name, infoPath) = ReserveName(Path.GetFileName(trimmed), trashRoot);
+			var targetPath = Path.Combine(trashRoot, "files", name);
+
+			// the .trashinfo file is created first, so the name stays reserved
+			File.WriteAllText(infoPath, CreateTrashInfo(Path.GetFullPath(trimmed)),
+				new UTF8Encoding(false));
+
+			try
+			{
+				MoveToTarget(trimmed, targetPath, isDirectory);
+			}
+			catch
+			{
+				File.Delete(infoPath);
+				throw;
+			}
+
+			return true;
+		}
+		catch ( Exception exception ) when ( exception is IOException
+			or UnauthorizedAccessException )
+		{
+			return false;
+		}
+	}
+
+	/// <summary>
+	///     Find a name that is free in both files/ and info/
+	///     FileMode.CreateNew makes this race-free against other processes
+	/// </summary>
+	private static (string name, string infoPath) ReserveName(string fileName, string trashRoot)
+	{
+		var extension = Path.GetExtension(fileName);
+		var stem = Path.GetFileNameWithoutExtension(fileName);
+		for ( var counter = 0; ; counter++ )
+		{
+			var name = counter == 0 ? fileName : $"{stem}.{counter}{extension}";
+			var infoPath = Path.Combine(trashRoot, "info", name + ".trashinfo");
+			if ( File.Exists(Path.Combine(trashRoot, "files", name)) ||
+				 Directory.Exists(Path.Combine(trashRoot, "files", name)) )
+			{
+				continue;
+			}
+
+			try
+			{
+				using var _ = new FileStream(infoPath, FileMode.CreateNew);
+				return ( name, infoPath );
+			}
+			catch ( IOException ) when ( File.Exists(infoPath) )
+			{
+				// taken by someone else, try the next name
+			}
+		}
+	}
+
+	private static void MoveToTarget(string source, string target, bool isDirectory)
+	{
+		try
+		{
+			if ( isDirectory )
+			{
+				Directory.Move(source, target);
+				return;
+			}
+
+			File.Move(source, target);
+		}
+		catch ( IOException ) when ( isDirectory
+			? Directory.Exists(source)
+			: File.Exists(source) )
+		{
+			// source is still there: most likely a different device, so copy and delete
+			if ( isDirectory )
+			{
+				CopyDirectory(source, target);
+				Directory.Delete(source, true);
+				return;
+			}
+
+			File.Copy(source, target);
+			File.Delete(source);
+		}
+	}
+
+	private static void CopyDirectory(string source, string target)
+	{
+		Directory.CreateDirectory(target);
+		foreach ( var file in Directory.GetFiles(source) )
+		{
+			File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
+		}
+
+		foreach ( var directory in Directory.GetDirectories(source) )
+		{
+			CopyDirectory(directory, Path.Combine(target, Path.GetFileName(directory)));
+		}
+	}
+
+	/// <summary>
+	///     Content of the .trashinfo file
+	/// </summary>
+	internal static string CreateTrashInfo(string originalFullPath, DateTime? now = null)
+	{
+		var deletionDate = ( now ?? DateTime.Now ).ToString("yyyy-MM-dd'T'HH:mm:ss",
+			CultureInfo.InvariantCulture);
+		return "[Trash Info]\n" +
+			   $"Path={EncodePath(originalFullPath)}\n" +
+			   $"DeletionDate={deletionDate}\n";
+	}
+
+	/// <summary>
+	///     Percent-encode like a URI, but keep the slashes (as the spec requires)
+	/// </summary>
+	internal static string EncodePath(string path)
+	{
+		var builder = new StringBuilder();
+		foreach ( var value in Encoding.UTF8.GetBytes(path) )
+		{
+			var character = ( char ) value;
+			if ( value < 0x80 && ( char.IsAsciiLetterOrDigit(character) ||
+								   "/-_.~".Contains(character) ) )
+			{
+				builder.Append(character);
+				continue;
+			}
+
+			builder.Append('%').Append(value.ToString("X2", CultureInfo.InvariantCulture));
+		}
+
+		return builder.ToString();
+	}
+}

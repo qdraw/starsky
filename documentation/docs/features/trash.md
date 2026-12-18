@@ -6,9 +6,9 @@ sidebar_label: "Trash"
 
 # Trash
 
-When you delete a file in Starsky, it is not permanently removed. Instead, the app moves the file to the system trash (on macOS) or the recycle bin (on Windows). This approach ensures that files can be easily restored using the built-in recovery features of your operating system, providing an extra layer of safety for accidental deletions.
+When you delete a file in Starsky, it is not permanently removed. Instead, the app moves the file to the system trash (on macOS and Linux) or the recycle bin (on Windows). This approach ensures that files can be easily restored using the built-in recovery features of your operating system, providing an extra layer of safety for accidental deletions.
 
-On platforms other than macOS or Windows, or when `useSystemTrash` is disabled, Starsky uses its own internal trash. In this case, deleted files are tagged with `!delete!` and are only recoverable from within the app, not through your operating system.
+On Linux the FreeDesktop.org trash (`~/.local/share/Trash`, or `$XDG_DATA_HOME/Trash`) is used, so the files show up in the trash of GNOME, KDE, XFCE, Cinnamon, MATE and other desktops and can be restored from there. On other platforms (e.g. FreeBSD), or when `useSystemTrash` is disabled, Starsky uses its own internal trash. In this case, deleted files are tagged with `!delete!` and are only recoverable from within the app, not through your operating system.
 
 ![Rename](../assets/trash_detailview_v056.gif)
 
@@ -18,7 +18,7 @@ _Screenshot from: internal database_
 
 - `useSystemTrash` (`app__UseSystemTrash`): force the system trash on (`true`) or off (`false`). The shipped
   `appsettings.json` sets it to `true`; without that key (for example a custom config) the internal trash is used.
-  The system trash is only used on macOS and Windows, and not when running as root or in a non-interactive session.
+  The system trash is only used on macOS, Windows and Linux, and not when running as root or in a non-interactive session. On Linux a desktop session (`DISPLAY` or `WAYLAND_DISPLAY`) is also required, so headless servers keep using the internal trash.
 
 ## How it works
 

@@ -27,15 +27,15 @@ public class TrashServiceTest
 	{
 		var result = new TrashService().Trash("test");
 
-		// This feature is not working on Linux and FreeBSD
-		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.Linux ||
-			 OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
+		// This feature is not working on FreeBSD
+		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
 		{
 			Assert.IsNull(result);
 			return;
 		}
 
-		Assert.IsTrue(result);
+		// Linux: a path that does not exist is reported as not trashed
+		Assert.AreEqual(OperatingSystemHelper.GetPlatform() != OSPlatform.Linux, result);
 	}
 
 	[TestMethod]
@@ -43,15 +43,15 @@ public class TrashServiceTest
 	{
 		var result = new TrashService().Trash(["test"]);
 
-		// This feature is not working on Linux and FreeBSD
-		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.Linux ||
-			 OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
+		// This feature is not working on FreeBSD
+		if ( OperatingSystemHelper.GetPlatform() == OSPlatform.FreeBSD )
 		{
 			Assert.IsNull(result);
 			return;
 		}
 
-		Assert.IsTrue(result);
+		// Linux: a path that does not exist is reported as not trashed
+		Assert.AreEqual(OperatingSystemHelper.GetPlatform() != OSPlatform.Linux, result);
 	}
 
 	[TestMethod]
@@ -74,10 +74,46 @@ public class TrashServiceTest
 
 
 	[TestMethod]
-	public void DetectToUseSystemTrashInternal_Linux()
+	public void DetectToUseSystemTrashInternal_Linux_Root()
 	{
 		var result =
 			TrashService.DetectToUseSystemTrashInternal(FakeOsOverwrite.IsLinux,
+				true, "root");
+		Assert.IsFalse(result);
+	}
+
+	[TestMethod]
+	public void DetectToUseSystemTrashInternal_Linux_NotInteractive()
+	{
+		var result =
+			TrashService.DetectToUseSystemTrashInternal(FakeOsOverwrite.IsLinux,
+				false, "test");
+		Assert.IsFalse(result);
+	}
+
+	[TestMethod]
+	public void DetectToUseSystemTrashInternal_Linux_User()
+	{
+		var result =
+			TrashService.DetectToUseSystemTrashInternal(FakeOsOverwrite.IsLinux,
+				true, "test", true);
+		Assert.AreEqual(LinuxTrashHelper.IsTrashAvailable(), result);
+	}
+
+	[TestMethod]
+	public void DetectToUseSystemTrashInternal_Linux_Headless()
+	{
+		var result =
+			TrashService.DetectToUseSystemTrashInternal(FakeOsOverwrite.IsLinux,
+				true, "test", false);
+		Assert.IsFalse(result);
+	}
+
+	[TestMethod]
+	public void DetectToUseSystemTrashInternal_FreeBsd()
+	{
+		var result =
+			TrashService.DetectToUseSystemTrashInternal(FakeOsOverwrite.IsFreeBsd,
 				true, "test");
 		Assert.IsFalse(result);
 	}
