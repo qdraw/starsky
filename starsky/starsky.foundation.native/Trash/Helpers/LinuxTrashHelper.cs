@@ -15,6 +15,9 @@ namespace starsky.foundation.native.Trash.Helpers;
 /// </summary>
 public static class LinuxTrashHelper
 {
+	private const string FilesFolder = "files";
+	private const string InfoFolder = "info";
+
 	/// <summary>
 	///     Trash endpoint
 	/// </summary>
@@ -35,8 +38,8 @@ public static class LinuxTrashHelper
 		var trashRoot = Path.Combine(dataHome ?? GetDataHome(), "Trash");
 		try
 		{
-			fs.CreateDirectory(Path.Combine(trashRoot, "files"));
-			fs.CreateDirectory(Path.Combine(trashRoot, "info"));
+			fs.CreateDirectory(Path.Combine(trashRoot, FilesFolder));
+			fs.CreateDirectory(Path.Combine(trashRoot, InfoFolder));
 		}
 		catch ( Exception exception ) when ( exception is IOException
 			or UnauthorizedAccessException )
@@ -67,16 +70,14 @@ public static class LinuxTrashHelper
 		try
 		{
 			var trashRoot = Path.Combine(dataHome ?? GetDataHome(), "Trash");
-			foreach ( var folder in new[] { "files", "info" } )
+			foreach ( var folder in new[] { FilesFolder, InfoFolder } )
 			{
 				var path = Path.Combine(trashRoot, folder);
 				fs.CreateDirectory(path);
 				// CreateDirectory succeeds on an existing read-only folder, so probe by writing
 				var probe = Path.Combine(path, $".starsky-probe-{Guid.NewGuid():N}");
-				using ( new FileStream(probe, FileMode.CreateNew, FileAccess.Write,
-							FileShare.None, 1, FileOptions.DeleteOnClose) )
-				{
-				}
+				using var _ = new FileStream(probe, FileMode.CreateNew, FileAccess.Write,
+					FileShare.None, 1, FileOptions.DeleteOnClose);
 			}
 
 			return true;
@@ -123,7 +124,7 @@ public static class LinuxTrashHelper
 		{
 			var trimmed = fullPath.TrimEnd(Path.DirectorySeparatorChar);
 			var (name, infoPath) = ReserveName(Path.GetFileName(trimmed), trashRoot);
-			var targetPath = Path.Combine(trashRoot, "files", name);
+			var targetPath = Path.Combine(trashRoot, FilesFolder, name);
 
 			// the .trashinfo file is created first, so the name stays reserved
 			File.WriteAllText(infoPath, CreateTrashInfo(Path.GetFullPath(trimmed)),
@@ -163,12 +164,15 @@ public static class LinuxTrashHelper
 	{
 		var extension = Path.GetExtension(fileName);
 		var stem = Path.GetFileNameWithoutExtension(fileName);
-		for ( var counter = 0; ; counter++ )
+		var counter = 0;
+		while ( true )
 		{
 			var name = counter == 0 ? fileName : $"{stem}.{counter}{extension}";
-			var infoPath = Path.Combine(trashRoot, "info", name + ".trashinfo");
-			if ( File.Exists(Path.Combine(trashRoot, "files", name)) ||
-				 Directory.Exists(Path.Combine(trashRoot, "files", name)) )
+			// incremented here, so every `continue` and retry below tries the next name
+			counter++;
+			var infoPath = Path.Combine(trashRoot, InfoFolder, name + ".trashinfo");
+			if ( File.Exists(Path.Combine(trashRoot, FilesFolder, name)) ||
+				 Directory.Exists(Path.Combine(trashRoot, FilesFolder, name)) )
 			{
 				continue;
 			}

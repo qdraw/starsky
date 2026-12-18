@@ -8,7 +8,9 @@ using starskytest.FakeMocks;
 
 namespace starskytest.starsky.foundation.native.Trash.Helpers;
 
+// the tests change environment variables, which are process-global
 [TestClass]
+[DoNotParallelize]
 public class LinuxTrashHelperTest
 {
 	private static string CreateTempRoot()
@@ -42,7 +44,7 @@ public class LinuxTrashHelperTest
 			Assert.IsTrue(File.Exists(Path.Combine(dataHome, "Trash", "files", "my photo.jpg")));
 			var info = File.ReadAllText(Path.Combine(dataHome, "Trash", "info",
 				"my photo.jpg.trashinfo"));
-			StringAssert.StartsWith(info, "[Trash Info]\nPath=");
+			Assert.StartsWith("[Trash Info]\nPath=", info);
 			Assert.Contains("my%20photo.jpg", info);
 			Assert.Contains("DeletionDate=", info);
 		}
