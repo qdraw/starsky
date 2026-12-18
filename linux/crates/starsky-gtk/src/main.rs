@@ -1,113 +1,106 @@
-//! Phase 0 spike: libadwaita window + WebKitGTK that starts the Starsky backend (Local mode)
-//! and shows its web UI. Not feature complete on purpose; see linux/PLAN.md.
+//! GTK4/libadwaita shell around the Starsky backend. Behaviour follows `mac/SPEC.md`; the menu
+//! bar becomes a hamburger menu, as is usual on GNOME. See linux/PLAN.md.
 
+mod app;
+mod http;
+mod settings_dialog;
+mod watcher;
+
+use app::App;
 use gtk4 as gtk;
+use gtk4::prelude::*;
 use gtk4::{gio, glib};
 use libadwaita as adw;
 
-use starsky_core::backend::{find_backend_exe, Backend};
-use starsky_core::paths::ApplicationPaths;
-use std::cell::RefCell;
-use std::rc::Rc;
-use webkit6::prelude::*;
-
 const APP_ID: &str = "nl.qdraw.starsky";
+const DOCS_URL: &str = "https://docs.qdraw.nl/";
+const RELEASES_URL: &str = "https://github.com/qdraw/starsky/releases";
 
 fn main() -> glib::ExitCode {
-    let app = adw::Application::builder().application_id(APP_ID).build();
-    // Owned here so that shutdown can stop the child process; Backend::drop kills it.
-    let backend: Rc<RefCell<Option<Backend>>> = Rc::new(RefCell::new(None));
+    let adw_app = adw::Application::builder().application_id(APP_ID).build();
+    let app = App::new(adw_app.clone());
 
-    app.connect_activate(glib::clone!(
+    register_actions(&app);
+    adw_app.set_accels_for_action("app.new-window", &["<Control>n"]);
+    adw_app.set_accels_for_action("app.reload-all", &["<Control><Shift>r", "F5"]);
+    adw_app.set_accels_for_action("app.edit-file", &["<Control>e"]);
+    adw_app.set_accels_for_action("app.application-settings", &["<Control><Shift>k"]);
+    adw_app.set_accels_for_action("app.developer-tools", &["<Control><Alt>i"]);
+    adw_app.set_accels_for_action("app.quit", &["<Control>q"]);
+
+    adw_app.connect_activate(glib::clone!(
         #[strong]
-        backend,
-        move |app| build_window(app, backend.clone())
+        app,
+        move |_| app.activate()
     ));
-    app.connect_shutdown(glib::clone!(
+    adw_app.connect_shutdown(glib::clone!(
         #[strong]
-        backend,
-        move |_| {
-            backend.borrow_mut().take();
-        }
+        app,
+        move |_| app.shutdown()
     ));
-    app.run()
+    adw_app.run()
 }
 
-fn build_window(app: &adw::Application, backend: Rc<RefCell<Option<Backend>>>) {
-    // Single instance: a second launch only brings the first window forward.
-    if let Some(window) = app.active_window() {
-        window.present();
-        return;
-    }
+fn register_actions(app: &std::rc::Rc<App>) {
+    let add = |name: &str, f: Box<dyn Fn(&std::rc::Rc<App>)>| {
+        let action = gio::SimpleAction::new(name, None);
+        let handler_app = app.clone();
+        action.connect_activate(move |_, _| f(&handler_app));
+        app.adw.add_action(&action);
+    };
 
-    let status = adw::StatusPage::builder()
-        .title("Starting Starsky…")
-        .icon_name("image-x-generic-symbolic")
+    add("new-window", Box::new(|a| a.open_main_window(None, None)));
+    add("reload-all", Box::new(|a| a.reload_all()));
+    add("edit-file", Box::new(|a| a.edit_file_in_editor()));
+    add(
+        "connection-settings",
+        Box::new(|a| settings_dialog::open(a, a.adw.active_window().as_ref(), None)),
+    );
+    add("application-settings", Box::new(|a| a.inject_key("k", "KeyK", 75, true)));
+    add("developer-tools", Box::new(|a| a.open_developer_tools()));
+    add("open-in-browser", Box::new(|a| a.open_current_in_browser()));
+    add("documentation", Box::new(|a| a.open_externally(DOCS_URL)));
+    add("release-overview", Box::new(|a| a.open_externally(RELEASES_URL)));
+    add("about", Box::new(|a| show_about(a)));
+    add("quit", Box::new(|a| a.adw.quit()));
+}
+
+fn show_about(app: &App) {
+    let about = adw::AboutWindow::builder()
+        .application_name("Starsky")
+        .application_icon(APP_ID)
+        .version(app::APP_VERSION)
+        .website(DOCS_URL)
+        .license_type(gtk::License::MitX11)
         .build();
-    let webview = webkit6::WebView::new();
-
-    let stack = gtk::Stack::new();
-    stack.add_named(&status, Some("status"));
-    stack.add_named(&webview, Some("web"));
-
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&stack));
-
-    let window = adw::ApplicationWindow::builder()
-        .application(app)
-        .title("Starsky")
-        .default_width(1280)
-        .default_height(800)
-        .content(&toolbar)
-        .build();
-    window.present();
-
-    glib::spawn_future_local(glib::clone!(
-        #[weak]
-        stack,
-        #[weak]
-        status,
-        #[weak]
-        webview,
-        async move {
-            // Spawn here, on the main thread: the kernel's parent-death signal is tied to the
-            // thread that spawned the child, and pool threads exit when idle.
-            let spawned = match spawn_backend() {
-                Ok(b) => b,
-                Err(message) => return show_error(&status, &message),
-            };
-            // The health wait blocks for up to 60 s, so it must not run on the UI thread.
-            match gio::spawn_blocking(move || spawned.wait_until_healthy()).await {
-                Ok(Ok(healthy)) => {
-                    webview.load_uri(&healthy.url());
-                    *backend.borrow_mut() = Some(healthy);
-                    stack.set_visible_child_name("web");
-                }
-                Ok(Err(message)) => show_error(&status, &message),
-                Err(_) => show_error(&status, "the startup thread panicked"),
-            }
-        }
-    ));
+    about.set_transient_for(app.adw.active_window().as_ref());
+    about.present();
 }
 
-fn spawn_backend() -> Result<Backend, String> {
-    let exe_dir = std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.to_path_buf()))
-        .unwrap_or_default();
-    let exe = find_backend_exe(std::env::var("STARSKY_BACKEND").ok().as_deref(), &exe_dir)
-        .ok_or_else(|| {
-            "Starsky backend not found. Set STARSKY_BACKEND or place runtime-starsky-linux-x64 next to the app."
-                .to_string()
-        })?;
-    // Spike: photo root from the environment; a settings UI replaces this in phase 2.
-    let storage = std::env::var("STARSKY_STORAGE_FOLDER").ok();
-    Backend::spawn(&exe, &ApplicationPaths::system(), storage.as_deref())
-}
+/// Menu model for the header bar; the labels follow the macOS menu bar.
+pub fn primary_menu() -> gio::Menu {
+    let menu = gio::Menu::new();
+    let file = gio::Menu::new();
+    file.append(Some("New Window"), Some("app.new-window"));
+    file.append(Some("Reload All"), Some("app.reload-all"));
+    file.append(Some("Edit File in Editor"), Some("app.edit-file"));
+    menu.append_section(None, &file);
 
-fn show_error(status: &adw::StatusPage, message: &str) {
-    status.set_icon_name(Some("dialog-error-symbolic"));
-    status.set_title("Could not start Starsky");
-    status.set_description(Some(message));
+    let starsky = gio::Menu::new();
+    starsky.append(Some("Connection Settings…"), Some("app.connection-settings"));
+    starsky.append(Some("Application Settings"), Some("app.application-settings"));
+    menu.append_section(None, &starsky);
+
+    let view = gio::Menu::new();
+    view.append(Some("Developer Tools"), Some("app.developer-tools"));
+    view.append(Some("Open in Browser"), Some("app.open-in-browser"));
+    menu.append_section(None, &view);
+
+    let help = gio::Menu::new();
+    help.append(Some("Documentation"), Some("app.documentation"));
+    help.append(Some("Release Overview"), Some("app.release-overview"));
+    help.append(Some("About Starsky"), Some("app.about"));
+    help.append(Some("Quit"), Some("app.quit"));
+    menu.append_section(None, &help);
+    menu
 }

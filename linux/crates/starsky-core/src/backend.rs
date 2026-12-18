@@ -21,6 +21,11 @@ impl Backend {
         self.port
     }
 
+    /// True once the child has exited, e.g. after a crash.
+    pub fn has_exited(&mut self) -> bool {
+        !matches!(self.child.try_wait(), Ok(None))
+    }
+
     pub fn url(&self) -> String {
         format!("http://localhost:{}", self.port)
     }
@@ -37,6 +42,11 @@ impl Backend {
     /// binary, which is read-only inside Flatpak.
     pub fn spawn(exe: &Path, paths: &ApplicationPaths, storage_folder: Option<&str>) -> Result<Self, String> {
         let port = find_free_port().map_err(|e| format!("no free port: {e}"))?;
+        Self::spawn_on_port(exe, paths, storage_folder, port)
+    }
+
+    /// Like `spawn` on a known port; used to restart a crashed backend under the same URL.
+    pub fn spawn_on_port(exe: &Path, paths: &ApplicationPaths, storage_folder: Option<&str>, port: u16) -> Result<Self, String> {
         for dir in [&paths.config_dir, &paths.data_dir, &paths.temp_folder(), &paths.thumbnail_temp_folder()] {
             std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
         }

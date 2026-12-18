@@ -10,11 +10,31 @@ Keep the repo and test photos on the Linux filesystem; inotify does not work rel
 ```bash
 bash scripts/setup-wsl-ubuntu.sh        # once: apt packages + rustup
 cargo test -p starsky-core              # GTK-free unit tests
-STARSKY_BACKEND=/path/to/runtime-starsky-linux-x64/starsky cargo run -p starsky-gtk
+STARSKY_BACKEND=/path/to/runtime-starsky-linux-x64/starsky \
+STARSKY_STORAGE_FOLDER=/mnt/c/data/testcontent cargo run -p starsky-gtk
 ```
+
+`STARSKY_STORAGE_FOLDER` sets the photo root (backend key `app__storageFolder`). Without it the
+backend uses a folder inside its own directory, which is read-only in Flatpak. A folder under
+`/mnt/c` works for a smoke test, but inotify events do not fire there, so file watching is not
+representative.
 
 The backend is built from the repo root with `build.ps1 -runtime linux-x64 -no-unit-tests`
 (or `build.sh --runtime linux-x64 --no-unit-test`).
+
+## Feature status against the macOS app (`mac/SPEC.md`)
+
+Done: Local and Remote mode, connection settings window (URL validation, photo folder), settings
+and route persistence (`settings.json`, same schema as Windows), navigation policy
+(allowed origins stay in-app, others open in the system browser, `target=_blank` opens a new
+window), multiple windows with restore of route and size, backend health wait and one automatic
+restart, file download and open in the default app (Remote), file watcher on the temp folder,
+daily log file, hamburger menu and shortcuts, user agent `starsky/<version>`.
+
+Not done: MountWatcher (the macOS one is a launchd agent; the Linux plan uses `Gio.VolumeMonitor`),
+language switching (the `Language` setting is stored but there is no gettext yet), window position
+(Wayland does not expose it), in-app updates (by design, see PLAN.md), Flatpak/deb/rpm CI.
+Verified only in WSLg with a fake backend; not checked visually.
 
 ## Flatpak
 
