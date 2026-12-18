@@ -28,8 +28,7 @@ export async function moveDragAndDropFiles(
     return path.slice(0, end);
   };
 
-  const trimmedTarget =
-    targetFolderPath === "/" ? "/" : trimTrailingSlashes(targetFolderPath);
+  const trimmedTarget = targetFolderPath === "/" ? "/" : trimTrailingSlashes(targetFolderPath);
 
   const toPaths = allPaths.map((selectedPath) => {
     if (!folderPaths.includes(selectedPath)) {

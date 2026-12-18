@@ -693,9 +693,7 @@ describe("DetailViewSidebar", () => {
       function keyboardCallback(regex: RegExp, callback: (arg0: KeyboardEvent) => void) {
         if (regex.source === "^([ti])$") {
           tiHandlerIsCalled = true;
-          callback(
-            new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "t" })
-          );
+          callback(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "t" }));
         }
       }
 
@@ -706,7 +704,10 @@ describe("DetailViewSidebar", () => {
         .mockImplementationOnce(keyboardCallback)
         .mockImplementationOnce(keyboardCallback);
 
-      jest.spyOn(Keyboard.prototype, "isInForm").mockReset().mockImplementationOnce(() => false);
+      jest
+        .spyOn(Keyboard.prototype, "isInForm")
+        .mockReset()
+        .mockImplementationOnce(() => false);
       const setFocusSpy = jest
         .spyOn(Keyboard.prototype, "SetFocusOnEndField")
         .mockReset()
@@ -753,9 +754,7 @@ describe("DetailViewSidebar", () => {
       );
 
       act(() => {
-        cCallback?.(
-          new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "c" })
-        );
+        cCallback?.(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "c" }));
       });
 
       const closeButton = component.queryByTestId("notification-close") as HTMLElement;

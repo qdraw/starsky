@@ -6,7 +6,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using starsky.foundation.platform.Helpers;
-using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Services;
 
 namespace starsky.foundation.http.Streaming;
@@ -49,7 +48,7 @@ public static class ZipExpandHelper
 	/// </summary>
 	/// <exception cref="InvalidDataException">when the zip is unsafe or invalid</exception>
 	public static async Task<List<string>> ExpandAsync(List<string> tempPaths,
-		AppSettings appSettings, CancellationToken cancellationToken = default)
+		string tempFolder, CancellationToken cancellationToken = default)
 	{
 		var result = new List<string>();
 		foreach ( var path in tempPaths )
@@ -62,7 +61,7 @@ public static class ZipExpandHelper
 
 			try
 			{
-				result.AddRange(await ExtractAsync(path, appSettings, cancellationToken));
+				result.AddRange(await ExtractAsync(path, tempFolder, cancellationToken));
 			}
 			catch
 			{
@@ -83,7 +82,7 @@ public static class ZipExpandHelper
 		return result;
 	}
 
-	private static async Task<List<string>> ExtractAsync(string zipPath, AppSettings appSettings,
+	private static async Task<List<string>> ExtractAsync(string zipPath, string tempFolder,
 		CancellationToken cancellationToken)
 	{
 		var extracted = new List<string>();
@@ -113,7 +112,7 @@ public static class ZipExpandHelper
 
 				safeName = MakeUnique(safeName, usedNames);
 
-				var folder = Path.Combine(appSettings.TempFolder,
+				var folder = Path.Combine(tempFolder,
 					"stream_" + Base32.Encode(FileHash.GenerateRandomBytes(4)));
 				Directory.CreateDirectory(folder);
 				var outputPath = Path.Combine(folder, safeName);

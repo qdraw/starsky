@@ -9,6 +9,7 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.webtelemetry.Extensions;
 using starsky.foundation.webtelemetry.Helpers;
@@ -56,7 +57,8 @@ public static class Program
 
 		// Help and other Command Line Tools args are included in the Geo tools 
 		await new GeoCli(geoReverseLookup, geoLocationWrite, selectorStorage,
-				appSettings, console, geoFileDownload, exifToolDownload, logger)
+				appSettings, console, geoFileDownload, exifToolDownload, logger,
+				serviceProvider.GetRequiredService<ITenantSettings>())
 			.CommandLineAsync(args);
 	}
 }

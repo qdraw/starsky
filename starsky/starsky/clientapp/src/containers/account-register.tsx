@@ -1,13 +1,14 @@
 import React, { FunctionComponent, useEffect } from "react";
 import ButtonStyled from "../components/atoms/button-styled/button-styled";
 import useGlobalSettings from "../hooks/use-global-settings";
+import { useTenants } from "../hooks/use-tenants/use-tenants";
 import useLocation from "../hooks/use-location/use-location";
 import localization from "../localization/localization.json";
 import { DocumentTitle } from "../shared/document-title";
 import FetchGet from "../shared/fetch/fetch-get";
 import FetchPost from "../shared/fetch/fetch-post";
 import { Language } from "../shared/language";
-import { UrlQuery } from "../shared/url/url-query";
+import { TenantBasePath, UrlQuery } from "../shared/url/url-query";
 import { validateLoginForm } from "../shared/validate-login-form";
 
 const AccountRegister: FunctionComponent = () => {
@@ -31,7 +32,21 @@ const AccountRegister: FunctionComponent = () => {
   const MessageSignInInstead = language.key(localization.MessageSignInInstead);
   const MessageLegalCreateAccountHtml = language.key(localization.MessageLegalCreateAccountHtml);
 
+  const MessageTenantRegisterIn = language.key(localization.MessageTenantRegisterIn);
+
   const history = useLocation();
+
+  // only an administrator of a tenant creates accounts for it. Nobody is logged in
+  // (the first registration) or no administrator: the tenant of this page, the default
+  const tenants = useTenants();
+  const administeredTenants =
+    tenants?.tenants.filter((tenant) => tenant.roleCode === "Administrator") ?? [];
+  const [chosenTenant, setChosenTenant] = React.useState<string | null>(null);
+  const selectedTenant =
+    administeredTenants.find((tenant) => tenant.tenantId === (chosenTenant ?? tenants?.current))
+      ?.tenantId ??
+    administeredTenants[0]?.tenantId ??
+    null;
 
   const [userEmail, setUserEmail] = React.useState("");
   const [userPassword, setUserPassword] = React.useState("");
@@ -65,8 +80,11 @@ const AccountRegister: FunctionComponent = () => {
 
     setLoading(true);
 
+    const urlQuery = new UrlQuery();
+    // the tenant of the url decides where the account is created
+    if (selectedTenant) urlQuery.prefix = TenantBasePath(selectedTenant);
     const response = await FetchPost(
-      new UrlQuery().UrlAccountRegisterApi(),
+      urlQuery.UrlAccountRegisterApi(),
       `Email=${userEmail}&Password=${userPassword}&ConfirmPassword=${userConfirmPassword}`
     );
 
@@ -166,6 +184,26 @@ const AccountRegister: FunctionComponent = () => {
             value={userConfirmPassword}
             onChange={(e) => setUserConfirmPassword(e.target.value)}
           />
+          {administeredTenants.length > 0 ? (
+            <>
+              <label htmlFor="tenant">{MessageTenantRegisterIn}</label>
+              <select
+                className="form-control"
+                id="tenant"
+                name="tenant"
+                data-test="account-register-tenant"
+                disabled={!isFormEnabled}
+                value={selectedTenant ?? ""}
+                onChange={(e) => setChosenTenant(e.target.value)}
+              >
+                {administeredTenants.map((tenant) => (
+                  <option key={tenant.tenantId} value={tenant.tenantId}>
+                    {tenant.displayName}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : null}
           <div
             className="legal-text-row"
             dangerouslySetInnerHTML={{ __html: MessageLegalCreateAccountHtml }}

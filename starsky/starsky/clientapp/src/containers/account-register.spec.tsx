@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/dom";
 import { render, RenderResult } from "@testing-library/react";
 import { act } from "react";
+import * as useTenantsModule from "../hooks/use-tenants/use-tenants";
 import { IConnectionDefault } from "../interfaces/IConnectionDefault";
 import * as FetchGet from "../shared/fetch/fetch-get";
 import * as FetchPost from "../shared/fetch/fetch-post";
@@ -8,6 +9,74 @@ import { UrlQuery } from "../shared/url/url-query";
 import AccountRegister from "./account-register";
 
 describe("AccountRegister", () => {
+  beforeEach(() => {
+    // nobody is logged in: the tenants are not asked for (that would use up the fetch mocks)
+    jest.spyOn(useTenantsModule, "useTenants").mockReturnValue(null);
+  });
+
+  describe("tenant choice", () => {
+    const administrator = (id: string) => ({
+      tenantId: id,
+      displayName: `Name ${id}`,
+      roleCode: "Administrator"
+    });
+
+    const submitAs = async () => {
+      jest.spyOn(FetchGet, "default").mockResolvedValue({
+        statusCode: 200,
+        data: null
+      } as IConnectionDefault);
+      const fetchPostSpy = jest
+        .spyOn(FetchPost, "default")
+        .mockResolvedValue({ statusCode: 200, data: "Ok" } as IConnectionDefault);
+      let container = render(<></>);
+      await act(async () => {
+        container = await render(<AccountRegister />);
+      });
+      return { container, fetchPostSpy };
+    };
+
+    it("has no choice when the user is no administrator", async () => {
+      jest.spyOn(useTenantsModule, "useTenants").mockReturnValue({
+        current: "default",
+        tenants: [{ tenantId: "default", displayName: "Default", roleCode: "User" }]
+      });
+      await submitAs();
+      expect(screen.queryByTestId("account-register-tenant")).toBeNull();
+    });
+
+    it("offers the tenants of the administrator and registers in the chosen one", async () => {
+      jest.spyOn(useTenantsModule, "useTenants").mockReturnValue({
+        current: "default",
+        tenants: [administrator("default"), administrator("test")]
+      });
+      const { container, fetchPostSpy } = await submitAs();
+
+      const select = screen.getByTestId("account-register-tenant") as HTMLSelectElement;
+      expect(select.value).toBe("default");
+      fireEvent.change(select, { target: { value: "test" } });
+      submitEmailPassword(container, "dont@mail.me", "987654321", "987654321");
+
+      const query = new UrlQuery();
+      query.prefix = "/starsky/t/test";
+      expect(fetchPostSpy).toHaveBeenCalledWith(
+        query.UrlAccountRegisterApi(),
+        `Email=dont@mail.me&Password=987654321&ConfirmPassword=987654321`
+      );
+    });
+
+    it("falls back to the first tenant when the current one is not administered", async () => {
+      jest.spyOn(useTenantsModule, "useTenants").mockReturnValue({
+        current: "other",
+        tenants: [administrator("test")]
+      });
+      await submitAs();
+      expect((screen.getByTestId("account-register-tenant") as HTMLSelectElement).value).toBe(
+        "test"
+      );
+    });
+  });
+
   it("renders", () => {
     jest
       .spyOn(FetchGet, "default")

@@ -185,6 +185,18 @@ public sealed class AppSettings
 	} = string.Empty;
 
 	/// <summary>
+	///     Parent of the folders of tenants that have no explicit folders:
+	///     TenantsRoot/{tenantId}/{storage,thumbnails,temp}. Must not be inside any tenant's StorageFolder
+	/// </summary>
+	public string TenantsRoot
+	{
+		get => string.IsNullOrEmpty(field)
+			? Path.Combine(BaseDirectoryProject, "tenants")
+			: field;
+		set => field = ReplaceEnvironmentVariable(value);
+	} = string.Empty;
+
+	/// <summary>
 	///     Allow overwriting this name in AppSettingsController
 	/// </summary>
 	public bool StorageFolderAllowEdit =>
@@ -452,6 +464,12 @@ public sealed class AppSettings
 	/// </summary>
 	[PackageTelemetry]
 	public bool? DemoUnsafeDeleteStorageFolder { get; set; } = false;
+
+	/// <summary>
+	///     Other tenants (not the default tenant) that are emptied and filled with the demo
+	///     data too in demo mode. Opt-in: a tenant that is not listed is never deleted
+	/// </summary>
+	public List<string> DemoTenantIds { get; set; } = new();
 
 	/// <summary>
 	///     Data for the demo mode

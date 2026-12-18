@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using starsky.foundation.platform.Models;
 
 namespace starsky.foundation.http.Streaming;
 
@@ -15,7 +14,7 @@ public static class ChunkedUploadRequestExtensions
 	///     The owner (user) and destination scope the upload id.
 	/// </summary>
 	public static async Task<ChunkedUploadResult> AddChunkAsync(this HttpRequest request,
-		AppSettings appSettings, string owner, string destination,
+		string tempFolder, string owner, string destination,
 		CancellationToken cancellationToken = default)
 	{
 		if ( !int.TryParse(request.Headers["chunk-index"], NumberStyles.None,
@@ -52,7 +51,7 @@ public static class ChunkedUploadRequestExtensions
 			Owner = owner,
 			Destination = destination
 		};
-		return await ChunkedUploadHelper.AddChunkAsync(appSettings, request.Body, chunk,
+		return await ChunkedUploadHelper.AddChunkAsync(tempFolder, request.Body, chunk,
 			cancellationToken);
 	}
 }

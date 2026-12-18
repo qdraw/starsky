@@ -3,7 +3,9 @@ import { moveDragAndDropFiles } from "./move-file-helper";
 
 jest.mock("./fetch/fetch-post");
 
-const mockFetchPost = FetchPostModule.default as jest.MockedFunction<typeof FetchPostModule.default>;
+const mockFetchPost = FetchPostModule.default as jest.MockedFunction<
+  typeof FetchPostModule.default
+>;
 
 describe("moveDragAndDropFiles", () => {
   beforeEach(() => {

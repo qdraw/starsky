@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.http.Streaming;
-using starsky.foundation.platform.Models;
 
 namespace starskytest.starsky.foundation.http.Streaming;
 
@@ -14,11 +13,11 @@ public sealed class ChunkedUploadHelperTest
 {
 	public TestContext TestContext { get; set; } = null!;
 
-	private static (AppSettings, string) CreateTemp()
+	private static (string, string) CreateTemp()
 	{
 		var folder = Path.Combine(Path.GetTempPath(), "chunk_test_" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(folder);
-		return (new AppSettings { TempFolder = folder }, folder);
+		return (folder, folder);
 	}
 
 	private static MemoryStream Bytes(params byte[] data)
@@ -563,7 +562,7 @@ public sealed class ChunkedUploadHelperTest
 	public void RemoveStaleChunkFolders_TempFolderMissing_NoException()
 	{
 		var missing = Path.Combine(Path.GetTempPath(), "missing_" + Guid.NewGuid().ToString("N"));
-		ChunkedUploadHelper.RemoveStaleChunkFolders(new AppSettings { TempFolder = missing });
+		ChunkedUploadHelper.RemoveStaleChunkFolders(missing);
 
 		Assert.IsFalse(Directory.Exists(missing));
 	}

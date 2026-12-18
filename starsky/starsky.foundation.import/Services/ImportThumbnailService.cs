@@ -7,6 +7,7 @@ using starsky.foundation.import.Interfaces;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
@@ -23,7 +24,7 @@ public class ImportThumbnailService : IImportThumbnailService
 	private readonly IStorage _thumbnailStorage;
 
 	public ImportThumbnailService(ISelectorStorage selectorStorage, IWebLogger logger,
-		AppSettings appSettings)
+		AppSettings appSettings, ITenantSettings tenantSettings)
 	{
 		_logger = logger;
 		_appSettings = appSettings;
@@ -31,7 +32,8 @@ public class ImportThumbnailService : IImportThumbnailService
 			selectorStorage.Get(SelectorStorage.StorageServices.HostFilesystem);
 		_thumbnailStorage = selectorStorage.Get(SelectorStorage.StorageServices.Thumbnail);
 		_removeTempAndParentStreamFolderHelper =
-			new RemoveTempAndParentStreamFolderHelper(_hostFileSystemStorage, _appSettings);
+			new RemoveTempAndParentStreamFolderHelper(_hostFileSystemStorage,
+				tenantSettings);
 	}
 
 	public IEnumerable<ThumbnailResultDataTransferModel> MapToTransferObject(

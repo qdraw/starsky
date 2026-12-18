@@ -7,6 +7,7 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Interfaces;
 using starsky.foundation.thumbnailgeneration.Helpers;
@@ -51,7 +52,8 @@ public static class Program
 
 		// Help and other Command Line Tools args are included in the ThumbnailCLI
 		var thumbnailCli = new ThumbnailCli(appSettings, console,
-			thumbnailService, thumbnailCleaner, selectorStorage, logger);
+			thumbnailService, thumbnailCleaner, selectorStorage, logger,
+			serviceProvider.GetRequiredService<ITenantSettings>());
 		await thumbnailCli.Thumbnail(args);
 	}
 }

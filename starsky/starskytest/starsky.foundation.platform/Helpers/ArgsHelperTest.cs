@@ -9,6 +9,7 @@ using starsky.foundation.platform.Extensions;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Models.PublishProfileRemote;
+using starsky.foundation.platform.Tenancy;
 using starsky.project.web.Attributes;
 using starskytest.FakeCreateAn;
 using starskytest.FakeMocks;
@@ -19,6 +20,8 @@ namespace starskytest.starsky.foundation.platform.Helpers;
 [DoNotParallelize]
 public sealed class ArgsHelperTest
 {
+	private static readonly string[] TwoHostFolders = ["/some/folder", "/other"];
+
 	private readonly AppSettings _appSettings;
 
 	public ArgsHelperTest()
@@ -756,5 +759,169 @@ public sealed class ArgsHelperTest
 		var args = new List<string> { "--importindex-export-json" }.ToArray();
 		var value = ArgsHelper.GetImportIndexExportJsonPath(args);
 		Assert.AreEqual(string.Empty, value);
+	}
+
+	[TestMethod]
+	public void GetTenant_Default_WhenNotUsed()
+	{
+		Assert.AreEqual("default", ArgsHelper.GetTenant(["--path", "/x"]));
+	}
+
+	[TestMethod]
+	public void GetTenant_Valid()
+	{
+		Assert.AreEqual("acme", ArgsHelper.GetTenant(["--path", "/x", "--tenant", "acme"]));
+		Assert.AreEqual("acme-2", ArgsHelper.GetTenant(["--TENANT", "acme-2"]));
+	}
+
+	[TestMethod]
+	[DataRow("../x")]
+	[DataRow("Acme")]
+	[DataRow("")]
+	public void GetTenant_Invalid_Throws(string tenant)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => ArgsHelper.GetTenant(["--tenant", tenant]));
+	}
+
+	[TestMethod]
+	public void GetTenant_WithoutValue_Throws()
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => ArgsHelper.GetTenant(["--tenant"]));
+	}
+
+	[TestMethod]
+	public void SetEnvironmentByArgs_Tenant_SetsTheAmbientTenant_OnlyWhenGiven()
+	{
+		try
+		{
+			TenantAmbient.Reset();
+			new ArgsHelper().SetEnvironmentByArgs(["--path", "/x"]);
+			Assert.AreEqual("default", TenantAmbient.Current);
+
+			new ArgsHelper().SetEnvironmentByArgs(["--tenant", "acme"]);
+			Assert.AreEqual("acme", TenantAmbient.Current);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
+	}
+
+	[TestMethod]
+	public void GetPathFormArgs_WithTenant_FullPathIsNotSupported()
+	{
+		try
+		{
+			TenantAmbient.Set("acme");
+			var exception = Assert.ThrowsExactly<ArgumentException>(() =>
+				new ArgsHelper(new AppSettings()).GetPathFormArgs(["--path", "/some/folder"]));
+			Assert.Contains("--subpath", exception.Message);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
+	}
+
+	[TestMethod]
+	public void GetPathFormArgs_DefaultTenant_StillWorks()
+	{
+		TenantAmbient.Reset();
+		var result = new ArgsHelper(new AppSettings()).GetPathFormArgs(["--path", "/some/folder"],
+			false);
+		Assert.AreEqual("/some/folder", result);
+	}
+
+	[TestMethod]
+	public void GetPathListFormArgs_WithTenant_ReturnsTheHostFolders()
+	{
+		TenantAmbient.Set("acme");
+		try
+		{
+			// the sources of an import are host folders, not part of the storage of a tenant
+			var result = new ArgsHelper(new AppSettings())
+				.GetPathListFormArgs(["--path", "/some/folder;/other"]);
+			Assert.AreSequenceEqual(TwoHostFolders, result);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
+	}
+
+	[TestMethod]
+	public void GetPathFormArgs_WithTenant_NoDbStyle_ReturnsTheHostFolder()
+	{
+		TenantAmbient.Set("acme");
+		try
+		{
+			var result = new ArgsHelper(new AppSettings())
+				.GetPathFormArgs(["--path", "/some/folder"], false);
+			Assert.AreEqual("/some/folder", result);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
+	}
+
+	private static TenantSettings CreateAcmeSettings(string root)
+	{
+		return TenantSettings.ForFolders("acme", new AppSettings(),
+			Path.Combine(root, "storage"), Path.Combine(root, "thumbs"),
+			Path.Combine(root, "temp"));
+	}
+
+	[TestMethod]
+	public void GetPathFormArgs_WithTenantSettings_FullPathInStorage_IsASubPath()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "starsky-args-tenant");
+		TenantAmbient.Set("acme");
+		try
+		{
+			var result = new ArgsHelper(new AppSettings(), null, CreateAcmeSettings(root))
+				.GetPathFormArgs(["--path", Path.Combine(root, "storage", "album")]);
+			Assert.AreEqual("/album", result);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
+	}
+
+	[TestMethod]
+	public void GetPathFormArgs_WithTenantSettings_StorageRoot_IsTheRoot()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "starsky-args-tenant");
+		TenantAmbient.Set("acme");
+		try
+		{
+			var result = new ArgsHelper(new AppSettings(), null, CreateAcmeSettings(root))
+				.GetPathFormArgs(["--path", Path.Combine(root, "storage")]);
+			Assert.AreEqual("/", result);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
+	}
+
+	[TestMethod]
+	public void GetPathFormArgs_WithTenantSettings_OutsideStorage_Throws()
+	{
+		var root = Path.Combine(Path.GetTempPath(), "starsky-args-tenant");
+		TenantAmbient.Set("acme");
+		try
+		{
+			var helper = new ArgsHelper(new AppSettings(), null, CreateAcmeSettings(root));
+			// a sibling folder that only starts with the same characters is outside too
+			var exception = Assert.ThrowsExactly<ArgumentException>(() =>
+				helper.GetPathFormArgs(["--path", Path.Combine(root, "storage-other")]));
+			Assert.Contains("tenant 'acme'", exception.Message);
+		}
+		finally
+		{
+			TenantAmbient.Reset();
+		}
 	}
 }

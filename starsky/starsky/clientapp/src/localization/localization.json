@@ -1504,14 +1504,199 @@
     "nl": "Voltooien",
     "de": "Fertig"
   },
-  "temp1": {
-    "en": ".",
-    "nl": ".",
-    "de": "."
+  "MessageSwitchTenant": {
+    "en": "Switch to",
+    "nl": "Wissel naar",
+    "de": "Wechseln zu"
+  },
+  "MessageNoTenantAccess": {
+    "en": "You have no access to this tenant",
+    "nl": "Je hebt geen toegang tot deze omgeving",
+    "de": "Sie haben keinen Zugriff auf diesen Mandanten"
+  },
+  "MessageChooseTenant": {
+    "en": "Choose a tenant",
+    "nl": "Kies een omgeving",
+    "de": "Wählen Sie einen Mandanten"
+  },
+  "MessageNoTenants": {
+    "en": "You are not a member of any tenant. Ask an administrator to add you.",
+    "nl": "Je bent geen lid van een omgeving. Vraag een beheerder om je toe te voegen.",
+    "de": "Sie sind kein Mitglied eines Mandanten. Bitten Sie einen Administrator, Sie hinzuzufügen."
+  },
+  "MessageTenants": {
+    "en": "Tenants",
+    "nl": "Omgevingen",
+    "de": "Mandanten"
+  },
+  "MessageTenantMemberships": {
+    "en": "Tenants you are a member of",
+    "nl": "Omgevingen waar je lid van bent",
+    "de": "Mandanten, in denen Sie Mitglied sind"
+  },
+  "MessagePlatformAdmin": {
+    "en": "Platform administrator (may create and disable environments)",
+    "nl": "Platformbeheerder (mag omgevingen aanmaken en uitschakelen)",
+    "de": "Plattformadministrator (darf Mandanten erstellen und deaktivieren)"
+  },
+  "MessageTenantCurrent": {
+    "en": "current",
+    "nl": "huidige",
+    "de": "aktuell"
+  },
+  "MessageTenantMembers": {
+    "en": "Members of this tenant",
+    "nl": "Leden van deze omgeving",
+    "de": "Mitglieder dieses Mandanten"
+  },
+  "MessageTenantRegisterIn": {
+    "en": "Create the account in",
+    "nl": "Account aanmaken in",
+    "de": "Konto erstellen in"
+  },
+  "MessageTenantAddMember": {
+    "en": "Add member",
+    "nl": "Lid toevoegen",
+    "de": "Mitglied hinzufügen"
+  },
+  "MessageTenantMemberEmail": {
+    "en": "E-mail address of an existing user",
+    "nl": "E-mailadres van een bestaande gebruiker",
+    "de": "E-Mail-Adresse eines bestehenden Benutzers"
+  },
+  "MessageTenantImage": {
+    "en": "Image of this environment",
+    "nl": "Afbeelding van deze omgeving",
+    "de": "Bild dieser Umgebung"
+  },
+  "MessageTenantImageChoose": {
+    "en": "Choose image",
+    "nl": "Afbeelding kiezen",
+    "de": "Bild auswählen"
+  },
+  "MessageTenantImageRemove": {
+    "en": "Remove image",
+    "nl": "Afbeelding verwijderen",
+    "de": "Bild entfernen"
+  },
+  "MessageTenantImageError": {
+    "en": "The image could not be saved. Use a png, jpeg or webp image",
+    "nl": "De afbeelding kon niet worden opgeslagen. Gebruik een png-, jpeg- of webp-afbeelding",
+    "de": "Das Bild konnte nicht gespeichert werden. Verwenden Sie ein png-, jpeg- oder webp-Bild"
+  },
+  "MessageTenantRemoveMember": {
+    "en": "Remove",
+    "nl": "Verwijderen",
+    "de": "Entfernen"
+  },
+  "MessageTenantMemberNotFound": {
+    "en": "This user or member was not found",
+    "nl": "Deze gebruiker of dit lid is niet gevonden",
+    "de": "Dieser Benutzer oder dieses Mitglied wurde nicht gefunden"
+  },
+  "MessageTenantMemberConflict": {
+    "en": "Not possible: already a member, or the last administrator",
+    "nl": "Niet mogelijk: al lid, of de laatste beheerder",
+    "de": "Nicht möglich: bereits Mitglied oder letzter Administrator"
+  },
+  "MessageTenantMemberError": {
+    "en": "The change could not be saved",
+    "nl": "De wijziging kon niet worden opgeslagen",
+    "de": "Die Änderung konnte nicht gespeichert werden"
+  },
+  "MessageTenantManage": {
+    "en": "Manage tenants",
+    "nl": "Omgevingen beheren",
+    "de": "Mandanten verwalten"
+  },
+  "MessageTenantPlatformAdminOnly": {
+    "en": "Only a platform administrator can add and delete tenants",
+    "nl": "Alleen een platformbeheerder kan omgevingen toevoegen en verwijderen",
+    "de": "Nur ein Plattformadministrator kann Mandanten hinzufügen und löschen"
+  },
+  "MessageTenantId": {
+    "en": "Tenant id (a-z, 0-9 and -)",
+    "nl": "Id van de omgeving (a-z, 0-9 en -)",
+    "de": "Mandanten-ID (a-z, 0-9 und -)"
+  },
+  "MessageTenantDisplayName": {
+    "en": "Name",
+    "nl": "Naam",
+    "de": "Name"
+  },
+  "MessageTenantAdd": {
+    "en": "Add tenant",
+    "nl": "Omgeving toevoegen",
+    "de": "Mandant hinzufügen"
+  },
+  "MessageTenantDelete": {
+    "en": "Delete",
+    "nl": "Verwijderen",
+    "de": "Löschen"
+  },
+  "MessageTenantDeleteConfirm": {
+    "en": "Delete this tenant? Nobody can use it anymore; its photos stay on disk until the data is purged.",
+    "nl": "Deze omgeving verwijderen? Niemand kan haar meer gebruiken; de foto's blijven op schijf staan tot de data wordt opgeschoond.",
+    "de": "Diesen Mandanten löschen? Niemand kann ihn mehr verwenden; die Fotos bleiben auf der Festplatte, bis die Daten bereinigt werden."
+  },
+  "MessageTenantInvalid": {
+    "en": "This id is not valid, or its folders are not allowed",
+    "nl": "Dit id is ongeldig, of de mappen zijn niet toegestaan",
+    "de": "Diese ID ist ungültig oder die Ordner sind nicht erlaubt"
+  },
+  "MessageTenantExists": {
+    "en": "This tenant already exists",
+    "nl": "Deze omgeving bestaat al",
+    "de": "Dieser Mandant existiert bereits"
   },
   "temp1": {
     "en": ".",
     "nl": ".",
     "de": "."
+  },
+  "MessageTenantFolders": {
+    "en": "Folders",
+    "nl": "Locaties",
+    "de": "Ordner"
+  },
+  "MessageTenantFoldersStorage": {
+    "en": "Storage folder",
+    "nl": "Opslaglocatie",
+    "de": "Speicherordner"
+  },
+  "MessageTenantFoldersThumbnails": {
+    "en": "Thumbnails folder",
+    "nl": "Locatie van de thumbnails",
+    "de": "Thumbnail-Ordner"
+  },
+  "MessageTenantFoldersTemp": {
+    "en": "Temp folder",
+    "nl": "Tijdelijke locatie",
+    "de": "Temp-Ordner"
+  },
+  "MessageTenantFoldersSave": {
+    "en": "Save folders",
+    "nl": "Locaties opslaan",
+    "de": "Ordner speichern"
+  },
+  "MessageTenantFoldersHint": {
+    "en": "Absolute paths. Leave empty for the default place in the tenants folder. Files are not moved: put them in the new storage folder first and sync afterwards. A running file watcher keeps the old folder until the application restarts.",
+    "nl": "Absolute paden. Laat leeg voor de standaardplek in de tenants-map. Bestanden worden niet verplaatst: zet ze eerst in de nieuwe opslaglocatie en synchroniseer daarna. Een draaiende bestandswatcher blijft de oude map volgen tot de applicatie opnieuw start.",
+    "de": "Absolute Pfade. Leer lassen für den Standardort im Tenants-Ordner. Dateien werden nicht verschoben: legen Sie sie zuerst im neuen Speicherordner ab und synchronisieren Sie danach. Ein laufender Datei-Watcher behält den alten Ordner bis zum Neustart der Anwendung."
+  },
+  "MessageTenantFoldersSaved": {
+    "en": "The folders are saved",
+    "nl": "De locaties zijn opgeslagen",
+    "de": "Die Ordner wurden gespeichert"
+  },
+  "MessageTenantFoldersInvalid": {
+    "en": "The folders are not accepted: use absolute paths that are not inside the folders of another tenant, and that can be created",
+    "nl": "De locaties zijn niet geaccepteerd: gebruik absolute paden die niet in de mappen van een andere tenant liggen en aangemaakt kunnen worden",
+    "de": "Die Ordner wurden nicht akzeptiert: verwenden Sie absolute Pfade, die nicht in den Ordnern eines anderen Tenants liegen und angelegt werden können"
+  },
+  "MessageTenantFoldersConfirm": {
+    "en": "Change the folders of this tenant? The files are not moved.",
+    "nl": "De locaties van deze tenant wijzigen? De bestanden worden niet verplaatst.",
+    "de": "Die Ordner dieses Tenants ändern? Die Dateien werden nicht verschoben."
   }
 }

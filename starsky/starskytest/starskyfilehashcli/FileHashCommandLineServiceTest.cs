@@ -150,4 +150,35 @@ public sealed class FileHashCommandLineServiceTest
 		Assert.AreEqual("HCY56S5STTYV2KGQPM77JJLNIY", item.GetProperty("hash").GetString());
 		Assert.IsTrue(item.GetProperty("real").GetBoolean());
 	}
+
+	[TestMethod]
+	public void Tenant_DoesNotChangeTheHash()
+	{
+		var path = WriteFile("tenant.bin", Pattern(130000));
+		var withoutTenant = Run(path);
+		var withTenant = Run("--tenant", "acme", path);
+
+		Assert.AreEqual(FileHashCommandLineService.ExitOk, withTenant.Code);
+		Assert.AreEqual(withoutTenant.Out, withTenant.Out);
+	}
+
+	[TestMethod]
+	[DataRow("Acme")]
+	[DataRow("../acme")]
+	public void Tenant_Invalid_IsUsageError(string tenant)
+	{
+		var path = WriteFile("tenant-invalid.bin", Pattern(10));
+		var result = Run("--tenant", tenant, path);
+
+		Assert.AreEqual(FileHashCommandLineService.ExitUsage, result.Code);
+		Assert.Contains("--tenant needs a tenant id", result.Err);
+	}
+
+	[TestMethod]
+	public void Tenant_Missing_IsUsageError()
+	{
+		var result = Run("--tenant");
+
+		Assert.AreEqual(FileHashCommandLineService.ExitUsage, result.Code);
+	}
 }

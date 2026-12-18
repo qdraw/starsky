@@ -32,10 +32,20 @@ const ArchivePagination: React.FunctionComponent<IRelativeLink> = memo((props) =
   // to the next/prev relative object
   // when in select mode and navigate next to the select mode is still on but there are no items selected
   const prevUrl = relativeObjects
-    ? new UrlQuery().updateFilePathHash(history.location.search, relativeObjects.prevFilePath, false, true)
+    ? new UrlQuery().updateFilePathHash(
+        history.location.search,
+        relativeObjects.prevFilePath,
+        false,
+        true
+      )
     : null;
   const nextUrl = relativeObjects
-    ? new UrlQuery().updateFilePathHash(history.location.search, relativeObjects.nextFilePath, false, true)
+    ? new UrlQuery().updateFilePathHash(
+        history.location.search,
+        relativeObjects.nextFilePath,
+        false,
+        true
+      )
     : null;
 
   // previous page

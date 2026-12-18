@@ -7,7 +7,6 @@ using System.Runtime.Versioning;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.http.Streaming;
-using starsky.foundation.platform.Models;
 
 namespace starskytest.starsky.foundation.http.Streaming;
 
@@ -16,11 +15,11 @@ public sealed class ZipExpandHelperTest
 {
 	public TestContext TestContext { get; set; } = null!;
 
-	private static (AppSettings, string) CreateTemp()
+	private static (string, string) CreateTemp()
 	{
 		var folder = Path.Combine(Path.GetTempPath(), "zip_test_" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(folder);
-		return (new AppSettings { TempFolder = folder }, folder);
+		return (folder, folder);
 	}
 
 	private static string CreateZip(string folder, Action<ZipArchive> fill)
@@ -326,7 +325,7 @@ public sealed class ZipExpandHelperTest
 			var zip = CreateZip(folder, a => AddEntry(a, "a.jpg", [1]));
 			var fileAsFolder = Path.Combine(folder, "file_as_folder");
 			await File.WriteAllBytesAsync(fileAsFolder, [1], TestContext.CancellationToken);
-			settings.TempFolder = fileAsFolder;
+			settings = fileAsFolder;
 
 			await Assert.ThrowsAsync<IOException>(async () =>
 				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));
@@ -344,7 +343,7 @@ public sealed class ZipExpandHelperTest
 		try
 		{
 			var zip = CreateZip(folder, a => AddEntry(a, "a.jpg", [1]));
-			settings.TempFolder = "bad\0folder"; // null character in the path
+			settings = "bad\0folder"; // null character in the path
 
 			await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
 				await ZipExpandHelper.ExpandAsync([zip], settings, TestContext.CancellationToken));

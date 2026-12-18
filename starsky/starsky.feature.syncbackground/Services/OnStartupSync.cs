@@ -13,6 +13,7 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.realtime.Interfaces;
 using starsky.foundation.settings.Enums;
 using starsky.foundation.settings.Formats;
@@ -73,7 +74,8 @@ public class OnStartupSync(
 
 	internal async Task PushToSockets(List<FileIndexItem> updatedList)
 	{
-		using var scope = serviceScopeFactory.CreateScope();
+		// the sockets and notifications of the tenant that is being synced
+		using var scope = serviceScopeFactory.CreateTenantScope(TenantAmbient.Current);
 		var webSocketConnectionsService =
 			scope.ServiceProvider.GetRequiredService<IWebSocketConnectionsService>();
 		var notificationQuery = scope.ServiceProvider.GetRequiredService<INotificationQuery>();

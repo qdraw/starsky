@@ -14,6 +14,7 @@ using starsky.Controllers;
 using starsky.foundation.http.Streaming;
 using starsky.foundation.database.Models;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starskytest.FakeCreateAn;
 using starskytest.FakeMocks;
 
@@ -76,7 +77,8 @@ public sealed class ChunkedUploadControllerTest
 	{
 		var selector = new FakeSelectorStorage(new FakeIStorage());
 		return new ImportController(fake.Import, _appSettings,
-			new FakeIUpdateBackgroundTaskQueue(), null!, selector, new FakeIWebLogger())
+			new FakeIUpdateBackgroundTaskQueue(), null!, selector, new FakeIWebLogger(),
+			new TenantSettings(TenantIdHelper.DefaultTenantId, _appSettings))
 		{
 			ControllerContext = context
 		};
@@ -88,7 +90,8 @@ public sealed class ChunkedUploadControllerTest
 		storage ??= new FakeIStorage(["/", "/test"]);
 		return new UploadController(fake.Import, _appSettings, new FakeSelectorStorage(storage),
 			new FakeIQuery(), new FakeIRealtimeConnectionsService(), new FakeIWebLogger(),
-			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService())
+			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService(),
+			new TenantSettings(TenantIdHelper.DefaultTenantId, _appSettings))
 		{
 			ControllerContext = context
 		};
