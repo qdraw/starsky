@@ -76,7 +76,8 @@ impl Backend {
             if let Ok(Some(status)) = self.child.try_wait() {
                 return Err(format!("backend exited early: {status}"));
             }
-            if http_get_status("localhost", self.port, "/api/health") == Some(200) {
+            // 127.0.0.1 like `find_free_port`; resolving "localhost" could pick ::1 only.
+            if http_get_status("127.0.0.1", self.port, "/api/health") == Some(200) {
                 return Ok(());
             }
             std::thread::sleep(Duration::from_millis(250));
@@ -85,11 +86,48 @@ impl Backend {
     }
 }
 
-impl Drop for Backend {
-    fn drop(&mut self) {
+/// How long the backend gets to finish SQLite and thumbnail writes after SIGTERM.
+const SHUTDOWN_GRACE: Duration = Duration::from_secs(5);
+
+impl Backend {
+    /// SIGTERM first so ASP.NET Core can shut down cleanly; SIGKILL only after the grace period.
+    fn stop(&mut self) {
+        if matches!(self.child.try_wait(), Ok(Some(_))) {
+            return;
+        }
+        if send_sigterm(&self.child) {
+            let deadline = Instant::now() + SHUTDOWN_GRACE;
+            while Instant::now() < deadline {
+                if matches!(self.child.try_wait(), Ok(Some(_))) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(50));
+            }
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
+}
+
+impl Drop for Backend {
+    fn drop(&mut self) {
+        self.stop();
+    }
+}
+
+#[cfg(unix)]
+fn send_sigterm(child: &Child) -> bool {
+    const SIGTERM: i32 = 15;
+    extern "C" {
+        fn kill(pid: i32, sig: i32) -> i32;
+    }
+    // SAFETY: plain syscall on the pid of our own, not yet reaped child.
+    unsafe { kill(child.id() as i32, SIGTERM) == 0 }
+}
+
+#[cfg(not(unix))]
+fn send_sigterm(_child: &Child) -> bool {
+    false
 }
 
 /// Asks the kernel to SIGTERM the backend when the spawning thread dies, so the backend cannot be

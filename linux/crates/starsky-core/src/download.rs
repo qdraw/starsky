@@ -29,7 +29,15 @@ pub fn download(
     let dir = final_path.parent().unwrap_or(temp_folder);
     std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
 
-    // 2. Sidecar: a missing or failing sidecar must not block the download.
+    // 2. Original first, so a failing photo download leaves no lone sidecar behind.
+    // Written under a .tmp name so the file watcher ignores the partial file.
+    let photo = get(format!("{base}/starsky/api/download-photo?isThumbnail=false&f={f}&cache=false"))?;
+    if photo.status != 200 {
+        return Err(format!("Server returned {} for {starsky_path}", photo.status));
+    }
+
+    // 3. Sidecar: a missing or failing sidecar must not block the download. It is written
+    // before the photo is moved into place, so the editor never opens a photo without it.
     if let Ok(r) = get(format!("{base}/starsky/api/download-sidecar?f={f}")) {
         if r.status == 200 && !r.body.is_empty() {
             let name = final_path.file_stem().unwrap_or_default().to_string_lossy().into_owned() + ".xmp";
@@ -37,11 +45,6 @@ pub fn download(
         }
     }
 
-    // 3. Original, written under a .tmp name first so the file watcher ignores the partial file.
-    let photo = get(format!("{base}/starsky/api/download-photo?isThumbnail=false&f={f}&cache=false"))?;
-    if photo.status != 200 {
-        return Err(format!("Server returned {} for {starsky_path}", photo.status));
-    }
     let mut tmp = final_path.clone().into_os_string();
     tmp.push(".tmp");
     let tmp = PathBuf::from(tmp);

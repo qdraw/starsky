@@ -1,13 +1,12 @@
 use crate::settings::{RuntimeMode, DEFAULT_ROUTE};
 use crate::url::Url;
 
-/// `localhost` is always allowed (Local mode); otherwise the origin must match the remote server.
+/// The origin must match the current base URL (Local: `localhost:{port}`, Remote: the server).
+/// Without a base URL only `localhost` is allowed. In Remote mode other local services stay
+/// outside the app, and in Local mode only the backend's own port is allowed.
 pub fn is_allowed_origin(uri: &Url, base_url: &str) -> bool {
-    if uri.host == "localhost" {
-        return true;
-    }
     let Some(base) = Url::parse(base_url).filter(|_| !base_url.is_empty()) else {
-        return false;
+        return uri.host == "localhost";
     };
     uri.host == base.host && is_same_site(uri, &base)
 }
@@ -67,9 +66,11 @@ mod tests {
     }
 
     #[test]
-    fn localhost_is_always_allowed() {
+    fn localhost_is_allowed_without_base_or_on_the_backend_port() {
         assert!(allowed("http://localhost:1234/x", ""));
-        assert!(allowed("http://LOCALHOST/x", "https://other.example"));
+        assert!(allowed("http://LOCALHOST:1234/x", "http://localhost:1234"));
+        assert!(!allowed("http://localhost:9999/x", "http://localhost:1234"));
+        assert!(!allowed("http://localhost:9999/x", "https://other.example"));
     }
 
     #[test]

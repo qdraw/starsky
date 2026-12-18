@@ -63,8 +63,18 @@ public static class LinuxTrashHelper
 		try
 		{
 			var trashRoot = Path.Combine(dataHome ?? GetDataHome(), "Trash");
-			Directory.CreateDirectory(Path.Combine(trashRoot, "files"));
-			Directory.CreateDirectory(Path.Combine(trashRoot, "info"));
+			foreach ( var folder in new[] { "files", "info" } )
+			{
+				var path = Path.Combine(trashRoot, folder);
+				Directory.CreateDirectory(path);
+				// CreateDirectory succeeds on an existing read-only folder, so probe by writing
+				var probe = Path.Combine(path, $".starsky-probe-{Guid.NewGuid():N}");
+				using ( new FileStream(probe, FileMode.CreateNew, FileAccess.Write,
+							FileShare.None, 1, FileOptions.DeleteOnClose) )
+				{
+				}
+			}
+
 			return true;
 		}
 		catch ( Exception exception ) when ( exception is IOException
@@ -79,7 +89,12 @@ public static class LinuxTrashHelper
 	/// </summary>
 	internal static string GetDataHome()
 	{
-		var dataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+		// Flatpak points XDG_DATA_HOME to the sandbox (~/.var/app/<id>/data); the desktop's
+		// trash lives in the host's data home, which Flatpak exposes as HOST_XDG_DATA_HOME.
+		var isFlatpak = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID"));
+		var dataHome = Environment.GetEnvironmentVariable(isFlatpak
+			? "HOST_XDG_DATA_HOME"
+			: "XDG_DATA_HOME");
 		// the spec says that a relative path must be ignored
 		if ( !string.IsNullOrWhiteSpace(dataHome) && Path.IsPathRooted(dataHome) )
 		{
@@ -122,7 +137,8 @@ public static class LinuxTrashHelper
 			return true;
 		}
 		catch ( Exception exception ) when ( exception is IOException
-			or UnauthorizedAccessException )
+			or UnauthorizedAccessException or ArgumentException
+			or NotSupportedException or System.Security.SecurityException )
 		{
 			return false;
 		}
