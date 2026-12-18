@@ -130,7 +130,13 @@ public static class LinuxTrashHelper
 			}
 			catch
 			{
-				File.Delete(infoPath);
+				// keep the info file when a complete copy stays in the trash,
+				// otherwise that item would be invisible to the desktop's trash
+				if ( !File.Exists(targetPath) && !Directory.Exists(targetPath) )
+				{
+					File.Delete(infoPath);
+				}
+
 				throw;
 			}
 
@@ -193,13 +199,56 @@ public static class LinuxTrashHelper
 			// source is still there: most likely a different device, so copy and delete
 			if ( isDirectory )
 			{
-				CopyDirectory(source, target);
+				try
+				{
+					CopyDirectory(source, target);
+				}
+				catch
+				{
+					DeleteTarget(target);
+					throw;
+				}
+
+				// A failure here can leave the source partly deleted, so the complete copy
+				// stays in the trash (TrashSingle keeps its .trashinfo) and false is returned.
 				Directory.Delete(source, true);
 				return;
 			}
 
-			File.Copy(source, target);
-			File.Delete(source);
+			try
+			{
+				File.Copy(source, target);
+				File.Delete(source);
+			}
+			catch
+			{
+				// the source is still intact, so no stray copy may stay behind
+				DeleteTarget(target);
+				throw;
+			}
+		}
+	}
+
+	/// <summary>
+	///     Best effort cleanup of a (partial) copy; must not hide the original exception
+	/// </summary>
+	private static void DeleteTarget(string target)
+	{
+		try
+		{
+			if ( Directory.Exists(target) )
+			{
+				Directory.Delete(target, true);
+			}
+			else if ( File.Exists(target) )
+			{
+				File.Delete(target);
+			}
+		}
+		catch ( Exception exception ) when ( exception is IOException
+			or UnauthorizedAccessException )
+		{
+			// nothing more we can do
 		}
 	}
 
