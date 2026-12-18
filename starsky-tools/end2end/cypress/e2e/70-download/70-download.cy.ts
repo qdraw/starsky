@@ -139,6 +139,16 @@ describe("Download files (70)", () => {
     });
   }
 
+  // the archive view is served from the index (folder) cache, not the search cache
+  function clearListCaches() {
+    cy.request({
+      method: "POST",
+      url: `/api/remove-cache?f=${config.mkdirPath}`,
+      failOnStatusCode: false,
+    });
+    cy.request({ method: "POST", url: config.searchClearCache, failOnStatusCode: false });
+  }
+
   function visitUntilListed(index: number, max: number = 8) {
     cy.visit(config.url);
     // `cy.get("body")` resolves before the list is fetched and rendered, so poll the DOM
@@ -163,7 +173,7 @@ describe("Download files (70)", () => {
       // fail here with a clear message instead of a vague missing-button error later on
       expect(index + 1, `files listed after ${index + 1} visits`).to.be.lessThan(max);
       cy.wait(2000);
-      cy.request({ method: "POST", url: config.searchClearCache, failOnStatusCode: false });
+      clearListCaches();
       cy.then(() => {
         sessionStorage.clear();
       });
@@ -176,7 +186,7 @@ describe("Download files (70)", () => {
 
     // the archive list can be served from a stale cache (uploaded after the first listing),
     // so drop the cache and reload until the uploaded files are rendered
-    cy.request({ method: "POST", url: config.searchClearCache, failOnStatusCode: false });
+    clearListCaches();
     visitUntilListed(0);
 
     cy.get(".item.item--select", { timeout: 20000 }).click();
