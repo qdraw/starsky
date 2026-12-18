@@ -144,6 +144,10 @@ describe("DetailView", () => {
       expect(mainError).toBeFalsy();
     });
 
+    it("does not show the Live Photo badge for a normal photo", () => {
+      expect(Component.queryByTestId("live-photo-badge")).toBeFalsy();
+    });
+
     it("test if image is failed", () => {
       const imgContainer = Component.queryByTestId("pan-zoom-image") as HTMLDivElement;
       expect(imgContainer).toBeTruthy();
