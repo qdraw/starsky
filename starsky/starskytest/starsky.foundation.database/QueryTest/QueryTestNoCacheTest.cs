@@ -48,6 +48,26 @@ public sealed class QueryTestNoCacheTest
 	}
 
 	[TestMethod]
+	public async Task QueryNoCache_SingleItem_LivePhotoVideoPath()
+	{
+		foreach ( var name in new[] { "live.heic", "live.mov", "other.jpg" } )
+		{
+			await _query.AddItemAsync(new FileIndexItem
+			{
+				FileName = name,
+				ParentDirectory = "/livephoto",
+				FileHash = name,
+				Tags = "",
+				Title = ""
+			});
+		}
+
+		Assert.AreEqual("/livephoto/live.mov",
+			_query.SingleItem("/livephoto/live.heic")?.LivePhotoVideoPath);
+		Assert.IsNull(_query.SingleItem("/livephoto/other.jpg")?.LivePhotoVideoPath);
+	}
+
+	[TestMethod]
 	public void Query_IsCacheEnabled_False()
 	{
 		Assert.IsFalse(_query.IsCacheEnabled());
