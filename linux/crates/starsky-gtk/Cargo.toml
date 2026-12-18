@@ -1,0 +1,19 @@
+[package]
+name = "starsky-gtk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "starsky-desktop"
+path = "src/main.rs"
+
+# Versions verified on crates.io: libadwaita 0.9 and webkit6 0.6 both depend on gtk4 ^0.11.
+[dependencies]
+starsky-core = { path = "../starsky-core" }
+# v4_10 is required because webkit6 0.6.1 uses gtk::Accessible without enabling that feature itself.
+# GTK 4.10 is older than anything on the target distros (Ubuntu 24.04 ships 4.14).
+gtk4 = { version = "0.11", features = ["v4_10"] }
+# v1_4 for ToolbarView; Ubuntu 24.04 ships libadwaita 1.5.
+libadwaita = { version = "0.9", features = ["v1_4"] }
+webkit6 = "0.6"

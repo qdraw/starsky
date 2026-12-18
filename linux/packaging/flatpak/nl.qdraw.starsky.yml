@@ -1,0 +1,44 @@
+# Phase 0 spike manifest. Build from the linux/ folder:
+#   flatpak-builder --user --install --force-clean build-dir packaging/flatpak/nl.qdraw.starsky.yml
+#
+# Prerequisites:
+#   - runtime-starsky-linux-x64/ in linux/ (self-contained backend, from `build.sh --runtime linux-x64`)
+#   - flatpak-cargo-generator output as cargo-sources.json (offline crate vendoring):
+#       python3 flatpak-cargo-generator.py Cargo.lock -o packaging/flatpak/cargo-sources.json
+app-id: nl.qdraw.starsky
+runtime: org.gnome.Platform
+runtime-version: '50'   # verify the current GNOME runtime on Flathub before building
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: starsky-desktop
+
+finish-args:
+  - --share=ipc
+  - --share=network          # the backend listens on localhost; the web view also reaches Remote mode URLs
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Spike only: photo folders. Later phases should use the file chooser portal instead.
+  - --filesystem=xdg-pictures
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/starsky/cargo
+
+modules:
+  - name: starsky
+    buildsystem: simple
+    build-commands:
+      - cargo --offline fetch --manifest-path Cargo.toml --verbose
+      - cargo --offline build --release --verbose
+      - install -Dm755 target/release/starsky-desktop /app/bin/starsky-desktop
+      - mkdir -p /app/lib/starsky
+      - cp -a runtime-starsky-linux-x64 /app/lib/starsky/
+      - chmod +x /app/lib/starsky/runtime-starsky-linux-x64/starsky
+    sources:
+      - type: dir
+        path: ../..
+        skip: [target, build-dir, .flatpak-builder]
+      - cargo-sources.json

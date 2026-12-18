@@ -1,0 +1,8 @@
+[package]
+name = "starsky-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# No dependencies on purpose: this crate must stay GTK-free so it is testable on any CI runner.
+[dependencies]
