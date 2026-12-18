@@ -226,7 +226,15 @@ public sealed class StorageSubPathFilesystemTest
 		var lastWriteTime2 = _storage.Info(rootDir).LastWriteTime;
 		_storage.FolderDelete(rootDir);
 
-		Assert.AreEqual(shouldBe, lastWriteTime2);
+		Assert.AreEqual(TruncateToSeconds(shouldBe), TruncateToSeconds(lastWriteTime2));
+	}
+
+	/// <summary>
+	///     Some file systems (e.g. WSL on /mnt/c) store whole seconds only
+	/// </summary>
+	private static DateTime TruncateToSeconds(DateTime value)
+	{
+		return new DateTime(value.Ticks - value.Ticks % TimeSpan.TicksPerSecond, value.Kind);
 	}
 
 	[TestMethod]
@@ -242,7 +250,7 @@ public sealed class StorageSubPathFilesystemTest
 		var lastWriteTime2 = _storage.Info(tmpFile).LastWriteTime;
 		_storage.FileDelete(tmpFile);
 
-		Assert.AreEqual(shouldBe, lastWriteTime2);
+		Assert.AreEqual(TruncateToSeconds(shouldBe), TruncateToSeconds(lastWriteTime2));
 	}
 
 	[TestMethod]

@@ -1,0 +1,10 @@
+[package]
+name = "starsky-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# GTK-free on purpose: this crate must be testable on any CI runner. serde is used only for settings.json.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

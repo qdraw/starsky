@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Starsky
+Comment=Photo management
+Comment[nl]=Fotobeheer
+Exec=starsky-desktop
+Icon=nl.qdraw.starsky
+Terminal=false
+Categories=Graphics;Photography;Viewer;
+Keywords=photo;photos;exif;metadata;foto;
+StartupNotify=true

@@ -1,0 +1,6 @@
+target/
+.flatpak-builder/
+build-dir/
+repo/
+runtime-starsky-linux-x64/
+out/
