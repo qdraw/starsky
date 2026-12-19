@@ -63,4 +63,12 @@ public sealed class LivePhotoPairHelperTest
 		var items = new List<FileIndexItem> { dir, new("/a/IMG_1.mov") };
 		Assert.IsNull(LivePhotoPairHelper.FindVideoPath(dir, items));
 	}
+
+	[TestMethod]
+	public void FindVideoPath_NoFileName_ReturnsNull()
+	{
+		var item = new FileIndexItem { FileName = string.Empty, ParentDirectory = "/a" };
+		var items = new List<FileIndexItem> { item, new("/a/IMG_1.mov") };
+		Assert.IsNull(LivePhotoPairHelper.FindVideoPath(item, items));
+	}
 }

@@ -208,6 +208,18 @@ describe("DetailViewLivePhoto", () => {
       expect(screen.getByTestId("live-photo-video").className).toContain("--playing");
     });
 
+    it("falls back to the still when the video element reports an error", async () => {
+      localStorage.setItem(LivePhotoModeStorageName, "loop");
+      render(<DetailViewLivePhoto videoPath="/a/IMG_1.mov" />);
+      await act(async () => {});
+      expect(screen.getByTestId("live-photo-video").className).toContain("--playing");
+
+      await act(async () => {
+        fireEvent.error(screen.getByTestId("live-photo-video"));
+      });
+      expect(screen.getByTestId("live-photo-video").className).not.toContain("--playing");
+    });
+
     it("starts repeating when switching to Loop and stops when switching back to Live", async () => {
       render(<DetailViewLivePhoto videoPath="/a/IMG_1.mov" />);
       expect(screen.getByTestId("live-photo-video").className).not.toContain("--playing");
