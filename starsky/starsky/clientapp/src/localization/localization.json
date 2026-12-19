@@ -369,6 +369,16 @@
     "nl": "Live Photo",
     "de": "Live Photo"
   },
+  "LivePhotoModeLive": {
+    "en": "Live",
+    "nl": "Live",
+    "de": "Live"
+  },
+  "LivePhotoModeLoop": {
+    "en": "Loop",
+    "nl": "Herhaal",
+    "de": "Wiederholen"
+  },
   "MessageVideoNotFound": {
     "en": "This video is not found",
     "nl": "Deze video is niet gevonden",

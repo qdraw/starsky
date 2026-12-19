@@ -357,11 +357,17 @@
   visibility: visible;
 }
 
-.live-photo-badge {
+.live-photo-controls {
   position: absolute;
   top: 10px;
   left: 10px;
   z-index: 2;
+}
+
+.live-photo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 2px 8px;
   border: 0;
   border-radius: 4px;
@@ -380,4 +386,46 @@
 /* same width as .main, so the video does not cover the sidebar */
 .detailview--edit .live-photo-video {
   width: calc(100% - 320px);
+}
+
+/* iOS-like menu: check, icon, label */
+.live-photo-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 190px;
+  padding: 6px 0;
+  border-radius: 14px;
+  background-color: rgba(28, 28, 28, 0.95);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.live-photo-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px 10px 12px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.live-photo-menu-item:hover,
+.live-photo-menu-item:focus-visible {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.live-photo-menu-check {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+
+.live-photo-badge .live-photo-icon {
+  width: 16px;
+  height: 16px;
 }
