@@ -112,18 +112,21 @@ const DetailViewLivePhoto: React.FunctionComponent<DetailViewLivePhotoProps> = (
     // next photo, and `active` stays true then, so without it Loop would not start again
   }, [active, videoPath]);
 
-  // Escape (which also leaves the detail view) is the way out of Loop: it goes back to Live.
-  // Without it Loop keeps repeating, also on the next photo and the next visit.
+  // Escape closes the menu and is the way out of Loop: it goes back to Live (it also leaves
+  // the detail view). Without it Loop keeps repeating, also on the next photo and visit.
+  // A document listener, so no keyboard handler is needed on a non-interactive element.
   useEffect(() => {
-    if (mode !== "loop") return;
+    if (mode !== "loop" && !menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      if (mode !== "loop") return;
       setMode("live");
       localStorage.setItem(LivePhotoModeStorageName, "live");
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [mode]);
+  }, [mode, menuOpen]);
 
   // close the menu on a click elsewhere
   useEffect(() => {
@@ -166,13 +169,7 @@ const DetailViewLivePhoto: React.FunctionComponent<DetailViewLivePhotoProps> = (
           setFailed(true);
         }}
       />
-      <div
-        className="live-photo-controls"
-        ref={containerRef}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setMenuOpen(false);
-        }}
-      >
+      <div className="live-photo-controls" ref={containerRef}>
         <button
           type="button"
           className="live-photo-badge"
