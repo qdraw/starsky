@@ -30,6 +30,8 @@ public class MailImportService(
 	/// </summary>
 	private readonly ConcurrentDictionary<string, DateTime> _processed = new();
 
+	internal ConcurrentDictionary<string, DateTime> Processed => _processed;
+
 	public bool IsSyncInProgress => _accountLocks.Values.Any(l => l.CurrentCount == 0);
 
 	public Dictionary<string, MailImportResult> GetLastSyncResults()
@@ -231,7 +233,7 @@ public class MailImportService(
 		result.Errors.Add($"{name}: {error}");
 	}
 
-	private void DeleteFolder(string folder)
+	internal void DeleteFolder(string folder)
 	{
 		try
 		{

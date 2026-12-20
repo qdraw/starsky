@@ -1,19 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MailKit;
 using MailKit.Net.Imap;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using MimeKit;
+using starsky.feature.mailimport;
 using starsky.feature.mailimport.Clients;
 using starsky.foundation.platform.Models;
+using starskytest.FakeMocks;
 
 namespace starskytest.starsky.feature.mailimport;
 
 [TestClass]
 public class MailKitMailImportClientTest
 {
+	public TestContext TestContext { get; set; } = null!;
+
 	private static MessageSummary Summary(uint uid, DateTimeOffset? date,
 		params BodyPartBasic[] parts)
 	{
@@ -158,5 +164,92 @@ public class MailKitMailImportClientTest
 			DateTime.MinValue, null, new Dictionary<string, (UniqueId, BodyPartBasic)>());
 
 		Assert.AreEqual(string.Empty, result[0].FileName);
+	}
+
+	private static MailImportAccountSettings ServerAccount(FakeImapServer server,
+		string? label = null, string mailbox = "INBOX") =>
+		new()
+		{
+			Host = "127.0.0.1",
+			Port = server.Port,
+			UseSsl = false,
+			Username = "u",
+			Password = "p",
+			Mailbox = mailbox,
+			RequiredLabel = label ?? string.Empty
+		};
+
+	private static readonly DateTime Since = new(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc);
+
+	[TestMethod]
+	public async Task Session_ListAndDownload_RoundTrip()
+	{
+		using var server = new FakeImapServer([
+			new FakeImapServer.Mail(1, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+				"old.gpx", "old"),
+			new FakeImapServer.Mail(2, new DateTimeOffset(2026, 1, 3, 0, 0, 0, TimeSpan.Zero),
+				"new.gpx", "hello")
+		]);
+		var folder = Path.Combine(Path.GetTempPath(), "starsky-mailkit-" + Guid.NewGuid());
+		try
+		{
+			await using var session = await new MailKitMailImportClient().OpenAsync(
+				ServerAccount(server), CancellationToken.None);
+
+			var list = await session.ListAttachmentsAsync(Since, CancellationToken.None);
+			Assert.HasCount(1, list);
+			Assert.AreEqual("new.gpx", list[0].FileName);
+
+			var path = await session.DownloadAsync(list[0], folder, "new.gpx",
+				CancellationToken.None);
+			Assert.AreEqual("hello", await File.ReadAllTextAsync(path, TestContext.CancellationToken));
+		}
+		finally
+		{
+			if ( Directory.Exists(folder) )
+			{
+				Directory.Delete(folder, true);
+			}
+		}
+	}
+
+	[TestMethod]
+	public async Task Session_Download_NotListed_Throws()
+	{
+		using var server = new FakeImapServer([]);
+		await using var session = await new MailKitMailImportClient().OpenAsync(
+			ServerAccount(server), CancellationToken.None);
+
+		await Assert.ThrowsExactlyAsync<KeyNotFoundException>(async () =>
+			await session.DownloadAsync(new MailAttachment { Key = "x" }, "unused", "a.gpx",
+				CancellationToken.None));
+	}
+
+	[TestMethod]
+	public async Task Session_OtherMailbox_AndGmailLabel()
+	{
+		using var server = new FakeImapServer([
+			new FakeImapServer.Mail(1, new DateTimeOffset(2026, 1, 3, 0, 0, 0, TimeSpan.Zero),
+				"a.gpx", "a", "GPX"),
+			new FakeImapServer.Mail(2, new DateTimeOffset(2026, 1, 3, 0, 0, 0, TimeSpan.Zero),
+				"b.gpx", "b", "other")
+		], true);
+		await using var session = await new MailKitMailImportClient().OpenAsync(
+			ServerAccount(server, "gpx", "Archive"), CancellationToken.None);
+
+		var list = await session.ListAttachmentsAsync(Since, CancellationToken.None);
+
+		Assert.AreEqual("a.gpx", list.Single().FileName);
+	}
+
+	[TestMethod]
+	public async Task Session_LabelWithoutGmail_Throws()
+	{
+		using var server = new FakeImapServer([]);
+		await using var session = await new MailKitMailImportClient().OpenAsync(
+			ServerAccount(server, "gpx"), CancellationToken.None);
+
+		await Assert.ThrowsExactlyAsync<NotSupportedException>(async () =>
+			await session.ListAttachmentsAsync(Since, CancellationToken.None));
 	}
 }

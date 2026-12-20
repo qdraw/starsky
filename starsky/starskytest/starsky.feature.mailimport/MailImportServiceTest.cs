@@ -251,4 +251,69 @@ public class MailImportServiceTest
 		Assert.IsTrue(result.SkippedNoInput);
 		Assert.IsEmpty(all);
 	}
+
+	[TestMethod]
+	public async Task Sync_ExpiredProcessedEntry_IsRemoved()
+	{
+		var (service, client, _) = Create(Account());
+		client.Attachments = [];
+		service.Processed["acc:old"] = DateTime.UtcNow.AddDays(-30);
+		service.Processed["acc:new"] = DateTime.UtcNow;
+
+		await service.SyncAsync("acc", MailImportTriggerType.Manual,
+			TestContext.CancellationToken);
+
+		Assert.IsFalse(service.Processed.ContainsKey("acc:old"));
+		Assert.IsTrue(service.Processed.ContainsKey("acc:new"));
+	}
+
+	[TestMethod]
+	public void DeleteFolder_Fails_IsLogged()
+	{
+		var logger = new FakeIWebLogger();
+		var service = new MailImportService(
+			new ServiceCollection().BuildServiceProvider()
+				.GetRequiredService<IServiceScopeFactory>(), new FakeMailImportClient(),
+			logger, new AppSettings());
+		var folder = Path.Combine(Path.GetTempPath(), "starsky-delete-" + Guid.NewGuid());
+		var inner = Path.Combine(folder, "inner");
+		Directory.CreateDirectory(inner);
+		File.WriteAllText(Path.Combine(inner, "a.txt"), "x");
+		FileStream? locked = null;
+		try
+		{
+			if ( OperatingSystem.IsWindows() )
+			{
+				locked = new FileStream(Path.Combine(inner, "a.txt"), FileMode.Open,
+					FileAccess.Read, FileShare.None);
+			}
+			else
+			{
+				File.SetUnixFileMode(inner, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+			}
+
+			service.DeleteFolder(folder);
+
+			if ( !Directory.Exists(folder) )
+			{
+				Assert.Inconclusive("Deletion cannot be blocked here (e.g. running as root)");
+			}
+
+			Assert.IsNotEmpty(logger.TrackedExceptions);
+		}
+		finally
+		{
+			locked?.Dispose();
+			if ( !OperatingSystem.IsWindows() && Directory.Exists(inner) )
+			{
+				File.SetUnixFileMode(inner, UnixFileMode.UserRead | UnixFileMode.UserWrite |
+											UnixFileMode.UserExecute);
+			}
+
+			if ( Directory.Exists(folder) )
+			{
+				Directory.Delete(folder, true);
+			}
+		}
+	}
 }
