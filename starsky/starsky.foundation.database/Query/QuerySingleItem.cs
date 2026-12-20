@@ -165,6 +165,12 @@ public partial class Query
 
 		var collectionPathsHashSet = new HashSet<string>(collectionPaths);
 		itemResult.FileIndexItem.CollectionPaths = collectionPathsHashSet.ToList();
+		// CollectionPaths only says which files share a base name; this decides whether that
+		// group is a Live Photo (one still + one mov), so the client does not have to guess.
+		// The mov is a separate file next to the still. Use the unstacked list on purpose:
+		// stacking keeps one item per base name, so the mov would be missing from it.
+		itemResult.LivePhotoVideoPath = LivePhotoPairHelper.FindVideoPath(
+			currentFileIndexItem, fileIndexItemsList);
 
 		return itemResult;
 	}

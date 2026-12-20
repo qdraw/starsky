@@ -35,6 +35,8 @@ export interface IDetailView {
   breadcrumb: [];
   pageType: PageType;
   fileIndexItem: IFileIndexItem;
+  /** sub path of the .mov when this is an iOS Live Photo, detected by the backend */
+  livePhotoVideoPath?: string;
   relativeObjects: IRelativeObjects;
   subPath: string;
   colorClassActiveList: Array<number>;

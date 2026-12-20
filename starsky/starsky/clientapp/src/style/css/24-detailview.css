@@ -331,3 +331,101 @@
 .current-location.icon.icon--wrong_location {
   mask-image: url("../images/baseline-wrong_location-24px-small-13px.svg");
 }
+
+/*
+ * Live Photo: the badge plays the paired .mov over the still.
+ * Positioned against .detailview, like .nextprev, because .main has no positioning of its own
+ * and making it relative would move the prev/next buttons.
+ */
+
+.live-photo-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background-color: #000;
+  /* the pointer must stay on the badge, otherwise leaving it stops the video */
+  pointer-events: none;
+  z-index: 1;
+  /* preloaded in the background, only shown while playing */
+  visibility: hidden;
+}
+
+.live-photo-video--playing {
+  visibility: visible;
+}
+
+.live-photo-controls {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+.live-photo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.live-photo-badge:hover,
+.live-photo-badge:focus-visible {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+/* same width as .main, so the video does not cover the sidebar */
+.detailview--edit .live-photo-video {
+  width: calc(100% - 320px);
+}
+
+/* iOS-like menu: check, icon, label */
+.live-photo-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 190px;
+  padding: 6px 0;
+  border-radius: 14px;
+  background-color: rgba(28, 28, 28, 0.95);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+.live-photo-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px 10px 12px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.live-photo-menu-item:hover,
+.live-photo-menu-item:focus-visible {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.live-photo-menu-check {
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+}
+
+.live-photo-badge .live-photo-icon {
+  width: 16px;
+  height: 16px;
+}
