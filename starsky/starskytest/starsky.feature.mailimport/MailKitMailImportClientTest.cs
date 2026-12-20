@@ -252,4 +252,37 @@ public class MailKitMailImportClientTest
 		await Assert.ThrowsExactlyAsync<NotSupportedException>(async () =>
 			await session.ListAttachmentsAsync(Since, CancellationToken.None));
 	}
+
+	[TestMethod]
+	public async Task Session_Download_PartIsNotMimePart_Throws()
+	{
+		// the listing says gpx, the server then serves an embedded message
+		using var server = new FakeImapServer([
+			new FakeImapServer.Mail(1, new DateTimeOffset(2026, 1, 3, 0, 0, 0, TimeSpan.Zero),
+				"a.gpx", "Subject: x\r\n\r\nbody", null, "message/rfc822")
+		]);
+		await using var session = await new MailKitMailImportClient().OpenAsync(
+			ServerAccount(server), CancellationToken.None);
+		var list = await session.ListAttachmentsAsync(Since, CancellationToken.None);
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
+			await session.DownloadAsync(list.Single(), Path.GetTempPath(), "a.gpx",
+				CancellationToken.None));
+	}
+
+	[TestMethod]
+	public async Task Session_Download_EmptyBody_Throws()
+	{
+		using var server = new FakeImapServer([
+			new FakeImapServer.Mail(1, new DateTimeOffset(2026, 1, 3, 0, 0, 0, TimeSpan.Zero),
+				"a.gpx", string.Empty)
+		]);
+		await using var session = await new MailKitMailImportClient().OpenAsync(
+			ServerAccount(server), CancellationToken.None);
+		var list = await session.ListAttachmentsAsync(Since, CancellationToken.None);
+
+		await Assert.ThrowsExactlyAsync<InvalidDataException>(async () =>
+			await session.DownloadAsync(list.Single(), Path.GetTempPath(), "a.gpx",
+				CancellationToken.None));
+	}
 }

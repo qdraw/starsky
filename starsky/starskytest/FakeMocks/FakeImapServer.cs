@@ -16,7 +16,8 @@ namespace starskytest.FakeMocks;
 public sealed partial class FakeImapServer : IDisposable
 {
 	public sealed record Mail(uint Uid, DateTimeOffset Date, string FileName, string Content,
-		string? Label = null);
+		string? Label = null,
+		string PartContentType = "application/gpx+xml");
 
 	private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
 	private readonly CancellationTokenSource _cts = new();
@@ -167,7 +168,7 @@ public sealed partial class FakeImapServer : IDisposable
 
 			if ( BodySection().IsMatch(args) )
 			{
-				const string mime = "Content-Type: application/gpx+xml\r\n\r\n";
+				var mime = $"Content-Type: {mail.PartContentType}\r\n\r\n";
 				sb.Append($"* {index} FETCH (UID {mail.Uid} BODY[2.MIME] {{{mime.Length}}}\r\n" +
 						  $"{mime} BODY[2] {{{mail.Content.Length}}}\r\n{mail.Content})\r\n");
 				continue;

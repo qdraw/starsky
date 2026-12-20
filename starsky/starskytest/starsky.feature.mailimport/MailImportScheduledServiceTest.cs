@@ -109,4 +109,33 @@ public class MailImportScheduledServiceTest
 
 		Assert.IsEmpty(fake.Calls);
 	}
+
+	[TestMethod]
+	public async Task Run_MailImportSettingsNull_ReturnsFalse()
+	{
+		var fake = new FakeIMailImportService();
+		var service = new MailImportScheduledService(fake, new FakeIWebLogger(),
+			new AppSettings { MailImport = null });
+
+		Assert.IsFalse(await service.RunAsync(CancellationToken.None));
+		Assert.IsEmpty(fake.Calls);
+	}
+
+	[TestMethod]
+	public async Task RunAccount_AlreadyCancelled_DoesNotSync()
+	{
+		var fake = new FakeIMailImportService();
+		var account = new MailImportAccountSettings
+		{
+			Id = "a", Enabled = true, SyncFrequencyMinutes = 0.001
+		};
+		var service = new MailImportScheduledService(fake, new FakeIWebLogger(),
+			Settings(account));
+		using var cts = new CancellationTokenSource();
+		await cts.CancelAsync();
+
+		await service.RunAccountAsync(account, cts.Token);
+
+		Assert.IsEmpty(fake.Calls);
+	}
 }
