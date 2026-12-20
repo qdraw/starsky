@@ -39,8 +39,8 @@ public class MailImportServiceTest
 		{
 			MailImport = new MailImportSettings { Accounts = [account] }
 		};
-		return ( new MailImportService(scopeFactory, client, new FakeIWebLogger(), appSettings),
-			client, import );
+		return (new MailImportService(scopeFactory, client, new FakeIWebLogger(), appSettings),
+			client, import);
 	}
 
 	private static MailAttachment Att(string key, string name) =>

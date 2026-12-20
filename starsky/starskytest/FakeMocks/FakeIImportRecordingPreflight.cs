@@ -33,7 +33,8 @@ public class FakeIImportRecordingPreflight : IImport
 		{
 			result.AddRange(fullFilePathsList.ConvertAll(path => new ImportIndexItem
 			{
-				FilePath = path, Status = RejectWithStatus.Value
+				FilePath = path,
+				Status = RejectWithStatus.Value
 			}));
 		}
 

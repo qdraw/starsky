@@ -49,7 +49,8 @@ public class MailImportScheduleHelperTest
 	{
 		var account = new MailImportAccountSettings
 		{
-			SyncFrequencyMinutes = 5, SyncFrequencyHours = 2
+			SyncFrequencyMinutes = 5,
+			SyncFrequencyHours = 2
 		};
 		Assert.AreEqual(TimeSpan.FromMinutes(5),
 			MailImportScheduleHelper.GetNextDelay(account, DateTime.Now));

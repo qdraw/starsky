@@ -32,7 +32,9 @@ public class MailImportScheduledServiceTest
 		var fake = new FakeIMailImportService();
 		var account = new MailImportAccountSettings
 		{
-			Id = "a", Enabled = true, SyncFrequencyMinutes = 0.001 // ~60ms
+			Id = "a",
+			Enabled = true,
+			SyncFrequencyMinutes = 0.001 // ~60ms
 		};
 		var service = new MailImportScheduledService(fake, new FakeIWebLogger(),
 			Settings(account));
@@ -51,7 +53,9 @@ public class MailImportScheduledServiceTest
 		var logger = new FakeIWebLogger();
 		var account = new MailImportAccountSettings
 		{
-			Id = "a", Enabled = true, SyncFrequencyMinutes = 0.001
+			Id = "a",
+			Enabled = true,
+			SyncFrequencyMinutes = 0.001
 		};
 		var service = new MailImportScheduledService(fake, logger, Settings(account));
 		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
@@ -70,7 +74,7 @@ public class MailImportScheduledServiceTest
 		await service.StartAsync(CancellationToken.None);
 
 		// no accounts: the work ends by itself, stopping first would cancel it before it ran
-		await (service.ExecuteTask ?? Task.CompletedTask);
+		await ( service.ExecuteTask ?? Task.CompletedTask );
 		await service.StopAsync(CancellationToken.None);
 
 		Assert.IsTrue(service.ExecuteTask?.IsCompletedSuccessfully);
@@ -83,7 +87,10 @@ public class MailImportScheduledServiceTest
 		var logger = new FakeIWebLogger();
 		var account = new MailImportAccountSettings
 		{
-			Id = "a", Enabled = true, Cron = "garbage", SyncFrequencyMinutes = 0.001
+			Id = "a",
+			Enabled = true,
+			Cron = "garbage",
+			SyncFrequencyMinutes = 0.001
 		};
 		var service = new MailImportScheduledService(fake, logger, Settings(account));
 
@@ -99,10 +106,13 @@ public class MailImportScheduledServiceTest
 		var fake = new FakeIMailImportService();
 		var account = new MailImportAccountSettings
 		{
-			Id = "a", Enabled = true, SyncFrequencyHours = 1
+			Id = "a",
+			Enabled = true,
+			SyncFrequencyHours = 1
 		};
 		var service = new MailImportScheduledService(fake, new FakeIWebLogger(),
-			Settings(account)) { MaxDelay = TimeSpan.FromMilliseconds(30) };
+			Settings(account))
+		{ MaxDelay = TimeSpan.FromMilliseconds(30) };
 		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
 
 		await service.RunAsync(cts.Token);
@@ -127,7 +137,9 @@ public class MailImportScheduledServiceTest
 		var fake = new FakeIMailImportService();
 		var account = new MailImportAccountSettings
 		{
-			Id = "a", Enabled = true, SyncFrequencyMinutes = 0.001
+			Id = "a",
+			Enabled = true,
+			SyncFrequencyMinutes = 0.001
 		};
 		var service = new MailImportScheduledService(fake, new FakeIWebLogger(),
 			Settings(account));

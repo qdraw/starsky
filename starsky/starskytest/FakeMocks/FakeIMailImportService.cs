@@ -27,7 +27,7 @@ public class FakeIMailImportService : IMailImportService
 	public Task<MailImportResult> SyncAsync(string accountId, MailImportTriggerType triggerType,
 		CancellationToken cancellationToken = default)
 	{
-		Calls.Add(( accountId, triggerType ));
+		Calls.Add((accountId, triggerType));
 		if ( ThrowOnSync )
 		{
 			throw new System.InvalidOperationException("boom");

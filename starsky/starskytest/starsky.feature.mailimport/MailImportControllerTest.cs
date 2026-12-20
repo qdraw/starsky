@@ -11,15 +11,15 @@ namespace starskytest.starsky.feature.mailimport;
 [TestClass]
 public class MailImportControllerTest
 {
-		private static (MailImportController, FakeIUpdateBackgroundTaskQueue) Create(
-		params MailImportAccountSettings[] accounts)
+	private static (MailImportController, FakeIUpdateBackgroundTaskQueue) Create(
+	params MailImportAccountSettings[] accounts)
 	{
 		var fake = new FakeIUpdateBackgroundTaskQueue();
 		var settings = new AppSettings
 		{
 			MailImport = new MailImportSettings { Accounts = [.. accounts] }
 		};
-		return ( new MailImportController(new FakeIMailImportService(), fake, settings), fake );
+		return (new MailImportController(new FakeIMailImportService(), fake, settings), fake);
 	}
 
 	[TestMethod]
@@ -27,7 +27,9 @@ public class MailImportControllerTest
 	{
 		var (controller, _) = Create(new MailImportAccountSettings
 		{
-			Id = "a", Password = "super-secret-value", Cron = "0 * * * *"
+			Id = "a",
+			Password = "super-secret-value",
+			Cron = "0 * * * *"
 		});
 
 		var result = controller.GetStatus() as OkObjectResult;

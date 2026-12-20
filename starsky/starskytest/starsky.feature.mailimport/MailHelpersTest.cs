@@ -30,7 +30,9 @@ public class MailHelpersTest
 	{
 		var result = MailProviderPresets.Resolve(new MailImportAccountSettings
 		{
-			Provider = provider, Host = host, Port = port
+			Provider = provider,
+			Host = host,
+			Port = port
 		});
 		Assert.AreEqual(expectedHost, result.host);
 		Assert.AreEqual(expectedPort, result.port);
