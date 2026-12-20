@@ -45,7 +45,7 @@ public sealed class MailKitMailImportClient : IMailImportClient
 		}
 		catch
 		{
-			client.Dispose();
+			await client.DisposeAsync();
 			throw;
 		}
 	}
@@ -160,7 +160,7 @@ public sealed class MailKitMailImportClient : IMailImportClient
 			}
 			finally
 			{
-				client.Dispose();
+				await client.DisposeAsync();
 			}
 		}
 	}
