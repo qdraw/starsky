@@ -50,7 +50,7 @@ public class MailImportServiceTest
 	public async Task Sync_UnknownAccount()
 	{
 		var (service, _, _) = Create(Account());
-		var result = await service.SyncAsync("nope", MailImportTriggerType.Manual);
+		var result = await service.SyncAsync("nope", MailImportTriggerType.Manual, TestContext.CancellationToken);
 		Assert.IsTrue(result.SkippedNoInput);
 	}
 
@@ -58,7 +58,7 @@ public class MailImportServiceTest
 	public async Task Sync_Disabled_DoesNotConnect()
 	{
 		var (service, client, _) = Create(Account(false));
-		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual, TestContext.CancellationToken);
 		Assert.IsTrue(result.SkippedNoInput);
 		Assert.AreEqual(0, client.OpenCount);
 	}
@@ -69,7 +69,7 @@ public class MailImportServiceTest
 		var (service, client, import) = Create(Account());
 		client.Attachments = [Att("1", "Track One.GPX"), Att("2", "photo.jpg")];
 
-		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Success);
 		Assert.AreEqual(1, result.AttachmentsFound);
@@ -88,8 +88,8 @@ public class MailImportServiceTest
 		var (service, client, import) = Create(Account());
 		client.Attachments = [Att("1", "a.gpx")];
 
-		await service.SyncAsync("acc", MailImportTriggerType.Scheduled);
-		var second = await service.SyncAsync("acc", MailImportTriggerType.Scheduled);
+		await service.SyncAsync("acc", MailImportTriggerType.Scheduled, TestContext.CancellationToken);
+		var second = await service.SyncAsync("acc", MailImportTriggerType.Scheduled, TestContext.CancellationToken);
 
 		Assert.AreEqual(1, second.AttachmentsSkipped);
 		Assert.HasCount(1, import.Calls);
@@ -101,7 +101,7 @@ public class MailImportServiceTest
 		var (service, client, _) = Create(Account(), ImportStatus.IgnoredAlreadyImported);
 		client.Attachments = [Att("1", "a.gpx")];
 
-		var result = await service.SyncAsync("acc", MailImportTriggerType.Scheduled);
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Scheduled, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Success);
 		Assert.AreEqual(1, result.AttachmentsSkipped);
@@ -113,7 +113,7 @@ public class MailImportServiceTest
 		var (service, client, _) = Create(Account(), ImportStatus.FileError);
 		client.Attachments = [Att("1", "a.gpx")];
 
-		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual, TestContext.CancellationToken);
 
 		Assert.IsFalse(result.Success);
 		Assert.AreEqual(1, result.AttachmentsFailed);
@@ -126,7 +126,7 @@ public class MailImportServiceTest
 		client.Attachments = [Att("1", "a.gpx"), Att("2", "b.gpx")];
 		client.ThrowOnDownloadFor.Add("1");
 
-		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual, TestContext.CancellationToken);
 
 		Assert.AreEqual(1, result.AttachmentsFailed);
 		Assert.AreEqual(1, result.AttachmentsImportedSuccessfully);
@@ -138,7 +138,7 @@ public class MailImportServiceTest
 		var (service, client, _) = Create(Account());
 		client.ThrowOnOpen = true;
 
-		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual, TestContext.CancellationToken);
 
 		Assert.IsFalse(result.Success);
 		Assert.Contains(e => e.Contains("login failed"), result.Errors);
@@ -151,13 +151,13 @@ public class MailImportServiceTest
 		var gate = new TaskCompletionSource();
 		client.OpenGate = gate.Task;
 
-		var first = service.SyncAsync("acc", MailImportTriggerType.Scheduled);
+		var first = service.SyncAsync("acc", MailImportTriggerType.Scheduled, TestContext.CancellationToken);
 		while ( client.OpenCount == 0 )
 		{
-			await Task.Delay(5);
+			await Task.Delay(5, TestContext.CancellationToken);
 		}
 
-		var second = await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		var second = await service.SyncAsync("acc", MailImportTriggerType.Manual, TestContext.CancellationToken);
 		Assert.IsTrue(service.IsSyncInProgress);
 		Assert.Contains(e => e.Contains("already in progress"), second.Errors);
 
@@ -186,7 +186,7 @@ public class MailImportServiceTest
 		var (service, client, import) = Create(account);
 		client.Attachments = [Att("1", "a.gpx")];
 
-		await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		await service.SyncAsync("acc", MailImportTriggerType.Manual, TestContext.CancellationToken);
 
 		Assert.AreEqual(account.Structure, import.Calls.Single().settings.Structure);
 	}
@@ -196,7 +196,7 @@ public class MailImportServiceTest
 	{
 		var (service, client, _) = Create(Account());
 		client.Attachments = [Att("1", "a.gpx")];
-		var results = await service.SyncAllAsync(MailImportTriggerType.Manual);
+		var results = await service.SyncAllAsync(MailImportTriggerType.Manual, TestContext.CancellationToken);
 		Assert.HasCount(1, results);
 	}
 

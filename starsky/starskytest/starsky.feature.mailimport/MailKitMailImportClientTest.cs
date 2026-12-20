@@ -17,7 +17,7 @@ public class MailKitMailImportClientTest
 	private static MessageSummary Summary(uint uid, DateTimeOffset? date,
 		params BodyPartBasic[] parts)
 	{
-		var multipart = new BodyPartMultipart { ContentType = new ContentType("multipart", "mixed") };
+		var multipart = new BodyPartMultipart(new ContentType("multipart", "mixed"), string.Empty);
 		foreach ( var part in parts )
 		{
 			multipart.BodyParts.Add(part);
@@ -33,12 +33,10 @@ public class MailKitMailImportClientTest
 
 	private static BodyPartBasic Attachment(string name, string spec)
 	{
-		return new BodyPartBasic
+		return new BodyPartBasic(new ContentType("application", "gpx+xml"), spec)
 		{
-			ContentType = new ContentType("application", "gpx+xml"),
 			ContentDisposition =
-				new ContentDisposition(ContentDisposition.Attachment) { FileName = name },
-			PartSpecifier = spec
+				new ContentDisposition(ContentDisposition.Attachment) { FileName = name }
 		};
 	}
 
@@ -105,11 +103,9 @@ public class MailKitMailImportClientTest
 	[TestMethod]
 	public void ToAttachments_SkipsForwardedMessage_AndEmptyName()
 	{
-		var message = new BodyPartMessage
+		var message = new BodyPartMessage(new ContentType("message", "rfc822"), "3")
 		{
-			ContentType = new ContentType("message", "rfc822"),
-			ContentDisposition = new ContentDisposition(ContentDisposition.Attachment),
-			PartSpecifier = "3"
+			ContentDisposition = new ContentDisposition(ContentDisposition.Attachment)
 		};
 		var summary = Summary(1, null, message, Attachment("", "2"));
 
