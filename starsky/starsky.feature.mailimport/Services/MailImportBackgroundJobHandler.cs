@@ -1,7 +1,6 @@
 using System.Text.Json;
 using starsky.feature.mailimport.Interfaces;
 using starsky.foundation.injection;
-using starsky.foundation.platform.Models;
 using starsky.foundation.worker.Interfaces;
 
 namespace starsky.feature.mailimport.Services;

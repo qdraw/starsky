@@ -16,7 +16,7 @@ public class MailImportScheduledService(
 	IWebLogger logger,
 	AppSettings appSettings) : BackgroundService
 {
-	private static readonly TimeSpan MaxDelay = TimeSpan.FromDays(1);
+	internal TimeSpan MaxDelay { get; init; } = TimeSpan.FromDays(1);
 
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{

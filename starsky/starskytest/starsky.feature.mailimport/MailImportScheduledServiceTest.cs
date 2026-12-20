@@ -69,6 +69,8 @@ public class MailImportScheduledServiceTest
 			new FakeIWebLogger(), new AppSettings());
 		await service.StartAsync(CancellationToken.None);
 		await service.StopAsync(CancellationToken.None);
+
+		Assert.IsNull(service.ExecuteTask?.Exception);
 	}
 
 	[TestMethod]
@@ -86,5 +88,22 @@ public class MailImportScheduledServiceTest
 
 		Assert.IsEmpty(fake.Calls);
 		Assert.IsNotEmpty(logger.TrackedExceptions);
+	}
+
+	[TestMethod]
+	public async Task Run_DelayLongerThanMax_WaitsInChunksWithoutSync()
+	{
+		var fake = new FakeIMailImportService();
+		var account = new MailImportAccountSettings
+		{
+			Id = "a", Enabled = true, SyncFrequencyHours = 1
+		};
+		var service = new MailImportScheduledService(fake, new FakeIWebLogger(),
+			Settings(account)) { MaxDelay = TimeSpan.FromMilliseconds(30) };
+		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+
+		await service.RunAsync(cts.Token);
+
+		Assert.IsEmpty(fake.Calls);
 	}
 }

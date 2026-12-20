@@ -40,7 +40,7 @@ public class MailImportController(
 				syncFrequencyHours = a.SyncFrequencyHours
 			}),
 			isSyncInProgress = mailImportService.IsSyncInProgress,
-			lastSyncResults = mailImportService.LastSyncResults
+			lastSyncResults = mailImportService.GetLastSyncResults()
 		});
 	}
 

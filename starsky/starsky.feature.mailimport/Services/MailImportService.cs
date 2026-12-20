@@ -32,14 +32,11 @@ public class MailImportService(
 
 	public bool IsSyncInProgress => _accountLocks.Values.Any(l => l.CurrentCount == 0);
 
-	public Dictionary<string, MailImportResult> LastSyncResults
+	public Dictionary<string, MailImportResult> GetLastSyncResults()
 	{
-		get
+		lock ( _resultsLock )
 		{
-			lock ( _resultsLock )
-			{
-				return new Dictionary<string, MailImportResult>(_lastSyncResults);
-			}
+			return new Dictionary<string, MailImportResult>(_lastSyncResults);
 		}
 	}
 
@@ -75,7 +72,7 @@ public class MailImportService(
 		}
 
 		var accountLock = _accountLocks.GetOrAdd(accountId, _ => new SemaphoreSlim(1, 1));
-		if ( !await accountLock.WaitAsync(0) )
+		if ( !await accountLock.WaitAsync(0, CancellationToken.None) )
 		{
 			result.Errors.Add("Sync already in progress for this account");
 			result.EndTime = DateTime.UtcNow;

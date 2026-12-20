@@ -18,6 +18,8 @@ namespace starskytest.starsky.feature.mailimport;
 [TestClass]
 public class MailImportServiceTest
 {
+	public TestContext TestContext { get; set; } = null!;
+
 	private static MailImportAccountSettings Account(bool enabled = true) =>
 		new() { Id = "acc", Enabled = enabled, Extensions = ["gpx"], Structure = string.Empty };
 
@@ -77,7 +79,7 @@ public class MailImportServiceTest
 		Assert.IsTrue(client.Disposed);
 		Assert.IsFalse(Directory.Exists(Path.GetDirectoryName(
 			Path.GetDirectoryName(import.Calls.Single().paths.Single()))));
-		Assert.IsTrue(service.LastSyncResults.ContainsKey("acc"));
+		Assert.IsTrue(service.GetLastSyncResults().ContainsKey("acc"));
 	}
 
 	[TestMethod]
@@ -203,5 +205,19 @@ public class MailImportServiceTest
 	{
 		var list = new List<MailAttachment> { Att("1", "a.jpg") };
 		Assert.HasCount(1, MailImportService.FilterExtensions(list, new MailImportAccountSettings()));
+	}
+
+	[TestMethod]
+	public void FilterExtensions_DottedListEntries_StillMatch()
+	{
+		var list = new List<MailAttachment> { Att("1", "a.GPX"), Att("2", "b.jpg") };
+		var account = new MailImportAccountSettings();
+		// the binder adds to the existing list and skips the setter
+		account.Extensions.Add(".gpx");
+
+		var result = MailImportService.FilterExtensions(list, account);
+
+		Assert.HasCount(1, result);
+		Assert.AreEqual("a.GPX", result[0].FileName);
 	}
 }

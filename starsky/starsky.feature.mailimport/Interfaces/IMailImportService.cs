@@ -4,7 +4,7 @@ public interface IMailImportService
 {
 	bool IsSyncInProgress { get; }
 
-	Dictionary<string, MailImportResult> LastSyncResults { get; }
+	Dictionary<string, MailImportResult> GetLastSyncResults();
 
 	Task<List<MailImportResult>> SyncAllAsync(MailImportTriggerType triggerType,
 		CancellationToken cancellationToken = default);

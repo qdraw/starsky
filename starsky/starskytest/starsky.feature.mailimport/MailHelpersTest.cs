@@ -56,7 +56,7 @@ public class MailHelpersTest
 	public void Extensions_TrimDot()
 	{
 		var account = new MailImportAccountSettings { Extensions = [".gpx", "kml"] };
-		CollectionAssert.AreEqual(new[] { "gpx", "kml" }, account.Extensions);
+		Assert.AreSequenceEqual(["gpx", "kml"], account.Extensions);
 	}
 
 	[TestMethod]

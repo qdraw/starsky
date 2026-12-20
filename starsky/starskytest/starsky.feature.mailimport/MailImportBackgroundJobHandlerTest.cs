@@ -28,4 +28,14 @@ public class MailImportBackgroundJobHandlerTest
 
 		Assert.IsEmpty(fake.Calls);
 	}
+
+	[TestMethod]
+	public async Task ExecuteAsync_NullJsonPayload_SyncsAll()
+	{
+		var fake = new FakeIMailImportService();
+		await new MailImportBackgroundJobHandler(fake).ExecuteAsync("null",
+			CancellationToken.None);
+
+		Assert.IsEmpty(fake.Calls);
+	}
 }

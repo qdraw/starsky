@@ -58,30 +58,11 @@ public sealed class MailKitMailImportClient : IMailImportClient
 		Dictionary<string, (UniqueId uid, BodyPartBasic part)> parts)
 	{
 		var result = new List<MailAttachment>();
-		foreach ( var summary in summaries )
+		foreach ( var summary in summaries.Where(s => IsWanted(s, sinceUtc, label)) )
 		{
-			// SINCE is date based, so filter on the exact moment
-			if ( summary.InternalDate.HasValue &&
-				 summary.InternalDate.Value.UtcDateTime < sinceUtc )
+			// forwarded mails (message/rfc822) are no media and cannot be decoded as a file
+			foreach ( var part in summary.Attachments.Where(p => p is not BodyPartMessage) )
 			{
-				continue;
-			}
-
-			if ( !string.IsNullOrWhiteSpace(label) &&
-				 ( summary.GMailLabels == null ||
-				   !summary.GMailLabels.Contains(label, StringComparer.OrdinalIgnoreCase) ) )
-			{
-				continue;
-			}
-
-			foreach ( var part in summary.Attachments )
-			{
-				// forwarded mails (message/rfc822) are no media and cannot be decoded as a file
-				if ( part is BodyPartMessage )
-				{
-					continue;
-				}
-
 				var key = $"{uidValidity}:{summary.UniqueId.Id}:{part.PartSpecifier}";
 				parts[key] = ( summary.UniqueId, part );
 				result.Add(new MailAttachment
@@ -95,6 +76,19 @@ public sealed class MailKitMailImportClient : IMailImportClient
 		}
 
 		return result;
+	}
+
+	private static bool IsWanted(IMessageSummary summary, DateTime sinceUtc, string? label)
+	{
+		// SINCE is date based, so filter on the exact moment
+		if ( summary.InternalDate.HasValue &&
+			 summary.InternalDate.Value.UtcDateTime < sinceUtc )
+		{
+			return false;
+		}
+
+		return string.IsNullOrWhiteSpace(label) ||
+			   ( summary.GMailLabels?.Contains(label, StringComparer.OrdinalIgnoreCase) ?? false );
 	}
 
 	internal static MessageSummaryItems FetchItems(string? label, ImapCapabilities capabilities)
