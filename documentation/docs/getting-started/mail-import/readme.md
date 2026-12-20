@@ -51,6 +51,37 @@ In `appsettings.json` (or with environment variables, for example
 }
 ```
 
+A minimal account, started manually only (no `Cron` or frequency):
+
+```json
+{
+  "app": {
+    "MailImport": {
+      "Accounts": [
+        {
+          "Id": "icloud",
+          "Enabled": true,
+          "Provider": "ICloud",
+          "Username": "me@icloud.com",
+          "Password": "app-specific-password"
+        }
+      ]
+    }
+  }
+}
+```
+
+The same account as environment variables (for example in Docker):
+
+```bash
+app__MailImport__Accounts__0__Id=icloud
+app__MailImport__Accounts__0__Enabled=true
+app__MailImport__Accounts__0__Provider=ICloud
+app__MailImport__Accounts__0__Username=me@icloud.com
+app__MailImport__Accounts__0__Password=app-specific-password
+app__MailImport__Accounts__0__Extensions__0=gpx
+```
+
 | Setting | Default | Description |
 |---|---|---|
 | `Id` | | Unique name of the account (required) |

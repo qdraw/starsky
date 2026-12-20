@@ -23,7 +23,10 @@ public sealed class MailKitMailImportClient : IMailImportClient
 				$"No host for provider '{account.Provider}', set 'Host'");
 		}
 
-		var client = new ImapClient();
+		// CRL/OCSP endpoints are often unreachable (firewall, proxy, container) and MailKit then
+		// fails the handshake with "incomplete certificate revocation check". The chain and
+		// host name are still validated.
+		var client = new ImapClient { CheckCertificateRevocation = false };
 		try
 		{
 			await client.ConnectAsync(host, port,
@@ -47,6 +50,71 @@ public sealed class MailKitMailImportClient : IMailImportClient
 		}
 	}
 
+	/// <summary>
+	///     Select the attachments of the mails that are new enough and have the label
+	/// </summary>
+	internal static List<MailAttachment> ToAttachments(IEnumerable<IMessageSummary> summaries,
+		uint uidValidity, DateTime sinceUtc, string? label,
+		Dictionary<string, (UniqueId uid, BodyPartBasic part)> parts)
+	{
+		var result = new List<MailAttachment>();
+		foreach ( var summary in summaries )
+		{
+			// SINCE is date based, so filter on the exact moment
+			if ( summary.InternalDate.HasValue &&
+				 summary.InternalDate.Value.UtcDateTime < sinceUtc )
+			{
+				continue;
+			}
+
+			if ( !string.IsNullOrWhiteSpace(label) &&
+				 ( summary.GMailLabels == null ||
+				   !summary.GMailLabels.Contains(label, StringComparer.OrdinalIgnoreCase) ) )
+			{
+				continue;
+			}
+
+			foreach ( var part in summary.Attachments )
+			{
+				// forwarded mails (message/rfc822) are no media and cannot be decoded as a file
+				if ( part is BodyPartMessage )
+				{
+					continue;
+				}
+
+				var key = $"{uidValidity}:{summary.UniqueId.Id}:{part.PartSpecifier}";
+				parts[key] = ( summary.UniqueId, part );
+				result.Add(new MailAttachment
+				{
+					Key = key,
+					FileName = part.FileName ?? string.Empty,
+					Uid = summary.UniqueId.Id,
+					PartSpecifier = part.PartSpecifier
+				});
+			}
+		}
+
+		return result;
+	}
+
+	internal static MessageSummaryItems FetchItems(string? label, ImapCapabilities capabilities)
+	{
+		var items = MessageSummaryItems.UniqueId | MessageSummaryItems.BodyStructure |
+					MessageSummaryItems.InternalDate;
+		if ( string.IsNullOrWhiteSpace(label) )
+		{
+			return items;
+		}
+
+		// ignoring the filter would import every mail
+		if ( !capabilities.HasFlag(ImapCapabilities.GMailExt1) )
+		{
+			throw new NotSupportedException("RequiredLabel is only supported by Gmail servers");
+		}
+
+		return items | MessageSummaryItems.GMailLabels;
+	}
+
 	private sealed class MailKitSession(
 		ImapClient client,
 		IMailFolder folder,
@@ -57,65 +125,13 @@ public sealed class MailKitMailImportClient : IMailImportClient
 		public async Task<List<MailAttachment>> ListAttachmentsAsync(DateTime sinceUtc,
 			CancellationToken cancellationToken)
 		{
-			var items = MessageSummaryItems.UniqueId | MessageSummaryItems.BodyStructure |
-						MessageSummaryItems.InternalDate;
-
 			var label = account.RequiredLabel;
-			if ( !string.IsNullOrWhiteSpace(label) )
-			{
-				// ignoring the filter would import every mail
-				if ( !client.Capabilities.HasFlag(ImapCapabilities.GMailExt1) )
-				{
-					throw new NotSupportedException(
-						"RequiredLabel is only supported by Gmail servers");
-				}
-
-				items |= MessageSummaryItems.GMailLabels;
-			}
+			var items = FetchItems(label, client.Capabilities);
 
 			var uids = await folder.SearchAsync(
 				SearchQuery.DeliveredAfter(sinceUtc.Date), cancellationToken);
 			var summaries = await folder.FetchAsync(uids, items, cancellationToken);
-
-			var result = new List<MailAttachment>();
-			foreach ( var summary in summaries )
-			{
-				// SINCE is date based, so filter on the exact moment
-				if ( summary.InternalDate.HasValue &&
-					 summary.InternalDate.Value.UtcDateTime < sinceUtc )
-				{
-					continue;
-				}
-
-				if ( !string.IsNullOrWhiteSpace(label) &&
-					 ( summary.GMailLabels == null ||
-					   !summary.GMailLabels.Contains(label,
-						   StringComparer.OrdinalIgnoreCase) ) )
-				{
-					continue;
-				}
-
-				foreach ( var part in summary.Attachments )
-				{
-					// forwarded mails (message/rfc822) are no media and cannot be decoded as a file
-					if ( part is BodyPartMessage )
-					{
-						continue;
-					}
-
-					var key = $"{folder.UidValidity}:{summary.UniqueId.Id}:{part.PartSpecifier}";
-					_parts[key] = ( summary.UniqueId, part );
-					result.Add(new MailAttachment
-					{
-						Key = key,
-						FileName = part.FileName ?? string.Empty,
-						Uid = summary.UniqueId.Id,
-						PartSpecifier = part.PartSpecifier
-					});
-				}
-			}
-
-			return result;
+			return ToAttachments(summaries, folder.UidValidity, sinceUtc, label, _parts);
 		}
 
 		public async Task<string> DownloadAsync(MailAttachment attachment, string localFolder,
