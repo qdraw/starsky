@@ -75,6 +75,7 @@ See [Desktop Open](../getting-started/configuration/desktop-open.md) for more in
 ## Related features
 
 - [Files and folders](files-and-folders.md): how Starsky works on your folders
+- [Live Photos](live-photos.md): a `.heic` or `.jpg` with a `.mov` is played in the detail view
 - [Rename photos](rename-single.md): renames keep stacks together
 - [Export and download](export.md): export stacked files
 - [Trash](trash.md): delete and restore stacks

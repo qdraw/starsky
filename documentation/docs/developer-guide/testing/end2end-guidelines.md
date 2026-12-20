@@ -209,24 +209,27 @@ cy.reload();
 
 ## 10. Make cleanup API-based, not UI-based
 
+Every test that uploads or creates media (a new fixture, a generated file) must remove it in a last
+`it("Last item: Clean up afterwards")`, so it does not pollute the next run or other suites.
+
 If any step in the suite fails partway through, files may end up in unexpected
 locations. A UI-based cleanup (visit folder → select → trash) will not find
 them and the cleanup test itself will fail, polluting the next run.
 
-Use a direct API DELETE that lists every possible location with
-`failOnStatusCode: false`:
+Use the API and list every possible location. Note that `DELETE /api/delete` only removes items
+that are already in the trash (tagged `!delete!`) and silently skips the rest. With
+`failOnStatusCode: false` a plain delete looks like it worked while the files stay on disk. So
+move the files to the trash first. Use the shared helper, which also handles the system trash
+setting and the queued move-to-trash:
 
 ```ts
-cy.request({
-  failOnStatusCode: false,
-  method: "DELETE",
-  url: "/starsky/api/delete",
-  qs: {
-    f: [
-      `/starsky-end2end-test/${fileName}`,
-      `/starsky-end2end-test/child_folder/${fileName}`,
-      `/starsky-end2end-test/child_folder`,
-    ].join(";"),
-  },
-});
+import { deleteTestFiles } from "e2e/helpers/delete-test-files-helper.cy";
+
+deleteTestFiles(config, [
+  `/starsky-end2end-test/${fileName}`,
+  `/starsky-end2end-test/child_folder/${fileName}`,
+]);
 ```
+
+`config` needs `apiEnvEndpoint` (`/api/env`). Check afterwards that the files are really gone, by
+polling the index for the specific paths (rule 1 and 2).
