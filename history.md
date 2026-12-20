@@ -46,6 +46,10 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.12 - 2026-12-15 {#0.9.12}
 
+- [x] (Added) _Back-end_ _Front-end_ iOS Live Photos: a `.heic`/`.jpg` and a `.mov` with the same name
+  in the same folder are paired (`livePhotoVideoPath` in the detail view response, no database
+  change). The detail view shows a Live Photo badge that plays the preloaded clip, with the iOS options
+  Live (play once) and Loop (repeat until Escape or Live is chosen) (PR #3595)
 - [x] (Added) _Back-end_ Store the XMP `xmpMM:InstanceID` of each file in the database; it is read
   from the file, generated on import (and written to the file with ExifTool) when missing, otherwise it
   stays empty (PR #3035)

@@ -37,6 +37,7 @@ Key features:
 - [Rename files and folders](rename-single.md)
 - [Search](search.md)
 - [Stacks - Group related photos together](stacks.md)
+- [Live Photos - Play the video behind an iPhone photo](live-photos.md)
 - [Synchronization - File system monitoring and automatic sync](synchronization.md)
 - [Thumbnail generation - sizes, RAW and HEIC sources, cleanup](../advanced-options/thumbnail-generation/readme.md)
 - [Trash - Delete and restore photos](trash.md)
