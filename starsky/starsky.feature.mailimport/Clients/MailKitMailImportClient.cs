@@ -1,0 +1,151 @@
+using MailKit;
+using MailKit.Net.Imap;
+using MailKit.Search;
+using MailKit.Security;
+using MimeKit;
+using starsky.feature.mailimport.Helpers;
+using starsky.feature.mailimport.Interfaces;
+using starsky.foundation.injection;
+using starsky.foundation.platform.Models;
+
+namespace starsky.feature.mailimport.Clients;
+
+[Service(typeof(IMailImportClient), InjectionLifetime = InjectionLifetime.Singleton)]
+public sealed class MailKitMailImportClient : IMailImportClient
+{
+	public async Task<IMailImportSession> OpenAsync(MailImportAccountSettings account,
+		CancellationToken cancellationToken)
+	{
+		var (host, port) = MailProviderPresets.Resolve(account);
+		if ( host == null )
+		{
+			throw new InvalidOperationException(
+				$"No host for provider '{account.Provider}', set 'Host'");
+		}
+
+		var client = new ImapClient();
+		try
+		{
+			await client.ConnectAsync(host, port,
+				account.UseSsl
+					? SecureSocketOptions.SslOnConnect
+					: SecureSocketOptions.StartTlsWhenAvailable, cancellationToken);
+			await client.AuthenticateAsync(account.Username, account.Password,
+				cancellationToken);
+
+			var folder = string.Equals(account.Mailbox, "INBOX",
+				StringComparison.OrdinalIgnoreCase)
+				? client.Inbox
+				: await client.GetFolderAsync(account.Mailbox, cancellationToken);
+			await folder.OpenAsync(FolderAccess.ReadOnly, cancellationToken);
+			return new MailKitSession(client, folder, account);
+		}
+		catch
+		{
+			client.Dispose();
+			throw;
+		}
+	}
+
+	private sealed class MailKitSession(
+		ImapClient client,
+		IMailFolder folder,
+		MailImportAccountSettings account) : IMailImportSession
+	{
+		private readonly Dictionary<string, (UniqueId uid, BodyPartBasic part)> _parts = new();
+
+		public async Task<List<MailAttachment>> ListAttachmentsAsync(DateTime sinceUtc,
+			CancellationToken cancellationToken)
+		{
+			var items = MessageSummaryItems.UniqueId | MessageSummaryItems.BodyStructure |
+						MessageSummaryItems.InternalDate;
+
+			var label = account.RequiredLabel;
+			if ( !string.IsNullOrWhiteSpace(label) )
+			{
+				// ignoring the filter would import every mail
+				if ( !client.Capabilities.HasFlag(ImapCapabilities.GMailExt1) )
+				{
+					throw new NotSupportedException(
+						"RequiredLabel is only supported by Gmail servers");
+				}
+
+				items |= MessageSummaryItems.GMailLabels;
+			}
+
+			var uids = await folder.SearchAsync(
+				SearchQuery.DeliveredAfter(sinceUtc.Date), cancellationToken);
+			var summaries = await folder.FetchAsync(uids, items, cancellationToken);
+
+			var result = new List<MailAttachment>();
+			foreach ( var summary in summaries )
+			{
+				// SINCE is date based, so filter on the exact moment
+				if ( summary.InternalDate.HasValue &&
+					 summary.InternalDate.Value.UtcDateTime < sinceUtc )
+				{
+					continue;
+				}
+
+				if ( !string.IsNullOrWhiteSpace(label) &&
+					 ( summary.GMailLabels == null ||
+					   !summary.GMailLabels.Contains(label,
+						   StringComparer.OrdinalIgnoreCase) ) )
+				{
+					continue;
+				}
+
+				foreach ( var part in summary.Attachments )
+				{
+					var key = $"{folder.UidValidity}:{summary.UniqueId.Id}:{part.PartSpecifier}";
+					_parts[key] = ( summary.UniqueId, part );
+					result.Add(new MailAttachment
+					{
+						Key = key,
+						FileName = part.FileName ?? string.Empty,
+						Uid = summary.UniqueId.Id,
+						PartSpecifier = part.PartSpecifier
+					});
+				}
+			}
+
+			return result;
+		}
+
+		public async Task<string> DownloadAsync(MailAttachment attachment, string localFolder,
+			string localFileName, CancellationToken cancellationToken)
+		{
+			if ( !_parts.TryGetValue(attachment.Key, out var item) )
+			{
+				throw new KeyNotFoundException($"Attachment {attachment.Key} not listed");
+			}
+
+			var entity = await folder.GetBodyPartAsync(item.uid, item.part, cancellationToken);
+			if ( entity is not MimePart mimePart || mimePart.Content == null )
+			{
+				throw new InvalidDataException("Attachment has no content");
+			}
+
+			Directory.CreateDirectory(localFolder);
+			var path = Path.Combine(localFolder, localFileName);
+			await using var stream = File.Create(path);
+			await mimePart.Content.DecodeToAsync(stream, cancellationToken);
+			return path;
+		}
+
+		public async ValueTask DisposeAsync()
+		{
+			try
+			{
+				if ( client.IsConnected )
+				{
+					await client.DisconnectAsync(true);
+				}
+			}
+			finally
+			{
+				client.Dispose();
+			}
+		}
+	}
+}

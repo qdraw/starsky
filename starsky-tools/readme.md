@@ -32,7 +32,6 @@
 -   [build-tools](build-tools/readme.md) validation scripts
 -   [end2end](end2end/readme.md) Cypress end2end testing
 -   [localtunnel](localtunnel/readme.md) debug clientapp (port 3000 + 5000) on mobile
--   [mail](mail/readme.md) imap mail client to import files in Starsky
 -   [mock](mock/readme.md) mock of api
 -   [thumbnail](thumbnail/readme.md) remote client to generate thumbnails
 -   [release-tools](release-tools/readme.md) pipeline helpers for release end2end

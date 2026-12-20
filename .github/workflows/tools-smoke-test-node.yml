@@ -11,14 +11,12 @@ on:
     branches: [ master ]
     paths:
     - 'starsky-tools/localtunnel/**'
-    - 'starsky-tools/mail/**'
     - 'starsky-tools/mock/**'
     - 'starsky-tools/thumbnail/**'
   pull_request:
     branches: [ master ]
     paths:
     - 'starsky-tools/localtunnel/**'
-    - 'starsky-tools/mail/**'
     - 'starsky-tools/mock/**'
     - 'starsky-tools/thumbnail/**'
     - '.github/workflows/tools-smoke-test-node.yml'
@@ -52,10 +50,6 @@ jobs:
       working-directory: ./starsky-tools/localtunnel
       run: npm ci      
         
-    - name: NpmCi mail
-      working-directory: ./starsky-tools/mail
-      run: npm ci      
-         
     - name: NpmCi thumbnail
       working-directory: ./starsky-tools/thumbnail
       run: npm ci  

@@ -218,6 +218,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starsky.foundation.heifdeco
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starskyfilehashcli", "starskyfilehashcli\starskyfilehashcli.csproj", "{A99D6C50-6E35-4E89-93C1-5C9878A92E51}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starsky.feature.mailimport", "starsky.feature.mailimport\starsky.feature.mailimport.csproj", "{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -948,6 +950,18 @@ Global
 		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x64.Build.0 = Release|Any CPU
 		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x86.ActiveCfg = Release|Any CPU
 		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x86.Build.0 = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x64.Build.0 = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x86.Build.0 = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x64.ActiveCfg = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x64.Build.0 = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x86.ActiveCfg = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
