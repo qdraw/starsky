@@ -68,10 +68,12 @@ public class MailImportScheduledServiceTest
 		var service = new MailImportScheduledService(new FakeIMailImportService(),
 			new FakeIWebLogger(), new AppSettings());
 		await service.StartAsync(CancellationToken.None);
+
+		// no accounts: the work ends by itself, stopping first would cancel it before it ran
+		await (service.ExecuteTask ?? Task.CompletedTask);
 		await service.StopAsync(CancellationToken.None);
 
-		await (service.ExecuteTask ?? Task.CompletedTask);
-		Assert.IsNull(service.ExecuteTask?.Exception);
+		Assert.IsTrue(service.ExecuteTask?.IsCompletedSuccessfully);
 	}
 
 	[TestMethod]

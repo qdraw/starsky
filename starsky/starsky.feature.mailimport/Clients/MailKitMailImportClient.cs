@@ -101,7 +101,7 @@ public sealed class MailKitMailImportClient : IMailImportClient
 		}
 
 		// ignoring the filter would import every mail
-		if ( !capabilities.HasFlag(ImapCapabilities.GMailExt1) )
+		if ( !capabilities.Contains(ImapCapability.GMailExt1) )
 		{
 			throw new NotSupportedException("RequiredLabel is only supported by Gmail servers");
 		}

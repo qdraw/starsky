@@ -3,7 +3,7 @@
   "AspNetCore.HealthChecks.Sqlite 9.0.0",
   "Dropbox.Api 7.4.2",
   "GeoTimeZone 7.0.0",
-  "MailKit 4.18.1",
+  "MailKit 5.1.1",
   "MedallionShell 1.6.2",
   "MetadataExtractor 2.10.0",
   "Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.16",

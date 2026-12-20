@@ -119,7 +119,7 @@ public class MailKitMailImportClientTest
 	[TestMethod]
 	public void FetchItems_NoLabel_NoGmailItems()
 	{
-		var items = MailKitMailImportClient.FetchItems(string.Empty, ImapCapabilities.None);
+		var items = MailKitMailImportClient.FetchItems(string.Empty, new ImapCapabilities([], []));
 		Assert.IsFalse(items.HasFlag(MessageSummaryItems.GMailLabels));
 	}
 
@@ -127,13 +127,13 @@ public class MailKitMailImportClientTest
 	public void FetchItems_LabelWithoutGmail_Throws()
 	{
 		Assert.ThrowsExactly<NotSupportedException>(() =>
-			MailKitMailImportClient.FetchItems("gpx", ImapCapabilities.None));
+			MailKitMailImportClient.FetchItems("gpx", new ImapCapabilities([], [])));
 	}
 
 	[TestMethod]
 	public void FetchItems_LabelWithGmail_AddsLabels()
 	{
-		var items = MailKitMailImportClient.FetchItems("gpx", ImapCapabilities.GMailExt1);
+		var items = MailKitMailImportClient.FetchItems("gpx", new ImapCapabilities([ImapCapability.GMailExt1], []));
 		Assert.IsTrue(items.HasFlag(MessageSummaryItems.GMailLabels));
 	}
 

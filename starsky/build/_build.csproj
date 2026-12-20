@@ -19,6 +19,8 @@
         <PackageReference Include="NuGet.Packaging" Version="8.0.1" />
         <PackageReference Include="ReportGenerator.Core" Version="5.6.3"/>
         <PackageReference Include="SimpleExec" Version="13.1.0"/>
+        <!-- transitive 11.0.0 is vulnerable (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89) -->
+        <PackageReference Include="System.Text.Json" Version="11.0.1"/>
     </ItemGroup>
 
     <ItemGroup>
