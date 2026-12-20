@@ -77,4 +77,12 @@ public class MailImportControllerTest
 		Assert.AreEqual(MailImportBackgroundJobHandler.MailImport, fake.LastQueuedJob?.JobType);
 		Assert.Contains("\"a\"", fake.LastQueuedJob?.PayloadJson ?? string.Empty);
 	}
+
+	[TestMethod]
+	public async Task SyncAll_MailImportNull_BadRequest()
+	{
+		var controller = new MailImportController(new FakeIMailImportService(),
+			new FakeIUpdateBackgroundTaskQueue(), new AppSettings { MailImport = null });
+		Assert.IsInstanceOfType<BadRequestObjectResult>(await controller.TriggerSyncAll());
+	}
 }

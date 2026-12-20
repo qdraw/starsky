@@ -72,4 +72,11 @@ public class MailHelpersTest
 		Assert.AreEqual(AppSettings.CloneToDisplaySecurityWarning,
 			appSettings.CloneToDisplay().MailImport?.Accounts[0].Password);
 	}
+
+	[TestMethod]
+	public void CloneToDisplay_NoMailImport_DoesNotThrow()
+	{
+		var appSettings = new AppSettings { MailImport = null };
+		Assert.IsNull(appSettings.CloneToDisplay().MailImport);
+	}
 }

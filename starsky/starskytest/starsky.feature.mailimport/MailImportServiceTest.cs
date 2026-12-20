@@ -220,4 +220,35 @@ public class MailImportServiceTest
 		Assert.HasCount(1, result);
 		Assert.AreEqual("a.GPX", result[0].FileName);
 	}
+
+	[TestMethod]
+	public async Task Sync_ImporterReturnsNothing_IsFailedUnknown()
+	{
+		var (service, client, import) = Create(Account());
+		import.ImporterFunc = (_, _) => [];
+		client.Attachments = [Att("1", "a.gpx")];
+
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual,
+			TestContext.CancellationToken);
+
+		Assert.AreEqual(1, result.AttachmentsFailed);
+		Assert.Contains("Unknown", result.Errors[0]);
+	}
+
+	[TestMethod]
+	public async Task Sync_NoMailImportSettings_Skipped()
+	{
+		var service = new MailImportService(
+			new ServiceCollection().BuildServiceProvider()
+				.GetRequiredService<IServiceScopeFactory>(), new FakeMailImportClient(),
+			new FakeIWebLogger(), new AppSettings { MailImport = null });
+
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual,
+			TestContext.CancellationToken);
+		var all = await service.SyncAllAsync(MailImportTriggerType.Manual,
+			TestContext.CancellationToken);
+
+		Assert.IsTrue(result.SkippedNoInput);
+		Assert.IsEmpty(all);
+	}
 }

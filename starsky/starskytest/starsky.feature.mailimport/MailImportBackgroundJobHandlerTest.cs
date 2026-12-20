@@ -38,4 +38,11 @@ public class MailImportBackgroundJobHandlerTest
 
 		Assert.IsEmpty(fake.Calls);
 	}
+
+	[TestMethod]
+	public void JobType_IsStable()
+	{
+		Assert.AreEqual("MailImport.Sync.v1",
+			new MailImportBackgroundJobHandler(new FakeIMailImportService()).JobType);
+	}
 }

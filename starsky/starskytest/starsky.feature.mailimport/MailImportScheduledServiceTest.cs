@@ -70,6 +70,7 @@ public class MailImportScheduledServiceTest
 		await service.StartAsync(CancellationToken.None);
 		await service.StopAsync(CancellationToken.None);
 
+		await (service.ExecuteTask ?? Task.CompletedTask);
 		Assert.IsNull(service.ExecuteTask?.Exception);
 	}
 

@@ -136,4 +136,27 @@ public class MailKitMailImportClientTest
 		var items = MailKitMailImportClient.FetchItems("gpx", ImapCapabilities.GMailExt1);
 		Assert.IsTrue(items.HasFlag(MessageSummaryItems.GMailLabels));
 	}
+
+	[TestMethod]
+	public async Task OpenAsync_ConnectionRefusedWithoutSsl_Throws()
+	{
+		var client = new MailKitMailImportClient();
+		await Assert.ThrowsAsync<Exception>(async () =>
+			await client.OpenAsync(
+				new MailImportAccountSettings { Host = "127.0.0.1", Port = 1, UseSsl = false },
+				CancellationToken.None));
+	}
+
+	[TestMethod]
+	public void ToAttachments_PartWithoutName_UsesEmptyFileName()
+	{
+		var part = new BodyPartBasic(new ContentType("application", "gpx+xml"), "2")
+		{
+			ContentDisposition = new ContentDisposition(ContentDisposition.Attachment)
+		};
+		var result = MailKitMailImportClient.ToAttachments([Summary(1, null, part)], 1,
+			DateTime.MinValue, null, new Dictionary<string, (UniqueId, BodyPartBasic)>());
+
+		Assert.AreEqual(string.Empty, result[0].FileName);
+	}
 }
