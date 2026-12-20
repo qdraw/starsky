@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -138,6 +140,53 @@ public class MailImportServiceTest
 
 		Assert.IsFalse(result.Success);
 		Assert.Contains(e => e.Contains("login failed"), result.Errors);
+	}
+
+	[TestMethod]
+	public async Task Sync_WhileRunning_SecondCallIsRejected()
+	{
+		var (service, client, _) = Create(Account());
+		var gate = new TaskCompletionSource();
+		client.OpenGate = gate.Task;
+
+		var first = service.SyncAsync("acc", MailImportTriggerType.Scheduled);
+		while ( client.OpenCount == 0 )
+		{
+			await Task.Delay(5);
+		}
+
+		var second = await service.SyncAsync("acc", MailImportTriggerType.Manual);
+		Assert.IsTrue(service.IsSyncInProgress);
+		Assert.Contains(e => e.Contains("already in progress"), second.Errors);
+
+		gate.SetResult();
+		await first;
+		Assert.IsFalse(service.IsSyncInProgress);
+	}
+
+	[TestMethod]
+	public async Task Sync_Cancelled_ReturnsResult()
+	{
+		var (service, _, _) = Create(Account());
+		using var cts = new CancellationTokenSource();
+		await cts.CancelAsync();
+
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual, cts.Token);
+
+		Assert.Contains(e => e == "Cancelled", result.Errors);
+	}
+
+	[TestMethod]
+	public async Task Sync_UsesStructureOfAccount()
+	{
+		var account = Account();
+		account.Structure = "/yyyy/MM/yyyy_MM_dd/{filenamebase}.ext";
+		var (service, client, import) = Create(account);
+		client.Attachments = [Att("1", "a.gpx")];
+
+		await service.SyncAsync("acc", MailImportTriggerType.Manual);
+
+		Assert.AreEqual(account.Structure, import.Calls.Single().settings.Structure);
 	}
 
 	[TestMethod]

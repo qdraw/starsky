@@ -9,6 +9,7 @@ namespace starskytest.FakeMocks;
 public class FakeIMailImportService : IMailImportService
 {
 	public List<(string id, MailImportTriggerType trigger)> Calls { get; } = [];
+	public bool ThrowOnSync { get; set; }
 	public bool IsSyncInProgress => false;
 	public Dictionary<string, MailImportResult> LastSyncResults { get; } = new();
 
@@ -22,6 +23,11 @@ public class FakeIMailImportService : IMailImportService
 		CancellationToken cancellationToken = default)
 	{
 		Calls.Add(( accountId, triggerType ));
+		if ( ThrowOnSync )
+		{
+			throw new System.InvalidOperationException("boom");
+		}
+
 		return Task.FromResult(new MailImportResult { AccountId = accountId });
 	}
 }

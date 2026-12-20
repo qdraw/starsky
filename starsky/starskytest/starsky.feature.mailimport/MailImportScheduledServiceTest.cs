@@ -45,6 +45,33 @@ public class MailImportScheduledServiceTest
 	}
 
 	[TestMethod]
+	public async Task Run_SyncThrows_KeepsRunning()
+	{
+		var fake = new FakeIMailImportService { ThrowOnSync = true };
+		var logger = new FakeIWebLogger();
+		var account = new MailImportAccountSettings
+		{
+			Id = "a", Enabled = true, SyncFrequencyMinutes = 0.001
+		};
+		var service = new MailImportScheduledService(fake, logger, Settings(account));
+		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+
+		await service.RunAsync(cts.Token);
+
+		Assert.IsGreaterThan(1, fake.Calls.Count);
+		Assert.IsNotEmpty(logger.TrackedExceptions);
+	}
+
+	[TestMethod]
+	public async Task StartAsync_NoAccounts_CompletesAndStops()
+	{
+		var service = new MailImportScheduledService(new FakeIMailImportService(),
+			new FakeIWebLogger(), new AppSettings());
+		await service.StartAsync(CancellationToken.None);
+		await service.StopAsync(CancellationToken.None);
+	}
+
+	[TestMethod]
 	public async Task Run_InvalidCron_StopsWithoutSync()
 	{
 		var fake = new FakeIMailImportService();

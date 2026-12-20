@@ -75,7 +75,7 @@ public class MailImportService(
 		}
 
 		var accountLock = _accountLocks.GetOrAdd(accountId, _ => new SemaphoreSlim(1, 1));
-		if ( !await accountLock.WaitAsync(0, cancellationToken) )
+		if ( !await accountLock.WaitAsync(0) )
 		{
 			result.Errors.Add("Sync already in progress for this account");
 			result.EndTime = DateTime.UtcNow;

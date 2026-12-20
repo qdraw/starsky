@@ -28,9 +28,4 @@ public static class MailProviderPresets
 		var port = account.Port > 0 ? account.Port : 993;
 		return ( string.IsNullOrWhiteSpace(host) ? null : host, port );
 	}
-
-	public static bool IsGmail(MailImportAccountSettings account)
-	{
-		return account.Provider.Equals("gmail", StringComparison.OrdinalIgnoreCase);
-	}
 }

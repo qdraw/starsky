@@ -17,16 +17,25 @@ public class FakeMailImportClient : IMailImportClient
 	public int OpenCount { get; private set; }
 	public bool Disposed { get; private set; }
 
-	public Task<IMailImportSession> OpenAsync(MailImportAccountSettings account,
+	/// <summary>When set, opening waits until the task completes</summary>
+	public Task? OpenGate { get; set; }
+
+	public async Task<IMailImportSession> OpenAsync(MailImportAccountSettings account,
 		CancellationToken cancellationToken)
 	{
 		OpenCount++;
+		cancellationToken.ThrowIfCancellationRequested();
+		if ( OpenGate != null )
+		{
+			await OpenGate;
+		}
+
 		if ( ThrowOnOpen )
 		{
 			throw new InvalidOperationException("login failed");
 		}
 
-		return Task.FromResult<IMailImportSession>(new Session(this));
+		return new Session(this);
 	}
 
 	private sealed class Session(FakeMailImportClient parent) : IMailImportSession
