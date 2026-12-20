@@ -270,4 +270,109 @@ mod tests {
         let port = find_free_port().unwrap();
         assert_eq!(http_get_status("127.0.0.1", port, "/"), None);
     }
+
+    #[cfg(unix)]
+    mod process {
+        use super::*;
+        use std::os::unix::fs::PermissionsExt;
+        use std::sync::Mutex;
+
+        // Writing a script and exec-ing it while another thread forks gives ETXTBSY, so the tests
+        // that start a fake backend run one at a time.
+        static SERIAL: Mutex<()> = Mutex::new(());
+
+        struct Fixture {
+            dir: PathBuf,
+            exe: PathBuf,
+            paths: ApplicationPaths,
+        }
+
+        impl Fixture {
+            fn new(name: &str, script: &str) -> Self {
+                let dir = std::env::temp_dir().join(format!("starsky-core-{name}-{}", std::process::id()));
+                let _ = std::fs::remove_dir_all(&dir);
+                std::fs::create_dir_all(&dir).unwrap();
+                let exe = dir.join("fake-starsky");
+                std::fs::write(&exe, format!("#!/bin/sh\n{script}\n")).unwrap();
+                std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
+                let home = dir.join("home").to_string_lossy().into_owned();
+                let paths = ApplicationPaths::from_env(move |k| (k == "HOME").then(|| home.clone()));
+                Fixture { dir, exe, paths }
+            }
+        }
+
+        impl Drop for Fixture {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.dir);
+            }
+        }
+
+        fn serve_health(listener: TcpListener) {
+            std::thread::spawn(move || {
+                while let Ok((mut s, _)) = listener.accept() {
+                    let mut buf = [0u8; 256];
+                    let _ = s.read(&mut buf);
+                    let _ = s.write_all(b"HTTP/1.0 200 OK\r\n\r\n");
+                }
+            });
+        }
+
+        #[test]
+        fn start_and_wait_reports_an_early_exit() {
+            let _lock = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let f = Fixture::new("early-exit", "exit 3");
+            let err = Backend::start_and_wait(&f.exe, &f.paths, None).err().unwrap();
+            assert!(err.contains("backend exited early"), "{err}");
+        }
+
+        #[test]
+        fn spawn_fails_for_a_missing_executable() {
+            let _lock = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let f = Fixture::new("missing-exe", "exit 0");
+            let err = Backend::spawn(&f.dir.join("nope"), &f.paths, None).err().unwrap();
+            assert!(err.contains("cannot start"), "{err}");
+        }
+
+        #[test]
+        fn spawn_creates_the_application_folders_and_detects_exit() {
+            let _lock = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let f = Fixture::new("folders", "exit 0");
+            let mut backend = Backend::spawn(&f.exe, &f.paths, Some("/photos")).unwrap();
+            assert!(f.paths.temp_folder().is_dir());
+            assert!(f.paths.thumbnail_temp_folder().is_dir());
+            assert_eq!(backend.url(), format!("http://localhost:{}", backend.port()));
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while !backend.has_exited() && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            assert!(backend.has_exited());
+        }
+
+        #[test]
+        fn becomes_healthy_and_is_stopped_on_drop() {
+            let _lock = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let f = Fixture::new("healthy", "exec sleep 30");
+            let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+            let port = listener.local_addr().unwrap().port();
+            serve_health(listener);
+
+            let mut backend = Backend::spawn_on_port(&f.exe, &f.paths, None, port).unwrap().wait_until_healthy().unwrap();
+            assert_eq!(backend.port(), port);
+            assert!(!backend.has_exited());
+            // Drop sends SIGTERM; `sleep` exits and `wait` inside stop returns quickly.
+            let started = Instant::now();
+            drop(backend);
+            assert!(started.elapsed() < SHUTDOWN_GRACE);
+        }
+
+        #[test]
+        fn times_out_when_the_backend_never_answers() {
+            let _lock = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            let f = Fixture::new("timeout", "exec sleep 30");
+            let port = find_free_port().unwrap();
+            let mut backend = Backend::spawn_on_port(&f.exe, &f.paths, None, port).unwrap();
+            let err = backend.wait_for_health(Duration::from_millis(400)).unwrap_err();
+            assert!(err.contains("did not become healthy"), "{err}");
+        }
+    }
 }

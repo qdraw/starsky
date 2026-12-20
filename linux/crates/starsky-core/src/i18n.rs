@@ -211,4 +211,35 @@ mod tests {
         };
         assert_eq!(Lang::locale_from_env(env).as_deref(), Some("nl_NL.UTF-8"));
     }
+
+    #[test]
+    fn tr_picks_the_language_and_code_names_it() {
+        assert_eq!(tr(Lang::En, Key::Quit), "Quit");
+        assert_eq!(tr(Lang::Nl, Key::Quit), "Afsluiten");
+        assert_eq!((Lang::En.code(), Lang::Nl.code()), ("en", "nl"));
+    }
+
+    #[test]
+    fn tr_covers_every_key_in_both_languages() {
+        for key in ALL_KEYS {
+            assert_eq!(tr(Lang::En, *key), en(*key));
+            assert_eq!(tr(Lang::Nl, *key), nl(*key));
+        }
+    }
+
+    #[test]
+    fn locale_from_env_is_none_when_nothing_is_set_and_falls_back_in_order() {
+        assert_eq!(Lang::locale_from_env(|_| None), None);
+        let env = |k: &str| match k {
+            "LC_MESSAGES" => Some("de_DE".to_string()),
+            "LANG" => Some("nl_NL".to_string()),
+            _ => None,
+        };
+        assert_eq!(Lang::locale_from_env(env).as_deref(), Some("de_DE"));
+    }
+
+    #[test]
+    fn resolve_trims_the_setting() {
+        assert_eq!(Lang::resolve(" nl ", None), Lang::Nl);
+    }
 }

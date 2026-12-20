@@ -159,7 +159,7 @@ impl App {
     }
 
     fn spawn_backend(&self, port: Option<u16>) -> Result<Backend, String> {
-        let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_path_buf())).unwrap_or_default();
+        let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(std::path::Path::to_path_buf)).unwrap_or_default();
         let exe = find_backend_exe(std::env::var("STARSKY_BACKEND").ok().as_deref(), &exe_dir)
             .ok_or_else(|| self.t(Key::BackendNotFound).to_string())?;
         // Developer override only. Normally the user sets the folder in the web app and the

@@ -36,7 +36,7 @@ impl DailyFileLogger {
     }
 
     fn write(&self, level: Level, category: &str, message: &str, (date, time): (String, String)) {
-        let _guard = self.lock.lock().unwrap_or_else(|p| p.into_inner());
+        let _guard = self.lock.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let _ = std::fs::create_dir_all(&self.dir);
         let file = self.dir.join(format!("starsky-{date}.log"));
         if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(file) {

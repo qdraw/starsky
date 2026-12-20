@@ -169,4 +169,55 @@ mod tests {
         let original = "/Fotos/é & more.jpg";
         assert_eq!(percent_decode(&percent_encode(original)), original);
     }
+
+    #[test]
+    fn web_scheme_and_default_port_checks() {
+        assert!(Url::parse("http://h").unwrap().is_web_scheme());
+        assert!(Url::parse("https://h").unwrap().is_web_scheme());
+        let custom = Url::parse("ftp://h").unwrap();
+        assert!(!custom.is_web_scheme());
+        assert_eq!(custom.port(), None);
+        assert!(custom.is_default_port());
+        assert!(!Url::parse("http://h:8080").unwrap().is_default_port());
+        assert!(!Url::parse("http://h:443").unwrap().is_default_port());
+    }
+
+    #[test]
+    fn keeps_a_non_empty_path_and_lowercases_scheme_and_host() {
+        let u = Url::parse("  HTTP://Host/Path?Q=1  ").unwrap();
+        assert_eq!(u.path_and_query(), "/Path?Q=1");
+        assert_eq!((u.scheme.as_str(), u.host.as_str()), ("http", "host"));
+    }
+
+    #[test]
+    fn ipv6_without_port_and_malformed_ipv6() {
+        let v6 = Url::parse("http://[::1]/x").unwrap();
+        assert_eq!((v6.host.as_str(), v6.port()), ("::1", Some(80)));
+        assert_eq!(Url::parse("http://[::1"), None);
+        assert_eq!(Url::parse("http://[::1]junk/"), None);
+        assert_eq!(Url::parse("http://[::1]:bad/"), None);
+    }
+
+    #[test]
+    fn query_param_without_value_and_without_query() {
+        let u = Url::parse("http://h/?flag&a=1").unwrap();
+        assert_eq!(u.query_param("flag").as_deref(), Some(""));
+        assert_eq!(u.query_param("a").as_deref(), Some("1"));
+        assert_eq!(Url::parse("http://h/path").unwrap().query_param("a"), None);
+    }
+
+    #[test]
+    fn percent_decode_handles_plus_and_invalid_sequences() {
+        assert_eq!(percent_decode("a+b"), "a b");
+        assert_eq!(percent_decode("100%"), "100%");
+        assert_eq!(percent_decode("%zz1"), "%zz1");
+        assert_eq!(percent_decode("%4"), "%4");
+        assert_eq!(percent_decode("%41%42"), "AB");
+    }
+
+    #[test]
+    fn percent_encode_keeps_unreserved_characters() {
+        assert_eq!(percent_encode("a-b_c.d~e"), "a-b_c.d~e");
+        assert_eq!(percent_encode("a b/é"), "a%20b%2F%C3%A9");
+    }
 }
