@@ -9,7 +9,7 @@ public static partial class MailAttachmentFileNameHelper
 	/// </summary>
 	public static string Slugify(string? fileName)
 	{
-		var name = Path.GetFileName((fileName ?? string.Empty).Trim().Replace('\\', '/'));
+		var name = Path.GetFileName(( fileName ?? string.Empty ).Trim().Replace('\\', '/'));
 		name = name.ToLowerInvariant();
 		name = WhiteSpace().Replace(name, "-");
 		name = NonWord().Replace(name, string.Empty);

@@ -121,7 +121,9 @@ public static class ChunkedUploadHelper
 		{
 			return new ChunkedUploadResult
 			{
-				Status = ChunkedUploadStatus.Incomplete, Received = received, Total = total
+				Status = ChunkedUploadStatus.Incomplete,
+				Received = received,
+				Total = total
 			};
 		}
 
@@ -230,7 +232,8 @@ public static class ChunkedUploadHelper
 			// the client can safely resend
 			return new ChunkedUploadResult
 			{
-				Status = ChunkedUploadStatus.Incomplete, Total = chunk.Total
+				Status = ChunkedUploadStatus.Incomplete,
+				Total = chunk.Total
 			};
 		}
 	}

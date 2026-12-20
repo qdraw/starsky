@@ -64,7 +64,7 @@ public sealed class MailKitMailImportClient : IMailImportClient
 			foreach ( var part in summary.Attachments.Where(p => p is not BodyPartMessage) )
 			{
 				var key = $"{uidValidity}:{summary.UniqueId.Id}:{part.PartSpecifier}";
-				parts[key] = ( summary.UniqueId, part );
+				parts[key] = (summary.UniqueId, part);
 				result.Add(new MailAttachment
 				{
 					Key = key,

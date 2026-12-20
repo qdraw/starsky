@@ -893,7 +893,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		var wave = "WAVE"u8.ToArray();
 
 		return riff.SequenceEqual(bytes.Take(riff.Length)) &&
-		       wave.SequenceEqual(bytes.Skip(8).Take(wave.Length))
+			   wave.SequenceEqual(bytes.Skip(8).Take(wave.Length))
 			? ImageFormat.wav
 			: null;
 	}

@@ -475,7 +475,7 @@ public sealed class ExifToolCmdHelper
 		FileIndexItem updateModel)
 	{
 		if ( !comparedNames.Contains(nameof(FileIndexItem.InstanceId).ToLowerInvariant()) ||
-		     string.IsNullOrWhiteSpace(updateModel.InstanceId) )
+			 string.IsNullOrWhiteSpace(updateModel.InstanceId) )
 		{
 			return command;
 		}

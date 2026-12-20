@@ -59,7 +59,9 @@ public class MailImportService(
 	{
 		var result = new MailImportResult
 		{
-			AccountId = accountId, StartTime = DateTime.UtcNow, TriggerType = triggerType
+			AccountId = accountId,
+			StartTime = DateTime.UtcNow,
+			TriggerType = triggerType
 		};
 
 		var account = appSettings.MailImport?.Accounts.FirstOrDefault(p => p.Id == accountId);
