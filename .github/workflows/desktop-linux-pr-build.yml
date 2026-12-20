@@ -1,0 +1,56 @@
+name: Desktop Linux PR Build
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'linux/**'
+      - '.github/workflows/desktop-linux-pr-build.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'linux/**'
+      - '.github/workflows/desktop-linux-pr-build.yml'
+
+jobs:
+  build:
+    # 24.04 ships the oldest GTK/libadwaita/WebKitGTK 6 this app supports (see linux/PLAN.md)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev
+
+      - name: Cache cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            linux/target
+          key: ${{ runner.os }}-cargo-linux-${{ hashFiles('linux/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-linux-
+
+      - name: Build
+        working-directory: ./linux
+        run: cargo build --workspace --locked
+
+      - name: Test
+        working-directory: ./linux
+        run: cargo test --workspace --locked
+
+      - name: Build release binary (verify)
+        working-directory: ./linux
+        run: cargo build --release --locked -p starsky-gtk
