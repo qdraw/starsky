@@ -101,7 +101,14 @@ jobs:
           cargo llvm-cov --workspace --locked --lcov --output-path ../TestResults/lcov.info
 
       - name: Install sonar-scanner
-        run: npm install --global sonarqube-scanner
+        # the npm package does not put a `sonar-scanner` binary on the PATH; use the official CLI
+        env:
+          # renovate: datasource=github-tags depName=SonarSource/sonar-scanner-cli
+          SONAR_SCANNER_VERSION: "8.5.0.16571"
+        run: |
+          curl -sSLo "$RUNNER_TEMP/sonar-scanner.zip" "https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-${SONAR_SCANNER_VERSION}-linux-x64.zip"
+          unzip -q "$RUNNER_TEMP/sonar-scanner.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/sonar-scanner-${SONAR_SCANNER_VERSION}-linux-x64/bin" >> "$GITHUB_PATH"
 
       - name: Run SonarQube analysis
         env:
