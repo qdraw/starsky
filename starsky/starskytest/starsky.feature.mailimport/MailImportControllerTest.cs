@@ -1,8 +1,8 @@
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.feature.mailimport.Controllers;
+using starsky.feature.mailimport.Services;
 using starsky.foundation.platform.Models;
 using starskytest.FakeMocks;
 
@@ -11,15 +11,15 @@ namespace starskytest.starsky.feature.mailimport;
 [TestClass]
 public class MailImportControllerTest
 {
-	private static (MailImportController, FakeIMailImportService) Create(
+		private static (MailImportController, FakeIUpdateBackgroundTaskQueue) Create(
 		params MailImportAccountSettings[] accounts)
 	{
-		var fake = new FakeIMailImportService();
+		var fake = new FakeIUpdateBackgroundTaskQueue();
 		var settings = new AppSettings
 		{
 			MailImport = new MailImportSettings { Accounts = [.. accounts] }
 		};
-		return ( new MailImportController(fake, settings), fake );
+		return ( new MailImportController(new FakeIMailImportService(), fake, settings), fake );
 	}
 
 	[TestMethod]
@@ -41,15 +41,15 @@ public class MailImportControllerTest
 	{
 		var (controller, _) = Create(new MailImportAccountSettings { Id = "a" });
 		Assert.IsInstanceOfType<BadRequestObjectResult>(
-			await controller.TriggerSyncAll(CancellationToken.None));
+			await controller.TriggerSyncAll());
 	}
 
 	[TestMethod]
 	public async Task SyncAll_Enabled_Ok()
 	{
 		var (controller, _) = Create(new MailImportAccountSettings { Id = "a", Enabled = true });
-		Assert.IsInstanceOfType<OkObjectResult>(
-			await controller.TriggerSyncAll(CancellationToken.None));
+		Assert.IsInstanceOfType<AcceptedResult>(
+			await controller.TriggerSyncAll());
 	}
 
 	[TestMethod]
@@ -57,7 +57,7 @@ public class MailImportControllerTest
 	{
 		var (controller, _) = Create();
 		Assert.IsInstanceOfType<NotFoundObjectResult>(
-			await controller.TriggerSync("x", CancellationToken.None));
+			await controller.TriggerSync("x"));
 	}
 
 	[TestMethod]
@@ -65,16 +65,16 @@ public class MailImportControllerTest
 	{
 		var (controller, fake) = Create(new MailImportAccountSettings { Id = "a" });
 		Assert.IsInstanceOfType<BadRequestObjectResult>(
-			await controller.TriggerSync("a", CancellationToken.None));
-		Assert.IsEmpty(fake.Calls);
+			await controller.TriggerSync("a"));
+		Assert.IsNull(fake.LastQueuedJob);
 	}
 
 	[TestMethod]
 	public async Task Sync_Enabled_RunsManual()
 	{
 		var (controller, fake) = Create(new MailImportAccountSettings { Id = "a", Enabled = true });
-		Assert.IsInstanceOfType<OkObjectResult>(
-			await controller.TriggerSync("a", CancellationToken.None));
-		Assert.AreEqual("a", fake.Calls[0].id);
+		Assert.IsInstanceOfType<AcceptedResult>(await controller.TriggerSync("a"));
+		Assert.AreEqual(MailImportBackgroundJobHandler.MailImport, fake.LastQueuedJob?.JobType);
+		Assert.Contains("\"a\"", fake.LastQueuedJob?.PayloadJson ?? string.Empty);
 	}
 }

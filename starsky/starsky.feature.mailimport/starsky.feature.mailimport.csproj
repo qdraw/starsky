@@ -13,6 +13,7 @@
     <ItemGroup>
         <ProjectReference Include="..\starsky.foundation.import\starsky.foundation.import.csproj"/>
         <ProjectReference Include="..\starsky.foundation.platform\starsky.foundation.platform.csproj"/>
+        <ProjectReference Include="..\starsky.foundation.worker\starsky.foundation.worker.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

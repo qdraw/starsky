@@ -97,6 +97,12 @@ public sealed class MailKitMailImportClient : IMailImportClient
 
 				foreach ( var part in summary.Attachments )
 				{
+					// forwarded mails (message/rfc822) are no media and cannot be decoded as a file
+					if ( part is BodyPartMessage )
+					{
+						continue;
+					}
+
 					var key = $"{folder.UidValidity}:{summary.UniqueId.Id}:{part.PartSpecifier}";
 					_parts[key] = ( summary.UniqueId, part );
 					result.Add(new MailAttachment

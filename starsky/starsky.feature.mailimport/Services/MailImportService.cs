@@ -132,6 +132,15 @@ public class MailImportService(
 
 		await using var session = await mailClient.OpenAsync(account, cancellationToken);
 		var since = DateTime.UtcNow.AddHours(-Math.Max(1, account.LookbackHours));
+		// mails older than the lookback window are never listed again
+		foreach ( var (key, handledAt) in _processed )
+		{
+			if ( handledAt < since )
+			{
+				_processed.TryRemove(key, out _);
+			}
+		}
+
 		var attachments = FilterExtensions(
 			await session.ListAttachmentsAsync(since, cancellationToken), account);
 		result.AttachmentsFound = attachments.Count;
@@ -174,7 +183,9 @@ public class MailImportService(
 			return attachments;
 		}
 
-		return attachments.Where(a => account.Extensions.Contains(
+		// configuration binding can bypass the setter that trims the dots
+		var extensions = account.Extensions.Select(e => e.TrimStart('.')).ToList();
+		return attachments.Where(a => extensions.Contains(
 			Path.GetExtension(a.FileName).TrimStart('.'),
 			StringComparer.OrdinalIgnoreCase)).ToList();
 	}

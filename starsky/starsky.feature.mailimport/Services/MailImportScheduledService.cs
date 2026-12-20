@@ -16,6 +16,8 @@ public class MailImportScheduledService(
 	IWebLogger logger,
 	AppSettings appSettings) : BackgroundService
 {
+	private static readonly TimeSpan MaxDelay = TimeSpan.FromDays(1);
+
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
 		await RunAsync(stoppingToken);
@@ -52,7 +54,14 @@ public class MailImportScheduledService(
 								  $"in {delay.Value.TotalMinutes:F1} minutes");
 			try
 			{
-				await Task.Delay(delay.Value, stoppingToken);
+				// Task.Delay throws above ~49 days, which would end in a hot retry loop
+				var wait = delay.Value > MaxDelay ? MaxDelay : delay.Value;
+				await Task.Delay(wait, stoppingToken);
+				if ( wait < delay.Value )
+				{
+					continue;
+				}
+
 				await mailImportService.SyncAsync(account.Id, MailImportTriggerType.Scheduled,
 					stoppingToken);
 			}

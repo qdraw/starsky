@@ -93,8 +93,8 @@ import history are skipped (`IgnoredAlreadyImported`), so overlapping runs do no
 ## API
 
 - `GET /api/mail-import/status` - configured accounts (no credentials) and last results
-- `POST /api/mail-import/sync` - run all enabled accounts now
-- `POST /api/mail-import/sync/{accountId}` - run one account now
+- `POST /api/mail-import/sync` - start a sync of all enabled accounts now (returns 202, see `status`)
+- `POST /api/mail-import/sync/{accountId}` - start a sync of one account now (returns 202, see `status`)
 
 ## Migrating from `starsky-tools/mail`
 
