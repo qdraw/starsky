@@ -900,6 +900,11 @@ public sealed class AppSettings
 	/// </summary>
 	public CloudImportSettings? CloudImport { get; set; } = new();
 
+	/// <summary>
+	///     Mail import settings for automatic import of attachments from mailboxes (IMAP)
+	/// </summary>
+	public MailImportSettings? MailImport { get; set; } = new();
+
 	public OpenTelemetrySettings? OpenTelemetry { get; set; } = new();
 
 	/// <summary>
@@ -1033,6 +1038,7 @@ public sealed class AppSettings
 		}
 
 		ReplaceCloudImportData(appSettings);
+		ReplaceMailImportData(appSettings);
 
 		Queue.RabbitMq.Password = CloneToDisplaySecurityWarning;
 
@@ -1047,6 +1053,14 @@ public sealed class AppSettings
 			{
 				RefreshToken = CloneToDisplaySecurityWarning
 			};
+		}
+	}
+
+	private static void ReplaceMailImportData(AppSettings appSettings)
+	{
+		foreach ( var account in appSettings.MailImport?.Accounts ?? [] )
+		{
+			account.Password = CloneToDisplaySecurityWarning;
 		}
 	}
 

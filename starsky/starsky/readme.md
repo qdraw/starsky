@@ -192,34 +192,36 @@ and the desktop app other locations are used, see the matching getting-started p
     Only active when a DSN is available. Disable with `app__EnableCrashReports=false` _(default true)_
 60. `CloudImport` - Automatic import from cloud storage, see
     [Cloud import](/docs/getting-started/cloud-import/)
-61. `DesktopCollectionsOpen` - Which files are opened when a collection is opened in the desktop
+61. `MailImport` - Automatic import of attachments from IMAP mailboxes (cron or interval), see
+    [Mail import](/docs/getting-started/mail-import/)
+62. `DesktopCollectionsOpen` - Which files are opened when a collection is opened in the desktop
     editor, see [Open in desktop editor](/docs/getting-started/configuration/desktop-open)
-62. `DesktopEditorAmountBeforeConfirmation` - Number of files that can be opened in the desktop editor
+63. `DesktopEditorAmountBeforeConfirmation` - Number of files that can be opened in the desktop editor
     before the user needs to confirm _(default not set)_
-63. `TempFolder` - Location of the temp folder, for example used while importing and exporting. The
+64. `TempFolder` - Location of the temp folder, for example used while importing and exporting. The
     CLI option is `--tempfolder` _(default folder in the application folder)_
-64. `PublishProfilesDefaults` and `PublishProfilesRemote` - Default values for publish profiles and
+65. `PublishProfilesDefaults` and `PublishProfilesRemote` - Default values for publish profiles and
     the remote (ftp) targets, see [Publish remote](/docs/features/publish-remote)
-65. `DemoUnsafeDeleteStorageFolder` and `DemoData` - Only for demo environments. When
+66. `DemoUnsafeDeleteStorageFolder` and `DemoData` - Only for demo environments. When
     `DemoUnsafeDeleteStorageFolder` is enabled **the storage folder is deleted on every startup**, use
     it only together with a throwaway `app__storageFolder` _(default false)_. `DemoData` contains the
     data used to seed the demo
     `DemoTenantIds` lists other tenants that are reset and seeded too, a tenant that is not listed is
     never deleted _(default empty: only the default tenant)_
-66. `McpEnabled` _(default false)_, `McpAllowWrite` _(default false)_ and `McpMaxItemsPerCall`
+67. `McpEnabled` _(default false)_, `McpAllowWrite` _(default false)_ and `McpMaxItemsPerCall`
     _(default 25)_ - see [MCP for AI agents](/docs/features/mcp)
-67. `RawDecodeThumbnail` - Make thumbnails of RAW files by decoding the sensor data (managed code,
+68. `RawDecodeThumbnail` - Make thumbnails of RAW files by decoding the sensor data (managed code,
     no embedded preview). Slower; unsupported formats fall back to the embedded preview
     _(default true)_
-68. `NativePreviewThumbnail` - Use the operating system preview (macOS) as a source for thumbnails;
+69. `NativePreviewThumbnail` - Use the operating system preview (macOS) as a source for thumbnails;
     set to false to skip it _(default true)_
-69. `EmbeddedRawThumbnail` - Use the preview embedded in RAW files as a source for thumbnails;
+70. `EmbeddedRawThumbnail` - Use the preview embedded in RAW files as a source for thumbnails;
     set to false to skip it _(default true)_
-70. `HeifDecodeThumbnail` - Make thumbnails of HEIC files with the built-in managed decoder when the
+71. `HeifDecodeThumbnail` - Make thumbnails of HEIC files with the built-in managed decoder when the
     operating system preview fails (e.g. Linux and Docker). Slower than a native decoder; HEIC
     files with inter-coded frames, overlays or more than 10 bits fall back to no thumbnail
     _(default true)_
-71. `GpxThumbnailOpenStreetMap` - Use OpenStreetMap tiles as background of GPX thumbnails (landscape 3:2
+72. `GpxThumbnailOpenStreetMap` - Use OpenStreetMap tiles as background of GPX thumbnails (landscape 3:2
     image, one line per track segment). The tile coordinates, so the rough location of the
     track, are sent to tile.openstreetmap.org. When that server is not reachable the background
     is white; set to false to never make a request _(default true)_

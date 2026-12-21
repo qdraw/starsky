@@ -36,7 +36,7 @@ public sealed class FileHashCommandLineServiceTest
 		var output = new StringWriter();
 		var error = new StringWriter();
 		var code = new FileHashCommandLineService(new StorageHostFullPathFilesystem(logger), logger, output, error).Run(args);
-		return ( code, output.ToString(), error.ToString() );
+		return (code, output.ToString(), error.ToString());
 	}
 
 	private string WriteFile(string name, byte[] content)

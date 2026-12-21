@@ -3,6 +3,7 @@ import FileHashImage from "../../components/atoms/file-hash-image/file-hash-imag
 import Preloader from "../../components/atoms/preloader/preloader";
 import ColorClassSelectKeyboard from "../../components/molecules/color-class-select/color-class-select-keyboard";
 import DetailViewGpx from "../../components/organisms/detail-view-media/detail-view-gpx";
+import DetailViewLivePhoto from "../../components/organisms/detail-view-media/detail-view-live-photo";
 import DetailViewPlayer from "../../components/organisms/detail-view-media/detail-view-player";
 import DetailViewSidebar from "../../components/organisms/detail-view-sidebar/detail-view-sidebar";
 import { DetailViewContext } from "../../contexts/detailview-context";
@@ -322,6 +323,8 @@ const DetailView: FC<IDetailView> = () => {
               }}
             />
           )}
+
+          <DetailViewLivePhoto videoPath={state.livePhotoVideoPath} />
 
           {relativeObjects.nextFilePath ? (
             <button

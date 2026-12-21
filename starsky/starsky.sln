@@ -128,6 +128,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Build-tools", "Build-tools"
 		..\starsky-tools\build-tools\download-mirror.sh = ..\starsky-tools\build-tools\download-mirror.sh
 		..\starsky-tools\build-tools\download-mirror-exiftool.sh = ..\starsky-tools\build-tools\download-mirror-exiftool.sh
 		..\starsky-tools\build-tools\download-mirror-ffmpeg.sh = ..\starsky-tools\build-tools\download-mirror-ffmpeg.sh
+		..\starsky-tools\build-tools\download-mirror-ffmpeg-legacy.sh = ..\starsky-tools\build-tools\download-mirror-ffmpeg-legacy.sh
 		..\starsky-tools\build-tools\download-mirror-geonames.sh = ..\starsky-tools\build-tools\download-mirror-geonames.sh
 		..\starsky-tools\build-tools\download-mirror-mozjpeg.sh = ..\starsky-tools\build-tools\download-mirror-mozjpeg.sh
 		..\starsky-tools\build-tools\sonarcloud-create-issue.sh = ..\starsky-tools\build-tools\sonarcloud-create-issue.sh
@@ -216,6 +217,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starsky.foundation.heifdecode", "starsky.foundation.heifdecode\starsky.foundation.heifdecode.csproj", "{3A9C5E71-84D2-4B6F-B1E0-6F2D9C4A8E35}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starskyfilehashcli", "starskyfilehashcli\starskyfilehashcli.csproj", "{A99D6C50-6E35-4E89-93C1-5C9878A92E51}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "starsky.feature.mailimport", "starsky.feature.mailimport\starsky.feature.mailimport.csproj", "{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -947,6 +950,18 @@ Global
 		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x64.Build.0 = Release|Any CPU
 		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x86.ActiveCfg = Release|Any CPU
 		{A99D6C50-6E35-4E89-93C1-5C9878A92E51}.Release|x86.Build.0 = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x64.Build.0 = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Debug|x86.Build.0 = Debug|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x64.ActiveCfg = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x64.Build.0 = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x86.ActiveCfg = Release|Any CPU
+		{D3C1A5B2-7E48-4F6A-9B0D-5A2E8C47F193}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

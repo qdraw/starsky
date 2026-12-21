@@ -86,7 +86,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 		}
 
 		var files = ExpandPaths(options.Paths, options.Recursive, out var missingPath);
-				var modes = options.Mode == "both" ? new[] { "subpath", "host" } : new[] { options.Mode };
+		var modes = options.Mode == "both" ? new[] { "subpath", "host" } : new[] { options.Mode };
 
 		var results = new List<HashResult>();
 		foreach ( var file in files )
@@ -116,7 +116,7 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 			{
 				case "--mode":
 					if ( !queue.TryDequeue(out var value) ||
-					     value is not ( "subpath" or "host" or "both" ) )
+						 value is not ( "subpath" or "host" or "both" ) )
 					{
 						errorMessage = "--mode needs one of: subpath, host, both";
 						return false;

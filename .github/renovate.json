@@ -5,6 +5,15 @@
   "schedule": ["* 0-5 * * 1,3"],
   "timezone": "Europe/Brussels",
   "minimumReleaseAge": "3 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "fileMatch": ["^starsky-tools/build-tools/download-mirror-.*\\.sh$"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\s+VERSION=\"(?<currentValue>[^\"]+)\""
+      ]
+    }
+  ],
   "packageRules": [
     {
       "matchPackageNames": ["/^Microsoft\\.Extensions/", "/^Microsoft\\.VisualStudio/", "/^System\\./", "AspNetCore", "/^Microsoft\\.EntityFrameworkCore/", "AspNetCore.HealthChecks.MySql", "AspNetCore.HealthChecks.Sqlite"],
@@ -43,7 +52,7 @@
       "matchPaths": ["windows/**"],
       "groupName": "Windows dependencies",
       "groupSlug": "windows",
-      "commitMessageTopic": "Electron dependencies"
+      "commitMessageTopic": "Windows dependencies"
     },
     {
       "matchPaths": ["starsky-tools/**"],

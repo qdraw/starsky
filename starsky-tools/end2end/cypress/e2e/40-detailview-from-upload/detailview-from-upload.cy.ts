@@ -118,8 +118,11 @@ describe('DetailView (from upload) (40)', () => {
       sourceTags = elems.text()
       cy.log(sourceTags)
     }).then(() => {
+      cy.intercept('POST', '**/api/update').as('appendUpdate')
       cy.get(tagFileSelector).type(appendText)
       cy.get(tagFileSelector).blur()
+      // reloading before the write finished races with the backend
+      cy.wait('@appendUpdate')
     }).then(() => {
       sessionStorage.clear()
       cy.reload()
@@ -141,10 +144,27 @@ describe('DetailView (from upload) (40)', () => {
     }).then(() => {
       // verify the live DOM reflects the cleanup before reloading
       cy.get(tagFileSelector).should('not.contain', 'test')
+      // keystrokes can trigger their own updates that finish out of order, so wait until
+      // the backend itself no longer has the test tag before verifying after a reload
+      waitUntilTagsClean(`/starsky-end2end-test/${fileName1}`)
+    }).then(() => {
       sessionStorage.clear()
       cy.reload()
     }).then(() => {
       cy.get(tagFileSelector).should('not.contain', 'test')
     })
   })
+
+  function waitUntilTagsClean (filePath: string, attemptsLeft = 20): void {
+    cy.request({
+      url: `/api/index/?f=${filePath}&collections=false`,
+      failOnStatusCode: false
+    }).then((res) => {
+      const tags: string = res.body?.fileIndexItem?.tags ?? ''
+      if (!tags.includes('test')) return
+      expect(attemptsLeft, 'backend tags no longer contain test').to.be.greaterThan(0)
+      cy.wait(500)
+      waitUntilTagsClean(filePath, attemptsLeft - 1)
+    })
+  }
 })

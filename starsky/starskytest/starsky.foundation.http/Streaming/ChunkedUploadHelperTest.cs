@@ -362,7 +362,10 @@ public sealed class ChunkedUploadHelperTest
 			await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
 				new ChunkInfo
 				{
-					UploadId = "upload_1234", Index = 0, Total = 2, FileName = "a.jpg"
+					UploadId = "upload_1234",
+					Index = 0,
+					Total = 2,
+					FileName = "a.jpg"
 				}, TestContext.CancellationToken);
 
 			Assert.IsFalse(Directory.Exists(stale));
@@ -458,7 +461,10 @@ public sealed class ChunkedUploadHelperTest
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
 				new ChunkInfo
 				{
-					UploadId = "upload_nosha", Index = 0, Total = 1, FileName = "a.jpg"
+					UploadId = "upload_nosha",
+					Index = 0,
+					Total = 1,
+					FileName = "a.jpg"
 				}, TestContext.CancellationToken);
 
 			Assert.AreEqual(ChunkedUploadStatus.BadRequest, result.Status);
@@ -479,7 +485,10 @@ public sealed class ChunkedUploadHelperTest
 			var result = await ChunkedUploadHelper.AddChunkAsync(settings, Bytes(1),
 				new ChunkInfo
 				{
-					UploadId = "upload_badsha", Index = 0, Total = 1, FileName = "a.jpg",
+					UploadId = "upload_badsha",
+					Index = 0,
+					Total = 1,
+					FileName = "a.jpg",
 					ExpectedSha256 = "xyz"
 				}, TestContext.CancellationToken);
 

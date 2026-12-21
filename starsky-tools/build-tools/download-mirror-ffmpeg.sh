@@ -2,169 +2,136 @@
 
 # for: starsky-dependencies
 
-FFBINARIES_API="https://ffbinaries.com/api/v1/version/6.1"
-OSX_ARM64_FILENAME="ffmpeg80arm.zip"
-OSX_ARM64_URL="https://www.osxexperts.net/"$OSX_ARM64_FILENAME
-OSX_ARM64_NAME="osx-arm64"
+set -euo pipefail
+
+# List of binaries to download, zip, and hash
+# renovate: datasource=github-releases depName=qdraw/ffmpeg-binaries
+VERSION="v9.1"
+BINARIES=(
+  "linux-arm64|https://github.com/qdraw/ffmpeg-binaries/releases/download/$VERSION/ffmpeg-linux-arm64|ffmpeg|ffmpeg-linux-arm64.zip"
+  "linux-x64|https://github.com/qdraw/ffmpeg-binaries/releases/download/$VERSION/ffmpeg-linux-x64|ffmpeg|ffmpeg-linux-x64.zip"
+  "osx-x64|https://github.com/qdraw/ffmpeg-binaries/releases/download/$VERSION/ffmpeg-macos-x64|ffmpeg|ffmpeg-osx-x64.zip"
+  "osx-arm64|https://github.com/qdraw/ffmpeg-binaries/releases/download/$VERSION/ffmpeg-macos-arm64|ffmpeg|ffmpeg-osx-arm64.zip"
+  "win-x64|https://github.com/qdraw/ffmpeg-binaries/releases/download/$VERSION/ffmpeg-windows-x64.exe|ffmpeg.exe|ffmpeg-win-x64.zip"
+)
+
+# Output folder setup
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 BINARY_FOLDERNAME="mirror/ffmpeg"
 INDEX_FILE="index.json"
-CHECK_FILES=("ffmpeg-linux-64.zip" "ffmpeg-linux-arm-64.zip" "ffmpeg-macos-64.zip" "ffmpeg-win-64.zip" $OSX_ARM64_FILENAME)
+CHECK_FILES=("ffmpeg-linux-x64.zip" "ffmpeg-linux-arm64.zip" "ffmpeg-osx-x64.zip" "ffmpeg-osx-arm64.zip" "ffmpeg-win-x64.zip")
 
+usage() {
+  echo "Usage: $0 [--output <directory>] [--help]"
+  echo
+  echo "Options:"
+  echo "  --output <directory>  Output directory for generated artifacts."
+  echo "                        Default: \$SCRIPT_DIR/$BINARY_FOLDERNAME"
+  echo "  --help                Show this help message and exit."
+}
+
+OUTPUT_ARG=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --output)
-      shift
-      if [ -z "$1" ]; then
-        echo "Missing value for --output"
+      if [[ $# -lt 2 ]]; then
+        echo "Error: --output requires a directory argument."
+        usage
         exit 1
       fi
-      BINARY_FOLDERNAME="$1"
+      OUTPUT_ARG="$2"
+      shift 2
       ;;
-    --help|-h)
-      echo "Usage: $0 [--output <directory>]"
-      echo "  --output <directory>   Output directory (default: mirror/ffmpeg)"
-      echo "                         Relative paths resolve under \$SCRIPT_DIR"
+    --help)
+      usage
       exit 0
       ;;
     *)
-      echo "Unknown argument: $1"
-      echo "Use --help to see available options."
+      echo "Error: Unknown argument '$1'."
+      usage
       exit 1
       ;;
   esac
-  shift
 done
 
-LAST_CHAR_SCRIPT_DIR=${SCRIPT_DIR:length-1:1}
-[[ $LAST_CHAR_SCRIPT_DIR != "/" ]] && SCRIPT_DIR="$SCRIPT_DIR/"; :
-
-LAST_CHAR_BINARY_FOLDERNAME=${BINARY_FOLDERNAME:length-1:1}
-[[ $LAST_CHAR_BINARY_FOLDERNAME != "/" ]] && BINARY_FOLDERNAME="$BINARY_FOLDERNAME/"; :
-
-if [[ "$BINARY_FOLDERNAME" = /* ]]; then
-  OUTPUT_DIRECTORY="$BINARY_FOLDERNAME"
+if [[ -n "$OUTPUT_ARG" ]]; then
+  if [[ "$OUTPUT_ARG" = /* ]]; then
+    OUTPUT_DIR="$OUTPUT_ARG"
+  else
+    OUTPUT_DIR="$(pwd)/$OUTPUT_ARG"
+  fi
 else
-  OUTPUT_DIRECTORY="$SCRIPT_DIR$BINARY_FOLDERNAME"
+  OUTPUT_DIR="$SCRIPT_DIR/$BINARY_FOLDERNAME"
 fi
 
-INDEX_FILE_PATH="$OUTPUT_DIRECTORY$INDEX_FILE"
+INDEX_FILE_PATH="$OUTPUT_DIR/$INDEX_FILE"
 
+# Clean and prepare output folder
+echo "Cleaning up previous binaries... $OUTPUT_DIR"
+rm -rf "$OUTPUT_DIR"
+mkdir -p "$OUTPUT_DIR"
+cd "$OUTPUT_DIR"
 
-# Fetch the JSON data
-FFBINARIES_JSON=$(curl -s $FFBINARIES_API)
+# Download, zip, hash, and collect manifest entries
+OUTPUT_JSON='{"binaries":['
+FIRST=1
+for ENTRY in "${BINARIES[@]}"; do
+  ARCH="${ENTRY%%|*}"
+  REMAINDER="${ENTRY#*|}"
+  URL="${REMAINDER%%|*}"
+  REMAINDER2="${REMAINDER#*|}"
+  ZIPNAME="${REMAINDER2##*|}"
+  FILENAME_INSIDE_ZIP="${REMAINDER2%%|*}"
+  BASENAME=$(basename "$URL")
 
-# Create a directory to store the binaries
-echo "Cleaning up previous binaries... $OUTPUT_DIRECTORY"
-rm -rf "$OUTPUT_DIRECTORY"
-mkdir -p "$OUTPUT_DIRECTORY"
-cd "$OUTPUT_DIRECTORY"
+  echo "Downloading $URL ..."
+  curl -L -o "$BASENAME" "$URL"
 
-# Initialize JSON output
-OUTPUT_JSON="{\"binaries\":["
-
-ARCHITECTURES=$(echo "$FFBINARIES_JSON" | grep -o '"[^"]\+":{"ffmpeg"' | sed 's/"\([^"]\+\)".*/\1/')
-BINARY_URLS=$(echo "$FFBINARIES_JSON" | grep -o '"ffmpeg":"[^"]*"' | sed 's/"ffmpeg":"//;s/"//')
-
-MAP_ARCHITECTURE_NAME () {
-  if [ "$1" == "windows-64" ]; then
-    echo "win-x64"
-  elif [ "$1" == "linux-64" ]; then
-    echo "linux-x64"
-  elif [ "$1" == "osx-64" ]; then
-    echo "osx-x64"
-  else
-    echo $1
+  # Rename to the desired filename inside the zip if needed
+  if [ "$BASENAME" != "$FILENAME_INSIDE_ZIP" ]; then
+    mv "$BASENAME" "$FILENAME_INSIDE_ZIP"
   fi
-}
 
-populate_array_from_variable() {
-  local variable_content="$1"
-  local array_name="$2"
+  echo "Zipping $FILENAME_INSIDE_ZIP to $ZIPNAME ..."
+  zip -q "$ZIPNAME" "$FILENAME_INSIDE_ZIP"
 
-  IFS=$'\n' read -rd '' -a temp_array <<< "$variable_content"
-  eval "$array_name=(\"\${temp_array[@]}\")"
-}
+  echo "Calculating SHA256 for $ZIPNAME ..."
+  SHA256=$(openssl dgst -sha256 "$ZIPNAME" | awk '{print $2}')
 
-# Initialize arrays
-ARCHITECTURES_ARRAY=()
-BINARY_URLS_ARRAY=()
+  rm -f "$FILENAME_INSIDE_ZIP"
 
-# Populate arrays using the function
-populate_array_from_variable "$ARCHITECTURES" ARCHITECTURES_ARRAY
-populate_array_from_variable "$BINARY_URLS" BINARY_URLS_ARRAY
-
-
-for i in "${!ARCHITECTURES_ARRAY[@]}"; do
-
-  ARCHITECTURE="${ARCHITECTURES_ARRAY[$i]}"
-  # if ARCHITECTURE ends with ":{"ffmpeg replace it with "" remove quotes from the string
-  ARCHITECTURE=$(echo $ARCHITECTURE | sed 's/:{"ffmpeg"//' | sed 's/"//g')
-    
-  # skip 32 bit linux (linux-32, linux-armel and linux-armhf)
-  if [ "$ARCHITECTURE" == "linux-32" ] || [ "$ARCHITECTURE" == "linux-armel" ] || [ "$ARCHITECTURE" == "linux-armhf" ]; then
-    continue
-  fi
-    
-  echo "Processing architecture: $ARCHITECTURE..."
-  
-  URL="${BINARY_URLS_ARRAY[$i]}"
-
-  # Extract architecture and URL
-  FILENAME=$(basename "$URL")
-  FILENAME_UPDATED=$(echo "$FILENAME" | sed -E "s/[-.]([0-9]+\.[0-9]+)[-.]/-/")
-
-  CURRENT_ARCHITECTURE="$(MAP_ARCHITECTURE_NAME $ARCHITECTURE)"
-
-  # Download the binary
-  echo "Downloading $URL for $CURRENT_ARCHITECTURE [$FILENAME] $FILENAME_UPDATED..."
-  curl -L -O "$URL"
-
-  FILE_HASH=$(openssl dgst -sha256 "$FILENAME" | awk '{print $2}')
-
-  mv "$FILENAME" "$FILENAME_UPDATED"
-
-  # Add to output JSON
-  OUTPUT_JSON="${OUTPUT_JSON}{\"architecture\":\"$CURRENT_ARCHITECTURE\",\"fileName\":\"$FILENAME_UPDATED\",\"sha256\":\"$FILE_HASH\"},"
+  # Add to JSON
+  if [ $FIRST -eq 0 ]; then OUTPUT_JSON+=","; fi
+  OUTPUT_JSON+="{\"architecture\":\"$ARCH\",\"fileName\":\"$ZIPNAME\",\"sha256\":\"$SHA256\"}"
+  FIRST=0
 done
+OUTPUT_JSON+=']}'
 
-# Add osx-arm64 explicitly
-echo "Adding custom architecture $OSX_ARM64_NAME with URL $OSX_ARM64_URL..."
-curl -L -O "$OSX_ARM64_URL"
-
-OSX_ARM64_FILENAME=$(basename "$OSX_ARM64_URL")
-OSX_ARM64_HASH=$(openssl dgst -sha256 "$OSX_ARM64_FILENAME" | awk '{print $2}')
-OUTPUT_JSON="${OUTPUT_JSON}{\"architecture\":\"$OSX_ARM64_NAME\",\"fileName\":\"$OSX_ARM64_FILENAME\",\"sha256\":\"$OSX_ARM64_HASH\"},"
-
-# Finalize JSON
-OUTPUT_JSON="${OUTPUT_JSON%,}]}" # Remove trailing comma and close the JSON array
-
-# Write JSON to file
-echo "$OUTPUT_JSON" > $INDEX_FILE_PATH
-
-echo "All ffmpeg binaries downloaded successfully."
+# Write manifest
+echo "$OUTPUT_JSON" > "$INDEX_FILE_PATH"
 
 if command -v node &> /dev/null
 then
-    node -e "console.log(JSON.stringify(JSON.parse(require('fs') \
-          .readFileSync(process.argv[1])), null, 4));" "$INDEX_FILE_PATH" > "$INDEX_FILE_PATH.bak"
-    mv "$INDEX_FILE_PATH.bak" "$INDEX_FILE_PATH"
-else
-    echo ""
-    echo -e "\033[31mWarning: Node.js is not installed. Skipping JSON formatting.\033[0m"
-    echo ""
+  node -e "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(process.argv[1])), null, 4));" "$INDEX_FILE_PATH" > "$INDEX_FILE_PATH.bak"
+  mv "$INDEX_FILE_PATH.bak" "$INDEX_FILE_PATH"
 fi
 
 for CHECK_FILE in "${CHECK_FILES[@]}"; do
-  if [ -f "$OUTPUT_DIRECTORY$CHECK_FILE" ] && [ "$(stat -c%s "$OUTPUT_DIRECTORY$CHECK_FILE" 2>/dev/null || stat -f%z "$OUTPUT_DIRECTORY$CHECK_FILE")" -gt 17874368 ]; then
-    echo "✅ $CHECK_FILE exists and is larger than 17 MB."
-  elif [ -f "$OUTPUT_DIRECTORY$CHECK_FILE" ]; then
-    echo "⛌ FAIL -> $CHECK_FILE exists but is 17 MB or smaller."
-    exit 1
-  else
+  FILE_PATH="$OUTPUT_DIR/$CHECK_FILE"
+
+  if [ ! -f "$FILE_PATH" ]; then
     echo "⛌ FAIL -> $CHECK_FILE does not exist."
+    exit 1
+  fi
+
+  FILE_SIZE="$(stat -c%s "$FILE_PATH" 2>/dev/null || stat -f%z "$FILE_PATH")"
+
+  if [ "$FILE_SIZE" -gt 1000000 ]; then
+    echo "✅ $CHECK_FILE exists and is larger than 1 MB. actual: $FILE_SIZE"
+  else
+    echo "⛌ FAIL -> $CHECK_FILE exists but is 1 MB or smaller. actual: $FILE_SIZE"
     exit 1
   fi
 done
 
-echo "URLs with architectures saved to $INDEX_FILE_PATH"
+echo "All binaries processed and manifest saved to $INDEX_FILE_PATH"

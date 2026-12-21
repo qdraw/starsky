@@ -153,8 +153,10 @@ public sealed class ReadMetaGpx
 	///     Read the track points per segment (trkseg), so a line can be drawn per segment
 	/// </summary>
 	/// <param name="stream">gpx file, disposed after reading</param>
+	/// <param name="subPathForLogging">only used to name the file in the log when parsing fails</param>
 	/// <returns>one list per segment, empty segments are skipped</returns>
-	public async Task<List<List<GeoListItem>>> ReadGpxSegmentsAsync(Stream stream)
+	public async Task<List<List<GeoListItem>>> ReadGpxSegmentsAsync(Stream stream,
+		string? subPathForLogging = null)
 	{
 		var fileString = await StreamToStringHelper.StreamToStringAsync(stream);
 		try
@@ -163,7 +165,7 @@ public sealed class ReadMetaGpx
 		}
 		catch ( Exception e ) when ( e is XmlException or FormatException )
 		{
-			_logger.LogInformation($"[ReadMetaGpx] segments exception for {e.Message}");
+			_logger.LogInformation($"[ReadMetaGpx] segments exception for {subPathForLogging}: {e.Message}");
 			return [];
 		}
 	}

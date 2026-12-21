@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace starsky.foundation.database.Helpers;
 

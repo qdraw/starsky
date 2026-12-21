@@ -364,6 +364,21 @@
     "nl": "Er is iets mis met het afspelen van deze video. Probeer eens via het menu 'Meer' en 'Download'.",
     "de": "Beim Abspielen dieses Videos ist etwas schiefgelaufen. Versuchen Sie 'Weitere' und 'Download'."
   },
+  "LivePhoto": {
+    "en": "Live Photo",
+    "nl": "Live Photo",
+    "de": "Live Photo"
+  },
+  "LivePhotoModeLive": {
+    "en": "Live",
+    "nl": "Live",
+    "de": "Live"
+  },
+  "LivePhotoModeLoop": {
+    "en": "Loop",
+    "nl": "Herhaal",
+    "de": "Wiederholen"
+  },
   "MessageVideoNotFound": {
     "en": "This video is not found",
     "nl": "Deze video is niet gevonden",

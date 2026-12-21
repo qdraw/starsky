@@ -98,7 +98,7 @@ Key rules at a glance:
 - **Intercepts before the click** — set up `cy.intercept` aliases before the action that triggers the request.
 - **Assert contenteditable value after blur** — add `.should("have.text", value)` after each field blur when filling multiple fields in sequence.
 - **Clear sessionStorage before reload** — `cy.then(() => { sessionStorage.clear(); })` before any reload that verifies a backend write.
-- **API-based cleanup** — use a direct `DELETE /starsky/api/delete` request covering all possible file locations; never rely on UI selection for cleanup.
+- **API-based cleanup** — move the files to the trash and then delete them via the API (`deleteTestFiles` in `cypress/e2e/helpers`), covering all possible file locations; `DELETE /api/delete` alone skips items that are not in the trash. Never rely on UI selection for cleanup. Every test that uploads media cleans it up.
 
 ## .NET testing conventions
 

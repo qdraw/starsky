@@ -19,6 +19,16 @@ public sealed class DetailView
 	public List<string> Breadcrumb { get; set; } = new();
 
 	/// <summary>
+	///     Sub path of the .mov that makes this still an iOS Live Photo, null when it is not one.
+	///     Detected by file name only and not stored in the database.
+	///     Unlike <see cref="FileIndexItem.CollectionPaths" />, which lists every file with the
+	///     same base name (heic, mov, dng, xmp, ...) without saying how they relate, this is
+	///     the backend's decision that the still is a Live Photo (exactly one still and one mov),
+	///     so the client does not have to guess that from file extensions.
+	/// </summary>
+	public string? LivePhotoVideoPath { get; set; }
+
+	/// <summary>
 	///     List of selected Color Class's
 	/// </summary>
 	public List<ColorClassParser.Color> ColorClassActiveList { get; set; } = new();

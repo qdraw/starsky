@@ -34,7 +34,7 @@ public class FfmpegAudioThumbnailGeneratorTests
 		videoProcess.SetSuccessResult();
 
 		var result = ( await generator.GenerateThumbnail(subPath, "hash",
-			ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small]) ).ToList();
 
 		Assert.IsNotEmpty(result);
 		Assert.HasCount(1, videoProcess.RequestedTypes);
@@ -49,7 +49,7 @@ public class FfmpegAudioThumbnailGeneratorTests
 		videoProcess.SetFailureResult("Error");
 
 		var result = ( await generator.GenerateThumbnail("/test.m4a", "hash",
-			ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small]) ).ToList();
 
 		Assert.IsNotEmpty(result);
 		Assert.IsFalse(result.All(r => r.Success));
@@ -61,7 +61,7 @@ public class FfmpegAudioThumbnailGeneratorTests
 		var (generator, videoProcess) = Create("/test.mp4", VideoProcessTypes.AudioCoverArt);
 
 		var result = ( await generator.GenerateThumbnail("/test.mp4", "hash",
-			ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small]) ).ToList();
 
 		Assert.IsEmpty(videoProcess.RequestedTypes);
 		Assert.IsFalse(result.All(r => r.Success));
@@ -78,7 +78,7 @@ public class FfmpegAudioThumbnailGeneratorTests
 			VideoProcessTypes.AudioCoverArt);
 
 		var result = ( await generator.GenerateThumbnail("/test.m4a", "hash",
-			ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small]) ).ToList();
 
 		Assert.DoesNotContain(r => r.Success, result);
 		Assert.DoesNotContain(r => r.ErrorLog, result);
@@ -96,7 +96,7 @@ public class FfmpegAudioThumbnailGeneratorTests
 			VideoProcessTypes.AudioWaveform);
 
 		var result = ( await generator.GenerateThumbnail("/test.m4a", "hash",
-			ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Small]) ).ToList();
 
 		Assert.Contains(r => r.ErrorLog, result);
 		Assert.IsNotEmpty(logger.TrackedExceptions);
@@ -115,7 +115,7 @@ public class FfmpegAudioThumbnailGeneratorTests
 				new FakeEmbeddedRawThumbnailService(selectorStorage), logger, new AppSettings()));
 
 		var result = ( await factory.GetGenerator("/test.mp3").GenerateThumbnail("/test.mp3",
-			"hash", ThumbnailImageFormat.jpg, [ThumbnailSize.Small])).ToList();
+			"hash", ThumbnailImageFormat.jpg, [ThumbnailSize.Small]) ).ToList();
 
 		Assert.AreSequenceEqual(
 			[VideoProcessTypes.AudioCoverArt, VideoProcessTypes.AudioWaveform],
