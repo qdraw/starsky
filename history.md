@@ -44,7 +44,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 >
 > Always end every history row with the pull request number, for example `(PR #3581)`
 
-## version 0.9.13 - 2026-12-21 {#0.9.13}
+## version 0.9.12 - 2026-12-21 {#0.9.12}
 
 - [x] (Removed) _Tools_ The old `starsky-tools/thumbnail` Node.js client is removed, including its
   CI steps and documentation (PR #3601)
@@ -61,9 +61,6 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 - [x] (Added) _Back-end_ New `starskyfilehashcli` command line tool that prints the FileHash
   (base32 MD5) of files, with `--mode subpath|host|both`, `--recursive` and `--json`, and a
   developer guide that specifies the FileHash algorithm for ports to other languages (PR #3591)
-
-## version 0.9.12 - 2026-12-15 {#0.9.12}
-
 - [x] (Added) _Back-end_ _Front-end_ Chunked upload for proxies with a request limit (for example
   Cloudflare 100 MB): `POST /api/upload/chunk` receives a file in multiple requests (max 100 MB
   each) and merges it after the last chunk, verified with a SHA-256 checksum (and optional file

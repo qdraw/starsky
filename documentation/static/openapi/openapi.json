@@ -2,7 +2,7 @@
   "openapi": "3.0.4",
   "info": {
     "title": "Starsky",
-    "version": "0.9.13.0"
+    "version": "0.9.12.0"
   },
   "paths": {
     "/api/account/status": {

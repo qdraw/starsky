@@ -1,6 +1,6 @@
 {
   "name": "starsky",
-  "version": "0.9.13",
+  "version": "0.9.12",
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",

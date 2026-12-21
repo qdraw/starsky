@@ -4,7 +4,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <!-- SonarQube needs this -->
         <ProjectGuid>{d3c1a5b2-7e48-4f6a-9b0d-5a2e8c47f193}</ProjectGuid>
-        <Version>0.9.13</Version>
+        <Version>0.9.12</Version>
         <Nullable>enable</Nullable>
         <RootNamespace>starsky.feature.mailimport</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>

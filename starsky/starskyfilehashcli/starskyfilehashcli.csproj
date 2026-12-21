@@ -7,7 +7,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>disable</ImplicitUsings>
         <RootNamespace>starskyfilehashcli</RootNamespace>
-        <Version>0.9.13</Version>
+        <Version>0.9.12</Version>
     </PropertyGroup>
 
     <ItemGroup>
