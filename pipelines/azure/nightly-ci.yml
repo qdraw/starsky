@@ -67,13 +67,6 @@ steps:
 
   - template: /pipelines/azure/steps/audit_npm.yml
     parameters:
-      name: "starsky_tools_mail_vulnerabilities"
-      displayName: 'Tools/mail vulnerabilities check'
-      targetFolder: "$(Build.SourcesDirectory)/starsky-tools/mail"
-      action: 'find-vulnerabilities'
-
-  - template: /pipelines/azure/steps/audit_npm.yml
-    parameters:
       name: "starsky_tools_mock_vulnerabilities"
       displayName: 'Tools/mock vulnerabilities check'
       targetFolder: "$(Build.SourcesDirectory)/starsky-tools/mock"

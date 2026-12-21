@@ -151,3 +151,6 @@ This document is auto generated
 | __/api/cloud-import/sync/\{providerId\}__         | POST  | Trigger a manual sync for a specific provider                                   |
 | __/api/cloud-import/last-results__                | GET   | Get the last sync results for all providers                                     |
 | __/api/cloud-import/last-result/\{providerId\}__  | GET   | Get the last sync result for a specific provider                                |
+| __/api/mail-import/status__                       | GET   | Status of all accounts, without credentials                                     |
+| __/api/mail-import/sync__                         | POST  | Trigger a manual sync for all enabled accounts                                  |
+| __/api/mail-import/sync/\{accountId\}__           | POST  | Trigger a manual sync for one account                                           |

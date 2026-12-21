@@ -43,6 +43,7 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\starsky.feature.desktop\starsky.feature.desktop.csproj" />
+        <ProjectReference Include="..\starsky.feature.mailimport\starsky.feature.mailimport.csproj" />
         <ProjectReference Include="..\starsky.feature.health\starsky.feature.health.csproj" />
         <ProjectReference Include="..\starsky.feature.settings\starsky.feature.settings.csproj" />
         <ProjectReference Include="..\starsky.feature.thumbnail\starsky.feature.thumbnail.csproj" />
