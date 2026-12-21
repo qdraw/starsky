@@ -5037,6 +5037,55 @@
           }
         }
       }
+    },
+    "/api/mail-import/status": {
+      "get": {
+        "tags": [
+          "MailImport"
+        ],
+        "summary": "Status of all accounts, without credentials",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mail-import/sync": {
+      "post": {
+        "tags": [
+          "MailImport"
+        ],
+        "summary": "Trigger a manual sync for all enabled accounts",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mail-import/sync/{accountId}": {
+      "post": {
+        "tags": [
+          "MailImport"
+        ],
+        "summary": "Trigger a manual sync for one account",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5534,6 +5583,19 @@
               },
               {
                 "$ref": "#/components/schemas/CloudImportSettings"
+              }
+            ]
+          },
+          "mailImport": {
+            "oneOf": [
+              {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              {
+                "$ref": "#/components/schemas/MailImportSettings"
               }
             ]
           },
@@ -6934,6 +6996,131 @@
         },
         "description": "Local file system credential details for a publish target."
       },
+      "MailImportAccountSettings": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for this account configuration"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Enable or disable this account"
+          },
+          "provider": {
+            "type": "string",
+            "description": "Preset: Gmail, Outlook, ICloud, Yahoo or Imap (custom, uses Host and Port)"
+          },
+          "host": {
+            "type": "string",
+            "description": "Overwrites the host of the preset, required for Provider 'Imap'"
+          },
+          "port": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Overwrites the port of the preset, 0 is the preset value (993)",
+            "format": "int32"
+          },
+          "useSsl": {
+            "type": "boolean",
+            "description": "Use TLS; when false STARTTLS is used when the server offers it"
+          },
+          "username": {
+            "type": "string",
+            "description": "Login name, mostly the mail address"
+          },
+          "password": {
+            "type": "string",
+            "description": "Password; for Gmail an app password"
+          },
+          "mailbox": {
+            "type": "string",
+            "description": "IMAP folder to read"
+          },
+          "cron": {
+            "type": "string",
+            "description": "Cron expression (5 fields, or 6 when starting with seconds) in server local time,\ne.g. \"0 * * * *\" for every hour. Takes priority over the frequency settings"
+          },
+          "syncFrequencyMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Frequency in minutes (used when Cron is empty, takes priority over hours)",
+            "format": "double"
+          },
+          "syncFrequencyHours": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Frequency in hours (used when Cron is empty and minutes is 0)",
+            "format": "int32"
+          },
+          "lookbackHours": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Only look at mails received within this number of hours",
+            "format": "int32"
+          },
+          "requiredLabel": {
+            "type": "string",
+            "description": "Only Gmail: mail must have this label. Empty is no filter"
+          },
+          "structure": {
+            "type": "string",
+            "description": "Overwrite the import structure, empty uses the default structure"
+          },
+          "extensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "If used, only attachments with these extensions are imported (e.g. gpx)\nIf empty all attachments are imported"
+          },
+          "hasSchedule": {
+            "type": "boolean"
+          }
+        },
+        "description": "Configuration for a single mailbox"
+      },
+      "MailImportSettings": {
+        "type": "object",
+        "properties": {
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailImportAccountSettings"
+            },
+            "description": "List of mailbox configurations"
+          }
+        },
+        "description": "Configuration for importing attachments from mailboxes (IMAP)"
+      },
       "OpenTelemetrySettings": {
         "type": "object",
         "properties": {
@@ -7614,6 +7801,9 @@
     },
     {
       "name": "CloudImport"
+    },
+    {
+      "name": "MailImport"
     }
   ]
 }
