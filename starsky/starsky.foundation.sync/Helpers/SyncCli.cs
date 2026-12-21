@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Structure;
 using starsky.foundation.sync.SyncInterfaces;
@@ -18,10 +19,13 @@ public sealed class SyncCli
 	private readonly IWebLogger _logger;
 	private readonly ISelectorStorage _selectorStorage;
 	private readonly ISynchronize _synchronize;
+	private readonly ITenantSettings? _tenantSettings;
 
 	public SyncCli(ISynchronize synchronize, AppSettings appSettings, IConsole console,
-		ISelectorStorage selectorStorage, IWebLogger logger)
+		ISelectorStorage selectorStorage, IWebLogger logger,
+		ITenantSettings? tenantSettings = null)
 	{
+		_tenantSettings = tenantSettings;
 		_appSettings = appSettings;
 		_console = console;
 		_synchronize = synchronize;
@@ -42,7 +46,7 @@ public sealed class SyncCli
 
 		new ArgsHelper().SetEnvironmentByArgs(args);
 
-		var subPath = new ArgsHelper(_appSettings).SubPathOrPathValue(args);
+		var subPath = new ArgsHelper(_appSettings, null, _tenantSettings).SubPathOrPathValue(args);
 		var getSubPathRelative = new ArgsHelper(_appSettings).GetRelativeValue(args);
 		if ( getSubPathRelative != null )
 		{

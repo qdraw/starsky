@@ -12,6 +12,7 @@ using starsky.feature.cloudimport.Services;
 using starsky.foundation.database.Models;
 using starsky.foundation.import.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Storage;
 using starskytest.FakeMocks;
 
@@ -787,5 +788,188 @@ public class CloudImportServiceTest
 		var result = CloudImportService.FilterExtensions(files, providerSettings);
 		var resultNames = result.Select(f => f.Name).ToList();
 		Assert.AreSequenceEqual(expected, resultNames, Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+	}
+
+	private static (CloudImportService Service, List<string> TenantsSeenByImport)
+		TenantService(string providerTenant, string[] activeTenants,
+			ManualResetEventSlim? blocker = null)
+	{
+		var appSettings = new AppSettings
+		{
+			CloudImport = new CloudImportSettings
+			{
+				Providers =
+				[
+					new CloudImportProviderSettings
+					{
+						Id = "test",
+						Enabled = true,
+						Provider = "FakeProvider",
+						TenantId = providerTenant
+					}
+				]
+			}
+		};
+		var seen = new List<string>();
+		var serviceCollection = new ServiceCollection();
+		serviceCollection.AddScoped<ITenantContext, TenantContext>();
+		serviceCollection.AddSingleton<ITenantRegistry>(new FakeTenantRegistry(activeTenants));
+		serviceCollection.AddScoped<ICloudImportClient>(_ => new FakeCloudImportClient
+		{
+			FilesToReturn = [new CloudFile { Id = "1", Name = "photo1.jpg", Path = "/photo1.jpg" }],
+			SyncBlocker = blocker
+		});
+		serviceCollection.AddScoped<IImport>(provider =>
+		{
+			// the tenant of the scope the import runs in
+			seen.Add(provider.GetRequiredService<ITenantContext>().TenantId);
+			return new FakeIImport(new FakeSelectorStorage(
+				new StorageHostFullPathFilesystem(new FakeIWebLogger())));
+		});
+		var scopeFactory = serviceCollection.BuildServiceProvider()
+			.GetRequiredService<IServiceScopeFactory>();
+		return (new CloudImportService(scopeFactory, new FakeIWebLogger(), appSettings), seen);
+	}
+
+	[TestMethod]
+	public async Task SyncAsync_ImportsIntoTheTenantOfTheProvider()
+	{
+		var (service, seen) = TenantService("acme", ["default", "acme"]);
+
+		var result = await service.SyncAsync("test", CloudImportTriggerType.Manual);
+
+		Assert.IsTrue(result.Success);
+		Assert.AreEqual("acme", seen.Single());
+		// the ambient tenant of the caller is back
+		Assert.AreEqual("default", TenantAmbient.Current);
+	}
+
+	[TestMethod]
+	public async Task SyncAsync_DefaultsToTheDefaultTenant()
+	{
+		var (service, seen) = TenantService(string.Empty, ["default", "acme"]);
+
+		await service.SyncAsync("test", CloudImportTriggerType.Manual);
+
+		Assert.AreEqual("default", seen.Single());
+	}
+
+	[TestMethod]
+	public async Task SyncAsync_TenantNotActive_ReturnsErrorAndImportsNothing()
+	{
+		var (service, seen) = TenantService("gone", ["default"]);
+
+		var result = await service.SyncAsync("test", CloudImportTriggerType.Manual);
+
+		Assert.IsFalse(result.Success);
+		Assert.Contains(e => e.Contains("not active"), result.Errors);
+		Assert.IsEmpty(seen);
+	}
+
+	[TestMethod]
+	public async Task SyncAllAsync_OnlyTheProvidersOfTheTenant()
+	{
+		var (service, seen) = TenantService("acme", ["default", "acme"]);
+
+		Assert.IsEmpty(await service.SyncAllAsync(CloudImportTriggerType.Manual, "beta"));
+		Assert.IsEmpty(seen);
+
+		var results = await service.SyncAllAsync(CloudImportTriggerType.Manual, "acme");
+		Assert.HasCount(1, results);
+		Assert.AreEqual("acme", seen.Single());
+	}
+
+	[TestMethod]
+	public void IsSyncInProgressForTenant_NothingRunning_False()
+	{
+		var service = new CloudImportService(null!, null!, new AppSettings());
+
+		Assert.IsFalse(service.IsSyncInProgressForTenant("acme"));
+	}
+
+	[TestMethod]
+	public async Task IsSyncInProgressForTenant_WhileAProviderOfTheTenantRuns()
+	{
+		var blocker = new ManualResetEventSlim(false);
+		var (service, _) = TenantService("acme", ["default", "acme"], blocker);
+
+		var running = Task.Run(async () =>
+			await service.SyncAsync("test", CloudImportTriggerType.Manual),
+			TestContext.CancellationToken);
+		await Task.Delay(50, TestContext.CancellationToken);
+
+		Assert.IsTrue(service.IsSyncInProgressForTenant("acme"));
+		Assert.IsFalse(service.IsSyncInProgressForTenant("beta"));
+
+		blocker.Set();
+		await running;
+		Assert.IsFalse(service.IsSyncInProgressForTenant("acme"));
+	}
+
+	[TestMethod]
+	public async Task IsSyncInProgressForTenant_WhileABatchOfTheTenantRuns()
+	{
+		var blocker = new ManualResetEventSlim(false);
+		var (service, _) = TenantService("acme", ["default", "acme"], blocker);
+
+		var running = Task.Run(async () =>
+			await service.SyncAllAsync(CloudImportTriggerType.Manual, "acme"),
+			TestContext.CancellationToken);
+		await Task.Delay(50, TestContext.CancellationToken);
+
+		Assert.IsTrue(service.IsSyncInProgressForTenant("acme"));
+
+		blocker.Set();
+		await running;
+		Assert.IsFalse(service.IsSyncInProgressForTenant("acme"));
+	}
+
+	[TestMethod]
+	public async Task SyncAllAsync_WithoutCloudImportSettings_ReturnsEmptyList()
+	{
+		var service = new CloudImportService(null!, new FakeIWebLogger(),
+			new AppSettings { CloudImport = null });
+
+		Assert.IsEmpty(await service.SyncAllAsync(CloudImportTriggerType.Manual));
+		Assert.IsEmpty(await service.SyncAllAsync(CloudImportTriggerType.Manual, "acme"));
+	}
+
+	[TestMethod]
+	public async Task SyncAsync_ProviderIdUsedTwice_ReturnsErrorAndImportsNothing()
+	{
+		var appSettings = new AppSettings
+		{
+			CloudImport = new CloudImportSettings
+			{
+				Providers =
+				[
+					new CloudImportProviderSettings { Id = "test", Enabled = true },
+					new CloudImportProviderSettings
+					{
+						Id = "test", Enabled = true, TenantId = "acme"
+					}
+				]
+			}
+		};
+		var logger = new FakeIWebLogger();
+		var service = new CloudImportService(null!, logger, appSettings);
+
+		var result = await service.SyncAsync("test", CloudImportTriggerType.Manual);
+
+		Assert.IsFalse(result.Success);
+		Assert.Contains(e => e.Contains("used more than once"), result.Errors);
+		Assert.Contains(e => e.Item2!.Contains("used more than once"), logger.TrackedExceptions);
+	}
+
+	[TestMethod]
+	public async Task SyncAsync_InvalidTenantId_ReturnsErrorAndImportsNothing()
+	{
+		var (service, seen) = TenantService("../x", ["default"]);
+
+		var result = await service.SyncAsync("test", CloudImportTriggerType.Manual);
+
+		Assert.IsFalse(result.Success);
+		Assert.Contains(e => e.Contains("is not valid"), result.Errors);
+		Assert.IsEmpty(seen);
 	}
 }

@@ -9,6 +9,7 @@ using starsky.foundation.import.Models;
 using starsky.foundation.injection;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 
 [assembly: InternalsVisibleTo("starskytest")]
 
@@ -32,7 +33,19 @@ public class MailImportService(
 
 	internal ConcurrentDictionary<string, DateTime> Processed => _processed;
 
+	// account id to the tenant it imports into, while a sync of it runs
+	private readonly ConcurrentDictionary<string, string> _runningTenants = new();
+
+	// tenants with a SyncAll running: covers the gaps between the accounts of that batch
+	private readonly ConcurrentDictionary<string, byte> _runningTenantBatches = new();
+
 	public bool IsSyncInProgress => _accountLocks.Values.Any(l => l.CurrentCount == 0);
+
+	public bool IsSyncInProgressForTenant(string tenantId)
+	{
+		return _runningTenantBatches.ContainsKey(tenantId) ||
+		       _runningTenants.Values.Contains(tenantId);
+	}
 
 	public Dictionary<string, MailImportResult> GetLastSyncResults()
 	{
@@ -54,6 +67,27 @@ public class MailImportService(
 		return results;
 	}
 
+	public async Task<List<MailImportResult>> SyncAllAsync(MailImportTriggerType triggerType,
+		string tenantId, CancellationToken cancellationToken = default)
+	{
+		_runningTenantBatches[tenantId] = 0;
+		try
+		{
+			var results = new List<MailImportResult>();
+			foreach ( var account in appSettings.MailImport?.GetEnabledAccounts()
+				         .Where(a => a.TenantId == tenantId) ?? [] )
+			{
+				results.Add(await SyncAsync(account.Id, triggerType, cancellationToken));
+			}
+
+			return results;
+		}
+		finally
+		{
+			_runningTenantBatches.TryRemove(tenantId, out _);
+		}
+	}
+
 	public async Task<MailImportResult> SyncAsync(string accountId,
 		MailImportTriggerType triggerType, CancellationToken cancellationToken = default)
 	{
@@ -63,6 +97,13 @@ public class MailImportService(
 			StartTime = DateTime.UtcNow,
 			TriggerType = triggerType
 		};
+
+		// locks, results and the processed keys are keyed by account id: an id used by more than
+		// one account (of different tenants) would share them
+		if ( appSettings.MailImport?.Accounts.Count(p => p.Id == accountId) > 1 )
+		{
+			return Skipped(result, $"Account id '{accountId}' is used more than once");
+		}
 
 		var account = appSettings.MailImport?.Accounts.FirstOrDefault(p => p.Id == accountId);
 		if ( account == null )
@@ -75,14 +116,23 @@ public class MailImportService(
 			return Skipped(result, "Account is disabled");
 		}
 
+		if ( !TenantIdHelper.IsValid(account.TenantId) )
+		{
+			return Skipped(result, $"Tenant id '{account.TenantId}' is not valid");
+		}
+
+		// mark before waiting for the lock, so there is no gap for the tenant check
+		_runningTenants[accountId] = account.TenantId;
 		var accountLock = _accountLocks.GetOrAdd(accountId, _ => new SemaphoreSlim(1, 1));
 		if ( !await accountLock.WaitAsync(0, CancellationToken.None) )
 		{
+			// the running sync of this account owns the entry, and removes it
 			result.Errors.Add("Sync already in progress for this account");
 			result.EndTime = DateTime.UtcNow;
 			return result;
 		}
 
+		var previousTenant = TenantAmbient.Current;
 		var tempFolder = Path.Combine(Path.GetTempPath(), "starsky-mail-import", accountId,
 			Guid.NewGuid().ToString());
 		try
@@ -102,6 +152,8 @@ public class MailImportService(
 		finally
 		{
 			DeleteFolder(tempFolder);
+			_runningTenants.TryRemove(accountId, out _);
+			TenantAmbient.Set(previousTenant);
 			accountLock.Release();
 		}
 
@@ -131,6 +183,19 @@ public class MailImportService(
 	{
 		logger.LogInformation($"[MailImportService] Checking mail for '{account.Id}'");
 
+		// the files are imported into the tenant of the account: a plain scope is always the
+		// default tenant
+		using var scope = serviceScopeFactory.CreateTenantScope(account.TenantId);
+		if ( scope.ServiceProvider.GetService<ITenantRegistry>()?.IsActive(account.TenantId) ==
+		     false )
+		{
+			result.Errors.Add($"Tenant '{account.TenantId}' is not active");
+			return;
+		}
+
+		TenantAmbient.Set(account.TenantId);
+		var import = scope.ServiceProvider.GetRequiredService<IImport>();
+
 		await using var session = await mailClient.OpenAsync(account, cancellationToken);
 		var since = DateTime.UtcNow.AddHours(-Math.Max(1, account.LookbackHours));
 		// mails older than the lookback window are never listed again
@@ -145,9 +210,6 @@ public class MailImportService(
 		var attachments = FilterExtensions(
 			await session.ListAttachmentsAsync(since, cancellationToken), account);
 		result.AttachmentsFound = attachments.Count;
-
-		using var scope = serviceScopeFactory.CreateScope();
-		var import = scope.ServiceProvider.GetRequiredService<IImport>();
 
 		var index = 0;
 		foreach ( var attachment in attachments )

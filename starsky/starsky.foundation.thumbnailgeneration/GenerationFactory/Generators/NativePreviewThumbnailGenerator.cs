@@ -6,6 +6,7 @@ using starsky.foundation.platform.Enums;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.readmeta.Interfaces;
 using starsky.foundation.storage.Interfaces;
@@ -24,9 +25,10 @@ public class NativePreviewThumbnailGenerator(
 	ISelectorStorage selectorStorage,
 	IPreviewImageNativeService imageNativeService,
 	IWebLogger logger,
-	AppSettings appSettings,
 	IReadMetaSubPathStorage readMeta,
-	IFullFilePathExistsService existsService)
+	IFullFilePathExistsService existsService,
+	ITenantSettings tenantSettings,
+	AppSettings appSettings)
 	: INativePreviewThumbnailGenerator
 {
 	private readonly IStorage _storage =
@@ -57,7 +59,7 @@ public class NativePreviewThumbnailGenerator(
 		ThumbnailImageFormat imageFormat)
 	{
 		var nativePreviewHelper = new NativePreviewHelper(imageNativeService, _storage,
-			_tempStorage, appSettings, existsService, readMeta, logger);
+			_tempStorage, existsService, readMeta, logger, tenantSettings);
 
 		var result =
 			await nativePreviewHelper.NativePreviewImage(biggestThumbnailSize, singleSubPath,

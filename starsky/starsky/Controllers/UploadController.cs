@@ -24,6 +24,7 @@ using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.sync.SyncServices;
 using starsky.foundation.thumbnailmeta.Interfaces;
+using starsky.foundation.platform.Tenancy;
 using starsky.Helpers;
 
 namespace starsky.Controllers;
@@ -34,6 +35,7 @@ namespace starsky.Controllers;
 public sealed class UploadController : Controller
 {
 	private readonly AppSettings _appSettings;
+	private readonly ITenantSettings _tenantSettings;
 	private readonly IStorage _iHostStorage;
 	private readonly IImport _import;
 	private readonly IStorage _iStorage;
@@ -50,8 +52,11 @@ public sealed class UploadController : Controller
 		ISelectorStorage selectorStorage, IQuery query,
 		IRealtimeConnectionsService realtimeService, IWebLogger logger,
 		IMetaExifThumbnailService metaExifThumbnailService,
-		IMetaUpdateStatusThumbnailService metaUpdateStatusThumbnailService)
+		IMetaUpdateStatusThumbnailService metaUpdateStatusThumbnailService,
+		ITenantSettings tenantSettings)
 	{
+		// staging of the upload: in the temp folder of the tenant
+		_tenantSettings = tenantSettings;
 		_appSettings = appSettings;
 		_import = import;
 		_query = query;
@@ -107,7 +112,8 @@ public sealed class UploadController : Controller
 			return NotFound(new ImportIndexItem { Status = ImportStatus.ParentDirectoryNotFound });
 		}
 
-		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage);
+		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage,
+			_tenantSettings.TempFolder);
 		return await UploadTempPaths(tempImportPaths, parentDirectory);
 	}
 
@@ -157,7 +163,7 @@ public sealed class UploadController : Controller
 			return NotFound(new ImportIndexItem { Status = ImportStatus.ParentDirectoryNotFound });
 		}
 
-		var chunk = await Request.AddChunkAsync(_appSettings,
+		var chunk = await Request.AddChunkAsync(_tenantSettings.TempFolder,
 			User.Identity?.Name ?? string.Empty, Request.Headers["to"].ToString(),
 			HttpContext.RequestAborted);
 		if ( chunk.Status != ChunkedUploadStatus.Complete )
@@ -174,7 +180,7 @@ public sealed class UploadController : Controller
 	{
 		try
 		{
-			tempImportPaths = await ZipExpandHelper.ExpandAsync(tempImportPaths, _appSettings,
+			tempImportPaths = await ZipExpandHelper.ExpandAsync(tempImportPaths, _tenantSettings.TempFolder,
 				HttpContext.RequestAborted);
 		}
 		catch ( InvalidDataException exception )
@@ -313,10 +319,10 @@ public sealed class UploadController : Controller
 	internal void DeleteParentFolder(string tempPath)
 	{
 		var parentPath = Directory.GetParent(tempPath)?.FullName;
-		// TempFolder ends with a directory separator, the parent does not
+		// TempFolder (of this tenant) ends with a directory separator, the parent does not
 		if ( !string.IsNullOrEmpty(parentPath) &&
 			 Path.TrimEndingDirectorySeparator(parentPath) !=
-			 Path.TrimEndingDirectorySeparator(_appSettings.TempFolder) )
+			 Path.TrimEndingDirectorySeparator(_tenantSettings.TempFolder) )
 		{
 			_iHostStorage.FolderDelete(parentPath);
 		}
@@ -415,7 +421,7 @@ public sealed class UploadController : Controller
 			return NotFound(new ImportIndexItem());
 		}
 
-		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage);
+		var tempImportPaths = await Request.StreamFile(_appSettings, _selectorStorage, _tenantSettings.TempFolder);
 
 		var importedList = new List<string>();
 		foreach ( var tempImportSinglePath in tempImportPaths )

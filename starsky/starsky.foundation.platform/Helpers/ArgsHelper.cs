@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Services;
+using starsky.foundation.platform.Tenancy;
 
 namespace starsky.foundation.platform.Helpers;
 
@@ -41,6 +42,8 @@ public sealed class ArgsHelper
 	///     AppSettings
 	/// </summary>
 	private readonly AppSettings _appSettings = new();
+
+	private readonly ITenantSettings? _tenantSettings;
 
 	/// <summary>
 	///     Console abstraction, use this instead of Console
@@ -140,9 +143,15 @@ public sealed class ArgsHelper
 	/// </summary>
 	/// <param name="appSettings">appSettings</param>
 	/// <param name="console">Console log</param>
-	public ArgsHelper(AppSettings appSettings, IConsole? console = null)
+	/// <param name="tenantSettings">
+	///     the settings of the tenant of the tool (--tenant): needed to read a full --path as a
+	///     subPath of the storage of that tenant
+	/// </param>
+	public ArgsHelper(AppSettings appSettings, IConsole? console = null,
+		ITenantSettings? tenantSettings = null)
 	{
 		_appSettings = appSettings;
+		_tenantSettings = tenantSettings;
 		if ( console != null )
 		{
 			_console = console;
@@ -178,11 +187,45 @@ public sealed class ArgsHelper
 	}
 
 	/// <summary>
+	///     The tenant a command line tool works for: --tenant acme. Default tenant when not used
+	/// </summary>
+	/// <param name="args">args input</param>
+	/// <returns>a valid tenant id</returns>
+	/// <exception cref="ArgumentException">--tenant without a valid tenant id</exception>
+	public static string GetTenant(IReadOnlyList<string> args)
+	{
+		for ( var arg = 0; arg < args.Count; arg++ )
+		{
+			if ( !args[arg].Equals("--tenant", StringComparison.OrdinalIgnoreCase) )
+			{
+				continue;
+			}
+
+			if ( arg + 1 == args.Count || !TenantIdHelper.IsValid(args[arg + 1]) )
+			{
+				throw new ArgumentException(
+					"--tenant needs a tenant id: lowercase letters, digits and dashes");
+			}
+
+			return args[arg + 1];
+		}
+
+		return TenantIdHelper.DefaultTenantId;
+	}
+
+	/// <summary>
 	///     SetEnvironmentByArgs
 	/// </summary>
 	/// <param name="args"></param>
 	public void SetEnvironmentByArgs(IReadOnlyList<string> args)
 	{
+		// --tenant for the whole tool: the storage, index and settings of that tenant. Set here
+		// because every command line tool calls this first
+		if ( args.Any(p => p.Equals("--tenant", StringComparison.OrdinalIgnoreCase)) )
+		{
+			TenantAmbient.Set(GetTenant(args));
+		}
+
 		var shortNameList = ShortNameList.ToArray();
 		var longNameList = LongNameList.ToArray();
 		var envNameList = EnvNameList.ToArray();
@@ -602,6 +645,8 @@ public sealed class ArgsHelper
 			throw new FieldAccessException("AppSettings can't be Null at start");
 		}
 
+		// the paths are not converted to a subPath here: they are host folders (the sources of an
+		// import), so they do not depend on the storage of a tenant
 		var path = GetUserInputPathFromArg(args);
 
 		// To use only with -p or --path > current directory
@@ -724,6 +769,14 @@ public sealed class ArgsHelper
 			throw new FieldAccessException("use with _appSettings in ctor");
 		}
 
+		var isTenant = TenantAmbient.Current != TenantIdHelper.DefaultTenantId;
+		if ( dbStyle && isTenant && _tenantSettings == null )
+		{
+			// the folders of the default tenant would be used to make the subPath
+			throw new ArgumentException(
+				"--path (a full path) can not be used with --tenant, use --subpath");
+		}
+
 		var path = GetUserInputPathFromArg(args);
 
 		// To use only with -p or --path > current directory
@@ -743,10 +796,45 @@ public sealed class ArgsHelper
 
 		if ( dbStyle )
 		{
-			path = _appSettings.FullPathStorageFolderToDatabaseStyle(path);
+			path = isTenant
+				? TenantFullPathToDatabaseStyle(path)
+				: _appSettings.FullPathStorageFolderToDatabaseStyle(path);
 		}
 
 		return path;
+	}
+
+	private static readonly StringComparison[] PathComparisons =
+		[StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase];
+
+	/// <summary>
+	///     A full path to a subPath of the storage of the tenant; a path outside that storage
+	///     would silently become a subPath of another folder
+	/// </summary>
+	/// <exception cref="ArgumentException">path is not in the storage of the tenant</exception>
+	private string TenantFullPathToDatabaseStyle(string path)
+	{
+		var storageFolder = _tenantSettings!.StorageFolder.TrimEnd(Path.DirectorySeparatorChar,
+			Path.AltDirectorySeparatorChar);
+		var fullPath = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar,
+			Path.AltDirectorySeparatorChar);
+		// indexed instead of a ternary: the other operating system can never run in the same
+		// test run, so a ternary would always leave one branch uncovered
+		var comparison = PathComparisons[Convert.ToInt32(OperatingSystem.IsWindows())];
+
+		if ( fullPath.Equals(storageFolder, comparison) )
+		{
+			return "/";
+		}
+
+		if ( !fullPath.StartsWith(storageFolder + Path.DirectorySeparatorChar, comparison) )
+		{
+			throw new ArgumentException(
+				$"--path is not in the storage folder of tenant '{_tenantSettings.TenantId}', " +
+				"use --subpath");
+		}
+
+		return _tenantSettings.FullPathStorageFolderToDatabaseStyle(fullPath);
 	}
 
 	/// <summary>
@@ -814,6 +902,18 @@ public sealed class ArgsHelper
 		}
 
 		return subPathInt;
+	}
+
+	/// <summary>
+	///     Is -p or --path (a full path) used
+	/// </summary>
+	/// <param name="args">input[]</param>
+	/// <returns>true when a full path is asked for</returns>
+	public static bool IsFullPathInArgs(IReadOnlyList<string> args)
+	{
+		return args.Any(arg =>
+			arg.Equals(PathCommandLineArgLong, StringComparison.CurrentCultureIgnoreCase) ||
+			arg.Equals("-p", StringComparison.CurrentCultureIgnoreCase));
 	}
 
 	/// <summary>

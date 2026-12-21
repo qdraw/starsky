@@ -26,7 +26,14 @@ interface IListImageBox {
 }
 
 const ListImageViewSelectContainer: React.FunctionComponent<IListImageBox> = memo(
-  ({ item, className: propsClassName, onSelectionCallback, onDragStart, onDropFiles, children }) => {
+  ({
+    item,
+    className: propsClassName,
+    onSelectionCallback,
+    onDragStart,
+    onDropFiles,
+    children
+  }) => {
     item.isDirectory ??= false;
 
     const className = propsClassName ?? "list-image-box";
@@ -119,8 +126,10 @@ const ListImageViewSelectContainer: React.FunctionComponent<IListImageBox> = mem
                   item.colorClass +
                   " isDirectory-" +
                   item.isDirectory
-                : "box-content colorclass--" + item.colorClass + " isDirectory-" + item.isDirectory) +
-              (isDragOver ? " box-content--drag-over" : "")
+                : "box-content colorclass--" +
+                  item.colorClass +
+                  " isDirectory-" +
+                  item.isDirectory) + (isDragOver ? " box-content--drag-over" : "")
             }
           >
             {children}

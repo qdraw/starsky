@@ -6,6 +6,7 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.thumbnailmeta.Helpers;
 using starsky.foundation.thumbnailmeta.Interfaces;
@@ -54,7 +55,8 @@ public static class Program
 		// Help and other Command Line Tools args are included in the MetaThumbnail tools 
 		var cmdLineTool = new MetaThumbnailCommandLineHelper(
 			selectorStorage, appSettings, console, metaExifThumbnailService,
-			statusThumbnailService, logger);
+			statusThumbnailService, logger,
+			serviceProvider.GetRequiredService<ITenantSettings>());
 		await cmdLineTool.CommandLineAsync(args);
 	}
 }

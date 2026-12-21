@@ -13,6 +13,20 @@ public class FakeIMailImportService : IMailImportService
 	public bool IsSyncInProgress => false;
 	public Dictionary<string, MailImportResult> LastSyncResults { get; } = new();
 
+	public List<(string tenantId, MailImportTriggerType trigger)> TenantCalls { get; } = [];
+
+	public bool IsSyncInProgressForTenant(string tenantId)
+	{
+		return false;
+	}
+
+	public Task<List<MailImportResult>> SyncAllAsync(MailImportTriggerType triggerType,
+		string tenantId, CancellationToken cancellationToken = default)
+	{
+		TenantCalls.Add((tenantId, triggerType));
+		return Task.FromResult(new List<MailImportResult>());
+	}
+
 	public Dictionary<string, MailImportResult> GetLastSyncResults()
 	{
 		return new Dictionary<string, MailImportResult>(LastSyncResults);

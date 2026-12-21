@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Services;
 using starsky.foundation.storage.Storage;
@@ -37,6 +39,8 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 	                                                         host:    unpadded prefix, as used for full host paths
 	                               -r, --recursive           Include files in sub directories
 	                               --json                    Output a JSON array instead of tab separated lines
+	                               --tenant <id>             Accepted like the other tools, but has no effect:
+	                                                         the hash only depends on the file content
 	                               -h, --help                Show this help
 	                               --version                 Show the version
 
@@ -125,6 +129,17 @@ public class FileHashCommandLineService : IFileHashCommandLineService
 					break;
 				case "--json":
 					json = true;
+					break;
+				case "--tenant":
+					// no database or tenant storage is used: validated and ignored, so a script
+					// can pass --tenant to every tool
+					if ( !queue.TryDequeue(out var tenant) || !TenantIdHelper.IsValid(tenant) )
+					{
+						errorMessage =
+							"--tenant needs a tenant id: lowercase letters, digits and dashes";
+						return false;
+					}
+
 					break;
 				default:
 					if ( arg.StartsWith('-') && arg.Length > 1 )

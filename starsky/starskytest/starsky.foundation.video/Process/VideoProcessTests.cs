@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Services;
 using starsky.foundation.storage.Storage;
 using starsky.foundation.video.GetDependencies.Models;
@@ -36,7 +37,8 @@ public class VideoProcessTests
 
 		_videoProcess = new VideoProcess(selectorStorage, _ffMpegDownload,
 			thumbnailPost, logger,
-			new FullFilePathExistsService(selectorStorage, new AppSettings()));
+			new FullFilePathExistsService(selectorStorage,
+				new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings())));
 	}
 
 	[TestCleanup]
@@ -146,7 +148,8 @@ public class VideoProcessTests
 		_ffMpegDownload.StubScript = "#!/bin/bash\nexit 1";
 		var sut = new VideoProcess(selectorStorage, _ffMpegDownload,
 			new VideoProcessThumbnailPost(selectorStorage), logger,
-			new FullFilePathExistsService(selectorStorage, new AppSettings()));
+			new FullFilePathExistsService(selectorStorage,
+				new TenantSettings(TenantIdHelper.DefaultTenantId, new AppSettings())));
 
 		var result = await sut.RunVideo("/test.mp4", "hash", type);
 

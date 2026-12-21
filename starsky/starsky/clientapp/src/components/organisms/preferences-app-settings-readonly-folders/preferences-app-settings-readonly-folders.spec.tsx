@@ -303,7 +303,10 @@ describe("PreferencesAppSettingsReadonlyFolders", () => {
         await mockResult;
       });
 
-      expect(fetchPostSpy).toHaveBeenCalledWith(expect.anything(), "ReadOnlyFolders%5B0%5D=%2Frenamed");
+      expect(fetchPostSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        "ReadOnlyFolders%5B0%5D=%2Frenamed"
+      );
 
       act(() => {
         component.unmount();

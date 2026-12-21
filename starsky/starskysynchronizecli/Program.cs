@@ -5,6 +5,7 @@ using starsky.foundation.injection;
 using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.sync.Helpers;
 using starsky.foundation.sync.SyncInterfaces;
@@ -44,6 +45,7 @@ public static class Program
 		var logger = serviceProvider.GetRequiredService<IWebLogger>();
 
 		// Help and other Command Line Tools args are included in the SyncCLI 
-		await new SyncCli(synchronize, appSettings, console, selectorStorage, logger).Sync(args);
+		await new SyncCli(synchronize, appSettings, console, selectorStorage, logger,
+			serviceProvider.GetRequiredService<ITenantSettings>()).Sync(args);
 	}
 }

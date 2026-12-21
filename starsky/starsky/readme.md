@@ -206,6 +206,8 @@ and the desktop app other locations are used, see the matching getting-started p
     `DemoUnsafeDeleteStorageFolder` is enabled **the storage folder is deleted on every startup**, use
     it only together with a throwaway `app__storageFolder` _(default false)_. `DemoData` contains the
     data used to seed the demo
+    `DemoTenantIds` lists other tenants that are reset and seeded too, a tenant that is not listed is
+    never deleted _(default empty: only the default tenant)_
 67. `McpEnabled` _(default false)_, `McpAllowWrite` _(default false)_ and `McpMaxItemsPerCall`
     _(default 25)_ - see [MCP for AI agents](/docs/features/mcp)
 68. `RawDecodeThumbnail` - Make thumbnails of RAW files by decoding the sensor data (managed code,

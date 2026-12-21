@@ -28,6 +28,43 @@
   margin-bottom: 10px;
 }
 
+.preferences-tenants__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.preferences-tenants__item {
+  padding: 6px 10px;
+}
+
+.preferences-tenants__item:nth-child(even) {
+  background-color: #eceff1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .preferences-tenants__item:nth-child(odd) {
+    background-color: #263238;
+  }
+  .preferences-tenants__item:nth-child(even) {
+    background-color: #455a64;
+  }
+}
+
+.form-control.preferences-tenant-members__field {
+  width: 40%;
+  margin-right: 2%;
+  vertical-align: middle;
+}
+
+.preferences-tenant-members__table td {
+  padding: 4px 10px 4px 0;
+}
+
+.preferences--tenant-members .warning-box {
+  margin-top: 10px;
+}
+
 .preferences-tabs {
   display: flex;
   gap: 10px;

@@ -9,7 +9,6 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using starsky.foundation.platform.Helpers.Slug;
-using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Services;
 
 namespace starsky.foundation.http.Streaming;
@@ -66,10 +65,10 @@ public static class ChunkedUploadHelper
 	///     guesses the upload id can not add chunks to it, and the destination can not change
 	///     between chunks. The hash keeps the folder name free of user input.
 	/// </summary>
-	private static string ChunkFolder(AppSettings appSettings, string uploadId, string owner,
+	private static string ChunkFolder(string tempFolder, string uploadId, string owner,
 		string destination)
 	{
-		return Path.Combine(appSettings.TempFolder,
+		return Path.Combine(tempFolder,
 			OwnerPrefix(owner) + Hash(destination + "\n" + uploadId, 32));
 	}
 
@@ -87,7 +86,7 @@ public static class ChunkedUploadHelper
 	/// <summary>
 	///     Store one chunk. Resending the same chunk overwrites it (safe to retry).
 	/// </summary>
-	public static async Task<ChunkedUploadResult> AddChunkAsync(AppSettings appSettings,
+	public static async Task<ChunkedUploadResult> AddChunkAsync(string tempFolder,
 		Stream chunkBody, ChunkInfo chunk, CancellationToken cancellationToken = default)
 	{
 		var invalid = Validate(chunk);
@@ -96,10 +95,10 @@ public static class ChunkedUploadHelper
 			return invalid;
 		}
 
-		RemoveStaleChunkFolders(appSettings);
+		RemoveStaleChunkFolders(tempFolder);
 
-		var folder = ChunkFolder(appSettings, chunk.UploadId, chunk.Owner, chunk.Destination);
-		if ( !Directory.Exists(folder) && ActiveUploads(appSettings, chunk.Owner) >=
+		var folder = ChunkFolder(tempFolder, chunk.UploadId, chunk.Owner, chunk.Destination);
+		if ( !Directory.Exists(folder) && ActiveUploads(tempFolder, chunk.Owner) >=
 			MaxActiveUploadsPerOwner )
 		{
 			return ChunkedUploadResult.Fail(ChunkedUploadStatus.TooManyUploads,
@@ -135,7 +134,7 @@ public static class ChunkedUploadHelper
 				"'file-sha256' header is required on the last chunk");
 		}
 
-		return await MergeAsync(appSettings, folder, total,
+		return await MergeAsync(tempFolder, folder, total,
 			new MergeExpectation(chunk.FileName, chunk.ExpectedFileSize, chunk.ExpectedSha256),
 			cancellationToken);
 	}
@@ -180,9 +179,9 @@ public static class ChunkedUploadHelper
 			: null;
 	}
 
-	private static int ActiveUploads(AppSettings appSettings, string owner)
+	private static int ActiveUploads(string tempFolder, string owner)
 	{
-		return Directory.GetDirectories(appSettings.TempFolder, OwnerPrefix(owner) + "*").Length;
+		return Directory.GetDirectories(tempFolder, OwnerPrefix(owner) + "*").Length;
 	}
 
 	/// <summary>
@@ -243,7 +242,7 @@ public static class ChunkedUploadHelper
 	/// </summary>
 	internal sealed record MergeExpectation(string FileName, long? FileSize, string Sha256);
 
-	internal static async Task<ChunkedUploadResult> MergeAsync(AppSettings appSettings,
+	internal static async Task<ChunkedUploadResult> MergeAsync(string tempFolder,
 		string folder, int total, MergeExpectation expectation,
 		CancellationToken cancellationToken, long maxTotalBytes = MaxTotalBytes)
 	{
@@ -261,7 +260,7 @@ public static class ChunkedUploadHelper
 			return new ChunkedUploadResult { Status = ChunkedUploadStatus.Incomplete, Total = total };
 		}
 
-		var outputFolder = Path.Combine(appSettings.TempFolder,
+		var outputFolder = Path.Combine(tempFolder,
 			"stream_" + Base32.Encode(FileHash.GenerateRandomBytes(4)));
 		var outputPath = Path.Combine(outputFolder, SafeFileName(fileName));
 		var success = false;
@@ -398,11 +397,11 @@ public static class ChunkedUploadHelper
 		return slug + ( validExtension ? extension : ".unknown" );
 	}
 
-	internal static void RemoveStaleChunkFolders(AppSettings appSettings)
+	internal static void RemoveStaleChunkFolders(string tempFolder)
 	{
 		try
 		{
-			foreach ( var dir in Directory.GetDirectories(appSettings.TempFolder, "chunks_*") )
+			foreach ( var dir in Directory.GetDirectories(tempFolder, "chunks_*") )
 			{
 				if ( DateTime.UtcNow - Directory.GetLastWriteTimeUtc(dir) > StaleAfter )
 				{
