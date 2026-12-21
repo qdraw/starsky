@@ -126,22 +126,41 @@ def focus_page():
     time.sleep(0.3)
 
 
-def open_menu_item(name):
-    """Open the hamburger menu and click `name`.
+def activate(node):
+    """Trigger the node's default AT-SPI action; mouse clicks at AT-SPI coordinates proved unreliable
+    for the header bar popover under Xvfb (the popover never showed up)."""
+    try:
+        if node.queryAction().doAction(0):
+            return
+    except Exception:
+        pass
+    click(node)
 
-    The first click can be lost while the window is still mapping, and the popover closes again when
-    it loses focus; so retry, and only click the toggle while the popover is not open.
-    """
+
+def dump_tree(root, label):
+    lines = [f"--- AT-SPI tree: {label}"]
+    for node in walk(root):
+        try:
+            lines.append(f"{node.getRoleName()!r} {node.name!r} {node.getState().getStates()}")
+        except Exception:
+            continue
+    print("\n".join(lines[:200]), flush=True)
+
+
+def open_menu_item(name):
+    """Open the hamburger menu and activate `name`; retries because the popover can close again."""
     for _ in range(5):
         toggle = find("toggle button", root=main_windows()[-1])
         if not toggle.getState().contains(pyatspi.STATE_CHECKED):
-            click(toggle)
+            activate(toggle)
         try:
             item = find("menu item", name, timeout=4)
         except Failure:
             continue
-        click(item)
+        activate(item)
         return
+    screenshot("menu-failure")
+    dump_tree(app_node(), f"menu item '{name}' not found")
     raise Failure(f"timed out waiting for menu item '{name}'")
 
 
