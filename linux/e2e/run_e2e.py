@@ -127,8 +127,22 @@ def focus_page():
 
 
 def open_menu_item(name):
-    click(find("toggle button", root=main_windows()[-1]))
-    click(find("menu item", name))
+    """Open the hamburger menu and click `name`.
+
+    The first click can be lost while the window is still mapping, and the popover closes again when
+    it loses focus; so retry, and only click the toggle while the popover is not open.
+    """
+    for _ in range(5):
+        toggle = find("toggle button", root=main_windows()[-1])
+        if not toggle.getState().contains(pyatspi.STATE_CHECKED):
+            click(toggle)
+        try:
+            item = find("menu item", name, timeout=4)
+        except Failure:
+            continue
+        click(item)
+        return
+    raise Failure(f"timed out waiting for menu item '{name}'")
 
 
 # ---- app session -----------------------------------------------------------------------------
@@ -230,7 +244,9 @@ class Session:
     def wait_for_page(self, route_start="/"):
         wait_for("the Local backend", self.backend_port, 60)
         port = self.backend_port()
-        wait_for("the page was requested", lambda: any(r.startswith(route_start) for r in safe_state(port)["requests"]), 60)
+        # /api/health is polled by the app itself and also starts with "/", so skip the API and the test hooks
+        wait_for("the page was requested", lambda: any(
+            r.startswith(route_start) and not r.startswith(("/api/", "/__")) for r in safe_state(port)["requests"]), 60)
         find("frame", "Starsky", timeout=60)
         return port
 
@@ -257,7 +273,7 @@ def scenario_shortcuts_and_menu(s):
     """Ctrl+E, Ctrl+Shift+K, F5, Ctrl+Shift+R, Ctrl+N, and the hamburger menu entries."""
     port = s.wait_for_page()
     check("expected one window at start", len(main_windows()) == 1)
-    check("Starsky user agent", any("starsky/" in a for a in safe_state(port)["agents"]))
+    wait_for("Starsky user agent", lambda: any("starsky/" in a for a in safe_state(port)["agents"]))
 
     key("ctrl+e")
     wait_for("Ctrl+E reached the web app", lambda: key_events(port, "e", shift=False))
