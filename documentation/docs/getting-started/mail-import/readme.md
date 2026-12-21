@@ -116,6 +116,33 @@ The server local time zone is used.
 An invalid expression is logged and that account is not scheduled. It does not silently fall back
 to the frequency settings.
 
+## Import into a tenant
+
+Every account imports into one [tenant](../../features/multi-tenancy.md), set with `TenantId`. Empty or left out is
+the `default` tenant. Use one account for each tenant that needs mail import, with a unique `Id` for each.
+
+- The attachments are imported into the storage folder of that tenant, also for the scheduled sync.
+- On `/t/{tenant}/api/mail-import/...` a user only sees the accounts, the status and the results of that tenant.
+  Another tenant's account answers `404`, and `POST sync` only starts the accounts of that tenant.
+- `TenantId` is trimmed and lowercased, and must be a valid tenant id. An invalid id, or a tenant that is not
+  active (disabled or deleted), makes the sync return an error before it connects to the mailbox.
+- The `Id` of an account must be unique over all tenants: a sync of an `Id` that is used more than once returns an
+  error, so tenants never share results or locks.
+- The configuration is shared by all tenants, so when there is more than one tenant only a platform administrator
+  can change it (including `TenantId`).
+
+```json
+{
+  "app": {
+    "MailImport": {
+      "Accounts": [
+        { "Id": "gpx-acme", "Enabled": true, "TenantId": "acme", "Provider": "Gmail" }
+      ]
+    }
+  }
+}
+```
+
 ## Duplicates
 
 Mails are checked again on every run within `LookbackHours`. Attachments that are already in the

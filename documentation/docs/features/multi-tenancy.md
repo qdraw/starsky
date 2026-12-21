@@ -122,4 +122,5 @@ free again.
 * Every log line of a request has the scope `TenantId`.
 * The health check (`/api/health/details`) checks the folders of the tenant in the url.
 * Cloud import imports into the tenant set with `TenantId` on each provider, see [Cloud Import](import/cloudimport.md#import-into-a-tenant). Demo mode (`DemoUnsafeDeleteStorageFolder`) resets the default tenant, and the other tenants that are listed in `DemoTenantIds`: a tenant that is not listed is never deleted.
+* Mail import imports into the tenant set with `TenantId` on each account, see [Mail import](../getting-started/mail-import/readme.md#import-into-a-tenant).
 * Services that are the same for everybody are not per tenant: downloads of ExifTool, FFmpeg and the geo data set, the update check and the package telemetry.

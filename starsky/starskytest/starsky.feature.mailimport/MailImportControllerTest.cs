@@ -1,9 +1,11 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using starsky.feature.mailimport;
 using starsky.feature.mailimport.Controllers;
 using starsky.feature.mailimport.Services;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starskytest.FakeMocks;
 
 namespace starskytest.starsky.feature.mailimport;
@@ -86,5 +88,58 @@ public class MailImportControllerTest
 		var controller = new MailImportController(new FakeIMailImportService(),
 			new FakeIUpdateBackgroundTaskQueue(), new AppSettings { MailImport = null });
 		Assert.IsInstanceOfType<BadRequestObjectResult>(await controller.TriggerSyncAll());
+	}
+
+	private static (MailImportController, FakeIUpdateBackgroundTaskQueue) TenantController(
+		string requestTenant)
+	{
+		var queue = new FakeIUpdateBackgroundTaskQueue();
+		var settings = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts =
+				[
+					new MailImportAccountSettings { Id = "mine", Enabled = true, TenantId = "acme" },
+					new MailImportAccountSettings { Id = "default-one", Enabled = true }
+				]
+			}
+		};
+		var service = new FakeIMailImportService();
+		service.LastSyncResults["mine"] = new MailImportResult { AccountId = "mine" };
+		service.LastSyncResults["default-one"] = new MailImportResult { AccountId = "default-one" };
+		var context = new TenantContext();
+		context.SetTenant(requestTenant, false);
+		return (new MailImportController(service, queue, settings, context), queue);
+	}
+
+	[TestMethod]
+	public void Status_OnlyShowsTheAccountsOfTheTenant()
+	{
+		var (controller, _) = TenantController("acme");
+
+		var result = controller.GetStatus() as OkObjectResult;
+
+		var json = System.Text.Json.JsonSerializer.Serialize(result?.Value);
+		Assert.Contains("\"id\":\"mine\"", json);
+		Assert.DoesNotContain("default-one", json);
+	}
+
+	[TestMethod]
+	public async Task TriggerSync_AccountOfAnotherTenant_NotFound()
+	{
+		var (controller, queue) = TenantController("acme");
+
+		Assert.IsInstanceOfType<NotFoundObjectResult>(await controller.TriggerSync("default-one"));
+		Assert.IsNull(queue.LastQueuedJob);
+	}
+
+	[TestMethod]
+	public async Task TriggerSyncAll_TenantWithoutAccounts_BadRequest()
+	{
+		var (controller, queue) = TenantController("beta");
+
+		Assert.IsInstanceOfType<BadRequestObjectResult>(await controller.TriggerSyncAll());
+		Assert.IsNull(queue.LastQueuedJob);
 	}
 }

@@ -51,6 +51,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
   real-time messages. One login, a role per tenant, a platform administrator and a tenant switcher.
   The default tenant keeps the existing folders and urls, see
   [Multi-tenancy](/docs/features/multi-tenancy) (PR #3446)
+- [x] (Added) _Back-end_ Multi-tenancy: mail import imports into the tenant set with `TenantId` on each account (PR #3446)
 - [x] (Added) _Back-end_ _Front-end_ Multi-tenancy: a tenant administrator can set a picture for a tenant,
   shown in the tenant switcher; the register page can create an account in a chosen tenant (PR #3446)
 - [x] (Added) _Back-end_ _Front-end_ Multi-tenancy: a platform administrator can change the folders of a

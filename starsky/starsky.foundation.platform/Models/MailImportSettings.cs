@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using starsky.foundation.platform.Tenancy;
 
 namespace starsky.foundation.platform.Models;
 
@@ -22,6 +23,14 @@ public class MailImportSettings
 	}
 
 	/// <summary>
+	///     The accounts that import into one tenant
+	/// </summary>
+	public List<MailImportAccountSettings> GetAccountsOfTenant(string tenantId)
+	{
+		return Accounts.Where(p => p.TenantId == tenantId).ToList();
+	}
+
+	/// <summary>
 	///     For the scheduler: enabled accounts that have a cron or a frequency
 	/// </summary>
 	public List<MailImportAccountSettings> GetEnabledScheduledAccounts()
@@ -41,6 +50,19 @@ public class MailImportAccountSettings
 	///     Unique identifier for this account configuration
 	/// </summary>
 	public string Id { get; set; } = string.Empty;
+
+	/// <summary>
+	///     The tenant that receives the imported files (and sees this account). Empty is the
+	///     default tenant. The configuration itself is process wide: only a platform
+	///     administrator can change it when there is more than one tenant
+	/// </summary>
+	public string TenantId
+	{
+		get;
+		set => field = string.IsNullOrWhiteSpace(value)
+			? TenantIdHelper.DefaultTenantId
+			: value.Trim().ToLowerInvariant();
+	} = TenantIdHelper.DefaultTenantId;
 
 	/// <summary>
 	///     Enable or disable this account

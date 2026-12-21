@@ -11,6 +11,7 @@ using starsky.feature.mailimport.Services;
 using starsky.foundation.database.Models;
 using starsky.foundation.import.Interfaces;
 using starsky.foundation.platform.Models;
+using starsky.foundation.platform.Tenancy;
 using starskytest.FakeMocks;
 
 namespace starskytest.starsky.feature.mailimport;
@@ -315,5 +316,108 @@ public class MailImportServiceTest
 				Directory.Delete(folder, true);
 			}
 		}
+	}
+
+	private static (MailImportService, FakeMailImportClient, List<string>) TenantService(
+		string accountTenant, string[] activeTenants)
+	{
+		var client = new FakeMailImportClient();
+		var seen = new List<string>();
+		var services = new ServiceCollection();
+		services.AddScoped<ITenantContext, TenantContext>();
+		services.AddSingleton<ITenantRegistry>(new FakeTenantRegistry(activeTenants));
+		services.AddScoped<IImport>(provider =>
+		{
+			// the tenant of the scope the import runs in
+			seen.Add(provider.GetRequiredService<ITenantContext>().TenantId);
+			return new FakeIImportForImportTest
+			{
+				ImporterFunc = (_, _) => [new ImportIndexItem { Status = ImportStatus.Ok }]
+			};
+		});
+		var scopeFactory = services.BuildServiceProvider()
+			.GetRequiredService<IServiceScopeFactory>();
+		var appSettings = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts =
+				[
+					new MailImportAccountSettings
+					{
+						Id = "acc", Enabled = true, TenantId = accountTenant
+					}
+				]
+			}
+		};
+		return (new MailImportService(scopeFactory, client, new FakeIWebLogger(), appSettings),
+			client, seen);
+	}
+
+	[TestMethod]
+	public async Task Sync_ImportsIntoTheTenantOfTheAccount()
+	{
+		var (service, client, seen) = TenantService("acme", ["default", "acme"]);
+		client.Attachments.Add(Att("1", "a.gpx"));
+
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual,
+			TestContext.CancellationToken);
+
+		Assert.AreEqual(1, result.AttachmentsImportedSuccessfully);
+		Assert.AreEqual("acme", seen.Single());
+		// the ambient tenant of the caller is back
+		Assert.AreEqual("default", TenantAmbient.Current);
+	}
+
+	[TestMethod]
+	public async Task Sync_TenantNotActive_DoesNotConnect()
+	{
+		var (service, client, seen) = TenantService("gone", ["default"]);
+
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual,
+			TestContext.CancellationToken);
+
+		Assert.Contains(e => e.Contains("not active"), result.Errors);
+		Assert.IsEmpty(seen);
+		Assert.AreEqual(0, client.OpenCount);
+	}
+
+	[TestMethod]
+	public async Task SyncAll_OnlyTheAccountsOfTheTenant()
+	{
+		var (service, _, seen) = TenantService("acme", ["default", "acme"]);
+
+		Assert.IsEmpty(await service.SyncAllAsync(MailImportTriggerType.Manual, "beta",
+			TestContext.CancellationToken));
+		Assert.HasCount(1, await service.SyncAllAsync(MailImportTriggerType.Manual, "acme",
+			TestContext.CancellationToken));
+		Assert.IsFalse(service.IsSyncInProgressForTenant("acme"));
+		Assert.IsNotNull(seen);
+	}
+
+	[TestMethod]
+	public async Task Sync_DuplicateAccountId_Skipped()
+	{
+		var client = new FakeMailImportClient();
+		var scopeFactory = new ServiceCollection().BuildServiceProvider()
+			.GetRequiredService<IServiceScopeFactory>();
+		var appSettings = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts =
+				[
+					new MailImportAccountSettings { Id = "acc", Enabled = true },
+					new MailImportAccountSettings { Id = "acc", Enabled = true, TenantId = "acme" }
+				]
+			}
+		};
+		var service = new MailImportService(scopeFactory, client, new FakeIWebLogger(), appSettings);
+
+		var result = await service.SyncAsync("acc", MailImportTriggerType.Manual,
+			TestContext.CancellationToken);
+
+		Assert.IsTrue(result.SkippedNoInput);
+		Assert.AreEqual(0, client.OpenCount);
 	}
 }
