@@ -279,7 +279,7 @@ impl App {
         }
         let toolbar = adw::ToolbarView::new();
         let header = adw::HeaderBar::new();
-        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&crate::primary_menu(self.lang)).build());
+        header.pack_end(&gtk::MenuButton::builder().icon_name("open-menu-symbolic").primary(true).menu_model(&crate::primary_menu(self.lang)).build());
         toolbar.add_top_bar(&header);
         toolbar.set_content(Some(&webview));
         let window = adw::ApplicationWindow::builder()

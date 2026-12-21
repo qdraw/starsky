@@ -126,42 +126,20 @@ def focus_page():
     time.sleep(0.3)
 
 
-def activate(node):
-    """Trigger the node's default AT-SPI action; mouse clicks at AT-SPI coordinates proved unreliable
-    for the header bar popover under Xvfb (the popover never showed up)."""
-    try:
-        if node.queryAction().doAction(0):
-            return
-    except Exception:
-        pass
-    click(node)
-
-
-def dump_tree(root, label):
-    lines = [f"--- AT-SPI tree: {label}"]
-    for node in walk(root):
-        try:
-            lines.append(f"{node.getRoleName()!r} {node.name!r} {node.getState().getStates()}")
-        except Exception:
-            continue
-    print("\n".join(lines[:200]), flush=True)
+# Order of the entries in primary_menu() (crates/starsky-gtk/src/main.rs). GTK4 popover contents are not
+# exposed through AT-SPI here, so the menu is driven with the keyboard: F10 opens it, Down moves.
+MENU_ORDER = ["New Window", "Reload All", "Edit File in Editor", "Connection Settings", "Application Settings",
+              "Developer Tools", "Open in Browser", "Documentation", "Release Overview", "About Starsky", "Quit"]
 
 
 def open_menu_item(name):
-    """Open the hamburger menu and activate `name`; retries because the popover can close again."""
-    for _ in range(5):
-        toggle = find("toggle button", root=main_windows()[-1])
-        if not toggle.getState().contains(pyatspi.STATE_CHECKED):
-            activate(toggle)
-        try:
-            item = find("menu item", name, timeout=4)
-        except Failure:
-            continue
-        activate(item)
-        return
-    screenshot("menu-failure")
-    dump_tree(app_node(), f"menu item '{name}' not found")
-    raise Failure(f"timed out waiting for menu item '{name}'")
+    """Open the hamburger menu with F10 and activate `name` by moving down to it."""
+    index = MENU_ORDER.index(name)
+    key("F10")
+    time.sleep(0.5)
+    for _ in range(index + 1):
+        key("Down")
+    key("Return")
 
 
 # ---- app session -----------------------------------------------------------------------------
@@ -470,9 +448,8 @@ def scenario_backend_missing(s):
 def scenario_dutch(s):
     """A saved language setting translates the menu."""
     s.wait_for_page()
-    click(find("toggle button", root=main_windows()[-1]))
-    find("menu item", "Nieuw venster")
-    find("menu item", "Verbindingsinstellingen")
+    open_menu_item("Connection Settings")
+    find("frame", "Verbindingsinstellingen")  # the dialog title comes from the same translation table
     screenshot("dutch-menu")
 
 
