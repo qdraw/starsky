@@ -48,6 +48,12 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 - [x] (Removed) _Tools_ The old `starsky-tools/thumbnail` Node.js client, including its CI steps and
   documentation (PR #3601)
+- [x] (Added) _Back-end_ Mail import inside the web application: attachments are fetched from an
+  IMAP mailbox (MailKit) on a cron schedule and imported, with `MailImportController` endpoints,
+  provider presets and settings in `AppSettings`. See the mail import guide in the documentation
+  (PR #3596)
+- [x] (Removed) _Tools_ The old `starsky-tools/mail` Node.js script, replaced by the integrated mail
+  import (PR #3596)
 - [x] (Added) _Back-end_ _Front-end_ iOS Live Photos: a `.heic`/`.jpg` and a `.mov` with the same name
   in the same folder are paired (`livePhotoVideoPath` in the detail view response, no database
   change). The detail view shows a Live Photo badge that plays the preloaded clip, with the iOS options
