@@ -33,6 +33,5 @@
 -   [end2end](end2end/readme.md) Cypress end2end testing
 -   [localtunnel](localtunnel/readme.md) debug clientapp (port 3000 + 5000) on mobile
 -   [mock](mock/readme.md) mock of api
--   [thumbnail](thumbnail/readme.md) remote client to generate thumbnails
 -   [release-tools](release-tools/readme.md) pipeline helpers for release end2end
 -   [slack-notification](slack-notification/readme.md) send slack notifications in pipelines

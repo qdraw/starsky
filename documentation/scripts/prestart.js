@@ -282,11 +282,6 @@ copyFileSync("starsky-tools/mock/readme.md", "advanced-options/starsky-tools/moc
 
 
 copyFileSync(
-	"starsky-tools/thumbnail/readme.md",
-	"advanced-options/starsky-tools/thumbnail/readme.md"
-);
-
-copyFileSync(
 	"starsky-tools/release-tools/readme.md",
 	"advanced-options/starsky-tools/release-tools/readme.md"
 );

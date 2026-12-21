@@ -70,11 +70,4 @@ steps:
       name: "starsky_tools_mock_vulnerabilities"
       displayName: 'Tools/mock vulnerabilities check'
       targetFolder: "$(Build.SourcesDirectory)/starsky-tools/mock"
-      action: 'find-vulnerabilities'
-
-  - template: /pipelines/azure/steps/audit_npm.yml
-    parameters:
-      name: "starsky_tools_thumbnail_vulnerabilities"
-      displayName: 'Tools/thumbnail vulnerabilities check'
-      targetFolder: "$(Build.SourcesDirectory)/starsky-tools/thumbnail"
       action: 'find-vulnerabilities'      
