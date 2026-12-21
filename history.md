@@ -44,7 +44,7 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 >
 > Always end every history row with the pull request number, for example `(PR #3581)`
 
-## version 0.9.13 - 2026-12-? {#0.9.13}
+## version 0.9.13 - 2026-12-21 {#0.9.13}
 
 - [x] (Removed) _Tools_ The old `starsky-tools/thumbnail` Node.js client is removed, including its
   CI steps and documentation (PR #3601)
