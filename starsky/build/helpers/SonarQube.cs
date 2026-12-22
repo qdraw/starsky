@@ -31,6 +31,7 @@ public static class SonarQube
 	/// <summary>
 	///     @see: https://www.nuget.org/packages/dotnet-sonarscanner
 	/// </summary>
+	// renovate: datasource=nuget depName=dotnet-sonarscanner
 	private const string SonarQubePackageVersion = "12.2.0";
 
 	private const string SonarQubeDotnetSonarScannerApi =
