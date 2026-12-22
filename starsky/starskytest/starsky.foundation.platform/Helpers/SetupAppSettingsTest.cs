@@ -125,6 +125,38 @@ public sealed class SetupAppSettingsTest
 	}
 
 	[TestMethod]
+	public async Task MergeJsonFiles_MailImportFromPatchFile()
+	{
+		var testDir = Path.Combine(new AppSettings().BaseDirectoryProject, "_test");
+		if ( _hostStorage.ExistFolder(testDir) )
+		{
+			_hostStorage.FolderDelete(testDir);
+		}
+
+		_hostStorage.CreateDirectory(testDir);
+
+		await _hostStorage.WriteStreamAsync(StringToStreamHelper.StringToStream(
+				"{\n  \"app\": {\n \"StorageFolder\": \"/data/test\" }\n}\n"),
+			Path.Combine(testDir, "appsettings.json"));
+
+		await _hostStorage.WriteStreamAsync(StringToStreamHelper.StringToStream(
+				"{\n  \"app\": {\n \"MailImport\": { \"Accounts\": [ { " +
+				"\"Id\": \"test-account\", \"Enabled\": true, \"Provider\": \"Gmail\", " +
+				"\"Cron\": \"0 */2 * * *\", \"Extensions\": [\"gpx\"] } ] } }\n}\n"),
+			Path.Combine(testDir, "appsettings.patch.json"));
+
+		var result = await SetupAppSettings.MergeJsonFiles(testDir);
+
+		Assert.HasCount(1, result.MailImport!.Accounts);
+		var account = result.MailImport.Accounts[0];
+		Assert.AreEqual("test-account", account.Id);
+		Assert.IsTrue(account.Enabled);
+		Assert.AreEqual("Gmail", account.Provider);
+		Assert.AreEqual("0 */2 * * *", account.Cron);
+		Assert.AreEqual("gpx", account.Extensions[0]);
+	}
+
+	[TestMethod]
 	public async Task MergeJsonFiles_StackMachineNamePatchFile()
 	{
 		var testDir = Path.Combine(new AppSettings().BaseDirectoryProject, "_test");

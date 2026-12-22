@@ -1180,6 +1180,40 @@ public sealed class AppSettingsCompareHelperTest
 	}
 
 	[TestMethod]
+	public void AppSettingsMailImport()
+	{
+		var source = new AppSettings();
+		var to = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts = [new MailImportAccountSettings { Id = "to/test" }]
+			}
+		};
+
+		var differences = AppSettingsCompareHelper.Compare(source, to);
+
+		Assert.AreEqual("to/test", source.MailImport!.Accounts[0].Id);
+		Assert.Contains("mailimport", differences);
+	}
+
+	[TestMethod]
+	public void AppSettingsMailImport_Ignore_DefaultOption()
+	{
+		var source = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts = [new MailImportAccountSettings { Id = "to/test" }]
+			}
+		};
+
+		AppSettingsCompareHelper.Compare(source, new AppSettings());
+
+		Assert.HasCount(1, source.MailImport.Accounts);
+	}
+
+	[TestMethod]
 	public void StorageFolderMappings_NullOldValue_DoesNothing()
 	{
 		var source = new AppSettings { StorageFolderMappings = null! };
