@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:base"],
+  "extends": ["config:recommended"],
   "dependencyDashboard": false,
   "schedule": ["* 0-5 * * 1,3"],
   "timezone": "Europe/Brussels",
@@ -8,10 +8,24 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": ["^starsky-tools/build-tools/download-mirror-.*\\.sh$"],
+      "managerFilePatterns": ["/^starsky-tools/build-tools/download-mirror-.*\\.sh$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\s+VERSION=\"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^starsky/build/helpers/SonarQube\\.cs$/"],
+      "matchStrings": [
+        "// renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\s+private const string SonarQubePackageVersion = \"(?<currentValue>[^\"]+)\""
+      ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^starsky/nuget-packages-list\\.json$/"],
+      "matchStrings": ["\"(?<depName>[^\"\\s]+) (?<currentValue>[^\"\\s]+)\""],
+      "datasourceTemplate": "nuget",
+      "versioningTemplate": "nuget"
     }
   ],
   "packageRules": [
@@ -36,10 +50,10 @@
       "commitMessageTopic": "Test packages"
     },
     {
-      "matchPaths": ["starsky/starsky/clientapp/**"],
+      "matchFileNames": ["starsky/starsky/clientapp/**"],
       "groupName": "ClientApp Front-end dependencies",
       "groupSlug": "clientapp",
-      "commitMessageTopic": "ClientApp Front-end dependencies",
+      "commitMessageTopic": "ClientApp Front-end dependencies"
     },
     {
       "matchPackageNames": ["/chokidar/"],
@@ -49,13 +63,13 @@
       "commitMessageTopic": "chokidar"
     },
     {
-      "matchPaths": ["windows/**"],
+      "matchFileNames": ["windows/**"],
       "groupName": "Windows dependencies",
       "groupSlug": "windows",
       "commitMessageTopic": "Windows dependencies"
     },
     {
-      "matchPaths": ["starsky-tools/**"],
+      "matchFileNames": ["starsky-tools/**"],
       "groupName": "Tools dependencies",
       "groupSlug": "tools",
       "commitMessageTopic": "Tools dependencies"
