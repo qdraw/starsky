@@ -119,6 +119,32 @@ getFiles(join(__dirname, prefixPath, "mac"))
 		console.log(err);
 	});
 
+// The Linux app is a Cargo workspace: one version in [workspace.package].
+// Only this file is touched, so we don't walk linux/target.
+updateCargoWorkspaceVersion(join(__dirname, prefixPath, "linux", "Cargo.toml")).catch(
+	(err) => {
+		console.log(err);
+	}
+);
+
+async function updateCargoWorkspaceVersion(filePath) {
+	let fileContent;
+	try {
+		fileContent = (await readFile(filePath)).toString("utf8");
+	} catch {
+		console.log("✖ " + filePath + " - not found");
+		return;
+	}
+	const cargoVersionRegex = /^version = "[^"\r\n]*"/m;
+	if (!cargoVersionRegex.test(fileContent)) {
+		console.log("✖ " + filePath + " - Version tag is not included");
+		return;
+	}
+	fileContent = fileContent.replace(cargoVersionRegex, `version = "${newVersion}"`);
+	await writeFile(filePath, fileContent);
+	console.log(`✓ ${filePath} - Version is updated to ${newVersion}`);
+}
+
 async function updateVersions(filePathList) {
 	checkNewVersion();
 	await filePathList.forEach(async (filePath) => {

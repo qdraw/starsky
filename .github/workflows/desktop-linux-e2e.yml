@@ -1,0 +1,72 @@
+name: Desktop Linux End-to-End
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - 'linux/**'
+      - '.github/workflows/desktop-linux-e2e.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'linux/**'
+      - '.github/workflows/desktop-linux-e2e.yml'
+
+jobs:
+  e2e:
+    name: Desktop features
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev \
+            xvfb openbox xdotool imagemagick at-spi2-core python3-pyatspi dbus-x11 iproute2 desktop-file-utils
+
+      - name: Cache cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            linux/target
+          key: ${{ runner.os }}-cargo-linux-e2e-${{ hashFiles('linux/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-linux-e2e-
+
+      - name: Build
+        working-directory: ./linux
+        run: cargo build --locked -p starsky-gtk
+
+      # The backend is a fake (linux/e2e/fake_backend.py): this test is about the desktop shell,
+      # the web app and the real backend have their own tests.
+      - name: Run end-to-end test
+        working-directory: ./linux
+        run: |
+          mkdir -p e2e-results
+          xvfb-run -a -s "-screen 0 1280x900x24" dbus-run-session -- bash -c '
+            set -e
+            openbox &
+            /usr/libexec/at-spi-bus-launcher --launch-immediately &
+            sleep 2
+            python3 e2e/run_e2e.py "$PWD/target/debug/starsky-desktop" "$PWD/e2e-results"
+          '
+
+      - name: Upload screenshots and settings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-linux-e2e
+          path: linux/e2e-results/

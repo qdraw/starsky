@@ -1,0 +1,57 @@
+[package]
+name = "starsky-gtk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Starsky desktop app for Linux (GTK4, libadwaita, WebKitGTK)"
+
+[[bin]]
+name = "starsky-desktop"
+path = "src/main.rs"
+
+# Versions verified on crates.io: libadwaita 0.9 and webkit6 0.6 both depend on gtk4 ^0.11.
+[dependencies]
+starsky-core = { path = "../starsky-core" }
+# v4_10 is required because webkit6 0.6.1 uses gtk::Accessible without enabling that feature itself.
+# GTK 4.10 is older than anything on the target distros (Ubuntu 24.04 ships 4.14).
+gtk4 = { version = "0.11", features = ["v4_10"] }
+# v1_4 for ToolbarView; Ubuntu 24.04 ships libadwaita 1.5.
+libadwaita = { version = "0.9", features = ["v1_4"] }
+webkit6 = "0.6"
+
+# .deb via `cargo deb --no-build -p starsky-gtk`; needs ../../runtime-starsky-linux-x64 (the backend).
+[package.metadata.deb]
+name = "starsky-desktop"
+maintainer = "Qdraw <https://github.com/qdraw/starsky>"
+section = "graphics"
+priority = "optional"
+extended-description = "Starsky is a photo management application. This is the desktop app; it starts the bundled backend or connects to a remote Starsky server."
+depends = "$auto, libwebkitgtk-6.0-4, libadwaita-1-0, libgtk-4-1"
+assets = [
+  ["../../target/release/starsky-desktop", "usr/bin/", "755"],
+  ["../../runtime-starsky-linux-x64/**/*", "usr/lib/starsky/runtime-starsky-linux-x64/", "755"],
+  ["../../data/nl.qdraw.starsky.desktop", "usr/share/applications/", "644"],
+  ["../../data/nl.qdraw.starsky.metainfo.xml", "usr/share/metainfo/", "644"],
+  ["../../data/icons/nl.qdraw.starsky-256.png", "usr/share/icons/hicolor/256x256/apps/nl.qdraw.starsky.png", "644"],
+  ["../../data/icons/nl.qdraw.starsky-512.png", "usr/share/icons/hicolor/512x512/apps/nl.qdraw.starsky.png", "644"],
+]
+
+# .rpm via `cargo generate-rpm -p crates/starsky-gtk`; same inputs as the .deb.
+[package.metadata.generate-rpm]
+name = "starsky-desktop"
+summary = "Photo management"
+license = "MIT"
+url = "https://docs.qdraw.nl/"
+assets = [
+  { source = "../../target/release/starsky-desktop", dest = "/usr/bin/starsky-desktop", mode = "755" },
+  { source = "../../runtime-starsky-linux-x64/**/*", dest = "/usr/lib/starsky/runtime-starsky-linux-x64/", mode = "755" },
+  { source = "../../data/nl.qdraw.starsky.desktop", dest = "/usr/share/applications/nl.qdraw.starsky.desktop", mode = "644" },
+  { source = "../../data/nl.qdraw.starsky.metainfo.xml", dest = "/usr/share/metainfo/nl.qdraw.starsky.metainfo.xml", mode = "644" },
+  { source = "../../data/icons/nl.qdraw.starsky-256.png", dest = "/usr/share/icons/hicolor/256x256/apps/nl.qdraw.starsky.png", mode = "644" },
+  { source = "../../data/icons/nl.qdraw.starsky-512.png", dest = "/usr/share/icons/hicolor/512x512/apps/nl.qdraw.starsky.png", mode = "644" },
+]
+
+[package.metadata.generate-rpm.requires]
+gtk4 = "*"
+libadwaita = "*"
+"webkitgtk6.0" = "*"

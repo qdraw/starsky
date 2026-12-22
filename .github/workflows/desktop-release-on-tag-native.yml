@@ -10,6 +10,7 @@ on:
     - 'starsky-tools/build-tools/app-version-update.js'
     - 'mac/**'
     - 'windows/**'
+    - 'linux/**'
     tags:
       - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
   schedule:
@@ -429,9 +430,71 @@ jobs:
             ./velopack-releases/*.nupkg
             ./velopack-releases/releases.win.json
 
+  build_linux_desktop:
+    name: Build Linux Desktop app (GTK4, .deb and .rpm, x64)
+    # 24.04 ships the oldest GTK/libadwaita/WebKitGTK 6 this app supports (see linux/PLAN.md)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    needs: [build_net]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Download linux-x64 as build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: linux-x64
+          path: ./starsky
+
+      - name: Unzip linux-x64 backend
+        shell: bash
+        run: |
+          unzip -q starsky/starsky-linux-x64.zip -d linux/runtime-starsky-linux-x64
+          chmod +x linux/runtime-starsky-linux-x64/starsky
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev
+
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        working-directory: ./linux
+        run: sed -i "0,/^version = .*/s//version = \"${GITHUB_REF_NAME#v}\"/" Cargo.toml
+
+      - name: Install packaging tools
+        run: cargo install --locked cargo-deb cargo-generate-rpm
+
+      - name: Test starsky-core
+        working-directory: ./linux
+        run: cargo test -p starsky-core
+
+      - name: Build release binary
+        working-directory: ./linux
+        run: cargo build --release -p starsky-gtk
+
+      - name: Build .deb and .rpm
+        working-directory: ./linux
+        run: |
+          cargo deb --no-build -p starsky-gtk
+          cargo generate-rpm -p crates/starsky-gtk
+          mkdir -p out
+          cp target/debian/*.deb out/starsky-linux-x64-desktop.deb
+          cp target/generate-rpm/*.rpm out/starsky-linux-x64-desktop.rpm
+
+      - name: Upload starsky-linux-x64-desktop as build artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: starsky-linux-x64-desktop
+          path: |
+            linux/out/starsky-linux-x64-desktop.deb
+            linux/out/starsky-linux-x64-desktop.rpm
+
   create_release:
     name: Create Release
-    needs: [build_net, build_mac_native, build_mac_arm64, build_mac_x64, build_win]
+    needs: [build_net, build_mac_native, build_mac_arm64, build_mac_x64, build_win, build_linux_desktop]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -471,6 +534,12 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: starsky-mac-x64-desktop
+          path: ./desktop-releases
+
+      - name: Download starsky-linux-x64-desktop as build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: starsky-linux-x64-desktop
           path: ./desktop-releases
 
       - name: Download linux-arm64 as build artifact
@@ -534,6 +603,8 @@ jobs:
             ./desktop-releases/starsky-mac-arm64-desktop.dmg
             ./desktop-releases/starsky-mac-x64-desktop.dmg
             ./desktop-releases/starsky-win-x64-desktop.exe
+            ./desktop-releases/starsky-linux-x64-desktop.deb
+            ./desktop-releases/starsky-linux-x64-desktop.rpm
             ./desktop-releases/*.nupkg
             ./desktop-releases/releases.win.json
             ./starsky/starsky-linux-arm64.zip
@@ -548,6 +619,8 @@ jobs:
             _When you are not sure pick the Desktop App_
             - starsky-mac-universal-desktop.dmg - __Starsky Desktop App for Mac OS *13.0* or newer (Intel & Apple Silicon, recommended)__
             - starsky-win-x64-desktop.exe - __Starsky Desktop App for Windows 10 1809+ or Windows 11 (21H2) 22000+ (Intel 64 bits)__
+
+            - starsky-linux-x64-desktop.deb / .rpm - __Starsky Desktop App for Linux (Intel 64 bits): Ubuntu 24.04+, Linux Mint 22+ (.deb), Fedora (.rpm)__
 
             ## Server versions:
             - starsky-linux-arm64.zip - Starsky as Web Application (start from command line) only for 64 bits Raspberry Pi's
@@ -752,7 +825,7 @@ jobs:
   trigger_pipe:
     runs-on: ubuntu-latest
     if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
-    needs: [build_net, build_mac_native, build_mac_arm64, build_mac_x64, build_win]
+    needs: [build_net, build_mac_native, build_mac_arm64, build_mac_x64, build_win, build_linux_desktop]
     steps:
       - name: trigger end2end-ubuntu-ci.yml
         shell: bash

@@ -22,7 +22,7 @@ public class TrashService : ITrashService
 
 	/// <summary>
 	///     Does not check if the file exists
-	///     Trash file for macOS and Windows
+	///     Trash file for macOS, Windows and Linux (FreeDesktop.org trash)
 	/// </summary>
 	/// <param name="fullPath">system path</param>
 	/// <returns>operation succeed (NOT if file is gone)</returns>
@@ -36,7 +36,11 @@ public class TrashService : ITrashService
 		var currentPlatform = OperatingSystemHelper.GetPlatform();
 		var macOsTrash = MacOsTrashBindingHelper.Trash(fullPaths, currentPlatform);
 		var (windowsTrash, _) = WindowsShellTrashBindingHelper.Trash(fullPaths, currentPlatform);
-		return macOsTrash ?? windowsTrash;
+		var linuxTrash = LinuxTrashHelper.Trash(fullPaths, currentPlatform);
+		// only the helper of the current platform returns a value; no `??` chain, so
+		// there are no branches that can only be reached on another OS
+		return new[] { macOsTrash, windowsTrash, linuxTrash }.FirstOrDefault(result =>
+			result.HasValue);
 	}
 
 	/// <summary>
@@ -45,18 +49,27 @@ public class TrashService : ITrashService
 	/// <param name="runtimeInformationIsOsPlatform">RuntimeInformation.IsOSPlatform</param>
 	/// <param name="environmentUserInteractive">Environment.UserInteractive</param>
 	/// <param name="environmentUserName">Environment.UserName</param>
+	/// <param name="hasDesktopSession">Linux only: overwrite the desktop session detection</param>
 	/// <returns>true if supported, false if not supported</returns>
 	internal static bool DetectToUseSystemTrashInternal(
 		IsOsPlatformDelegate runtimeInformationIsOsPlatform,
 		bool environmentUserInteractive,
-		string environmentUserName)
+		string environmentUserName,
+		bool? hasDesktopSession = null)
 	{
 		// ReSharper disable once ConvertIfStatementToReturnStatement
-		if ( runtimeInformationIsOsPlatform(OSPlatform.Linux) ||
-			 runtimeInformationIsOsPlatform(OSPlatform.FreeBSD) ||
+		if ( runtimeInformationIsOsPlatform(OSPlatform.FreeBSD) ||
 			 environmentUserName == "root" || !environmentUserInteractive )
 		{
 			return false;
+		}
+
+		if ( runtimeInformationIsOsPlatform(OSPlatform.Linux) )
+		{
+			// Environment.UserInteractive is always true on Unix, so a headless server
+			// is detected by the lack of a desktop session; it keeps the internal trash
+			return ( hasDesktopSession ?? LinuxTrashHelper.HasDesktopSession() ) &&
+				   LinuxTrashHelper.IsTrashAvailable();
 		}
 
 		// ReSharper disable once InvertIf
