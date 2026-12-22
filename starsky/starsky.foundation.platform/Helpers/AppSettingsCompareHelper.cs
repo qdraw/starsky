@@ -16,6 +16,18 @@ namespace starsky.foundation.platform.Helpers;
 /// </summary>
 public static class AppSettingsCompareHelper
 {
+	private static readonly HashSet<Type> OtherTypes =
+	[
+		typeof(bool),
+		typeof(double),
+		typeof(int?),
+		typeof(ThumbnailImageFormat),
+		typeof(AppSettings.StarskyAppType),
+		typeof(AccountRoles.AppAccountRoles),
+		typeof(List<CameraMakeModel>),
+		typeof(SentrySettings)
+	];
+
 	/// <summary>
 	///     Compare a fileIndex item and update items if there are changed in the updateObject
 	///     append => (propertyName == "Tags" add it with comma space or with single space)
@@ -48,17 +60,58 @@ public static class AppSettingsCompareHelper
 			CompareListMultipleObjects(propertyB, propertyInfoFromA, sourceIndexItem,
 				updateObject,
 				differenceList);
+			CompareOtherTypes(propertyB, propertyInfoFromA, sourceIndexItem,
+				updateObject, differenceList);
 		}
 
 		return differenceList;
+	}
+
+	/// <summary>
+	///     Types without their own merge rules: the new value wins, unless it is the default
+	/// </summary>
+	private static void CompareOtherTypes(PropertyInfo propertyB,
+		PropertyInfo propertyInfoFromA, AppSettings sourceIndexItem, object updateObject,
+		List<string> differenceList)
+	{
+		if ( !OtherTypes.Contains(propertyB.PropertyType) ||
+			 propertyInfoFromA.PropertyType != propertyB.PropertyType )
+		{
+			return;
+		}
+
+		var newValue = propertyB.GetValue(updateObject, null);
+		if ( newValue == null )
+		{
+			return;
+		}
+
+		var type = propertyB.PropertyType;
+		var newJson = JsonSerializer.Serialize(newValue, type);
+		var defaultJson = JsonSerializer.Serialize(
+			propertyInfoFromA.GetValue(new AppSettings(), null), type);
+		var oldJson = JsonSerializer.Serialize(
+			propertyInfoFromA.GetValue(sourceIndexItem, null), type);
+
+		if ( newJson == defaultJson || newJson == oldJson )
+		{
+			return;
+		}
+
+		propertyInfoFromA.SetValue(sourceIndexItem, newValue, null);
+		differenceList.Add(propertyB.Name.ToLowerInvariant());
+	}
+
+	private static bool BothOfType<T>(PropertyInfo propertyA, PropertyInfo propertyB)
+	{
+		return propertyA.PropertyType == typeof(T) && propertyB.PropertyType == typeof(T);
 	}
 
 	private static void CompareListMultipleObjects(PropertyInfo propertyB,
 		PropertyInfo propertyInfoFromA, AppSettings sourceIndexItem, object updateObject,
 		List<string> differenceList)
 	{
-		if ( propertyInfoFromA.PropertyType == typeof(OpenTelemetrySettings) &&
-			 propertyB.PropertyType == typeof(OpenTelemetrySettings) )
+		if ( BothOfType<OpenTelemetrySettings>(propertyInfoFromA, propertyB) )
 		{
 			var oldObjectValue =
 				( OpenTelemetrySettings? ) propertyInfoFromA.GetValue(sourceIndexItem, null);
@@ -130,9 +183,7 @@ public static class AppSettingsCompareHelper
 				oldQueueModel, newQueueModel, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(List<AppSettingsDefaultEditorApplication>) &&
-			 propertyB.PropertyType == typeof(List<AppSettingsDefaultEditorApplication>) )
+		if ( BothOfType<List<AppSettingsDefaultEditorApplication>>(propertyInfoFromA, propertyB) )
 		{
 			var oldObjectValue =
 				( List<AppSettingsDefaultEditorApplication>? ) propertyInfoFromA.GetValue(
@@ -145,9 +196,7 @@ public static class AppSettingsCompareHelper
 				newObjectValue, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(CloudImportSettings) &&
-			 propertyB.PropertyType == typeof(CloudImportSettings) )
+		if ( BothOfType<CloudImportSettings>(propertyInfoFromA, propertyB) )
 		{
 			var oldCloudImportSettingsValue =
 				( CloudImportSettings? ) propertyInfoFromA.GetValue(
@@ -160,9 +209,17 @@ public static class AppSettingsCompareHelper
 				newCloudImportSettingsValue, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(AppSettingsPublishProfilesDefaults) &&
-			 propertyB.PropertyType == typeof(AppSettingsPublishProfilesDefaults) )
+		if ( BothOfType<MailImportSettings>(propertyInfoFromA, propertyB) )
+		{
+			var oldMailImportValue =
+				( MailImportSettings? ) propertyInfoFromA.GetValue(sourceIndexItem, null);
+			var newMailImportValue =
+				( MailImportSettings? ) propertyB.GetValue(updateObject, null);
+			CompareAppSettingsMailImport(propertyB.Name, sourceIndexItem,
+				oldMailImportValue, newMailImportValue, differenceList);
+		}
+
+		if ( BothOfType<AppSettingsPublishProfilesDefaults>(propertyInfoFromA, propertyB) )
 		{
 			var oldAppSettingsPublishProfilesDefaultsValue =
 				( AppSettingsPublishProfilesDefaults? ) propertyInfoFromA.GetValue(
@@ -175,9 +232,7 @@ public static class AppSettingsCompareHelper
 				newAppSettingsPublishProfilesDefaultsValue, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(AppSettingsPublishProfilesRemote) &&
-			 propertyB.PropertyType == typeof(AppSettingsPublishProfilesRemote) )
+		if ( BothOfType<AppSettingsPublishProfilesRemote>(propertyInfoFromA, propertyB) )
 		{
 			var oldAppSettingsPublishProfilesRemoteValue =
 				( AppSettingsPublishProfilesRemote? ) propertyInfoFromA.GetValue(
@@ -285,6 +340,29 @@ public static class AppSettingsCompareHelper
 		// Otherwise, update and record the change
 		sourceIndexItem.GetType().GetProperty(propertyBName)!.SetValue(sourceIndexItem,
 			newCloudImportSettingsValue, null);
+		differenceList.Add(propertyBName.ToLowerInvariant());
+	}
+
+	private static void CompareAppSettingsMailImport(string propertyBName,
+		AppSettings sourceIndexItem, MailImportSettings? oldMailImportValue,
+		MailImportSettings? newMailImportValue, List<string> differenceList)
+	{
+		if ( newMailImportValue == null )
+		{
+			return;
+		}
+
+		var newJson = JsonSerializer.Serialize(newMailImportValue);
+
+		// A file without a MailImport section has the default value, keep what we have
+		if ( newJson == JsonSerializer.Serialize(new MailImportSettings()) ||
+			 newJson == JsonSerializer.Serialize(oldMailImportValue) )
+		{
+			return;
+		}
+
+		sourceIndexItem.GetType().GetProperty(propertyBName)!.SetValue(sourceIndexItem,
+			newMailImportValue, null);
 		differenceList.Add(propertyBName.ToLowerInvariant());
 	}
 
@@ -672,7 +750,7 @@ public static class AppSettingsCompareHelper
 		List<string>? oldListStringValue, List<string>? newListStringValue,
 		List<string> differenceList)
 	{
-		if ( oldListStringValue == null || newListStringValue?.Count == 0 )
+		if ( newListStringValue == null || newListStringValue.Count == 0 )
 		{
 			return;
 		}
@@ -686,7 +764,7 @@ public static class AppSettingsCompareHelper
 
 		sourceIndexItem.GetType().GetProperty(propertyName)
 			?.SetValue(sourceIndexItem,
-				newListStringValue!.Distinct(StringComparer.Ordinal).ToList(), null);
+				newListStringValue.Distinct(StringComparer.Ordinal).ToList(), null);
 		differenceList.Add(propertyName.ToLowerInvariant());
 	}
 

@@ -1180,6 +1180,89 @@ public sealed class AppSettingsCompareHelperTest
 	}
 
 	[TestMethod]
+	public void AppSettingsMailImport()
+	{
+		var source = new AppSettings();
+		var to = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts = [new MailImportAccountSettings { Id = "to/test" }]
+			}
+		};
+
+		var differences = AppSettingsCompareHelper.Compare(source, to);
+
+		Assert.AreEqual("to/test", source.MailImport!.Accounts[0].Id);
+		Assert.Contains("mailimport", differences);
+	}
+
+	[TestMethod]
+	public void AppSettingsMailImport_Ignore_DefaultOption()
+	{
+		var source = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts = [new MailImportAccountSettings { Id = "to/test" }]
+			}
+		};
+
+		AppSettingsCompareHelper.Compare(source, new AppSettings());
+
+		Assert.HasCount(1, source.MailImport.Accounts);
+	}
+
+	[TestMethod]
+	public void AppSettingsMailImport_Null_KeepsExisting()
+	{
+		var source = new AppSettings
+		{
+			MailImport = new MailImportSettings
+			{
+				Accounts = [new MailImportAccountSettings { Id = "to/test" }]
+			}
+		};
+
+		var differences =
+			AppSettingsCompareHelper.Compare(source, new AppSettings { MailImport = null });
+
+		Assert.HasCount(1, source.MailImport.Accounts);
+		Assert.DoesNotContain("mailimport", differences);
+	}
+
+	[TestMethod]
+	public void CompareListPublishProfiles_SameValue_NoDifference()
+	{
+		var profiles = new Dictionary<string, List<AppSettingsPublishProfiles>>
+		{
+			{ "test", [new AppSettingsPublishProfiles()] }
+		};
+		var differences = new List<string>();
+
+		AppSettingsCompareHelper.CompareListPublishProfiles(
+			nameof(AppSettings.PublishProfiles), new AppSettings(), profiles, profiles,
+			differences);
+
+		Assert.IsEmpty(differences);
+	}
+
+	[TestMethod]
+	[DataRow(10, 10)] // unchanged
+	[DataRow(10, 0)] // zero is not a value
+	public void CompareInt_UnchangedOrZero_NoDifference(int oldValue, int newValue)
+	{
+		var source = new AppSettings { McpMaxItemsPerCall = oldValue };
+		var differences = new List<string>();
+
+		AppSettingsCompareHelper.CompareInt(nameof(AppSettings.McpMaxItemsPerCall), source,
+			oldValue, newValue, differences);
+
+		Assert.AreEqual(oldValue, source.McpMaxItemsPerCall);
+		Assert.IsEmpty(differences);
+	}
+
+	[TestMethod]
 	public void StorageFolderMappings_NullOldValue_DoesNothing()
 	{
 		var source = new AppSettings { StorageFolderMappings = null! };
