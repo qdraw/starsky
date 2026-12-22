@@ -44,6 +44,15 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 >
 > Always end every history row with the pull request number, for example `(PR #3581)`
 
+## version 0.9.13 - 2026-12-22 {#0.9.13}
+
+- [x] (Fixed) _Back-end_ Settings in `appsettings.patch.json` and other later settings files were
+  silently ignored when an earlier settings file exists: `MailImport`, `Sentry`, `TrustedProxies`,
+  `ThumbnailImageFormat`, `ApplicationType`, `AccountRegisterDefaultRole`, `VideoUseLocalTime`,
+  `ExifToolImportXmpCreate`, `FfmpegSkipPreflightCheck`, `CpuUsageMaxPercentage`,
+  `UseDiskWatcherIntervalInMilliseconds`, `ThumbnailGenerationIntervalInMinutes` and
+  `DesktopEditorAmountBeforeConfirmation` (PR #3605)
+
 ## version 0.9.12 - 2026-12-21 {#0.9.12}
 
 - [x] (Removed) _Tools_ The old `starsky-tools/thumbnail` Node.js client is removed, including its
