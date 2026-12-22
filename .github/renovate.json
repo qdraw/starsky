@@ -19,6 +19,13 @@
       "matchStrings": [
         "// renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\s+private const string SonarQubePackageVersion = \"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^starsky/nuget-packages-list\\.json$/"],
+      "matchStrings": ["\"(?<depName>[^\"\\s]+) (?<currentValue>[^\"\\s]+)\""],
+      "datasourceTemplate": "nuget",
+      "versioningTemplate": "nuget"
     }
   ],
   "packageRules": [

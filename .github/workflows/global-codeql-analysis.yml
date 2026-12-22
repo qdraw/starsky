@@ -61,7 +61,7 @@ jobs:
       with:
         # nuget cache files are stored in `~/.nuget/packages` on Linux/macOS
         path: ~/.nuget/packages
-        key: ${{ runner.os }}-build-netcore-${{ hashFiles('./starsky/starsky/nuget-packages-list.json') }}
+        key: ${{ runner.os }}-build-netcore-${{ hashFiles('./starsky/nuget-packages-list.json') }}
         restore-keys: |
           ${{ runner.os }}-build-netcore-
  
