@@ -6,7 +6,7 @@ export const Router = createBrowserRouter(RoutesConfig);
 
 const RouterApp = () => {
   GlobalShortcuts();
-  return <RouterProvider router={Router} />;
+  return <RouterProvider router={Router} future={{ v7_startTransition: true }} />;
 };
 
 export default RouterApp;
