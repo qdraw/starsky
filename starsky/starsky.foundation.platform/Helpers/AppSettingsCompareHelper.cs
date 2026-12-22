@@ -102,12 +102,16 @@ public static class AppSettingsCompareHelper
 		differenceList.Add(propertyB.Name.ToLowerInvariant());
 	}
 
+	private static bool BothOfType<T>(PropertyInfo propertyA, PropertyInfo propertyB)
+	{
+		return propertyA.PropertyType == typeof(T) && propertyB.PropertyType == typeof(T);
+	}
+
 	private static void CompareListMultipleObjects(PropertyInfo propertyB,
 		PropertyInfo propertyInfoFromA, AppSettings sourceIndexItem, object updateObject,
 		List<string> differenceList)
 	{
-		if ( propertyInfoFromA.PropertyType == typeof(OpenTelemetrySettings) &&
-			 propertyB.PropertyType == typeof(OpenTelemetrySettings) )
+		if ( BothOfType<OpenTelemetrySettings>(propertyInfoFromA, propertyB) )
 		{
 			var oldObjectValue =
 				( OpenTelemetrySettings? ) propertyInfoFromA.GetValue(sourceIndexItem, null);
@@ -179,9 +183,7 @@ public static class AppSettingsCompareHelper
 				oldQueueModel, newQueueModel, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(List<AppSettingsDefaultEditorApplication>) &&
-			 propertyB.PropertyType == typeof(List<AppSettingsDefaultEditorApplication>) )
+		if ( BothOfType<List<AppSettingsDefaultEditorApplication>>(propertyInfoFromA, propertyB) )
 		{
 			var oldObjectValue =
 				( List<AppSettingsDefaultEditorApplication>? ) propertyInfoFromA.GetValue(
@@ -194,9 +196,7 @@ public static class AppSettingsCompareHelper
 				newObjectValue, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(CloudImportSettings) &&
-			 propertyB.PropertyType == typeof(CloudImportSettings) )
+		if ( BothOfType<CloudImportSettings>(propertyInfoFromA, propertyB) )
 		{
 			var oldCloudImportSettingsValue =
 				( CloudImportSettings? ) propertyInfoFromA.GetValue(
@@ -209,8 +209,7 @@ public static class AppSettingsCompareHelper
 				newCloudImportSettingsValue, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType == typeof(MailImportSettings) &&
-			 propertyB.PropertyType == typeof(MailImportSettings) )
+		if ( BothOfType<MailImportSettings>(propertyInfoFromA, propertyB) )
 		{
 			var oldMailImportValue =
 				( MailImportSettings? ) propertyInfoFromA.GetValue(sourceIndexItem, null);
@@ -220,9 +219,7 @@ public static class AppSettingsCompareHelper
 				oldMailImportValue, newMailImportValue, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(AppSettingsPublishProfilesDefaults) &&
-			 propertyB.PropertyType == typeof(AppSettingsPublishProfilesDefaults) )
+		if ( BothOfType<AppSettingsPublishProfilesDefaults>(propertyInfoFromA, propertyB) )
 		{
 			var oldAppSettingsPublishProfilesDefaultsValue =
 				( AppSettingsPublishProfilesDefaults? ) propertyInfoFromA.GetValue(
@@ -235,9 +232,7 @@ public static class AppSettingsCompareHelper
 				newAppSettingsPublishProfilesDefaultsValue, differenceList);
 		}
 
-		if ( propertyInfoFromA.PropertyType ==
-			 typeof(AppSettingsPublishProfilesRemote) &&
-			 propertyB.PropertyType == typeof(AppSettingsPublishProfilesRemote) )
+		if ( BothOfType<AppSettingsPublishProfilesRemote>(propertyInfoFromA, propertyB) )
 		{
 			var oldAppSettingsPublishProfilesRemoteValue =
 				( AppSettingsPublishProfilesRemote? ) propertyInfoFromA.GetValue(
