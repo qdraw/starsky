@@ -483,8 +483,8 @@ public sealed class ExifReadTest
 	}
 
 	[TestMethod]
-	[DataRow((byte)1)]
-	[DataRow((byte)3)]
+	[DataRow(( byte ) 1)]
+	[DataRow(( byte ) 3)]
 	public void ExifRead_CreateAnImageAvif_Rotated_SwapsImageSize(byte quarterTurns)
 	{
 		var bytes = new CreateAnImageAvif().Bytes.ToArray();
