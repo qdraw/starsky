@@ -115,16 +115,18 @@ public class NewUpdateItemWrapper
 	/// <param name="size">byte size</param>
 	/// <param name="subPath">relative path</param>
 	/// <param name="addParentItems">auto add parent items</param>
+	/// <param name="contentChanged">the fileHash differs from the stored one</param>
 	/// <returns>same item</returns>
 	internal async Task<FileIndexItem> UpdateItem(FileIndexItem dbItem, long size, string subPath,
-		bool addParentItems)
+		bool addParentItems, bool contentChanged = false)
 	{
 		if ( _appSettings.ApplicationType == AppSettings.StarskyAppType.WebController )
 		{
 			_logger.LogDebug($"[SyncSingleFile] Trigger Update Item {subPath}");
 		}
 
-		var updateItem = await _newItem.PrepareUpdateFileItemAsync(dbItem, size);
+		var updateItem = await _newItem.PrepareUpdateFileItemAsync(dbItem, size,
+			contentChanged);
 		if ( updateItem.Status == FileIndexItem.ExifStatus.OkAndSame )
 		{
 			return updateItem;

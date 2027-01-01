@@ -125,14 +125,14 @@ public sealed class UploadControllerTest
 	}
 
 	private async Task<List<ImportIndexItem>?> UploadTo(string toPlaceSubPath,
-		string? overwrite = null)
+		string? overwrite = null, byte[]? bytes = null)
 	{
 		var controller = new UploadController(_import, _appSettings,
 			new FakeSelectorStorage(_iStorage), _query,
 			new FakeIRealtimeConnectionsService(), new FakeIWebLogger(),
 			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService())
 		{
-			ControllerContext = RequestWithFile()
+			ControllerContext = RequestWithFile(bytes)
 		};
 		controller.ControllerContext.HttpContext.Request.Headers["to"] = toPlaceSubPath;
 		if ( overwrite != null )
@@ -172,6 +172,23 @@ public sealed class UploadControllerTest
 
 		Assert.IsTrue(_iStorage.ExistFile("/replace01.jpg"));
 		Assert.IsFalse(_iStorage.ExistFile("/replace01_1.jpg"));
+	}
+
+	[TestMethod]
+	[DataRow("!delete!", "")]
+	[DataRow("holiday, !delete!", "holiday")]
+	public async Task UploadToFolder_ReplaceTrashedItem_IsNotInTrashAnymore(string oldTags,
+		string expectedTags)
+	{
+		// the database record of a file that was in the trash can outlive that file
+		var subPath = $"/trashed{expectedTags}.jpg";
+		await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = oldTags });
+
+		// an image without tags of its own
+		await UploadTo(subPath, "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var item = await _query.GetObjectByFilePathAsync(subPath);
+		Assert.AreEqual(expectedTags, item?.Tags);
 	}
 
 	[TestMethod]

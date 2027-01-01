@@ -206,7 +206,7 @@ public sealed class SyncMultiFile
 
 			dbItems[updateItemIndex] = await _newUpdateItemWrapper.UpdateItem(isSameUpdatedItem,
 				isSameUpdatedItem.Size,
-				isSameUpdatedItem.FilePath!, false);
+				isSameUpdatedItem.FilePath!, false, isFileHashSame == false);
 		}
 
 		return dbItems;

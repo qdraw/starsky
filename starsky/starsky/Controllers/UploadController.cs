@@ -338,10 +338,30 @@ public sealed class UploadController : Controller
 		}
 
 		FileIndexCompareHelper.Compare(itemFromDatabase, metaDataItem);
+		RemoveOutdatedTrashTag(itemFromDatabase, metaDataItem);
 		AddOrRemoveXmpSidecarFileToDatabase(metaDataItem);
 
 		await _query.UpdateItemAsync(itemFromDatabase);
 		return itemFromDatabase;
+	}
+
+	/// <summary>
+	///     The record can still be tagged as trash from an earlier file at this path. Compare keeps
+	///     the old tags when the new file has none, which would hide the upload as trash.
+	/// </summary>
+	private static void RemoveOutdatedTrashTag(FileIndexItem itemFromDatabase,
+		FileIndexItem uploadedItem)
+	{
+		if ( uploadedItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
+		{
+			return;
+		}
+
+		var keywords = HashSetHelper.StringToHashSet(itemFromDatabase.Tags ?? string.Empty);
+		if ( keywords.Remove(TrashKeyword.TrashKeywordString) )
+		{
+			itemFromDatabase.Tags = HashSetHelper.HashSetToString(keywords);
+		}
 	}
 
 	private void AddOrRemoveXmpSidecarFileToDatabase(FileIndexItem metaDataItem)
