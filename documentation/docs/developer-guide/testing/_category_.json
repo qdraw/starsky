@@ -3,6 +3,6 @@
   "position": 12,
   "link": {
     "type": "generated-index",
-    "description": "Overview of Testing in the Platform"
+    "description": "How Starsky is tested: unit tests, architecture tests and guidelines for reliable Cypress end-to-end tests."
   }
 }

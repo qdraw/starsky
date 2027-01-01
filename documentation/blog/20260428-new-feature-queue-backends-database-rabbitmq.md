@@ -1,6 +1,7 @@
 ﻿---
 slug: new-feature-queue-backends-database-rabbitmq
 title: "New feature: queue backends with Database and RabbitMq"
+description: "Choose Database or RabbitMQ as the queue backend in Starsky, configured separately for each queue key."
 authors: dion
 tags: [photo management, queue, infrastructure]
 date: 2026-04-28

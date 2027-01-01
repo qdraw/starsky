@@ -1,6 +1,7 @@
 ---
 slug: starsky-2025-year-in-review
 title: "Starsky 2025 Year in Review – A Year of Maturity, Stability, and Big Steps Forward"
+description: "Starsky in 2025: the releases from 0.6.7 to 0.7.6 brought modernization, resilience, better tooling and preparation for the future."
 authors: dion
 tags: [photo management, software update]
 date: 2025-12-21

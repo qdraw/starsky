@@ -1,6 +1,7 @@
 ---
 slug: new-feature-batch-rename-by-date-and-time
 title: "New feature: Batch Rename by date and time"
+description: "Rename many photos at once by date and time in Starsky, using flexible patterns with a live preview before anything changes."
 authors: dion
 tags: [photo management, software update]
 date: 2026-01-14

@@ -9,12 +9,12 @@ RewriteRule ^(.*)$ https://docs.qdraw.nl/$1 [L,R=301]
 
 <Files ~ "index\.html">
 	AddDefaultCharset UTF-8
-	DefaultLanguage nl-NL
+	DefaultLanguage en
 	Header set Link ""
 </Files>
 
 <Files ~ "\.(htm|html)$">
 	AddDefaultCharset UTF-8
-	DefaultLanguage nl-NL
+	DefaultLanguage en
 	Header set Link ""
 </Files>

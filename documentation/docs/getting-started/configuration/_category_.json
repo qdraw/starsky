@@ -3,6 +3,6 @@
   "position": 5,
   "link": {
     "type": "generated-index",
-    "description": "See configuration options for the application."
+    "description": "Configure Starsky: settings for the database, storage folder and listen address, and how to open photos in desktop applications."
   }
 }

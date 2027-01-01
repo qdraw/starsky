@@ -1,6 +1,7 @@
 ---
 slug: using-cloud-import-with-dropbox-camera-uploads
 title: "New feature: Using Cloud Import with Dropbox Camera Uploads"
+description: "Cloud Import automatically brings files from cloud storage, such as Dropbox Camera Uploads, into the Starsky import pipeline."
 authors: dion
 tags: [photo management, software update]
 date: 2026-01-08

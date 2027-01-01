@@ -1,6 +1,7 @@
 ---
 slug: new-feature-tag-autocomplete
 title: "New feature: Tag Autocomplete: Smarter Tagging in Starsky"
+description: "Tag Autocomplete suggests your existing tags while you type, so your photo library stays consistently tagged and searchable."
 authors: dion
 tags: [photo management, software update]
 date: 2026-02-09

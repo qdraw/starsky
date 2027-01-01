@@ -1,6 +1,7 @@
 ---
 slug: new-feature-raw-preview-extraction
 title: "New feature: RAW Preview Extraction"
+description: "Starsky extracts the embedded JPEG from RAW photos for fast, high-quality thumbnails without decoding the sensor data."
 authors: dion
 tags: [photo management, software update]
 date: 2026-03-30

@@ -34,7 +34,7 @@ function HomepageHeader() {
 export default function Home(): JSX.Element {
   const { siteConfig } = useDocusaurusContext();
   return (
-    <Layout title={`${siteConfig.title}`} description="Starsky is a free, open-source photo-management app to find, organize and edit your photo collection on macOS, Windows, Linux and Docker.">
+    <Layout title="Self-hosted, open-source photo manager" description="Starsky is a free, open-source photo-management app to find, organize and edit your photo collection on macOS, Windows, Linux and Docker.">
       <HomepageHeader />
       <main>
         <HomepageFeatures />

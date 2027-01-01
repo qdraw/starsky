@@ -1,6 +1,7 @@
 ---
 slug: new-feature-starskymountwatchercli
 title: "New feature: starsky mount watcher cli"
+description: "starskymountwatchercli watches for SD cards and other camera media and starts the import into Starsky automatically."
 authors: dion
 tags: [photo management, automation, cli]
 date: 2026-04-09

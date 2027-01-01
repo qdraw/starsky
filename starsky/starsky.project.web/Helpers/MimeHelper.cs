@@ -23,6 +23,7 @@ public static class MimeHelper
 			{ "asc", "text/plain" },
 			{ "atom", "application/atom+xml" },
 			{ "au", "audio/basic" },
+			{ "avif", "image/avif" },
 			{ "avi", "video/x-msvideo" },
 			{ "bcpio", "application/x-bcpio" },
 			{ "bin", "application/octet-stream" },

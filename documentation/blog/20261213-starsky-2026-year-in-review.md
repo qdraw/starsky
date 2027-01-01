@@ -1,6 +1,7 @@
 ---
 slug: starsky-2026-year-in-review
 title: "Starsky 2026 Year in Review – Native Apps, Safer Defaults, and a Growing Media Library"
+description: "Starsky in 2026: native desktop apps, safer defaults and a growing media library, from version 0.7.6 to 0.9.10."
 authors: dion
 tags: [photo management, software update]
 date: 2026-12-13

@@ -78,7 +78,7 @@ writeFile(
 		position: 2,
 		link: {
 			type: "generated-index",
-			description: "CLI tools/ Applications",
+			description: "The Starsky command-line tools and applications: web API, import, sync, geotagging, thumbnails and publishing.",
 		},
 	})
 );
@@ -313,7 +313,7 @@ writeFile(
 		position: 8,
 		link: {
 			type: "generated-index",
-			description: "contributing instructions"
+			description: "How to contribute to Starsky: development setup, pull requests and the security policy."
 		},
 	})
 );
@@ -341,6 +341,134 @@ copyFileSync(
 // Copied pages come from files that are also read on GitHub, so SEO metadata (title, description,
 // noindex) is added here instead of in the source files. Existing front matter keys win.
 const seoMetadata = {
+	"advanced-options/history.md": {
+		title: "Starsky Release Notes and Changelog",
+		description: "Starsky release notes: the features, changes and fixes in every version, including breaking changes to check before you upgrade."
+	},
+	"advanced-options/readme-desktop.md": {
+		title: "Build the Starsky Desktop Applications",
+		description: "How to build the native Starsky desktop applications from source, with platform-specific instructions for each operating system."
+	},
+	"advanced-options/starsky/readme.md": {
+		title: "Run or Build Starsky from Source",
+		description: "Ways to run Starsky: use the prebuilt binaries, run the Docker image, or compile the application yourself with or without Docker."
+	},
+	"advanced-options/starsky/telemetry.md": {
+		title: "Anonymous Telemetry in Starsky",
+		description: "What anonymous usage telemetry Starsky collects, why it is collected and how you can opt out of sharing any information."
+	},
+	"advanced-options/starsky/starsky/readme.md": {
+		title: "Starsky Web API Application Settings",
+		description: "Configure the Starsky web application with appsettings.json, environment variables and command-line arguments, and the order they are read."
+	},
+	"advanced-options/starsky/starsky/readme-docker-hub.md": {
+		title: "Run Starsky from Docker Hub",
+		description: "Run Starsky, the free photo-management tool, on your own server from the Docker Hub image and browse and search photos in your own cloud."
+	},
+	"advanced-options/starsky/starsky/readme-docker-development.md": {
+		title: "Build Starsky with Docker for Development",
+		description: "Clone the Starsky repository and build and run the application from source in a Docker container using Docker Compose."
+	},
+	"advanced-options/starsky/starsky/clientapp/readme.md": {
+		title: "Starsky React Client App",
+		description: "Develop the Starsky React front-end: available npm scripts, project structure, linting, formatting and known issues."
+	},
+	"advanced-options/starsky/starskytest/readme.md": {
+		title: "Running the Starsky Unit Tests",
+		description: "How to run the Starsky C# unit tests, which need no configuration or external services such as a running web server."
+	},
+	"advanced-options/starsky/starskyadmincli/readme.md": {
+		title: "Starsky Admin CLI: Manage Accounts",
+		description: "Manage Starsky user accounts from the command line with the Admin CLI, interactively or by passing the user name and password as arguments."
+	},
+	"advanced-options/starsky/starskybusinesslogic/readme.md": {
+		title: "Starsky Feature Comparison and Business Logic",
+		description: "Overview of the Starsky business logic with a feature comparison table showing what the photo manager does and does not support."
+	},
+	"advanced-options/starsky/starskydemoseedcli/readme.md": {
+		title: "Starsky Demo Seed CLI",
+		description: "Use the Demo Seed CLI to download demo photos into your storage folder and sync them to the database to set up a Starsky demo environment."
+	},
+	"advanced-options/starsky/starskydependenciesdownloadcli/readme.md": {
+		title: "Starsky Dependencies Download CLI",
+		description: "Download the external tools Starsky needs, such as ExifTool, FFmpeg, geo data and image optimisers, for one or more target platforms."
+	},
+	"advanced-options/starsky/starskyfilehashcli/readme.md": {
+		title: "Starsky File Hash CLI",
+		description: "Print the Starsky FileHash (base32 MD5) of files from the command line to look up a file or verify a port of the algorithm."
+	},
+	"advanced-options/starsky/starskygeocli/readme.md": {
+		title: "Starsky Geo CLI: GPX Geotagging",
+		description: "Geotag photos from a GPX track with the Starsky Geo CLI when your camera has no GPS, using the location history recorded by your phone."
+	},
+	"advanced-options/starsky/starskyimportercli/readme.md": {
+		title: "Starsky Importer CLI: Import from SD Cards",
+		description: "Import photos from an SD card or folder into your library with the Starsky Importer CLI, automatically sorted by the date they were taken."
+	},
+	"advanced-options/starsky/starskymountwatchercli/readme.md": {
+		title: "Starsky Mount Watcher CLI: Automatic Import",
+		description: "The Mount Watcher CLI detects when a camera card is mounted and starts the photo import into Starsky automatically in the background."
+	},
+	"advanced-options/starsky/starskysynchronizecli/readme.md": {
+		title: "Starsky Synchronize CLI: Index Your Photos",
+		description: "Manually synchronize the file system with the Starsky photo index database, or update a single file, from the command line."
+	},
+	"advanced-options/starsky/starskythumbnailcli/readme.md": {
+		title: "Starsky Thumbnail CLI",
+		description: "Generate photo thumbnails for a folder and remove unused ones with the Starsky Thumbnail CLI, for example as a cron task after bulk imports."
+	},
+	"advanced-options/starsky/starskythumbnailmetacli/readme.md": {
+		title: "Starsky Thumbnail Meta CLI",
+		description: "Create small thumbnails quickly from the Exif preview embedded in each photo, without decoding the full image."
+	},
+	"advanced-options/starsky/starskywebhtmlcli/readme.md": {
+		title: "Starsky Web HTML CLI: Static Photo Galleries",
+		description: "Generate resized web images and pre-rendered static HTML galleries for your blog with the Starsky Web HTML CLI and publish profiles."
+	},
+	"advanced-options/starsky/starskywebftpcli/readme.md": {
+		title: "Starsky Web FTP CLI: Publish by FTP",
+		description: "Upload a content package of static HTML and resized images to an FTP server with the Starsky Web FTP CLI."
+	},
+	"advanced-options/starsky-tools/readme.md": {
+		title: "Starsky Tools: Helper Scripts",
+		description: "Starsky Tools are optional helper scripts that you use alongside the Starsky application."
+	},
+	"advanced-options/starsky-tools/build-tools/readme.md": {
+		description: "Node.js and PowerShell scripts that help build Starsky, such as keeping the application version the same across all projects."
+	},
+	"advanced-options/starsky-tools/release-tools/readme.md": {
+		description: "Scripts that help release Starsky, including deprecated Azure DevOps tooling for automated end-to-end testing."
+	},
+	"advanced-options/starsky-tools/end2end/readme.md": {
+		description: "Install and run the Starsky Cypress end-to-end tests, with the UI, with Docker Compose or configured with environment variables."
+	},
+	"advanced-options/starsky-tools/localtunnel/readme.md": {
+		description: "Proxy your local Starsky front-end and .NET back-end with localtunnel to debug on mobile and remote devices."
+	},
+	"advanced-options/starsky-tools/mock/readme.md": {
+		description: "The Starsky mock API simulates the back-end so you can develop and test the front-end without running the real services."
+	},
+	"advanced-options/starsky-tools/slack-notification/readme.md": {
+		description: "The script that some Starsky pipelines use to send notifications to a Slack group."
+	},
+	"advanced-options/starsky-tools/thumbnail/readme.md": {
+		description: "Generate thumbnails on a client computer for a Starsky server through the Web API, by date range, recent imports or search keyword."
+	},
+	"advanced-options/mac/readme.md": {
+		description: "The native macOS Starsky desktop app: prerequisites and how to build, run and test it locally."
+	},
+	"advanced-options/mac/SPEC.md": {
+		description: "Technical specification of the Starsky desktop app for macOS, built with Swift, AppKit and WKWebView."
+	},
+	"advanced-options/mac/secrets-setup.md": {
+		description: "Set up Developer ID signing, notarization and the GitHub Actions secrets needed to release the Starsky macOS app."
+	},
+	"advanced-options/windows/readme.md": {
+		description: "The native Windows Starsky desktop app, a WPF and WebView2 shell around the photo-management web application."
+	},
+	"advanced-options/windows/SPEC.md": {
+		description: "Technical specification of the Starsky desktop app for Windows, built with .NET, WPF and WebView2."
+	},
 	"developer-guide/contributing/CONTRIBUTING.md": {
 		title: "How to Contribute to Starsky",
 		description: "How to contribute to Starsky: reporting bugs, suggesting features, security vulnerabilities and what to include in a pull request."

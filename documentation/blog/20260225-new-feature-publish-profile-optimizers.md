@@ -1,6 +1,7 @@
 ---
 slug: new-feature-publish-profile-optimizers
 title: "New feature: Publish Profile Optimizers"
+description: "Configure image optimizers in the Starsky publish pipeline, with reusable defaults and overrides per publish profile."
 authors: dion
 tags: [photo management, software update]
 date: 2026-02-25

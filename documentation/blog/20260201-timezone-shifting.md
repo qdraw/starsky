@@ -1,6 +1,7 @@
 ---
 slug: new-feature-timezone-shift-adjust-photo-timestamps-easily
 title: "New feature: Timezone Shift: Adjust Photo Timestamps Easily"
+description: "Camera clock set to the wrong timezone? Starsky Timezone Shift corrects the timestamps of your photos."
 authors: dion
 tags: [photo management, software update]
 date: 2026-02-01

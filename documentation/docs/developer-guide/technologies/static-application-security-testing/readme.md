@@ -1,4 +1,6 @@
 ---
+title: "Security Scanning Tools: CodeQL, Snyk and SonarCloud"
+sidebar_label: "Static Application Security Testing"
 description: "Overview of the static analysis and security scanning tools used in Starsky: CodeQL, Snyk, SonarCloud and Codecov."
 ---
 
