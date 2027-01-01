@@ -46,6 +46,8 @@ Semantic Versioning 2.0.0 is from version 0.1.6+
 
 ## version 0.9.13 - 2026-12-22 {#0.9.13}
 
+- [x] (Fixed) _Back-end_ A new file that replaced a trashed one on upload or sync no longer keeps
+  the old trash tag and stays hidden; sync now also saves the new file hash (PR #3622)
 - [x] (Fixed) _Back-end_ Settings in `appsettings.patch.json` and other later settings files were
   silently ignored when an earlier settings file exists: `MailImport`, `Sentry`, `TrustedProxies`,
   `ThumbnailImageFormat`, `ApplicationType`, `AccountRegisterDefaultRole`, `VideoUseLocalTime`,
