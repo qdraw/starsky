@@ -195,16 +195,11 @@ public sealed class UploadControllerTest
 	}
 
 	[TestMethod]
-	[DataRow(true)]
-	[DataRow(false)]
-	public async Task UploadToFolder_TaggedUpload_RemovesTrashTagFromOldSidecar(bool inDatabase)
+	public async Task UploadToFolder_TaggedUpload_RemovesTrashTagFromOldSidecar()
 	{
-		var subPath = $"/tagged-{inDatabase}.dng";
-		var xmpSubPath = $"/tagged-{inDatabase}.xmp";
-		if ( inDatabase )
-		{
-			await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = "!delete!" });
-		}
+		const string subPath = "/tagged.dng";
+		const string xmpSubPath = "/tagged.xmp";
+		await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = "!delete!" });
 
 		const string xmp =
 			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
@@ -274,6 +269,8 @@ public sealed class UploadControllerTest
 			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
 		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
 			$"{name}.xmp");
+		// the upload replaces an earlier file
+		await _query.AddItemAsync(new FileIndexItem($"{name}.dng"));
 
 		await UploadTo($"{name}.dng", "true", [.. CreateAnImageNoExif.Bytes]);
 
@@ -281,6 +278,25 @@ public sealed class UploadControllerTest
 			_iStorage.ReadStream($"{name}.xmp"));
 		Assert.AreEqual(expectedInSidecar,
 			sidecar.Contains(TrashKeyword.TrashKeywordString));
+	}
+
+	[TestMethod]
+	public async Task UploadToFolder_SidecarUploadedFirst_KeepsItsTrashTag()
+	{
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			"/sidecar-first.xmp");
+
+		await UploadTo("/sidecar-first.dng", "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream("/sidecar-first.xmp"));
+		Assert.Contains(TrashKeyword.TrashKeywordString, sidecar);
 	}
 
 	[TestMethod]

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -23,6 +22,7 @@ using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Helpers;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
+using starsky.foundation.sync.Helpers;
 using starsky.foundation.sync.SyncServices;
 using starsky.foundation.thumbnailmeta.Interfaces;
 using starsky.foundation.writemeta.Helpers;
@@ -335,13 +335,15 @@ public sealed class UploadController : Controller
 		// path, which would hide the upload
 		var isUploadTrashed =
 			metaDataItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true;
-		if ( !isUploadTrashed && !await IsSidecarOfOtherTrashedFile(metaDataItem.FilePath!) )
+		var itemFromDatabase = await _query.GetObjectByFilePathAsync(metaDataItem.FilePath!);
+		// without an earlier file, the sidecar can be uploaded ahead of this one on purpose
+		var isReplacement = itemFromDatabase != null ||
+							_iStorage.ExistFile(metaDataItem.FilePath!);
+		if ( !isUploadTrashed && isReplacement )
 		{
-			await new XmpSidecarKeywordRemover(_iStorage, _logger).RemoveAsync(
-				metaDataItem.FilePath!, TrashKeyword.TrashKeywordString);
+			await RemoveTrashTagFromSidecar(metaDataItem.FilePath!);
 		}
 
-		var itemFromDatabase = await _query.GetObjectByFilePathAsync(metaDataItem.FilePath!);
 		if ( itemFromDatabase == null )
 		{
 			AddOrRemoveXmpSidecarFileToDatabase(metaDataItem);
@@ -362,33 +364,18 @@ public sealed class UploadController : Controller
 		return itemFromDatabase;
 	}
 
-	/// <summary>
-	///     Files with the same name share one sidecar (e.g. a .heic and a .mov). Its trash tag
-	///     can belong to such a neighbour. A neighbour that is not in the database counts too,
-	///     the sidecar is then the only place that knows it is trashed.
-	/// </summary>
-	private async Task<bool> IsSidecarOfOtherTrashedFile(string subPath)
+	private async Task RemoveTrashTagFromSidecar(string subPath)
 	{
-		var xmpSubPath = ExtensionRolesHelper.ReplaceExtensionWithXmp(subPath);
-		var neighbours = _iStorage
-			.GetAllFilesInDirectory(FilenamesHelper.GetParentPath(subPath))
-			.Where(p => p != subPath &&
-						ExtensionRolesHelper.IsExtensionForceXmp(p) &&
-						!ExtensionRolesHelper.IsExtensionSidecar(p) &&
-						string.Equals(ExtensionRolesHelper.ReplaceExtensionWithXmp(p),
-							xmpSubPath, StringComparison.OrdinalIgnoreCase));
-
-		foreach ( var neighbour in neighbours )
+		// checked first: looking for neighbours lists the whole folder
+		if ( !ExtensionRolesHelper.IsExtensionForceXmp(subPath) ||
+			 !_iStorage.ExistFile(ExtensionRolesHelper.ReplaceExtensionWithXmp(subPath)) ||
+			 await SharedXmpSidecar.IsUsedByOtherTrashedFileAsync(subPath, _iStorage, _query) )
 		{
-			var item = await _query.GetObjectByFilePathAsync(neighbour);
-			if ( item == null ||
-				 item.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
-			{
-				return true;
-			}
+			return;
 		}
 
-		return false;
+		await new XmpSidecarKeywordRemover(_iStorage, _logger).RemoveAsync(
+			subPath, TrashKeyword.TrashKeywordString);
 	}
 
 	private void AddOrRemoveXmpSidecarFileToDatabase(FileIndexItem metaDataItem)

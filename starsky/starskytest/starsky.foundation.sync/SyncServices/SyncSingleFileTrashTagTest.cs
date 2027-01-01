@@ -167,6 +167,31 @@ public sealed class SyncSingleFileTrashTagTest : DatabaseTest
 		Assert.AreEqual(TrashKeyword.TrashKeywordString, result.Tags);
 	}
 
+	[TestMethod]
+	[DataRow("/shared_a.dng", "", "!delete!", "")]
+	[DataRow("/shared_b.dng", "!delete!", "!delete!", "!delete!")]
+	[DataRow("/shared_c.dng", "", "holiday", "!delete!")]
+	public async Task ChangedContent_SidecarSharedWithNeighbour(string filePath, string dbTags,
+		string neighbourTags, string expectedTags)
+	{
+		var neighbour = filePath.Replace(".dng", ".heic");
+		var storage = new FakeIStorage(["/"],
+			[filePath, filePath.Replace(".dng", ".xmp"), neighbour],
+			new List<byte[]>
+			{
+				CreateAnImageNoExif.Bytes.ToArray(),
+				Encoding.UTF8.GetBytes(XmpWithTrashTag),
+				CreateAnImageNoExif.Bytes.ToArray()
+			});
+		await new Query(DbContext, new AppSettings(), scopeFactory, new FakeIWebLogger())
+			.AddItemAsync(new FileIndexItem(neighbour) { Tags = neighbourTags });
+
+		var result = await AddAndSync(
+			new FileIndexItem(filePath) { Tags = dbTags, FileHash = OldHash }, storage);
+
+		Assert.AreEqual(expectedTags, result.Tags);
+	}
+
 	/// <summary>
 	///     Older versions saved a random hash when hashing failed
 	/// </summary>

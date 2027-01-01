@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Caching.Memory;
+using starsky.foundation.database.Helpers;
 using starsky.foundation.database.Interfaces;
 using starsky.foundation.database.Models;
+using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Interfaces;
 using starsky.foundation.platform.Models;
 using starsky.foundation.readmeta.Services;
@@ -125,8 +127,14 @@ public class NewUpdateItemWrapper
 			_logger.LogDebug($"[SyncSingleFile] Trigger Update Item {subPath}");
 		}
 
+		var wasTrashed = dbItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true;
 		var updateItem = await _newItem.PrepareUpdateFileItemAsync(dbItem, size,
 			contentChanged);
+		if ( contentChanged && !wasTrashed )
+		{
+			await IgnoreTrashTagOfNeighbour(updateItem);
+		}
+
 		if ( updateItem.Status == FileIndexItem.ExifStatus.OkAndSame )
 		{
 			return updateItem;
@@ -140,5 +148,19 @@ public class NewUpdateItemWrapper
 
 		DeleteStatusHelper.AddDeleteStatus(dbItem);
 		return updateItem;
+	}
+
+	/// <summary>
+	///     The re-read sidecar can carry the trash tag of another file with the same name
+	/// </summary>
+	private async Task IgnoreTrashTagOfNeighbour(FileIndexItem item)
+	{
+		if ( ExtensionRolesHelper.IsExtensionForceXmp(item.FilePath) &&
+			 item.Tags?.Contains(TrashKeyword.TrashKeywordString) == true &&
+			 await SharedXmpSidecar.IsUsedByOtherTrashedFileAsync(item.FilePath!,
+				 _subPathStorage, _query) )
+		{
+			TrashTagHelper.RemoveTrashTag(item);
+		}
 	}
 }
