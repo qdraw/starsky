@@ -35,7 +35,7 @@ public sealed class AllowedTypesController : Controller
 	[Produces("application/json")]
 	public IActionResult AllowedTypesMimetypeSyncThumb()
 	{
-		return MimeTypesJson(ExtensionRolesHelper.ExtensionBrowserSupportedList);
+		return MimeTypesJson(ExtensionRolesHelper.GetExtensionBrowserSupportedList());
 	}
 
 	/// <summary>

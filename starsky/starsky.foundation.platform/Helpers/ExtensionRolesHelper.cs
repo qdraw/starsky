@@ -545,12 +545,12 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	///     Images that a browser displays as is. Wider than the SkiaSharp list, which is about
 	///     what can be decoded server side
 	/// </summary>
-	public static List<string> ExtensionBrowserSupportedList =>
+	public static List<string> GetExtensionBrowserSupportedList() =>
 		[.. ExtensionSkiaSharpThumbnailSupportedList, .. ExtensionAvif];
 
 	public static bool IsExtensionBrowserSupported(string? filename)
 	{
-		return IsExtensionForce(filename?.ToLowerInvariant(), ExtensionBrowserSupportedList);
+		return IsExtensionForce(filename?.ToLowerInvariant(), GetExtensionBrowserSupportedList());
 	}
 
 	/// <summary>
