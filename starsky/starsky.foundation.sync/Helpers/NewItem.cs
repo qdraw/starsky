@@ -83,20 +83,53 @@ public sealed class NewItem
 	/// </summary>
 	/// <param name="dbItem">database item</param>
 	/// <param name="size">byte size</param>
+	/// <param name="contentChanged">the fileHash differs from the stored one</param>
 	/// <returns>the updated item</returns>
-	public async Task<FileIndexItem> PrepareUpdateFileItemAsync(FileIndexItem dbItem, long size)
+	public async Task<FileIndexItem> PrepareUpdateFileItemAsync(FileIndexItem dbItem, long size,
+		bool contentChanged = false)
 	{
+		if ( contentChanged )
+		{
+			// the cached metadata can belong to the previous content
+			_readMeta.RemoveReadMetaCache(dbItem.FilePath!);
+		}
+
 		var metaDataItem = await _readMeta.ReadExifAndXmpFromFileAsync(dbItem.FilePath!);
 		var compare = FileIndexCompareHelper.Compare(dbItem, metaDataItem);
 		dbItem.Size = size;
 		await SetFileHashStatus(dbItem.FilePath!, dbItem.FileHash!, dbItem);
 		dbItem.LastChanged.AddRange(compare);
-		if ( compare.Count == 0 )
+		if ( contentChanged )
+		{
+			RemoveOutdatedTrashTag(dbItem, metaDataItem!);
+		}
+		else if ( compare.Count == 0 &&
+				  !dbItem.LastChanged.Contains(nameof(FileIndexItem.FileHash).ToLowerInvariant()) )
 		{
 			dbItem.Status = FileIndexItem.ExifStatus.OkAndSame;
 		}
 
 		return dbItem;
+	}
+
+	/// <summary>
+	///     The record can still be tagged as trash from the previous content. Compare keeps the old
+	///     tags when the new file has none, which would hide the file as trash.
+	///     When the tag is never written to disk, its absence says nothing. Types that ExifTool can
+	///     not write into still get the tag in their xmp sidecar.
+	/// </summary>
+	private static void RemoveOutdatedTrashTag(FileIndexItem dbItem, FileIndexItem metaDataItem)
+	{
+		if ( !ExtensionRolesHelper.IsExtensionExifToolSupported(dbItem.FilePath) ||
+			 metaDataItem.Tags!.Contains(TrashKeyword.TrashKeywordString) )
+		{
+			return;
+		}
+
+		if ( TrashTagHelper.RemoveTrashTag(dbItem) )
+		{
+			dbItem.LastChanged.Add(nameof(FileIndexItem.Tags).ToLowerInvariant());
+		}
 	}
 
 	/// <summary>
@@ -116,7 +149,12 @@ public sealed class NewItem
 			var (localHash, success) =
 				await fileHashService.GetHashCodeAsync(filePath,
 					updatedDatabaseItem.ImageFormat);
-			updatedDatabaseItem.FileHash = localHash;
+			if ( success )
+			{
+				// a failed hash is random and would later look like changed content
+				updatedDatabaseItem.FileHash = localHash;
+			}
+
 			updatedDatabaseItem.Status = success
 				? FileIndexItem.ExifStatus.Ok
 				: FileIndexItem.ExifStatus.OperationNotSupported;

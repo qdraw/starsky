@@ -28,7 +28,7 @@ public class SizeFileHashIsTheSameHelper
 	/// <param name="subPath">which item</param>
 	/// <returns>
 	///     Last Edited is the bool (null is should check further in process), FileHash Same bool
-	///     (null is not checked) , database item
+	///     (null is not checked or unknown) , database item
 	/// </returns>
 	internal async Task<Tuple<bool?, bool?, FileIndexItem>> SizeFileHashIsTheSame(
 		List<FileIndexItem> dbItems, string subPath)
@@ -61,7 +61,7 @@ public class SizeFileHashIsTheSameHelper
 		var (requestFileHashTheSame, _) = await CompareFileHashIsTheSame(dbItem);
 
 		// when there are xmp files in the list and the fileHash of the current raw is the same
-		if ( isRequestFileLastEditTheSame && requestFileHashTheSame )
+		if ( isRequestFileLastEditTheSame && requestFileHashTheSame == true )
 		{
 			return new Tuple<bool?, bool?, FileIndexItem>(null, null, dbItem);
 		}
@@ -73,16 +73,36 @@ public class SizeFileHashIsTheSameHelper
 	///     Compare the file hash en return
 	/// </summary>
 	/// <param name="dbItem">database item</param>
-	/// <returns>tuple that has value: is the same; and the fileHash</returns>
-	private async Task<Tuple<bool, string>> CompareFileHashIsTheSame(FileIndexItem dbItem)
+	/// <returns>
+	///     tuple that has value: is the same (null when there is nothing reliable to compare);
+	///     and the fileHash
+	/// </returns>
+	private async Task<Tuple<bool?, string>> CompareFileHashIsTheSame(FileIndexItem dbItem)
 	{
 		var fileHashService = new FileHash(_subPathStorage, _logger);
-		var (localHash, _) = await fileHashService.GetHashCodeAsync(
+		var (localHash, success) = await fileHashService.GetHashCodeAsync(
 			dbItem.FilePath!,
 			dbItem.ImageFormat);
-		var isTheSame = dbItem.FileHash == localHash;
-		dbItem.FileHash = localHash;
-		return new Tuple<bool, string>(isTheSame, localHash);
+		// older versions saved the random hash of a failed attempt, which says nothing
+		var isStoredHashUnknown = string.IsNullOrEmpty(dbItem.FileHash) ||
+								  dbItem.FileHash.EndsWith(FileHash.GeneratedPostFix,
+									  StringComparison.Ordinal);
+		bool? isTheSame = success && !isStoredHashUnknown
+			? dbItem.FileHash == localHash
+			: null;
+		if ( success && isStoredHashUnknown )
+		{
+			// otherwise the item counts as unchanged and the new hash is never saved
+			dbItem.LastChanged.Add(nameof(FileIndexItem.FileHash).ToLowerInvariant());
+		}
+
+		// a failed hash is random; saving it would later look like changed content
+		if ( success )
+		{
+			dbItem.FileHash = localHash;
+		}
+
+		return new Tuple<bool?, string>(isTheSame, localHash);
 	}
 
 	/// <summary>

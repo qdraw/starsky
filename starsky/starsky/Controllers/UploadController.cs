@@ -22,8 +22,10 @@ using starsky.foundation.platform.Models;
 using starsky.foundation.storage.Helpers;
 using starsky.foundation.storage.Interfaces;
 using starsky.foundation.storage.Storage;
+using starsky.foundation.sync.Helpers;
 using starsky.foundation.sync.SyncServices;
 using starsky.foundation.thumbnailmeta.Interfaces;
+using starsky.foundation.writemeta.Helpers;
 using starsky.Helpers;
 
 namespace starsky.Controllers;
@@ -329,7 +331,19 @@ public sealed class UploadController : Controller
 	/// <returns>updated item</returns>
 	private async Task<FileIndexItem> SyncItem(FileIndexItem metaDataItem)
 	{
+		// A sidecar (and the record) can still be tagged as trash from an earlier file at this
+		// path, which would hide the upload
+		var isUploadTrashed =
+			metaDataItem.Tags!.Contains(TrashKeyword.TrashKeywordString);
 		var itemFromDatabase = await _query.GetObjectByFilePathAsync(metaDataItem.FilePath!);
+		// without an earlier file, the sidecar can be uploaded ahead of this one on purpose
+		var isReplacement = itemFromDatabase != null ||
+							_iStorage.ExistFile(metaDataItem.FilePath!);
+		if ( !isUploadTrashed && isReplacement )
+		{
+			await RemoveTrashTagFromSidecar(metaDataItem.FilePath!);
+		}
+
 		if ( itemFromDatabase == null )
 		{
 			AddOrRemoveXmpSidecarFileToDatabase(metaDataItem);
@@ -338,10 +352,30 @@ public sealed class UploadController : Controller
 		}
 
 		FileIndexCompareHelper.Compare(itemFromDatabase, metaDataItem);
+		// Compare keeps the old tags when the upload has none
+		if ( !isUploadTrashed )
+		{
+			TrashTagHelper.RemoveTrashTag(itemFromDatabase);
+		}
+
 		AddOrRemoveXmpSidecarFileToDatabase(metaDataItem);
 
 		await _query.UpdateItemAsync(itemFromDatabase);
 		return itemFromDatabase;
+	}
+
+	private async Task RemoveTrashTagFromSidecar(string subPath)
+	{
+		// checked first: looking for neighbours lists the whole folder
+		if ( !ExtensionRolesHelper.IsExtensionForceXmp(subPath) ||
+			 !_iStorage.ExistFile(ExtensionRolesHelper.ReplaceExtensionWithXmp(subPath)) ||
+			 await SharedXmpSidecar.IsUsedByOtherTrashedFileAsync(subPath, _iStorage, _query) )
+		{
+			return;
+		}
+
+		await new XmpSidecarKeywordRemover(_iStorage, _logger).RemoveAsync(
+			subPath, TrashKeyword.TrashKeywordString);
 	}
 
 	private void AddOrRemoveXmpSidecarFileToDatabase(FileIndexItem metaDataItem)

@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using starsky.foundation.database.Models;
 using starsky.foundation.platform.Helpers;
 
 namespace starskytest.starsky.foundation.platform.Helpers;
@@ -115,6 +116,17 @@ public class FilenamesHelperTest
 
 		// Assert
 		Assert.AreEqual(expected, actual);
+	}
+
+	[TestMethod]
+	public void GetFileNameWithoutExtension_FiveCharacterExtension_MatchesFileCollectionName()
+	{
+		const string filePath = "/MyFolder/MyFile.mjpeg";
+
+		var actual = FilenamesHelper.GetFileNameWithoutExtension(filePath);
+
+		// the database lookup compares both, a difference leads to duplicate records
+		Assert.AreEqual(new FileIndexItem(filePath).FileCollectionName, actual);
 	}
 
 	[TestMethod]

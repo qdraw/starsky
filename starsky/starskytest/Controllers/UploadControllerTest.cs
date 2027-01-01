@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -22,6 +24,7 @@ using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Services;
 using starsky.foundation.readmeta.Interfaces;
+using starsky.foundation.storage.Helpers;
 using starsky.foundation.worker.Interfaces;
 using starsky.foundation.worker.Services;
 using starskytest.FakeCreateAn;
@@ -125,14 +128,14 @@ public sealed class UploadControllerTest
 	}
 
 	private async Task<List<ImportIndexItem>?> UploadTo(string toPlaceSubPath,
-		string? overwrite = null)
+		string? overwrite = null, byte[]? bytes = null)
 	{
 		var controller = new UploadController(_import, _appSettings,
 			new FakeSelectorStorage(_iStorage), _query,
 			new FakeIRealtimeConnectionsService(), new FakeIWebLogger(),
 			new FakeIMetaExifThumbnailService(), new FakeIMetaUpdateStatusThumbnailService())
 		{
-			ControllerContext = RequestWithFile()
+			ControllerContext = RequestWithFile(bytes)
 		};
 		controller.ControllerContext.HttpContext.Request.Headers["to"] = toPlaceSubPath;
 		if ( overwrite != null )
@@ -172,6 +175,128 @@ public sealed class UploadControllerTest
 
 		Assert.IsTrue(_iStorage.ExistFile("/replace01.jpg"));
 		Assert.IsFalse(_iStorage.ExistFile("/replace01_1.jpg"));
+	}
+
+	[TestMethod]
+	[DataRow("!delete!", "")]
+	[DataRow("holiday, !delete!", "holiday")]
+	public async Task UploadToFolder_ReplaceTrashedItem_IsNotInTrashAnymore(string oldTags,
+		string expectedTags)
+	{
+		// the database record of a file that was in the trash can outlive that file
+		var subPath = $"/trashed{expectedTags}.jpg";
+		await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = oldTags });
+
+		// an image without tags of its own
+		await UploadTo(subPath, "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var item = await _query.GetObjectByFilePathAsync(subPath);
+		Assert.AreEqual(expectedTags, item?.Tags);
+	}
+
+	[TestMethod]
+	public async Task UploadToFolder_TaggedUpload_RemovesTrashTagFromOldSidecar()
+	{
+		const string subPath = "/tagged.dng";
+		const string xmpSubPath = "/tagged.xmp";
+		await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = "!delete!" });
+
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			xmpSubPath);
+
+		// an image with tags of its own
+		await UploadTo(subPath, "true", [.. CreateAnImage.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream(xmpSubPath));
+		Assert.DoesNotContain(TrashKeyword.TrashKeywordString, sidecar);
+		var item = await _query.GetObjectByFilePathAsync(subPath);
+		Assert.DoesNotContain(TrashKeyword.TrashKeywordString, item!.Tags!);
+	}
+
+	[TestMethod]
+	[DataRow("/sidecar.dng", "holiday")]
+	[DataRow("/sidecar.jpg", "!delete!,holiday")]
+	public async Task UploadToFolder_ReplaceTrashedItem_UpdatesOwnXmpSidecar(string subPath,
+		string expectedSidecarTags)
+	{
+		await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = "!delete!, holiday" });
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li><rdf:li>holiday</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			"/sidecar.xmp");
+
+		await UploadTo(subPath, "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream("/sidecar.xmp"));
+		var keywords = XDocument.Parse(sidecar).Descendants()
+			.Where(p => p.Name.LocalName == "li").Select(p => p.Value);
+		Assert.AreEqual(expectedSidecarTags, string.Join(",", keywords));
+	}
+
+	[TestMethod]
+	[DataRow("!delete!", true)]
+	[DataRow(null, true)]
+	[DataRow("holiday", false)]
+	public async Task UploadToFolder_SharedXmpSidecar_KeepsTagOfTrashedNeighbour(
+		string? neighbourTags, bool expectedInSidecar)
+	{
+		// a neighbour without database record is represented by null
+		var name = $"/shared_{neighbourTags?.Trim('!') ?? "unindexed"}";
+		await _iStorage.WriteStreamAsync(new MemoryStream([.. CreateAnImageNoExif.Bytes]),
+			$"{name}.heic");
+		if ( neighbourTags != null )
+		{
+			await _query.AddItemAsync(new FileIndexItem($"{name}.heic") { Tags = neighbourTags });
+		}
+
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			$"{name}.xmp");
+		// the upload replaces an earlier file
+		await _query.AddItemAsync(new FileIndexItem($"{name}.dng"));
+
+		await UploadTo($"{name}.dng", "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream($"{name}.xmp"));
+		Assert.AreEqual(expectedInSidecar,
+			sidecar.Contains(TrashKeyword.TrashKeywordString));
+	}
+
+	[TestMethod]
+	public async Task UploadToFolder_SidecarUploadedFirst_KeepsItsTrashTag()
+	{
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			"/sidecar-first.xmp");
+
+		await UploadTo("/sidecar-first.dng", "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream("/sidecar-first.xmp"));
+		Assert.Contains(TrashKeyword.TrashKeywordString, sidecar);
 	}
 
 	[TestMethod]
