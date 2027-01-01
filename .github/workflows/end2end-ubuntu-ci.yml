@@ -77,7 +77,7 @@ jobs:
           node-version: 22
 
       - name: Run Cypress tests
-        uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601
+        uses: cypress-io/github-action@ff1bfba8c015f37c569bbd298653c288a1914cb6
         env:
           CYPRESS_BASE_URL: http://localhost:4000
           cypress_name: local
