@@ -56,8 +56,9 @@ public sealed class XmpSidecarKeywordRemover
 			return;
 		}
 
+		// trim: ExifToolCmdHelper writes a space after the last keyword
 		var keywords = document.Descendants()
-			.Where(p => p.Name.LocalName == "li" && p.Value == keyword &&
+			.Where(p => p.Name.LocalName == "li" && p.Value.Trim() == keyword &&
 						p.Ancestors().Any(a => a.Name.LocalName == "subject"))
 			.ToList();
 		if ( keywords.Count == 0 )

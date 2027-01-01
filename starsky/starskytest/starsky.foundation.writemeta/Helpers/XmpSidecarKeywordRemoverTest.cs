@@ -43,6 +43,22 @@ public sealed class XmpSidecarKeywordRemoverTest
 		Assert.AreEqual("!delete!,holiday", string.Join(",", keywords));
 	}
 
+	/// <summary>
+	///     Starsky's ExifTool command adds a space after the last keyword
+	/// </summary>
+	[TestMethod]
+	public async Task RemoveAsync_KeywordWithTrailingSpace_IsRemoved()
+	{
+		var result = await Remove("/test.dng",
+			Xmp.Replace("<rdf:li>!delete!</rdf:li><rdf:li>holiday</rdf:li>",
+				"<rdf:li>holiday</rdf:li><rdf:li>!delete! </rdf:li>"));
+
+		var keywords = XDocument.Parse(result).Descendants()
+			.Where(p => p.Name.LocalName == "li").Select(p => p.Value);
+		// the first item is the creator
+		Assert.AreEqual("!delete!,holiday", string.Join(",", keywords));
+	}
+
 	[TestMethod]
 	public async Task RemoveAsync_KeepsXmlDeclaration()
 	{
