@@ -68,7 +68,9 @@ public sealed class XmpSidecarKeywordRemover
 		keywords.ForEach(p => p.Remove());
 
 		using var stream = new MemoryStream(
-			Encoding.UTF8.GetBytes(document.ToString(SaveOptions.DisableFormatting)));
+			// ToString leaves out the xml declaration
+			Encoding.UTF8.GetBytes(document.Declaration +
+								   document.ToString(SaveOptions.DisableFormatting)));
 		await _iStorage.WriteStreamAsync(stream, xmpSubPath);
 	}
 }

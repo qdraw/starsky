@@ -195,6 +195,37 @@ public sealed class UploadControllerTest
 	}
 
 	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task UploadToFolder_TaggedUpload_RemovesTrashTagFromOldSidecar(bool inDatabase)
+	{
+		var subPath = $"/tagged-{inDatabase}.dng";
+		var xmpSubPath = $"/tagged-{inDatabase}.xmp";
+		if ( inDatabase )
+		{
+			await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = "!delete!" });
+		}
+
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			xmpSubPath);
+
+		// an image with tags of its own
+		await UploadTo(subPath, "true", [.. CreateAnImage.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream(xmpSubPath));
+		Assert.DoesNotContain(TrashKeyword.TrashKeywordString, sidecar);
+		var item = await _query.GetObjectByFilePathAsync(subPath);
+		Assert.DoesNotContain(TrashKeyword.TrashKeywordString, item!.Tags!);
+	}
+
+	[TestMethod]
 	[DataRow("/sidecar.dng", "holiday")]
 	[DataRow("/sidecar.jpg", "!delete!,holiday")]
 	public async Task UploadToFolder_ReplaceTrashedItem_UpdatesOwnXmpSidecar(string subPath,

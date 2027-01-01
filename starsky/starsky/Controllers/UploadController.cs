@@ -330,6 +330,16 @@ public sealed class UploadController : Controller
 	/// <returns>updated item</returns>
 	private async Task<FileIndexItem> SyncItem(FileIndexItem metaDataItem)
 	{
+		// A sidecar (and the record) can still be tagged as trash from an earlier file at this
+		// path, which would hide the upload
+		var isUploadTrashed =
+			metaDataItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true;
+		if ( !isUploadTrashed )
+		{
+			await new XmpSidecarKeywordRemover(_iStorage, _logger).RemoveAsync(
+				metaDataItem.FilePath!, TrashKeyword.TrashKeywordString);
+		}
+
 		var itemFromDatabase = await _query.GetObjectByFilePathAsync(metaDataItem.FilePath!);
 		if ( itemFromDatabase == null )
 		{
@@ -339,13 +349,10 @@ public sealed class UploadController : Controller
 		}
 
 		FileIndexCompareHelper.Compare(itemFromDatabase, metaDataItem);
-		// The record (and a sidecar) can still be tagged as trash from an earlier file at this
-		// path. Compare keeps those tags when the upload has none, which would hide the upload
-		if ( metaDataItem.Tags?.Contains(TrashKeyword.TrashKeywordString) != true &&
-			 TrashTagHelper.RemoveTrashTag(itemFromDatabase) )
+		// Compare keeps the old tags when the upload has none
+		if ( !isUploadTrashed )
 		{
-			await new XmpSidecarKeywordRemover(_iStorage, _logger).RemoveAsync(
-				itemFromDatabase.FilePath!, TrashKeyword.TrashKeywordString);
+			TrashTagHelper.RemoveTrashTag(itemFromDatabase);
 		}
 
 		AddOrRemoveXmpSidecarFileToDatabase(metaDataItem);

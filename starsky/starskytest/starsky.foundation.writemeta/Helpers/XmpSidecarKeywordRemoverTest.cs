@@ -44,6 +44,16 @@ public sealed class XmpSidecarKeywordRemoverTest
 	}
 
 	[TestMethod]
+	public async Task RemoveAsync_KeepsXmlDeclaration()
+	{
+		const string declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+
+		var result = await Remove("/test.dng", declaration + Xmp);
+
+		Assert.StartsWith(declaration, result);
+	}
+
+	[TestMethod]
 	public async Task RemoveAsync_SidecarOfOtherFile_IsUnchanged()
 	{
 		var result = await Remove("/test.jpg", Xmp);

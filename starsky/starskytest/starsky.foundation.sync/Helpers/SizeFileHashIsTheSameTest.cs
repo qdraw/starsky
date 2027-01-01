@@ -143,4 +143,22 @@ public class SizeFileHashIsTheSameTest
 		Assert.IsNull(result.Item1);
 		Assert.IsNull(result.Item2);
 	}
+
+	[TestMethod]
+	public async Task SizeFileHashIsTheSame_HashFails_KeepsStoredHash()
+	{
+		// a file without content can not be hashed
+		var storage = new FakeIStorage(["/"], ["/test.jpg"], new List<byte[]?> { null });
+		var dbItems = new List<FileIndexItem>
+		{
+			new("/test.jpg") { FileHash = "stored" }
+		};
+
+		var (_, isHashSame, item) =
+			await new SizeFileHashIsTheSameHelper(storage, new FakeIWebLogger())
+				.SizeFileHashIsTheSame(dbItems, "/test.jpg");
+
+		Assert.IsNull(isHashSame);
+		Assert.AreEqual("stored", item.FileHash);
+	}
 }

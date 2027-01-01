@@ -115,11 +115,11 @@ public sealed class NewItem
 	/// <summary>
 	///     The record can still be tagged as trash from the previous content. Compare keeps the old
 	///     tags when the new file has none, which would hide the file as trash.
-	///     Without ExifTool support the tag is never written to the file, so its absence says nothing.
+	///     When the tag is never written to disk, its absence says nothing.
 	/// </summary>
 	private static void RemoveOutdatedTrashTag(FileIndexItem dbItem, FileIndexItem? metaDataItem)
 	{
-		if ( !ExtensionRolesHelper.IsExtensionExifToolSupported(dbItem.FilePath) ||
+		if ( !ExtensionRolesHelper.IsExtensionKeywordsPersisted(dbItem.FilePath) ||
 			 metaDataItem?.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
 		{
 			return;
@@ -148,7 +148,12 @@ public sealed class NewItem
 			var (localHash, success) =
 				await fileHashService.GetHashCodeAsync(filePath,
 					updatedDatabaseItem.ImageFormat);
-			updatedDatabaseItem.FileHash = localHash;
+			if ( success )
+			{
+				// a failed hash is random and would later look like changed content
+				updatedDatabaseItem.FileHash = localHash;
+			}
+
 			updatedDatabaseItem.Status = success
 				? FileIndexItem.ExifStatus.Ok
 				: FileIndexItem.ExifStatus.OperationNotSupported;

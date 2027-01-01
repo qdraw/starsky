@@ -137,6 +137,20 @@ public sealed class SyncSingleFileTrashTagTest : DatabaseTest
 	}
 
 	[TestMethod]
+	[DataRow("/test.mp3")]
+	[DataRow("/test.wav")]
+	[DataRow("/test.mts")]
+	public async Task ChangedContent_KeywordsNotWritable_StaysInTrash(string filePath)
+	{
+		var storage = Storage(filePath, CreateAnImageNoExif.Bytes);
+
+		var result = await AddAndSync(
+			new FileIndexItem(filePath) { Tags = "!delete!", FileHash = OldHash }, storage);
+
+		Assert.AreEqual(TrashKeyword.TrashKeywordString, result.Tags);
+	}
+
+	[TestMethod]
 	public async Task SameContent_StaysInTrash()
 	{
 		var storage = Storage("/test.jpg", CreateAnImageNoExif.Bytes);

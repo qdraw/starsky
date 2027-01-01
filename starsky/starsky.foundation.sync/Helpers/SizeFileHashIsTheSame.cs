@@ -92,7 +92,12 @@ public class SizeFileHashIsTheSameHelper
 			dbItem.LastChanged.Add(nameof(FileIndexItem.FileHash).ToLowerInvariant());
 		}
 
-		dbItem.FileHash = localHash;
+		// a failed hash is random; saving it would later look like changed content
+		if ( success )
+		{
+			dbItem.FileHash = localHash;
+		}
+
 		return new Tuple<bool?, string>(isTheSame, localHash);
 	}
 
