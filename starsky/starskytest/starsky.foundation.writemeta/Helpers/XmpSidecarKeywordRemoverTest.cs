@@ -66,7 +66,8 @@ public sealed class XmpSidecarKeywordRemoverTest
 
 		var result = await Remove("/test.dng", declaration + Xmp);
 
-		Assert.StartsWith(declaration, result);
+		// the line ending after it depends on the platform
+		Assert.StartsWith(declaration.TrimEnd(), result);
 	}
 
 	[TestMethod]
