@@ -162,5 +162,7 @@ public sealed class SyncSingleFileTrashTagTest : DatabaseTest
 			new FileIndexItem("/test.jpg") { Tags = "!delete!" }, storage);
 
 		Assert.AreEqual(TrashKeyword.TrashKeywordString, result.Tags);
+		// saved, so a next change can be detected
+		Assert.AreEqual(await Hash(storage, "/test.jpg"), result.FileHash);
 	}
 }

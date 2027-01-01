@@ -86,6 +86,12 @@ public class SizeFileHashIsTheSameHelper
 		bool? isTheSame = success && !string.IsNullOrEmpty(dbItem.FileHash)
 			? dbItem.FileHash == localHash
 			: null;
+		if ( success && string.IsNullOrEmpty(dbItem.FileHash) )
+		{
+			// otherwise the item counts as unchanged and the new hash is never saved
+			dbItem.LastChanged.Add(nameof(FileIndexItem.FileHash).ToLowerInvariant());
+		}
+
 		dbItem.FileHash = localHash;
 		return new Tuple<bool?, string>(isTheSame, localHash);
 	}

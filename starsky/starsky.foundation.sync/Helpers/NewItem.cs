@@ -103,7 +103,8 @@ public sealed class NewItem
 		{
 			RemoveOutdatedTrashTag(dbItem, metaDataItem);
 		}
-		else if ( compare.Count == 0 )
+		else if ( compare.Count == 0 &&
+				  !dbItem.LastChanged.Contains(nameof(FileIndexItem.FileHash).ToLowerInvariant()) )
 		{
 			dbItem.Status = FileIndexItem.ExifStatus.OkAndSame;
 		}
