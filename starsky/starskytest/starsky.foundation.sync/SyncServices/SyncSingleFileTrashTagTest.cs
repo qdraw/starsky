@@ -122,7 +122,7 @@ public sealed class SyncSingleFileTrashTagTest : DatabaseTest
 	}
 
 	/// <summary>
-	///     ExifTool can not write to these files, so the database is the only place for the tag
+	///     ExifTool does not support this type, so the database is the only place for the tag
 	/// </summary>
 	[TestMethod]
 	public async Task ChangedContent_FileTypeWithoutWritableTags_StaysInTrash()
@@ -137,17 +137,53 @@ public sealed class SyncSingleFileTrashTagTest : DatabaseTest
 	}
 
 	[TestMethod]
-	[DataRow("/test.mp3")]
-	[DataRow("/test.wav")]
-	[DataRow("/test.mts")]
-	public async Task ChangedContent_KeywordsNotWritable_StaysInTrash(string filePath)
+	[DataRow("/trashtag_sidecar.mp3")]
+	[DataRow("/trashtag_sidecar.wav")]
+	[DataRow("/trashtag_sidecar.mts")]
+	[DataRow("/trashtag_sidecar.aac")]
+	[DataRow("/trashtag_sidecar.mjpeg")]
+	public async Task ChangedContent_SidecarTypeWithoutTag_RemovesTrashTag(string filePath)
 	{
 		var storage = Storage(filePath, CreateAnImageNoExif.Bytes);
 
 		var result = await AddAndSync(
 			new FileIndexItem(filePath) { Tags = "!delete!", FileHash = OldHash }, storage);
 
+		Assert.AreEqual(string.Empty, result.Tags);
+	}
+
+	[TestMethod]
+	public async Task ChangedContent_AudioWithTagInXmpSidecar_StaysInTrash()
+	{
+		var storage = new FakeIStorage(["/"], ["/test.mp3", "/test.xmp"],
+			new List<byte[]>
+			{
+				CreateAnImageNoExif.Bytes.ToArray(), Encoding.UTF8.GetBytes(XmpWithTrashTag)
+			});
+
+		var result = await AddAndSync(
+			new FileIndexItem("/test.mp3") { Tags = "!delete!", FileHash = OldHash }, storage);
+
 		Assert.AreEqual(TrashKeyword.TrashKeywordString, result.Tags);
+	}
+
+	/// <summary>
+	///     Older versions saved a random hash when hashing failed
+	/// </summary>
+	[TestMethod]
+	public async Task GeneratedPreviousHash_StaysInTrash_AndSavesRealHash()
+	{
+		var storage = Storage("/test.jpg", CreateAnImageNoExif.Bytes);
+
+		var result = await AddAndSync(
+			new FileIndexItem("/test.jpg")
+			{
+				Tags = "!delete!",
+				FileHash = "RANDOM" + FileHash.GeneratedPostFix
+			}, storage);
+
+		Assert.AreEqual(TrashKeyword.TrashKeywordString, result.Tags);
+		Assert.AreEqual(await Hash(storage, "/test.jpg"), result.FileHash);
 	}
 
 	[TestMethod]
@@ -158,7 +194,8 @@ public sealed class SyncSingleFileTrashTagTest : DatabaseTest
 		var result = await AddAndSync(
 			new FileIndexItem("/test.jpg")
 			{
-				Tags = "!delete!", FileHash = await Hash(storage, "/test.jpg")
+				Tags = "!delete!",
+				FileHash = await Hash(storage, "/test.jpg")
 			}, storage);
 
 		Assert.AreEqual(TrashKeyword.TrashKeywordString, result.Tags);

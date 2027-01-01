@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
@@ -334,7 +335,7 @@ public sealed class UploadController : Controller
 		// path, which would hide the upload
 		var isUploadTrashed =
 			metaDataItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true;
-		if ( !isUploadTrashed )
+		if ( !isUploadTrashed && !await IsSidecarOfOtherTrashedFile(metaDataItem.FilePath!) )
 		{
 			await new XmpSidecarKeywordRemover(_iStorage, _logger).RemoveAsync(
 				metaDataItem.FilePath!, TrashKeyword.TrashKeywordString);
@@ -359,6 +360,35 @@ public sealed class UploadController : Controller
 
 		await _query.UpdateItemAsync(itemFromDatabase);
 		return itemFromDatabase;
+	}
+
+	/// <summary>
+	///     Files with the same name share one sidecar (e.g. a .heic and a .mov). Its trash tag
+	///     can belong to such a neighbour. A neighbour that is not in the database counts too,
+	///     the sidecar is then the only place that knows it is trashed.
+	/// </summary>
+	private async Task<bool> IsSidecarOfOtherTrashedFile(string subPath)
+	{
+		var xmpSubPath = ExtensionRolesHelper.ReplaceExtensionWithXmp(subPath);
+		var neighbours = _iStorage
+			.GetAllFilesInDirectory(FilenamesHelper.GetParentPath(subPath))
+			.Where(p => p != subPath &&
+						ExtensionRolesHelper.IsExtensionForceXmp(p) &&
+						!ExtensionRolesHelper.IsExtensionSidecar(p) &&
+						string.Equals(ExtensionRolesHelper.ReplaceExtensionWithXmp(p),
+							xmpSubPath, StringComparison.OrdinalIgnoreCase));
+
+		foreach ( var neighbour in neighbours )
+		{
+			var item = await _query.GetObjectByFilePathAsync(neighbour);
+			if ( item == null ||
+				 item.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private void AddOrRemoveXmpSidecarFileToDatabase(FileIndexItem metaDataItem)

@@ -115,11 +115,12 @@ public sealed class NewItem
 	/// <summary>
 	///     The record can still be tagged as trash from the previous content. Compare keeps the old
 	///     tags when the new file has none, which would hide the file as trash.
-	///     When the tag is never written to disk, its absence says nothing.
+	///     When the tag is never written to disk, its absence says nothing. Types that ExifTool can
+	///     not write into still get the tag in their xmp sidecar.
 	/// </summary>
 	private static void RemoveOutdatedTrashTag(FileIndexItem dbItem, FileIndexItem? metaDataItem)
 	{
-		if ( !ExtensionRolesHelper.IsExtensionKeywordsPersisted(dbItem.FilePath) ||
+		if ( !ExtensionRolesHelper.IsExtensionExifToolSupported(dbItem.FilePath) ||
 			 metaDataItem?.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
 		{
 			return;

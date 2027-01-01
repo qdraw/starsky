@@ -504,27 +504,6 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	}
 
 	/// <summary>
-	///     Are keywords stored on disk, inside the file or in its xmp sidecar?
-	///     ExifTool can not write to some of the types it supports reading.
-	/// </summary>
-	/// <param name="filename">the name of the file with extension</param>
-	/// <returns>false when the database is the only place for the keywords</returns>
-	public static bool IsExtensionKeywordsPersisted(string? filename)
-	{
-		if ( !IsExtensionExifToolSupported(filename) )
-		{
-			return false;
-		}
-
-		var ext = Path.GetExtension(filename!).TrimStart('.').ToLowerInvariant();
-		// mov is also listed as mjpeg, but is writable
-		return ExtensionMp4.Contains(ext) || !new[]
-		{
-			ExtensionMts, ExtensionMjpeg, ExtensionMp3, ExtensionAac, ExtensionWav
-		}.Any(list => list.Contains(ext));
-	}
-
-	/// <summary>
 	///     Should we include this file in the database?
 	/// </summary>
 	/// <param name="filename">the name of the file with extenstion</param>

@@ -83,10 +83,14 @@ public class SizeFileHashIsTheSameHelper
 		var (localHash, success) = await fileHashService.GetHashCodeAsync(
 			dbItem.FilePath!,
 			dbItem.ImageFormat);
-		bool? isTheSame = success && !string.IsNullOrEmpty(dbItem.FileHash)
+		// older versions saved the random hash of a failed attempt, which says nothing
+		var isStoredHashUnknown = string.IsNullOrEmpty(dbItem.FileHash) ||
+								  dbItem.FileHash.EndsWith(FileHash.GeneratedPostFix,
+									  StringComparison.Ordinal);
+		bool? isTheSame = success && !isStoredHashUnknown
 			? dbItem.FileHash == localHash
 			: null;
-		if ( success && string.IsNullOrEmpty(dbItem.FileHash) )
+		if ( success && isStoredHashUnknown )
 		{
 			// otherwise the item counts as unchanged and the new hash is never saved
 			dbItem.LastChanged.Add(nameof(FileIndexItem.FileHash).ToLowerInvariant());

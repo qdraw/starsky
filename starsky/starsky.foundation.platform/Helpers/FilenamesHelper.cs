@@ -66,7 +66,8 @@ public static partial class FilenamesHelper
 	/// </summary>
 	/// <returns>Regex object</returns>
 	[GeneratedRegex(
-		"\\.[a-zA-Z0-9]{1,4}$",
+		// up to 5: .mjpeg must match FileIndexItem.FileCollectionName
+		"\\.[a-zA-Z0-9]{1,5}$",
 		RegexOptions.None,
 		100)]
 	private static partial Regex FileNameWithoutExtensionRegex();

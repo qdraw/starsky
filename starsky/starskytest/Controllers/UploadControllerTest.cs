@@ -251,6 +251,39 @@ public sealed class UploadControllerTest
 	}
 
 	[TestMethod]
+	[DataRow("!delete!", true)]
+	[DataRow(null, true)]
+	[DataRow("holiday", false)]
+	public async Task UploadToFolder_SharedXmpSidecar_KeepsTagOfTrashedNeighbour(
+		string? neighbourTags, bool expectedInSidecar)
+	{
+		// a neighbour without database record is represented by null
+		var name = $"/shared_{neighbourTags?.Trim('!') ?? "unindexed"}";
+		await _iStorage.WriteStreamAsync(new MemoryStream([.. CreateAnImageNoExif.Bytes]),
+			$"{name}.heic");
+		if ( neighbourTags != null )
+		{
+			await _query.AddItemAsync(new FileIndexItem($"{name}.heic") { Tags = neighbourTags });
+		}
+
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			$"{name}.xmp");
+
+		await UploadTo($"{name}.dng", "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream($"{name}.xmp"));
+		Assert.AreEqual(expectedInSidecar,
+			sidecar.Contains(TrashKeyword.TrashKeywordString));
+	}
+
+	[TestMethod]
 	public async Task UploadToFolder_DefaultFlow()
 	{
 		var controller = new UploadController(_import, _appSettings,
