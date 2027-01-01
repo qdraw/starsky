@@ -7,6 +7,7 @@ type FeatureItem = {
   type: string;
   title?: string;
   src?: any;
+  alt?: string;
   description?: ReactElement;
 };
 
@@ -20,13 +21,13 @@ function detectOS() {
   return OSName;
 }
 
-function Feature({ title, type, src, description }: FeatureItem) {
+function Feature({ title, type, src, alt, description }: FeatureItem) {
   return (
     <div className={clsx("col " + type)}>
       <div className="text--center padding-horiz--md">
         {title ? <h1>{title}</h1> : null}
         {description ? <p>{description}</p> : null}
-        {src ? <img src={src} alt={title} /> : null}
+        {src ? <img src={src} alt={alt ?? title} /> : null}
       </div>
     </div>
   );
@@ -114,6 +115,7 @@ export default function DownloadFeatures(): ReactElement {
     },
     {
       type: "col--6",
+      alt: "Starsky desktop app on macOS showing the home screen",
       src: require("@site/static/img/starsky-mac-v050-home-nl.jpg").default,
     },
   ];

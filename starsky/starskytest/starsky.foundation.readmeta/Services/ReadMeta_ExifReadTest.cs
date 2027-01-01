@@ -483,6 +483,23 @@ public sealed class ExifReadTest
 	}
 
 	[TestMethod]
+	[DataRow((byte)1)]
+	[DataRow((byte)3)]
+	public void ExifRead_CreateAnImageAvif_Rotated_SwapsImageSize(byte quarterTurns)
+	{
+		var bytes = new CreateAnImageAvif().Bytes.ToArray();
+		var rotationBox = bytes.AsSpan().IndexOf("irot"u8);
+		bytes[rotationBox + 4] = quarterTurns;
+		var fakeStorage = new FakeIStorage(["/"], ["/test.avif"], new List<byte[]> { bytes });
+
+		var item = new ReadMetaExif(fakeStorage, null!, new FakeIWebLogger())
+			.ReadExifFromFile("/test.avif");
+
+		Assert.AreEqual(( ushort ) 48, item.ImageWidth);
+		Assert.AreEqual(( ushort ) 64, item.ImageHeight);
+	}
+
+	[TestMethod]
 	public void ExifRead_CreateAnImageWebP_ReadExifFromFileTest()
 	{
 		var newImage = new CreateAnImageWebP().Bytes.ToArray();

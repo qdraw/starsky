@@ -52,8 +52,21 @@ public sealed class VideoProcess : IVideoProcess
 		}
 
 		// audio without embedded cover art is normal; the waveform generator is the fallback
+		return await RunToImage(subPath, beforeFileHash, ffmpegArguments,
+			type == VideoProcessTypes.AudioCoverArt);
+	}
+
+	public Task<VideoResult> RunTileGrid(string subPath, string beforeFileHash,
+		ImageTileGrid grid)
+	{
+		return RunToImage(subPath, beforeFileHash, grid.ToFfmpegArguments(), false);
+	}
+
+	private async Task<VideoResult> RunToImage(string subPath, string beforeFileHash,
+		string ffmpegArguments, bool failureIsExpected)
+	{
 		var (runResult, stream) = await RunFfmpeg(subPath, beforeFileHash, ffmpegArguments,
-			"image2", type == VideoProcessTypes.AudioCoverArt);
+			"image2", failureIsExpected);
 		var result =
 			await _thumbnailPost.PostPrepThumbnail(runResult, stream, subPath,
 				beforeFileHash);

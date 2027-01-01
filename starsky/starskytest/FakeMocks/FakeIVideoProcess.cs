@@ -25,6 +25,11 @@ public class FakeIVideoProcess(ISelectorStorage selectorStorage) : IVideoProcess
 		SelectorStorage.StorageServices.Thumbnail, "Mocked");
 
 	/// <summary>
+	///     Image that the fake ffmpeg returns, a tiny jpeg when not set
+	/// </summary>
+	public byte[]? Frame { get; set; }
+
+	/// <summary>
 	///     Every type that was requested, in order
 	/// </summary>
 	public List<VideoProcessTypes> RequestedTypes { get; } = [];
@@ -47,13 +52,25 @@ public class FakeIVideoProcess(ISelectorStorage selectorStorage) : IVideoProcess
 		var thumbnailName = ThumbnailNameHelper.Combine(beforeFileHash, ThumbnailSize.ExtraLarge,
 			ThumbnailImageFormat.jpg);
 
-		await _thumbnailStorage.WriteStreamAsync(new MemoryStream([.. CreateAnImage.Bytes]),
+		await _thumbnailStorage.WriteStreamAsync(new MemoryStream(Frame ?? [.. CreateAnImage.Bytes]),
 			thumbnailName
 		);
 
 		_result.ResultPath = thumbnailName;
 		_result.ResultPathType = SelectorStorage.StorageServices.Thumbnail;
 		return _result;
+	}
+
+	/// <summary>
+	///     Every tile grid that was requested
+	/// </summary>
+	public List<ImageTileGrid> RequestedTileGrids { get; } = [];
+
+	public Task<VideoResult> RunTileGrid(string subPath, string beforeFileHash,
+		ImageTileGrid grid)
+	{
+		RequestedTileGrids.Add(grid);
+		return RunVideo(subPath, beforeFileHash, VideoProcessTypes.Thumbnail);
 	}
 
 	public bool CleanTemporaryFile(string resultResultPath,

@@ -592,16 +592,16 @@ public sealed class ThumbnailControllerTest
 	}
 
 	[TestMethod]
-	public async Task ByZoomFactor_Avif_DoesNotReturnOriginal()
+	public async Task ByZoomFactor_Avif_ReturnsOriginal()
 	{
-		// Safari and the macOS app cannot display every AVIF (e.g. 4:2:2)
+		var storage = new FakeIStorage(["/"], ["/test.avif"]);
 		var query = new FakeIQuery(
 			[new FileIndexItem("/test.avif") { FileHash = "hash1" }]);
-		var sut = CreateSut(new FakeSelectorStorage(ArrangeStorage()), query);
+		var sut = CreateSut(new FakeSelectorStorage(storage), query);
 
-		await sut.ByZoomFactorAsync("hash1");
+		var result = await sut.ByZoomFactorAsync("hash1") as FileStreamResult;
 
-		Assert.AreEqual(210, sut.Response.StatusCode);
+		Assert.AreEqual("image/avif", result?.ContentType);
 	}
 
 	[TestMethod]

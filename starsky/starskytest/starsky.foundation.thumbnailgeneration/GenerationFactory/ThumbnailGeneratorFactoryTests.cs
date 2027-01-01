@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using starsky.foundation.platform.Enums;
-using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Thumbnails;
 using starsky.foundation.video.Process.Types;
 using starskytest.FakeCreateAn.CreateAnImageAvif;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SkiaSharp;
 using starsky.foundation.thumbnailgeneration.GenerationFactory;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
@@ -93,16 +93,50 @@ public class ThumbnailGeneratorFactoryTests
 	{
 		var storage = new FakeSelectorStorage(new FakeIStorage(["/"], ["/test.avif"],
 			new List<byte[]> { new CreateAnImageAvif().Bytes.ToArray() }));
-		var videoProcess = new FakeIVideoProcess(storage);
-		var generator = new FfmpegVideoThumbnailGenerator(storage, videoProcess,
-			new FakeIWebLogger(), ExtensionRolesHelper.IsExtensionImageAvif);
+		// half as wide as the 64 x 48 image, as with the first tile of a grid
+		using var tile = new SKBitmap(32, 48);
+		using var tileJpeg = tile.Encode(SKEncodedImageFormat.Jpeg, 90);
+		var videoProcess = new FakeIVideoProcess(storage) { Frame = tileJpeg.ToArray() };
+		var generator = new FfmpegAvifThumbnailGenerator(storage, videoProcess,
+			new FakeIWebLogger(), new AppSettings());
 
 		var results = ( await generator.GenerateThumbnail("/test.avif", "avifHash",
 			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]) ).ToList();
 
 		Assert.IsTrue(results.TrueForAll(p => p.Success));
-		CollectionAssert.AreEqual(new List<VideoProcessTypes> { VideoProcessTypes.Thumbnail },
-			videoProcess.RequestedTypes);
+		Assert.AreEqual(new ImageTileGrid(2, 1, 64, 48),
+			videoProcess.RequestedTileGrids.Single());
+	}
+
+	[TestMethod]
+	[DataRow(6000, 4000, 1024, 576, 6, 7)]
+	[DataRow(2048, 1024, 1024, 1024, 2, 1)]
+	public void ImageTileGrid_FromTileSize(int width, int height, int tileWidth,
+		int tileHeight, int columns, int rows)
+	{
+		var grid = ImageTileGrid.FromTileSize(width, height, tileWidth, tileHeight);
+
+		Assert.AreEqual(new ImageTileGrid(columns, rows, width, height), grid);
+	}
+
+	[TestMethod]
+	[DataRow(640, 480, 640, 480)] // not tiled
+	[DataRow(640, 480, 480, 640)] // rotated
+	[DataRow(0, 0, 640, 480)] // unknown size
+	[DataRow(60000, 60000, 64, 64)] // too many tiles
+	public void ImageTileGrid_FromTileSize_NotNeeded(int width, int height, int tileWidth,
+		int tileHeight)
+	{
+		Assert.IsNull(ImageTileGrid.FromTileSize(width, height, tileWidth, tileHeight));
+	}
+
+	[TestMethod]
+	public void ImageTileGrid_ToFfmpegArguments()
+	{
+		var arguments = new ImageTileGrid(2, 1, 100, 50).ToFfmpegArguments();
+
+		Assert.AreEqual("-filter_complex \"[0:v:0][0:v:1]xstack=inputs=2:grid=2x1," +
+						"crop=100:50:0:0[out]\" -map \"[out]\" -frames:v 1", arguments);
 	}
 
 	[TestMethod]

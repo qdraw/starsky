@@ -67,8 +67,8 @@ public class ThumbnailGeneratorFactory(
 			return new CompositeThumbnailGenerator(
 			[
 				nativePreviewThumbnailGenerator,
-				new FfmpegVideoThumbnailGenerator(selectorStorage, videoProcess, logger,
-					ExtensionRolesHelper.IsExtensionImageAvif)
+				new FfmpegAvifThumbnailGenerator(selectorStorage, videoProcess, logger,
+					appSettings ?? new AppSettings())
 			], logger);
 		}
 

@@ -416,7 +416,7 @@ public sealed class ThumbnailController : Controller
 			sourcePath = filePath;
 		}
 
-		if ( ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(sourcePath) )
+		if ( ExtensionRolesHelper.IsExtensionBrowserSupported(sourcePath) )
 		{
 			var fs1 = _iStorage.ReadStream(sourcePath);
 
