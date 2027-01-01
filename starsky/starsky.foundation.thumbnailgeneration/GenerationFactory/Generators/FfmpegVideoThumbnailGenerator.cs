@@ -9,16 +9,22 @@ using starsky.foundation.storage.Storage;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Generators.Interfaces;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Models;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.Shared;
+using starsky.foundation.thumbnailgeneration.GenerationFactory.Testers;
 using starsky.foundation.thumbnailgeneration.Models;
 using starsky.foundation.video.Process.Interfaces;
 using starsky.foundation.video.Process.Types;
 
 namespace starsky.foundation.thumbnailgeneration.GenerationFactory.Generators;
 
+/// <summary>
+///     Thumbnail from the first frame that ffmpeg decodes: videos, and still images that
+///     only ffmpeg can read (pass isExtensionSupported for those)
+/// </summary>
 public class FfmpegVideoThumbnailGenerator(
 	ISelectorStorage selectorStorage,
 	IVideoProcess videoProcess,
-	IWebLogger logger)
+	IWebLogger logger,
+	PreflightThumbnailGeneration.IsExtensionSupportedDelegate? isExtensionSupported = null)
 	: IThumbnailGenerator
 {
 	public async Task<IEnumerable<GenerationResultModel>> GenerateThumbnail(string singleSubPath,
@@ -26,7 +32,8 @@ public class FfmpegVideoThumbnailGenerator(
 		List<ThumbnailSize> thumbnailSizes)
 	{
 		return await new SharedGenerate(selectorStorage, logger).GenerateThumbnail(
-			ResizeThumbnailFromSourceImage, ExtensionRolesHelper.IsExtensionVideoSupported,
+			ResizeThumbnailFromSourceImage,
+			isExtensionSupported ?? ExtensionRolesHelper.IsExtensionVideoSupported,
 			singleSubPath, fileHash,
 			imageFormat, thumbnailSizes);
 	}

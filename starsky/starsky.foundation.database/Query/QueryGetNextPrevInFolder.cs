@@ -24,7 +24,7 @@ public partial class Query
 				.GroupBy(item => item.FileCollectionName)
 				.Select(group =>
 					group.OrderByDescending(p =>
-						ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(p.FilePath)
+						ExtensionRolesHelper.IsExtensionBrowserSupported(p.FilePath)
 					).First()
 				)
 				.ToList();

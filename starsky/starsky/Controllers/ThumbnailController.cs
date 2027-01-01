@@ -181,7 +181,7 @@ public sealed class ThumbnailController : Controller
 		var sourcePath = ( await _query.GetSubPathsByHashAsync(f) ).FirstOrDefaultWithFallback(f);
 
 		var isThumbnailSupported =
-			ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(sourcePath) ||
+			ExtensionRolesHelper.IsExtensionBrowserSupported(sourcePath) ||
 			ExtensionRolesHelper.IsExtensionRawThumbnailSupported(sourcePath) ||
 			ExtensionRolesHelper.IsExtensionForceGpx(sourcePath);
 		switch ( isThumbnailSupported )

@@ -71,6 +71,7 @@ export enum ImageFormat {
   gif = "gif",
   png = "png",
   webp = "webp",
+  avif = "avif",
   psd = "psd",
   gpx = "gpx",
   mp4 = "mp4",

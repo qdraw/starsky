@@ -61,6 +61,17 @@ public class ThumbnailGeneratorFactory(
 			], logger);
 		}
 
+		if ( ExtensionRolesHelper.IsExtensionImageAvif(filePath) )
+		{
+			// SkiaSharp has no AV1 decoder; ffmpeg covers the systems without an OS decoder
+			return new CompositeThumbnailGenerator(
+			[
+				nativePreviewThumbnailGenerator,
+				new FfmpegVideoThumbnailGenerator(selectorStorage, videoProcess, logger,
+					ExtensionRolesHelper.IsExtensionImageAvif)
+			], logger);
+		}
+
 		if ( ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(filePath) )
 		{
 			return new CompositeThumbnailGenerator(

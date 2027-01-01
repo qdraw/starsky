@@ -1177,7 +1177,9 @@ public sealed class ReadMetaExif
 		var directoryNames = new[]
 		{
 			"JPEG", "PNG-IHDR", "BMP Header", "GIF Header", "QuickTime Track Header",
-			"Exif IFD0", "Exif SubIFD", "WebP"
+			"Exif IFD0", "Exif SubIFD", "WebP",
+			// AVIF (and HEIF) keep the size in the container; last so EXIF wins
+			"HEIC Primary Item Properties"
 		};
 		foreach ( var dirName in directoryNames )
 		{

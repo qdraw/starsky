@@ -101,6 +101,7 @@ const ListImage: React.FunctionComponent<IListImageProps> = memo((props) => {
     props.imageFormat !== ImageFormat.fff &&
     props.imageFormat !== ImageFormat.x3f &&
     props.imageFormat !== ImageFormat.heic &&
+    props.imageFormat !== ImageFormat.avif &&
     // a gpx thumbnail is a track on a map; when it is missing (e.g. too few points)
     // the error state falls back to the gpx icon
     props.imageFormat !== ImageFormat.gpx

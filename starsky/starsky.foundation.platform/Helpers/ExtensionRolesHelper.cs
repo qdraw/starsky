@@ -43,6 +43,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 				  // fff hasselblad has tiff previews
 
 		heic = 32,
+		avif = 33,
 
 		// documents
 		gpx = 40,
@@ -164,6 +165,8 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		"heic"
 	];
 
+	private static readonly List<string> ExtensionAvif = ["avif"];
+
 	/// <summary>
 	///     Bitmaps
 	/// </summary>
@@ -246,6 +249,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 				{ ImageFormat.pef, ExtensionRawPef },
 				{ ImageFormat.x3f, ExtensionRawX3F },
 				{ ImageFormat.heic, ExtensionHeic },
+				{ ImageFormat.avif, ExtensionAvif },
 				{ ImageFormat.bmp, ExtensionBmp },
 				{ ImageFormat.gif, ExtensionGif },
 				{ ImageFormat.png, ExtensionPng },
@@ -284,6 +288,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionRawFff);
 			extensionList.AddRange(ExtensionRawX3F);
 			extensionList.AddRange(ExtensionHeic);
+			extensionList.AddRange(ExtensionAvif);
 			extensionList.AddRange(ExtensionBmp);
 			extensionList.AddRange(ExtensionGif);
 			extensionList.AddRange(ExtensionPng);
@@ -337,6 +342,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionRawFff);
 			extensionList.AddRange(ExtensionRawX3F);
 			extensionList.AddRange(ExtensionHeic);
+			extensionList.AddRange(ExtensionAvif);
 			return extensionList;
 		}
 	}
@@ -433,6 +439,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 			extensionList.AddRange(ExtensionRawFff);
 			extensionList.AddRange(ExtensionRawX3F);
 			extensionList.AddRange(ExtensionHeic);
+			extensionList.AddRange(ExtensionAvif);
 			// reading does not allow xmp
 			extensionList.AddRange(ExtensionMp4);
 			extensionList.AddRange(ExtensionMts);
@@ -529,6 +536,23 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		return IsExtensionForce(filename?.ToLowerInvariant(), ExtensionHeic);
 	}
 
+	public static bool IsExtensionImageAvif(string? filename)
+	{
+		return IsExtensionForce(filename?.ToLowerInvariant(), ExtensionAvif);
+	}
+
+	/// <summary>
+	///     Images that a browser displays as is. Wider than the SkiaSharp list, which is about
+	///     what can be decoded server side
+	/// </summary>
+	public static List<string> ExtensionBrowserSupportedList =>
+		[.. ExtensionSkiaSharpThumbnailSupportedList, .. ExtensionAvif];
+
+	public static bool IsExtensionBrowserSupported(string? filename)
+	{
+		return IsExtensionForce(filename?.ToLowerInvariant(), ExtensionBrowserSupportedList);
+	}
+
 	/// <summary>
 	///     is this filename with extension a filetype that SkiaSharp can read/write
 	/// </summary>
@@ -543,7 +567,7 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 	public static bool IsExtensionNativeSupported(string? filename)
 	{
 		List<string> nativeSupportList =
-			[.. ExtensionSkiaSharpThumbnailSupportedList, .. ExtensionHeic];
+			[.. ExtensionSkiaSharpThumbnailSupportedList, .. ExtensionHeic, .. ExtensionAvif];
 		return IsExtensionForce(filename?.ToLowerInvariant(),
 			nativeSupportList);
 	}
@@ -998,6 +1022,12 @@ public partial class ExtensionRolesHelper(IWebLogger logger)
 		if ( ExtensionRaw.HasCr3Header(bytes) )
 		{
 			return ImageFormat.cr3;
+		}
+
+		// before heic: both can have the generic "mif1" major brand
+		if ( ExtensionRaw.HasAvifHeader(bytes) )
+		{
+			return ImageFormat.avif;
 		}
 
 		// added here to avoid false positives on mp4 videos with heic headers

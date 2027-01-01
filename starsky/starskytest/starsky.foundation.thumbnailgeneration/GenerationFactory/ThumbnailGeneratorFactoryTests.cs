@@ -1,4 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using starsky.foundation.platform.Enums;
+using starsky.foundation.platform.Helpers;
+using starsky.foundation.platform.Thumbnails;
+using starsky.foundation.video.Process.Types;
+using starskytest.FakeCreateAn.CreateAnImageAvif;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using starsky.foundation.thumbnailgeneration.GenerationFactory;
 using starsky.foundation.thumbnailgeneration.GenerationFactory.EmbeddedRawThumbnail;
@@ -39,6 +47,7 @@ public class ThumbnailGeneratorFactoryTests
 	[DataRow("test.arw", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.gif", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.heic", typeof(CompositeThumbnailGenerator))]
+	[DataRow("test.avif", typeof(CompositeThumbnailGenerator))]
 	[DataRow("test.gpx", typeof(CompositeThumbnailGenerator))]
 	public void GetGenerator_ReturnsCorrectGenerator(string filePath, Type expectedType)
 	{
@@ -77,6 +86,23 @@ public class ThumbnailGeneratorFactoryTests
 			new AppSettings { HeifDecodeThumbnail = heifDecode });
 
 		Assert.IsInstanceOfType<CompositeThumbnailGenerator>(factory.GetGenerator("test.heic"));
+	}
+
+	[TestMethod]
+	public async Task FfmpegThumbnailGenerator_Avif_GeneratesThumbnail()
+	{
+		var storage = new FakeSelectorStorage(new FakeIStorage(["/"], ["/test.avif"],
+			new List<byte[]> { new CreateAnImageAvif().Bytes.ToArray() }));
+		var videoProcess = new FakeIVideoProcess(storage);
+		var generator = new FfmpegVideoThumbnailGenerator(storage, videoProcess,
+			new FakeIWebLogger(), ExtensionRolesHelper.IsExtensionImageAvif);
+
+		var results = ( await generator.GenerateThumbnail("/test.avif", "avifHash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]) ).ToList();
+
+		Assert.IsTrue(results.TrueForAll(p => p.Success));
+		CollectionAssert.AreEqual(new List<VideoProcessTypes> { VideoProcessTypes.Thumbnail },
+			videoProcess.RequestedTypes);
 	}
 
 	[TestMethod]

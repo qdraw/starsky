@@ -156,6 +156,10 @@
         <Content Include="FakeCreateAn\CreateAnImageWebP\test.webp">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>
+        <None Remove="FakeCreateAn\CreateAnImageAvif\test.avif" />
+        <Content Include="FakeCreateAn\CreateAnImageAvif\test.avif">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
         <None Remove="FakeCreateAn\CreateAnImagePsd\test.psd" />
         <Content Include="FakeCreateAn\CreateAnImagePsd\test.psd">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

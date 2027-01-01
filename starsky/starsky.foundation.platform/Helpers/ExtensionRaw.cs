@@ -66,6 +66,12 @@ public static class ExtensionRaw
 			return ExtensionRolesHelper.ImageFormat.cr3;
 		}
 
+		// before heic: both can have the generic "mif1" major brand
+		if ( HasAvifHeader(bytes) )
+		{
+			return ExtensionRolesHelper.ImageFormat.avif;
+		}
+
 		// HEIC / HEIF files use the ISO BMFF container with an 'ftyp' box and
 		// well-known brands like 'heic', 'heix', 'hevc', 'hevx', 'mif1' and 'msf1'.
 		if ( HasHeicHeader(bytes) )
@@ -354,6 +360,46 @@ public static class ExtensionRaw
 		}
 
 		return ( ushort ) ( ( bytes[offset] << 8 ) | bytes[offset + 1] );
+	}
+
+	/// <summary>
+	///     AVIF: an 'ftyp' box with 'avif' (still) or 'avis' (sequence) as major brand, or as
+	///     compatible brand of the generic HEIF brands 'mif1' and 'msf1'
+	/// </summary>
+	internal static bool HasAvifHeader(ReadOnlySpan<byte> bytes)
+	{
+		if ( bytes.Length < 12 || !bytes.Slice(4, 4).SequenceEqual("ftyp"u8) )
+		{
+			return false;
+		}
+
+		var majorBrand = bytes.Slice(8, 4);
+		if ( IsAvifBrand(majorBrand) )
+		{
+			return true;
+		}
+
+		if ( !majorBrand.SequenceEqual("mif1"u8) && !majorBrand.SequenceEqual("msf1"u8) )
+		{
+			return false;
+		}
+
+		// compatible brands follow the minor version until the end of the box
+		var boxEnd = Math.Min(ReadUInt32(bytes, 0, false), ( uint ) bytes.Length);
+		for ( var offset = 16; offset + 4 <= boxEnd; offset += 4 )
+		{
+			if ( IsAvifBrand(bytes.Slice(offset, 4)) )
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static bool IsAvifBrand(ReadOnlySpan<byte> brand)
+	{
+		return brand.SequenceEqual("avif"u8) || brand.SequenceEqual("avis"u8);
 	}
 
 	// Detect basic HEIC/HEIF signature by reading the initial 'ftyp' box and
