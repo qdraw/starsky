@@ -38,7 +38,7 @@ public static class SharedXmpSidecar
 		{
 			var item = await query.GetObjectByFilePathAsync(neighbour);
 			if ( item == null ||
-				 item.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
+				 item.Tags!.Contains(TrashKeyword.TrashKeywordString) )
 			{
 				return true;
 			}

@@ -71,6 +71,17 @@ public sealed class XmpSidecarKeywordRemoverTest
 	}
 
 	[TestMethod]
+	public async Task RemoveAsync_KeywordNotInSubject_IsUnchanged()
+	{
+		var xmp = Xmp.Replace("<rdf:li>!delete!</rdf:li><rdf:li>holiday</rdf:li>",
+			"<rdf:li>holiday</rdf:li>");
+
+		var result = await Remove("/test.dng", xmp);
+
+		Assert.AreEqual(xmp, result);
+	}
+
+	[TestMethod]
 	public async Task RemoveAsync_SidecarOfOtherFile_IsUnchanged()
 	{
 		var result = await Remove("/test.jpg", Xmp);

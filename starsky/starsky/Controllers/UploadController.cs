@@ -334,7 +334,7 @@ public sealed class UploadController : Controller
 		// A sidecar (and the record) can still be tagged as trash from an earlier file at this
 		// path, which would hide the upload
 		var isUploadTrashed =
-			metaDataItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true;
+			metaDataItem.Tags!.Contains(TrashKeyword.TrashKeywordString);
 		var itemFromDatabase = await _query.GetObjectByFilePathAsync(metaDataItem.FilePath!);
 		// without an earlier file, the sidecar can be uploaded ahead of this one on purpose
 		var isReplacement = itemFromDatabase != null ||

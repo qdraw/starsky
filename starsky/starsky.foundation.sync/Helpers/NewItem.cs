@@ -101,7 +101,7 @@ public sealed class NewItem
 		dbItem.LastChanged.AddRange(compare);
 		if ( contentChanged )
 		{
-			RemoveOutdatedTrashTag(dbItem, metaDataItem);
+			RemoveOutdatedTrashTag(dbItem, metaDataItem!);
 		}
 		else if ( compare.Count == 0 &&
 				  !dbItem.LastChanged.Contains(nameof(FileIndexItem.FileHash).ToLowerInvariant()) )
@@ -118,10 +118,10 @@ public sealed class NewItem
 	///     When the tag is never written to disk, its absence says nothing. Types that ExifTool can
 	///     not write into still get the tag in their xmp sidecar.
 	/// </summary>
-	private static void RemoveOutdatedTrashTag(FileIndexItem dbItem, FileIndexItem? metaDataItem)
+	private static void RemoveOutdatedTrashTag(FileIndexItem dbItem, FileIndexItem metaDataItem)
 	{
 		if ( !ExtensionRolesHelper.IsExtensionExifToolSupported(dbItem.FilePath) ||
-			 metaDataItem?.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
+			 metaDataItem.Tags!.Contains(TrashKeyword.TrashKeywordString) )
 		{
 			return;
 		}

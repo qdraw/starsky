@@ -13,7 +13,7 @@ public static class TrashTagHelper
 	/// <returns>true when the item had the trash keyword</returns>
 	public static bool RemoveTrashTag(FileIndexItem item)
 	{
-		var keywords = HashSetHelper.StringToHashSet(item.Tags ?? string.Empty);
+		var keywords = HashSetHelper.StringToHashSet(item.Tags!);
 		if ( !keywords.Remove(TrashKeyword.TrashKeywordString) )
 		{
 			return false;

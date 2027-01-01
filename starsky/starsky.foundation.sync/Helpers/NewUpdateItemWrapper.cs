@@ -127,7 +127,7 @@ public class NewUpdateItemWrapper
 			_logger.LogDebug($"[SyncSingleFile] Trigger Update Item {subPath}");
 		}
 
-		var wasTrashed = dbItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true;
+		var wasTrashed = dbItem.Tags!.Contains(TrashKeyword.TrashKeywordString);
 		var updateItem = await _newItem.PrepareUpdateFileItemAsync(dbItem, size,
 			contentChanged);
 		if ( contentChanged && !wasTrashed )
@@ -156,7 +156,7 @@ public class NewUpdateItemWrapper
 	private async Task IgnoreTrashTagOfNeighbour(FileIndexItem item)
 	{
 		if ( ExtensionRolesHelper.IsExtensionForceXmp(item.FilePath) &&
-			 item.Tags?.Contains(TrashKeyword.TrashKeywordString) == true &&
+			 item.Tags!.Contains(TrashKeyword.TrashKeywordString) &&
 			 await SharedXmpSidecar.IsUsedByOtherTrashedFileAsync(item.FilePath!,
 				 _subPathStorage, _query) )
 		{
