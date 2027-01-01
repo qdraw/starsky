@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Text;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
@@ -22,6 +24,7 @@ using starsky.foundation.platform.Helpers;
 using starsky.foundation.platform.Models;
 using starsky.foundation.platform.Services;
 using starsky.foundation.readmeta.Interfaces;
+using starsky.foundation.storage.Helpers;
 using starsky.foundation.worker.Interfaces;
 using starsky.foundation.worker.Services;
 using starskytest.FakeCreateAn;
@@ -189,6 +192,31 @@ public sealed class UploadControllerTest
 
 		var item = await _query.GetObjectByFilePathAsync(subPath);
 		Assert.AreEqual(expectedTags, item?.Tags);
+	}
+
+	[TestMethod]
+	[DataRow("/sidecar.dng", "holiday")]
+	[DataRow("/sidecar.jpg", "!delete!,holiday")]
+	public async Task UploadToFolder_ReplaceTrashedItem_UpdatesOwnXmpSidecar(string subPath,
+		string expectedSidecarTags)
+	{
+		await _query.AddItemAsync(new FileIndexItem(subPath) { Tags = "!delete!, holiday" });
+		const string xmp =
+			"<x:xmpmeta xmlns:x='adobe:ns:meta/'>" +
+			"<rdf:RDF xmlns:rdf='http://www.w3.org/1999/02/22-rdf-syntax-ns#'>" +
+			"<rdf:Description rdf:about='' xmlns:dc='http://purl.org/dc/elements/1.1/'>" +
+			"<dc:subject><rdf:Bag><rdf:li>!delete!</rdf:li><rdf:li>holiday</rdf:li></rdf:Bag>" +
+			"</dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>";
+		await _iStorage.WriteStreamAsync(new MemoryStream(Encoding.UTF8.GetBytes(xmp)),
+			"/sidecar.xmp");
+
+		await UploadTo(subPath, "true", [.. CreateAnImageNoExif.Bytes]);
+
+		var sidecar = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream("/sidecar.xmp"));
+		var keywords = XDocument.Parse(sidecar).Descendants()
+			.Where(p => p.Name.LocalName == "li").Select(p => p.Value);
+		Assert.AreEqual(expectedSidecarTags, string.Join(",", keywords));
 	}
 
 	[TestMethod]

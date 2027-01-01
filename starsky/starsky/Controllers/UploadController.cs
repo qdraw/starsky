@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -338,7 +339,11 @@ public sealed class UploadController : Controller
 		}
 
 		FileIndexCompareHelper.Compare(itemFromDatabase, metaDataItem);
-		RemoveOutdatedTrashTag(itemFromDatabase, metaDataItem);
+		if ( RemoveOutdatedTrashTag(itemFromDatabase, metaDataItem) )
+		{
+			await RemoveTrashTagFromXmpSidecarAsync(itemFromDatabase.FilePath!);
+		}
+
 		AddOrRemoveXmpSidecarFileToDatabase(metaDataItem);
 
 		await _query.UpdateItemAsync(itemFromDatabase);
@@ -349,19 +354,62 @@ public sealed class UploadController : Controller
 	///     The record can still be tagged as trash from an earlier file at this path. Compare keeps
 	///     the old tags when the new file has none, which would hide the upload as trash.
 	/// </summary>
-	private static void RemoveOutdatedTrashTag(FileIndexItem itemFromDatabase,
+	/// <returns>true when the record was tagged as trash and no longer is</returns>
+	private static bool RemoveOutdatedTrashTag(FileIndexItem itemFromDatabase,
 		FileIndexItem uploadedItem)
 	{
 		if ( uploadedItem.Tags?.Contains(TrashKeyword.TrashKeywordString) == true )
 		{
-			return;
+			return false;
 		}
 
 		var keywords = HashSetHelper.StringToHashSet(itemFromDatabase.Tags ?? string.Empty);
-		if ( keywords.Remove(TrashKeyword.TrashKeywordString) )
+		if ( !keywords.Remove(TrashKeyword.TrashKeywordString) )
 		{
-			itemFromDatabase.Tags = HashSetHelper.HashSetToString(keywords);
+			return false;
 		}
+
+		itemFromDatabase.Tags = HashSetHelper.HashSetToString(keywords);
+		return true;
+	}
+
+	/// <summary>
+	///     For these file types the sidecar of the earlier file stays on disk, and reading its
+	///     trash tag later would hide the upload again. Other types (e.g. jpg) don't own the
+	///     sidecar next to them: it belongs to the raw file with the same name.
+	/// </summary>
+	private async Task RemoveTrashTagFromXmpSidecarAsync(string subPath)
+	{
+		var xmpSubPath = ExtensionRolesHelper.ReplaceExtensionWithXmp(subPath);
+		if ( !ExtensionRolesHelper.IsExtensionForceXmp(subPath) ||
+			 !_iStorage.ExistFile(xmpSubPath) )
+		{
+			return;
+		}
+
+		var xmp = await StreamToStringHelper.StreamToStringAsync(
+			_iStorage.ReadStream(xmpSubPath));
+		if ( !IsValidXml(xmp) )
+		{
+			return;
+		}
+
+		var document = XDocument.Parse(xmp, LoadOptions.PreserveWhitespace);
+		var trashKeywords = document.Descendants()
+			.Where(p => p.Name.LocalName == "li" &&
+						p.Value == TrashKeyword.TrashKeywordString &&
+						p.Ancestors().Any(a => a.Name.LocalName == "subject"))
+			.ToList();
+		if ( trashKeywords.Count == 0 )
+		{
+			return;
+		}
+
+		trashKeywords.ForEach(p => p.Remove());
+
+		using var stream = new MemoryStream(
+			Encoding.UTF8.GetBytes(document.ToString(SaveOptions.DisableFormatting)));
+		await _iStorage.WriteStreamAsync(stream, xmpSubPath);
 	}
 
 	private void AddOrRemoveXmpSidecarFileToDatabase(FileIndexItem metaDataItem)
