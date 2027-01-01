@@ -124,14 +124,10 @@ public sealed class NewItem
 			return;
 		}
 
-		var keywords = HashSetHelper.StringToHashSet(dbItem.Tags ?? string.Empty);
-		if ( !keywords.Remove(TrashKeyword.TrashKeywordString) )
+		if ( TrashTagHelper.RemoveTrashTag(dbItem) )
 		{
-			return;
+			dbItem.LastChanged.Add(nameof(FileIndexItem.Tags).ToLowerInvariant());
 		}
-
-		dbItem.Tags = HashSetHelper.HashSetToString(keywords);
-		dbItem.LastChanged.Add(nameof(FileIndexItem.Tags).ToLowerInvariant());
 	}
 
 	/// <summary>
