@@ -18,6 +18,7 @@ using starskytest.FakeCreateAn.CreateAnImageA330Raw;
 using starskytest.FakeCreateAn.CreateAnImageA6600Raw;
 using starskytest.FakeCreateAn.CreateAnImageA6700;
 using starskytest.FakeCreateAn.CreateAnImageLongDescriptionTitle;
+using starskytest.FakeCreateAn.CreateAnImageAvif;
 using starskytest.FakeCreateAn.CreateAnImageWebP;
 using starskytest.FakeCreateAn.CreateAnQuickTimeMp4;
 using starskytest.FakeMocks;
@@ -466,6 +467,36 @@ public sealed class ExifReadTest
 		Assert.AreEqual("Sony DT 18-55mm F3.5-5.6 SAM (SAL1855) or SAM II", item.LensModel);
 		Assert.AreEqual(ImageStabilisationType.On, item.ImageStabilisation);
 		Assert.Contains("", item.Artist ?? string.Empty);
+	}
+
+	[TestMethod]
+	public void ExifRead_CreateAnImageAvif_ReadsImageSize()
+	{
+		var fakeStorage = new FakeIStorage(["/"], ["/test.avif"],
+			new List<byte[]> { new CreateAnImageAvif().Bytes.ToArray() });
+
+		var item = new ReadMetaExif(fakeStorage, null!, new FakeIWebLogger())
+			.ReadExifFromFile("/test.avif");
+
+		Assert.AreEqual(( ushort ) 64, item.ImageWidth);
+		Assert.AreEqual(( ushort ) 48, item.ImageHeight);
+	}
+
+	[TestMethod]
+	[DataRow(( byte ) 1)]
+	[DataRow(( byte ) 3)]
+	public void ExifRead_CreateAnImageAvif_Rotated_SwapsImageSize(byte quarterTurns)
+	{
+		var bytes = new CreateAnImageAvif().Bytes.ToArray();
+		var rotationBox = bytes.AsSpan().IndexOf("irot"u8);
+		bytes[rotationBox + 4] = quarterTurns;
+		var fakeStorage = new FakeIStorage(["/"], ["/test.avif"], new List<byte[]> { bytes });
+
+		var item = new ReadMetaExif(fakeStorage, null!, new FakeIWebLogger())
+			.ReadExifFromFile("/test.avif");
+
+		Assert.AreEqual(( ushort ) 48, item.ImageWidth);
+		Assert.AreEqual(( ushort ) 64, item.ImageHeight);
 	}
 
 	[TestMethod]

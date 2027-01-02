@@ -246,7 +246,7 @@ public class SearchService : ISearch
 		foreach ( var group in grouped.Where(group => group.Count() > 1) )
 		{
 			result.AddRange(group.Where(item =>
-				ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(item.FileName)));
+				ExtensionRolesHelper.IsExtensionBrowserSupported(item.FileName)));
 		}
 
 		result.AddRange(grouped.Where(group

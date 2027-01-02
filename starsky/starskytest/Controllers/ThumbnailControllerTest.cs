@@ -592,6 +592,19 @@ public sealed class ThumbnailControllerTest
 	}
 
 	[TestMethod]
+	public async Task ByZoomFactor_Avif_ReturnsOriginal()
+	{
+		var storage = new FakeIStorage(["/"], ["/test.avif"]);
+		var query = new FakeIQuery(
+			[new FileIndexItem("/test.avif") { FileHash = "hash1" }]);
+		var sut = CreateSut(new FakeSelectorStorage(storage), query);
+
+		var result = await sut.ByZoomFactorAsync("hash1") as FileStreamResult;
+
+		Assert.AreEqual("image/avif", result?.ContentType);
+	}
+
+	[TestMethod]
 	public async Task ByZoomFactor_IgnoreRawFile()
 	{
 		var storageSelector = new FakeSelectorStorage(ArrangeStorage());

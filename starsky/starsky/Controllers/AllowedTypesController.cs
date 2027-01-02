@@ -35,7 +35,7 @@ public sealed class AllowedTypesController : Controller
 	[Produces("application/json")]
 	public IActionResult AllowedTypesMimetypeSyncThumb()
 	{
-		return MimeTypesJson(ExtensionRolesHelper.ExtensionSkiaSharpThumbnailSupportedList);
+		return MimeTypesJson(ExtensionRolesHelper.GetExtensionBrowserSupportedList());
 	}
 
 	/// <summary>
@@ -57,7 +57,7 @@ public sealed class AllowedTypesController : Controller
 			return BadRequest("ModelState is not valid");
 		}
 
-		var result = ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported(f);
+		var result = ExtensionRolesHelper.IsExtensionBrowserSupported(f);
 		if ( !result )
 		{
 			Response.StatusCode = 415;

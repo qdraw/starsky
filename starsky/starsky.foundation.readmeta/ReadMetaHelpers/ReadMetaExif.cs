@@ -101,8 +101,9 @@ public sealed class ReadMetaExif
 		item.Longitude = GetGeoLocationLongitude(allExifItems);
 		item.LocationAltitude = GetGeoLocationAltitude(allExifItems);
 
-		item.SetImageWidth(GetImageWidthHeight(allExifItems, true));
-		item.SetImageHeight(GetImageWidthHeight(allExifItems, false));
+		var isQuarterTurned = IsAvifQuarterTurned(allExifItems);
+		item.SetImageWidth(GetImageWidthHeight(allExifItems, !isQuarterTurned));
+		item.SetImageHeight(GetImageWidthHeight(allExifItems, isQuarterTurned));
 
 		// Update imageFormat based on Exif data
 		var imageFormat = GetFileSpecificTags(allExifItems);
@@ -124,6 +125,17 @@ public sealed class ReadMetaExif
 		SetArrayBasedItemsAiClassification(allExifItems, item);
 
 		return item;
+	}
+
+	/// <summary>
+	///     AVIF rotates with the 'irot' box, which decoders apply; the stored size is before that
+	/// </summary>
+	private static bool IsAvifQuarterTurned(List<Directory> allExifItems)
+	{
+		var tags = allExifItems.SelectMany(p => p.Tags).ToList();
+		return tags.Exists(p => p is { Name: "Detected File Type Name", Description: "AVIF" }) &&
+			   tags.Exists(p => p.Name == "Default Rotation" &&
+								p.Description is "90 degrees" or "270 degrees");
 	}
 
 	private static void SetArrayBasedItemsInstanceId(List<Directory> allExifItems,
@@ -1177,7 +1189,9 @@ public sealed class ReadMetaExif
 		var directoryNames = new[]
 		{
 			"JPEG", "PNG-IHDR", "BMP Header", "GIF Header", "QuickTime Track Header",
-			"Exif IFD0", "Exif SubIFD", "WebP"
+			"Exif IFD0", "Exif SubIFD", "WebP",
+			// AVIF (and HEIF) keep the size in the container; last so EXIF wins
+			"HEIC Primary Item Properties"
 		};
 		foreach ( var dirName in directoryNames )
 		{

@@ -7,6 +7,7 @@ using starskytest.FakeCreateAn;
 using starskytest.FakeCreateAn.CreateAnImageA6600Raw;
 using starskytest.FakeCreateAn.CreateAnImageCorrupt;
 using starskytest.FakeCreateAn.CreateAnImagePsd;
+using starskytest.FakeCreateAn.CreateAnImageAvif;
 using starskytest.FakeCreateAn.CreateAnImageWebP;
 using starskytest.FakeCreateAn.CreateAnAudioM4a;
 using starskytest.FakeCreateAn.CreateAnQuickTimeMp4;
@@ -1045,6 +1046,66 @@ public sealed class ExtensionRolesHelperTest
 		var fileType = ExtensionRolesHelper.GetImageFormat(
 			ExtensionRolesHelper.HexStringToByteArray(hexValue.Replace(" ", "")));
 		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.unknown, fileType);
+	}
+
+	[TestMethod]
+	public void Avif_CreateAnAvif()
+	{
+		var createAnImage = new CreateAnImageAvif().Bytes.ToArray();
+		var result = ExtensionRolesHelper.GetImageFormat(createAnImage);
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.avif, result);
+	}
+
+	[TestMethod]
+	// major brand avif and avis
+	[DataRow("00 00 00 1C 66 74 79 70 61 76 69 66 00 00 00 00",
+		ExtensionRolesHelper.ImageFormat.avif)]
+	[DataRow("00 00 00 1C 66 74 79 70 61 76 69 73 00 00 00 00",
+		ExtensionRolesHelper.ImageFormat.avif)]
+	// major brand mif1 with avif as compatible brand
+	[DataRow("00 00 00 18 66 74 79 70 6D 69 66 31 00 00 00 00 6D 69 61 66 61 76 69 66",
+		ExtensionRolesHelper.ImageFormat.avif)]
+	// mif1 without avif stays heic, also when avif follows after the ftyp box
+	[DataRow("00 00 00 18 66 74 79 70 6D 69 66 31 00 00 00 00 6D 69 61 66 68 65 69 63",
+		ExtensionRolesHelper.ImageFormat.heic)]
+	[DataRow("00 00 00 14 66 74 79 70 6D 69 66 31 00 00 00 00 6D 69 61 66 61 76 69 66",
+		ExtensionRolesHelper.ImageFormat.heic)]
+	public void Files_GetImageFormat_AvifHex(string hexValue,
+		ExtensionRolesHelper.ImageFormat expected)
+	{
+		var fileType = ExtensionRolesHelper.GetImageFormat(
+			ExtensionRolesHelper.HexStringToByteArray(hexValue.Replace(" ", "")));
+		Assert.AreEqual(expected, fileType);
+	}
+
+	[TestMethod]
+	public void Avif_IsSupportedByExtension()
+	{
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.avif,
+			ExtensionRolesHelper.MapFileTypesToExtension("/test.AVIF"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionSyncSupported("test.avif"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionExifToolSupported("test.avif"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionForceXmp("test.avif"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionNativeSupported("test.avif"));
+		Assert.IsTrue(ExtensionRolesHelper.IsExtensionBrowserSupported("test.avif"));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionSkiaSharpThumbnailSupported("test.avif"));
+	}
+
+	[TestMethod]
+	public void Avif_GetImageFormatMpeg4()
+	{
+		// direct call, GetImageFormat already detects avif before it reaches this method
+		var result =
+			ExtensionRolesHelper.GetImageFormatMpeg4([.. new CreateAnImageAvif().Bytes]);
+
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.avif, result);
+	}
+
+	[TestMethod]
+	public void Avif_NullFileName_NotSupported()
+	{
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageAvif(null));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionBrowserSupported(null));
 	}
 
 	[TestMethod]
