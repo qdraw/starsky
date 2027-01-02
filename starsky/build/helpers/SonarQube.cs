@@ -246,7 +246,9 @@ public static class SonarQube
 					"*webhtmlcli/**/*.js,**/wwwroot/js/**/*,**/*/Migrations/*," +
 					"**/*spec.ts,**/*stories.tsx,**/*spec.tsx,**/src/main.tsx,**/src/index.tsx,**/node_modules/*," +
 					"**/prestorybook.js,**/vite.config.ts,**/.storybook/**,**/jest.setup.ts," +
-					"**/_bigimages-helper.js ");
+					"**/_bigimages-helper.js," +
+					// build and deploy scripts have no test framework that reports coverage
+					"**/*.ps1 ");
 
 		// Normal build
 		if ( !isPrBuild )

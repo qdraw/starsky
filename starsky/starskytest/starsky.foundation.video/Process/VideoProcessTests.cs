@@ -79,6 +79,20 @@ public class VideoProcessTests
 	}
 
 	[TestMethod]
+	public async Task RunTileGrid_Success()
+	{
+		_ffMpegDownload.SetDownloadStatus(FfmpegDownloadStatus.Ok);
+		await _ffMpegDownload.DownloadFfMpeg();
+
+		var result = await _videoProcess.RunTileGrid("/test.mp4", "hash",
+			new ImageTileGrid(2, 1, 64, 48));
+
+		Assert.IsTrue(result.IsSuccess);
+		Assert.AreEqual(SelectorStorage.StorageServices.Temporary, result.ResultPathType);
+		Assert.AreEqual("hash.jpg", result.ResultPath);
+	}
+
+	[TestMethod]
 	[DataRow(VideoProcessTypes.AudioCoverArt)]
 	[DataRow(VideoProcessTypes.AudioWaveform)]
 	public async Task RunVideo_Audio_Success(VideoProcessTypes type)

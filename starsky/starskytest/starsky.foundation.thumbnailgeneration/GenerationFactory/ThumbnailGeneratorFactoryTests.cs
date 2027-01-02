@@ -109,6 +109,66 @@ public class ThumbnailGeneratorFactoryTests
 	}
 
 	[TestMethod]
+	public async Task FfmpegThumbnailGenerator_Avif_FrameWithoutStorageType()
+	{
+		var storage = new FakeSelectorStorage(new FakeIStorage(["/"], ["/test.avif"],
+			new List<byte[]> { new CreateAnImageAvif().Bytes.ToArray() }));
+		using var tile = new SKBitmap(32, 48);
+		using var tileJpeg = tile.Encode(SKEncodedImageFormat.Jpeg, 90);
+		var videoProcess = new FakeIVideoProcess(storage)
+		{
+			Frame = tileJpeg.ToArray(), OmitResultPathType = true
+		};
+		var generator = new FfmpegAvifThumbnailGenerator(storage, videoProcess,
+			new FakeIWebLogger(), new AppSettings());
+
+		await generator.GenerateThumbnail("/test.avif", "avifHash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]);
+
+		Assert.AreEqual(new ImageTileGrid(2, 1, 64, 48),
+			videoProcess.RequestedTileGrids.Single());
+	}
+
+	[TestMethod]
+	public async Task FfmpegThumbnailGenerator_Avif_UnreadableFrame_NoTileGrid()
+	{
+		var storage = new FakeSelectorStorage(new FakeIStorage(["/"], ["/test.avif"],
+			new List<byte[]> { new CreateAnImageAvif().Bytes.ToArray() }));
+		var videoProcess = new FakeIVideoProcess(storage) { Frame = [1, 2, 3] };
+		var generator = new FfmpegAvifThumbnailGenerator(storage, videoProcess,
+			new FakeIWebLogger(), new AppSettings());
+
+		var results = ( await generator.GenerateThumbnail("/test.avif", "avifHash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]) ).ToList();
+
+		Assert.IsTrue(results.TrueForAll(p => !p.Success));
+		Assert.IsEmpty(videoProcess.RequestedTileGrids);
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task FfmpegThumbnailGenerator_Avif_NoFrame_Fails(bool succeedWithoutPath)
+	{
+		var storage = new FakeSelectorStorage(new FakeIStorage(["/"], ["/test.avif"],
+			new List<byte[]> { new CreateAnImageAvif().Bytes.ToArray() }));
+		var videoProcess = new FakeIVideoProcess(storage) { OmitResultPath = succeedWithoutPath };
+		if ( !succeedWithoutPath )
+		{
+			videoProcess.FailingTypes.Add(VideoProcessTypes.Thumbnail);
+		}
+
+		var generator = new FfmpegAvifThumbnailGenerator(storage, videoProcess,
+			new FakeIWebLogger(), new AppSettings());
+
+		var results = ( await generator.GenerateThumbnail("/test.avif", "avifHash",
+			ThumbnailImageFormat.jpg, [ThumbnailSize.Large]) ).ToList();
+
+		Assert.IsTrue(results.TrueForAll(p => !p.Success));
+		Assert.IsEmpty(videoProcess.RequestedTileGrids);
+	}
+
+	[TestMethod]
 	[DataRow(6000, 4000, 1024, 576, 6, 7)]
 	[DataRow(2048, 1024, 1024, 1024, 2, 1)]
 	public void ImageTileGrid_FromTileSize(int width, int height, int tileWidth,

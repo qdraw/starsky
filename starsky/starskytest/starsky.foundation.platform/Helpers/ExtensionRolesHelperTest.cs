@@ -1092,6 +1092,23 @@ public sealed class ExtensionRolesHelperTest
 	}
 
 	[TestMethod]
+	public void Avif_GetImageFormatMpeg4()
+	{
+		// direct call, GetImageFormat already detects avif before it reaches this method
+		var result =
+			ExtensionRolesHelper.GetImageFormatMpeg4([.. new CreateAnImageAvif().Bytes]);
+
+		Assert.AreEqual(ExtensionRolesHelper.ImageFormat.avif, result);
+	}
+
+	[TestMethod]
+	public void Avif_NullFileName_NotSupported()
+	{
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionImageAvif(null));
+		Assert.IsFalse(ExtensionRolesHelper.IsExtensionBrowserSupported(null));
+	}
+
+	[TestMethod]
 	public void Psd_CreateAnPsd()
 	{
 		var createAnImage = new CreateAnImagePsd().Bytes.ToArray();
